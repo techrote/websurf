@@ -9,3 +9,5 @@ jobs:
         with:
           node-version: '22'
       - run: node physics.test.mjs
+
+      - run: node scene.test.mjs
