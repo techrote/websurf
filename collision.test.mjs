@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {sweepBox} from './collision.mjs';
+const h=[1,1,1];
+assert.deepEqual(sweepBox([-3,0,0],[3,0,0],h),{enter:1/3,exit:2/3,axis:0,sign:-1});
+assert.equal(sweepBox([-3,2,0],[3,2,0],h),null);
+assert.equal(sweepBox([-3,0,0],[-2,0,0],h),null);
+assert.equal(sweepBox([0,0,0],[0,0,0],h).enter,0);
+assert.equal(sweepBox([3,0,0],[-3,0,0],h).sign,1);
+assert.equal(sweepBox([-1000,0,0],[1000,0,0],h).enter,.4995);
+assert.equal(sweepBox([-3,1,0],[3,1,0],h).enter,1/3);
+console.log('Swept volume checks passed');
