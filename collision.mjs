@@ -1,0 +1,2 @@
+// Segment versus axis-aligned box in local coordinates; yaw transforms are caller-owned.
+export function sweepBox(a,b,half){let enter=0,exit=1,axis=-1,sign=0;for(let i=0;i<3;i++){const d=b[i]-a[i];if(Math.abs(d)<1e-9){if(Math.abs(a[i])>half[i])return null;continue;}let lo=(-half[i]-a[i])/d,hi=(half[i]-a[i])/d;if(lo>hi)[lo,hi]=[hi,lo];if(lo>=enter){enter=lo;axis=i;sign=-Math.sign(d);}exit=Math.min(exit,hi);if(enter>exit)return null;}return {enter,exit,axis,sign};}
