@@ -1,7 +1,7 @@
-name: Physics regression
+name: Qualification
 on: [push, pull_request]
 jobs:
-  physics:
+  node-regressions:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -9,5 +9,15 @@ jobs:
         with:
           node-version: '22'
       - run: node physics.test.mjs
-
+      - run: node collision.test.mjs
       - run: node scene.test.mjs
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.56.1
+      - run: npx playwright install --with-deps chromium firefox
+      - run: node browser.test.mjs
