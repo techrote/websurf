@@ -59,7 +59,7 @@ A transform preview is validated before it becomes visible. Pointer release comm
 
 Open an object's **Attach to a stage surface** panel to place its base pose against the actual tapered, banked or curved surface. Choose the parent stage, left/right face, position along the line, position across the face, world-height offset and yaw offset. Along and across run from 0 to 1; across starts at the crest and ends at the outer edge. The offset height is bounded to ±2,000 units, and the resolved base position must stay within the normal ±12,000 coordinate limit.
 
-The attachment follows authoring changes to its stage. It resolves to an ordinary collider at compile time; it does not create an animated parent hierarchy. Object dimensions remain independent, and any motion descriptor keeps its world-space axis. An animated stage therefore does not carry its attached editor objects through its animation. Give those objects their own explicit motion when needed.
+The attachment follows authoring changes to its stage. It resolves to an ordinary collider at compile time; it does not create an animated parent hierarchy. Object dimensions remain independent, and any motion descriptor keeps its world-space axis. The attachment relationship does not synchronize animations; each moving object keeps its own explicit motion.
 
 Attached X/Y/Z/yaw fields show the resolved pose and are read-only. Use the attachment fields to adjust placement, or **Detach at current pose** before a world move, rotate or scale transform. Detach preserves the complete collider pose and existing motion, including its phase. Stage transforms carry attached base poses automatically. Ramp profile handles and numeric object dimensions remain editable.
 
@@ -72,6 +72,14 @@ The optional object field uses the ordinary version 2 course schema:
 ```
 
 `stage` is zero-based. The object's existing world pose fields remain a stored fallback, while the attachment owns the compiled position and yaw. Exported JSON and collection/share copies keep the descriptor. Existing unanchored courses take the original compilation path; a fixture locks the complete compiled output of the first 23 catalog courses.
+
+### Picking an attachment in the viewport
+
+Select an object, set its height and yaw offsets, then choose **Pick from viewport**. Point at a stage face to preview the placement. The gold marker shows the attachment's base pose; the cyan wireframe shows the actual object with its existing motion settings at the fixed preview phase. The line between them makes an oscillating object's offset visible. Click to place it in one undo step. Existing height, yaw offset, dimensions and motion remain intact. Escape, camera or tool navigation, clicking another control, leaving the page or losing window focus cancels the gesture without editing the document.
+
+Picking uses the actual visible triangle and its original profile cell. Shared spaces retain the identity of the face under the pointer; the picker does not guess the nearest stage. A visible wall or authored object blocks the stage behind it. Transparent split/checkpoint overlays do not block placement, and the **Hide walls / ceilings** view option removes those hidden surfaces from the picking ray.
+
+The inverse is bounded to eight refinements within the hit cell. A pick is rejected if the resolved base pose exceeds the object coordinate limit, or if a coarse triangle differs from the authored profile by more than 32 units. Numerical attachment fields remain available for deliberate coarse geometry. The catalog test samples actual compiled triangles and Float32 rendering coordinates; it retains exact triangle vertices and measures the remaining profile/mesh deviation. This is an authoring approximation check, not a physics or human-completion claim.
 
 ## Parametric geometry
 
@@ -186,6 +194,7 @@ The offline [Design lineage page](../classic.html) relates original WebSurf desi
 - `node workshop-operations.test.mjs` checks coherent group transforms, physical extension and previews, internal-link clipboard handling, atomic rejection, persisted history and incomplete-draft restoration.
 - `node course-construction.test.mjs` checks the four connected candidate documents, 288 deterministic generation combinations, seam-preserving mutation, exact zero-strength geometry/spawn, shared-space turns and tight-radius bounds.
 - `node anchors.test.mjs` locks the first 23 complete unanchored compiler outputs and checks surface placement, world-axis motion, phase-exact detach, atomic world-transform rejection, parent deletion, copy/paste remapping and invalid references. The Workshop browser gate exercises the same attachment controls through real inspector, pointer, save/reload and edit/play-return interactions.
+- `node workshop-surface-pick.test.mjs` checks actual compiled triangle correspondence, Float32 hit rounding, bounded profile inversion, exact vertices, stale/invalid hits and coordinate/coarse-mesh rejection. The Workshop browser gate checks the moving-object preview, one-step undo/redo, cancellation, visible-solid occlusion, hidden walls and overlapping stage regions using real pointer actions.
 - `node workshop-handles.test.mjs` checks actual face positions/derivatives, projected parameter movement, shared-seam propagation, opposite-end preservation, no-op drags and atomic undo.
 - `node lab-relay.test.mjs` checks Springwell's above-surface entry, single bounce, complete physical route, deterministic input replay and identical-geometry grip control at 66/100 Hz. `node tools/lab-relay-witness.mjs` writes its explicit-scope evidence report.
 - `node tests/workshop-browser.mjs` runs actual Chromium interactions for every catalog template while protecting the first 18 indices. It covers transition editing, physical joins, actual face-handle dragging, mirrored bank direction, seam propagation/cancel, pointer-selected stage groups, clipboard, persisted drafts/history, local collection and sharing, objects and motion, malformed import, viewport drag/cancel, responsive layout and playtest return. Screenshots are written under `artifacts/`.

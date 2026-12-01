@@ -19,17 +19,19 @@ The order deliberately starts with familiar movement, then adds geometry, machin
 | Check | Action | What to record |
 | --- | --- | --- |
 | Original reference | Ride Training Ridge at 66 Hz, restart and repeat at 100 Hz | Does control remain recognizable? Any adhesion, edge-release or speed-preservation regression? |
-| Conventional line | Ride Glass River; inspect Cathedral's overview and first chambers | Are the face, next transfer and recovery path readable at speed? |
-| Technical line | Try Helix, then Needle if comfortable | Does steering track the arc? Any seam snag, surprising contact or abrupt velocity change? |
-| Machinery | Ride Foundry II; observe an obstacle cycle before entering | Does visible geometry match contact? Any sticking, crushing without clear cause or teleport surprise? |
-| Chase yourself | Finish a clean course, restart with PB ghost; export/reimport its replay | Does the ghost track the run? Are splits and PB deltas useful? Does an assisted attempt stay out of PBs? |
-| Editor loop | Edit Glass River, drag/duplicate an object, undo/redo, save, playtest, Escape and return | Is the draft restored? Do handles feel spatial? Can you adjust a failure quickly? |
-| Curve and transfer | Compare a ribbon, Helix arc and Tidal Bowl in the Workshop/game | Any visible collision disagreement, sticky seam, unreadable normal or edge catch? |
-| Experimental LAB | Try Tidal Bowl and Pendulum | Is the LAB/assisted state clear? Which movement is promising, frustrating or redundant? |
+| Conventional line | Ride Loom through its changing profiles, then compare an open transfer in Glass River | Are the face and next transfer readable at speed? Can you hold one line through matched seams? |
+| Technical line | Try Spiral Atrium's orbit and underpass; compare both Braid Junction branches | Does steering track the arc? Is the fork/receiver readable? Any seam snag or unexplained velocity change? |
+| Machinery | Ride Counterweight; observe its gate, transfer face and flywheel; compare Foundry II if useful | Does visible geometry match contact? Any sticking, crushing without clear cause or teleport surprise? |
+| Chase yourself | Finish a clean course, restart with PB ghost, inspect it in the theatre and compare a prior attempt | Does the ghost help? Are splits, route distinctions, contact inspection and PB deltas useful? Do assisted recordings stay out of PBs? |
+| Editor loop | Edit Loom or Counterweight, drag a profile handle, attach an object to a stage, undo/redo, save, playtest and return | Does the attachment follow a parent edit? Can you copy a linked section and adjust a failure without losing work? |
+| Curve and transfer | Compare Spiral Atrium and Loom; run the Lab heading/speed grid and select one trajectory | Any visible collision disagreement, sticky seam or edge catch? Do contact and exit-plane observations explain it? |
+| Experimental LAB | Try Springwell's bounce receiver and raised return, then Tidal Bowl | Is the LAB/assisted state clear? Which mechanic is promising, frustrating or redundant? |
 | Firefox | Repeat reference, machinery, replay and Workshop in physical Firefox WebGL | Rendering, mouse lock, fullscreen, audio, GPU/driver behavior and repeatability |
 | Chromium | Repeat the same subset in physical Chromium | Differences in input latency, frame pacing, geometry, UI and CPU/GPU load |
 
 For movement, report the course, tick rate, route/stage, approximate speed and whether the problem repeats. For stutters, note whether the first visit differs from warmed repeats and whether lower render density helps. For a contact failure, save the course JSON or replay if possible; a screenshot alone may not establish its geometry or timing.
+
+The game offers labelled section practice and **Watch example** for selected new courses. Example lines are verified ordinary-input controller demonstrations, visibly assisted and never PBs; they are useful for learning a route but do not establish enjoyable human movement. Unfinished personal attempts can also be inspected. The exported evaluator JSON includes the protocol identifier and the exact prompts, so observations remain interpretable after a later candidate changes this checklist.
 
 ## Controls and validity
 

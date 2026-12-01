@@ -49,6 +49,7 @@ const generatedOutputs = {
     'artifacts/workshop-compact.png',
     'artifacts/workshop-profile-handles.png',
     'artifacts/workshop-anchors.png',
+    'artifacts/workshop-surface-pick.png',
     'artifacts/connected-courses-browser.json',
     ...['loom', 'spiral-atrium', 'braid-junction', 'counterweight', 'springwell'].flatMap(id =>
       ['overview', 'line', 'workshop'].map(view => `artifacts/connected-courses/${id}-${view}.png`)),

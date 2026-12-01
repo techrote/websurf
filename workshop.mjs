@@ -1,8 +1,8 @@
 import * as T from './vendor/three.module.js';
-import {compileScene,stageGeometry,stageFrame,stageConnection,resolveObjectAnchor} from './scene-compiler.mjs';
+import {compileScene,stageGeometry,stageFaceGeometry,stageFrame,stageConnection,resolveObjectAnchor} from './scene-compiler.mjs';
 import {courses,getCourse} from './courses.mjs';
 import {validateDocument,normalizeDocument,diagnoseCourse,LIMITS} from './map-schema.mjs';
-import {kinds,rampKinds,triggerKinds,materials,surfaces,surfaceColors,newObject,validateObjects,transitionKeys} from './scene-objects.mjs';
+import {kinds,rampKinds,triggerKinds,materials,surfaces,surfaceColors,newObject,validateObjects,validateAnchor,transitionKeys,rampTriangles,rampPoint} from './scene-objects.mjs';
 import {generateCourse,mutateCourse,generateStressCourse} from './course-generator.mjs';
 import {createWorkshopModel,transformSelection} from './workshop-model.mjs';
 import {sampleMotion} from './simulation.mjs';
@@ -10,6 +10,7 @@ import {hashData} from './replay.mjs';
 import {openCourseCollection} from './course-collection.mjs';
 import {makeCourseLink} from './course-sharing.mjs';
 import {profileTools,profileHandle,projectedProfileDelta,applyProfileDelta} from './workshop-handles.mjs';
+import {stageAttachmentFromHit} from './workshop-surface-pick.mjs';
 const $=id=>document.getElementById(id),V=(...a)=>new T.Vector3(...a),rad=Math.PI/180;
 const stageFields=['X','Y','Z','Yaw °','Length','Width','Slope'];
 const profileKeys=['bend','bank','curve','drop','waveHeight','frequency','segments'];
@@ -22,6 +23,7 @@ const anchorFormIds=['anchorStage','anchorT','anchorSide','anchorAcross','anchor
 let model=createWorkshopModel(getCourse(3)),stageIndex=0,objectIndex=0,selection=new Set(),stageSelection=new Set([0]),preview=null,connectionPreview=null,clipboard=null,drag=null,dirty=false,needsDraw=false;
 let saveTimer=null,collectionPromise=null;
 let stageSnapshot=null,objectSnapshot=null;
+let attachmentPick=null,attachmentPreview=null,attachmentGroup=null;
 let radius=6000,orbitYaw=.8,orbitPitch=.65,center=V(),lastTime=performance.now(),motionTime=0;
 const scene=new T.Scene();scene.background=new T.Color(0x101920);
 let camera=new T.PerspectiveCamera(55,1,1,100000);
@@ -35,7 +37,7 @@ const ray=new T.Raycaster(),pointer=new T.Vector2();
 const current=()=>preview||model.document;
 function status(message){$('status').textContent=message;$('viewportHint').textContent=message;}
 function safe(fn){return (...args)=>{try{const result=fn(...args);return result?.catch?result.catch(error=>{status(error.message);return null;}):result;}catch(e){status(e.message);return null;}};}
-function markDirty(){connectionPreview=null;dirty=true;$('save').textContent='Save draft •';clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{persistDraft(normalizeDocument(model.document,{topology:false}));}catch(error){status('Draft could not be saved: '+error.message+' Export JSON to keep a file copy.');}},400);}
+function markDirty(){if(attachmentPick&&attachmentPick.document!==model.document)cancelAttachmentPick('Surface pick cancelled because the course changed.');connectionPreview=null;dirty=true;$('save').textContent='Save draft •';clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{persistDraft(normalizeDocument(model.document,{topology:false}));}catch(error){status('Draft could not be saved: '+error.message+' Export JSON to keep a file copy.');}},400);}
 function fillOptions(id,values){$(id).replaceChildren(...values.map(v=>new Option(typeof v==='string'?v:v[0],typeof v==='string'?v:v[1])));}
 function numericFields(id,keys,prefix){for(const key of keys){const label=document.createElement('label');label.textContent=fieldLabels[key]||(key==='segments'?'segments (0 = auto)':key);const input=document.createElement('input');input.type='number';input.step='any';input.id=prefix+key;label.append(input);$(id).append(label);}}
 function formState(ids){return JSON.stringify(ids.map(id=>$(id).type==='checkbox'?$(id).checked:$(id).value));}
@@ -76,7 +78,7 @@ function setObjectFields(o){
   $('anchorStage').replaceChildren(...d.stages.map((_,i)=>new Option('Stage '+(i+1),i)));$('anchorStage').value=anchor.stage;
   for(const [id,key] of [['anchorT','t'],['anchorSide','side'],['anchorAcross','across'],['anchorHeight','height'],['anchorYaw','yawOffset']])$(id).value=anchor[key]??0;
   const attached=selectedAttachedObjects();
-  $('anchorApply').disabled=!d.objects[objectIndex];$('anchorApply').textContent=o.anchor?'Update attachment':'Attach to stage';
+  $('anchorApply').disabled=$('anchorPick').disabled=!d.objects[objectIndex];$('anchorApply').textContent=o.anchor?'Update attachment':'Attach to stage';
   $('anchorDetach').disabled=!attached.length;$('anchorDetach').textContent=attached.length>1?'Detach '+attached.length+' selected':'Detach at current pose';
   $('anchorStatus').textContent=o.anchor?'Attached to Stage '+(o.anchor.stage+1)+'. The shown position and yaw are resolved world values. Edit the attachment or detach before world transforms.':'Independent world placement. Attach this object to follow a stage as its shape or placement changes.';
   for(const k of transitionFields)$('o-'+k).value=o[k]??'';$('objectTransitionEase').value=o.transitionEase||'';
@@ -87,7 +89,62 @@ function selectedAttachedObjects(){return [...(selection.size?selection:new Set(
 function blocksWorldTransform(){return $('target').value==='object'&&selectedAttachedObjects().length>0&&['move','rotate','scale'].includes($('tool').value);}
 const attachmentTransformHint='Attached objects follow their stage. Edit the attachment fields or Detach before moving, rotating or scaling this object group.';
 function readAnchorFields(){return {stage:Number($('anchorStage').value),t:Number($('anchorT').value),side:Number($('anchorSide').value),across:Number($('anchorAcross').value),height:Number($('anchorHeight').value),yawOffset:Number($('anchorYaw').value)};}
-function selectTarget(target){$('target').value=target;$('stagePanel').hidden=target!=='stage';$('objectPanel').hidden=target!=='object';$('stageTab').classList.toggle('active',target==='stage');$('objectTab').classList.toggle('active',target==='object');}
+function cancelAttachmentPick(message){
+  if(!attachmentPick)return false;
+  attachmentPick=attachmentPreview=null;$('anchorPick').textContent='Pick from viewport';$('anchorPick').classList.remove('active');$('surfacePickHint').hidden=true;canvas.classList.remove('surface-picking');
+  if(attachmentGroup){disposeGroup(attachmentGroup);scene.remove(attachmentGroup);attachmentGroup=null;}
+  drawGizmo();if(message)status(message);return true;
+}
+function beginAttachmentPick(){
+  if(attachmentPick){cancelAttachmentPick('Surface pick cancelled.');return;}
+  if(!model.document.objects[objectIndex])throw Error('Add an object first');
+  if(drag)throw Error('Finish the current drag before picking a surface.');
+  const object=readObject(),{height,yawOffset}=readAnchorFields();
+  validateAnchor({stage:0,t:0,side:1,across:0,height,yawOffset});
+  connectionPreview=null;$('animate').checked=false;motionTime=0;draw();
+  attachmentPick={index:objectIndex,object,document:model.document,height,yawOffset};attachmentPreview=null;
+  attachmentGroup=new T.Group();attachmentGroup.visible=false;scene.add(attachmentGroup);
+  let geometry;
+  if(rampKinds.includes(object.kind)){geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(rampTriangles({...object,x:0,y:0,z:0,yaw:0}).flat(2),3));}
+  else geometry=new T.BoxGeometry(object.w,object.h,object.d);
+  const ghost=new T.Mesh(geometry,new T.MeshBasicMaterial({color:0x8aefeb,wireframe:true,transparent:true,opacity:.65,depthWrite:false}));
+  const base=new T.Mesh(new T.OctahedronGeometry(1),new T.MeshBasicMaterial({color:0xf4c77d,depthTest:false}));
+  const surface=new T.Mesh(new T.SphereGeometry(1,8,6),new T.MeshBasicMaterial({color:0x86e7ed,depthTest:false}));
+  const line=new T.LineSegments(new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(new Float32Array(18),3)),new T.LineBasicMaterial({color:0x8aefeb,depthTest:false}));
+  attachmentGroup.add(ghost,base,surface,line);attachmentGroup.userData={ghost,base,surface,line};
+  $('anchorPick').textContent='Cancel surface pick';$('anchorPick').classList.add('active');$('surfacePickHint').hidden=false;canvas.classList.add('surface-picking');drawGizmo();
+  status('Pick a visible stage face for '+(object.label||object.kind)+'. Height '+height+' and yaw offset '+yawOffset+'° are retained. Esc cancels; camera navigation ends the pick.');
+}
+function showAttachmentPreview(pick){
+  attachmentPreview=pick;if(!attachmentGroup)return;attachmentGroup.visible=!!pick;if(!pick)return;
+  const {ghost,base,surface,line}=attachmentGroup.userData,size=clamp(radius/Math.max(1,canvas.clientHeight)*5,10,65);
+  const motion=sampleMotion({pos:pick.position,pivot:pick.position,motion:attachmentPick.object.motion},0),position=pick.position.map((value,i)=>value+motion.offset[i]),yaw=pick.yaw*rad+motion.yaw;
+  ghost.position.set(...position);ghost.rotation.y=yaw;base.position.set(...pick.position);base.scale.setScalar(size);
+  surface.position.set(...pick.surfacePoint);surface.scale.setScalar(size*.55);
+  const forward=[position[0]-Math.sin(yaw)*size*6,position[1],position[2]-Math.cos(yaw)*size*6];
+  line.geometry.attributes.position.array.set([...pick.surfacePoint,...pick.position,...pick.position,...position,...position,...forward]);line.geometry.attributes.position.needsUpdate=true;line.geometry.computeBoundingSphere();
+}
+function updateAttachmentPick(event){
+  if(!attachmentPick)return null;
+  if(attachmentPick.document!==model.document){cancelAttachmentPick('Surface pick cancelled because the course changed.');return null;}
+  // Transparent trigger cages are overlays. Every visible solid still occludes
+  // the ray, so a wall or an authored object cannot select a hidden stage behind it.
+  const hit=raycastHits(event).find(hit=>!triggerKinds.includes(hit.object.userData.source.kind));
+  try{
+    if(!hit)throw Error('Point at a visible stage face. Esc cancels surface picking.');
+    const pick=stageAttachmentFromHit(model.document,hit.object.userData.source,hit.faceIndex,hit.point.toArray(),attachmentPick);
+    showAttachmentPreview(pick);status('Stage '+(pick.anchor.stage+1)+' · '+(pick.anchor.side===1?'left':'right')+' face · along '+pick.anchor.t.toFixed(3)+' · across '+pick.anchor.across.toFixed(3)+'. Click to place; Esc cancels.');return pick;
+  }catch(error){showAttachmentPreview(null);status(error.message);return null;}
+}
+function commitAttachmentPick(event){
+  const pick=updateAttachmentPick(event);if(!pick)return;
+  const {index,object}=attachmentPick,next={...object,anchor:pick.anchor};
+  if(model.edit(document=>document.objects[index]=next)){
+    cancelAttachmentPick();objectIndex=index;selection=new Set([index]);selectTarget('object');markDirty();refresh();
+    status('Placed on Stage '+(pick.anchor.stage+1)+' '+(pick.anchor.side===1?'left':'right')+' face. Height, yaw offset and motion are preserved; Undo restores the previous placement.');
+  }else{cancelAttachmentPick('Attachment already matches this surface point.');}
+}
+function selectTarget(target){cancelAttachmentPick('Surface pick cancelled.');$('target').value=target;$('stagePanel').hidden=target!=='stage';$('objectPanel').hidden=target!=='object';$('stageTab').classList.toggle('active',target==='stage');$('objectTab').classList.toggle('active',target==='object');}
 function applyStage(){
   if(stageSnapshot?.index===stageIndex&&stageSnapshot.form===formState(stageFormIds))return false;
   const s=stageFields.map((_,i)=>Number($('f'+i).value));s.push($('links').value.trim()?$('links').value.split(',').map(v=>Number(v.trim())-1):[]);
@@ -122,7 +179,7 @@ function applySelected(){
   if(changed)refresh();
 }
 function refresh({frame=false}={}){syncInspector();draw();designCheck();if(frame)frameAll();}
-function loadDocument(d,message='Course loaded',{incomplete=false}={}){clearTimeout(saveTimer);model.load(d,{topology:!incomplete});stageIndex=objectIndex=0;selection.clear();stageSelection=new Set([0]);preview=connectionPreview=null;motionTime=0;dirty=false;$('save').textContent='Save draft';selectTarget('stage');refresh({frame:true});status(message);}
+function loadDocument(d,message='Course loaded',{incomplete=false}={}){cancelAttachmentPick();clearTimeout(saveTimer);model.load(d,{topology:!incomplete});stageIndex=objectIndex=0;selection.clear();stageSelection=new Set([0]);preview=connectionPreview=null;motionTime=0;dirty=false;$('save').textContent='Save draft';selectTarget('stage');refresh({frame:true});status(message);}
 function designCheck(){
   const result=diagnoseCourse(current());$('diagnostics').replaceChildren(...[...result.errors,...result.warnings].map(message=>{const li=document.createElement('li');li.textContent=message;return li;}));
   const stats=result.stats||{stages:current().stages.length,objects:current().objects.length,triangles:0,moving:0};
@@ -167,7 +224,7 @@ function drawConnectionPreview(){
 }
 function setPose(mesh,o,time){const pose=sampleMotion(o,time),pivot=pose.pivot,base=o.kind==='ramp'?pivot:o.pos,local=V(...base).sub(V(...pivot)).applyAxisAngle(V(0,1,0),pose.yaw);mesh.position.copy(local).add(V(...pivot)).add(V(...pose.offset));mesh.rotation.y=(o.kind==='ramp'?0:(o.yaw||0)*rad)+pose.yaw;}
 function drawGizmo(){
-  disposeGroup(gizmo);handles=[];const box=selectionBox();if(box.isEmpty()||['orbit','link','join'].includes($('tool').value)||blocksWorldTransform())return;
+  disposeGroup(gizmo);handles=[];const box=selectionBox();if(attachmentPick||box.isEmpty()||['orbit','link','join'].includes($('tool').value)||blocksWorldTransform())return;
   if(profileTools.includes($('tool').value)){
     const target=$('target').value,index=target==='stage'?stageIndex:objectIndex,tool=$('tool').value;
     const sides=target==='stage'&&!['bend','curve'].includes(tool)?[1,-1]:[1];
@@ -189,7 +246,8 @@ function drawGizmo(){
 }
 function frameAll(){const box=new T.Box3().setFromObject(group);box.getCenter(center);radius=Math.max(700,box.getSize(V()).length()*1.15);drawGizmo();}
 function frameSelected(){const box=selectionBox();if(box.isEmpty())return;box.getCenter(center);radius=Math.max(500,box.getSize(V()).length()*1.15);drawGizmo();}
-function raycast(e,list=meshes){const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pointer,camera);return ray.intersectObjects(list,false)[0];}
+function raycastHits(e,list=meshes){const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pointer,camera);return ray.intersectObjects(list.filter(mesh=>mesh.visible),false);}
+function raycast(e,list=meshes){return raycastHits(e,list)[0];}
 function choose(o,add=false){connectionPreview=null;if(o.object!==undefined){objectIndex=o.object;selectTarget('object');if(add){if(selection.has(objectIndex))selection.delete(objectIndex);else selection.add(objectIndex);}else selection=new Set([objectIndex]);}else if(o.stage!==undefined){stageIndex=o.stage;selectTarget('stage');if(add){if(stageSelection.has(stageIndex))stageSelection.delete(stageIndex);else stageSelection.add(stageIndex);}else stageSelection=new Set([stageIndex]);}syncInspector();draw();}
 $('stageTab').onclick=()=>{selectTarget('stage');if(!stageSelection.size)stageSelection.add(stageIndex);draw();};$('objectTab').onclick=()=>{selectTarget('object');if(model.document.objects.length&&!selection.size)selection.add(objectIndex);draw();};
 $('target').onchange=()=>{selectTarget($('target').value);if($('target').value==='object'&&model.document.objects.length&&!selection.size)selection.add(objectIndex);draw();};
@@ -198,6 +256,7 @@ $('object').onchange=()=>{objectIndex=Number($('object').value);selection=new Se
 $('kind').onchange=()=>{const source=model.document.objects[objectIndex];setObjectFields({...newObject($('kind').value),x:Number($('o-x').value),y:Number($('o-y').value),z:Number($('o-z').value),...(source?.anchor?{anchor:source.anchor}:{})});};
 $('apply').onclick=safe(()=>{applyStage();status('Stage updated. Playtest the new line.');});
 $('objectApply').onclick=safe(()=>{if(!model.document.objects[objectIndex])throw Error('Add an object first');const o=readObject();model.edit(d=>d.objects[objectIndex]=o);markDirty();refresh();status('Object updated');});
+$('anchorPick').onclick=safe(beginAttachmentPick);
 $('anchorApply').onclick=safe(()=>{
   if(!model.document.objects[objectIndex])throw Error('Add an object first');
   const object=readObject();object.anchor=readAnchorFields();model.edit(d=>d.objects[objectIndex]=object);
@@ -226,7 +285,7 @@ $('cancelConnection').onclick=()=>{connectionPreview=null;draw();status('Connect
 $('extendStage').onclick=safe(()=>{const source=stageIndex;stageIndex=model.extendStage(source,connectionOptions());stageSelection=new Set([stageIndex]);markDirty();refresh();frameSelected();status('Extended stage '+(source+1)+' with an aligned physical successor. Shape the new exit in Transition profile.');});
 for(const id of ['connectTarget','connectGap','connectHeight','connectLateral','connectProfile','connectGrade'])$(id).onchange=safe(()=>{if(connectionPreview)previewJoin();});
 $('undo').onclick=()=>{if(model.undo()){preview=null;markDirty();refresh();status('Undid edit');}};$('redo').onclick=()=>{if(model.redo()){preview=null;markDirty();refresh();status('Redid edit');}};
-function replaceCourse(d,message){model.replace(normalizeDocument(d));stageIndex=objectIndex=0;selection.clear();stageSelection=new Set([0]);selectTarget('stage');markDirty();refresh({frame:true});status(message);}
+function replaceCourse(d,message){cancelAttachmentPick();model.replace(normalizeDocument(d));stageIndex=objectIndex=0;selection.clear();stageSelection=new Set([0]);selectTarget('stage');markDirty();refresh({frame:true});status(message);}
 $('template').onchange=safe(()=>{if($('template').value!=='')replaceCourse(getCourse(Number($('template').value)),'Template loaded. Previous work is available through Undo.');});
 for(const id of ['courseName','courseMode','theme'])$(id).onchange=safe(()=>{applyCourseMeta();refresh();});
 $('generate').onclick=safe(()=>{const course=generateCourse($('seed').value,{count:Number($('generateCount').value),technical:$('technical').checked,branch:$('generateBranch').checked});replaceCourse(course,course.mode==='lab'?'LAB research line generated. The crest-skip alternate is not qualified across supported rates; the main descent remains editable.':'Connected seeded line generated. Inspect its joins, then playtest.');});
@@ -268,10 +327,10 @@ $('collectionSave').onclick=safe(async()=>{const course=pack();collectionPromise
 $('share').onclick=safe(async()=>{const url=await makeCourseLink(pack(),location.href);$('shareURL').value=url;$('shareResult').hidden=false;let copied=false;try{await navigator.clipboard.writeText(url);copied=true;}catch{}$('shareURL').focus();$('shareURL').select();status(copied?'Course link copied. It opens a validated playable copy.':'Course link ready. Copy the selected address to share this course.');});
 async function importFile(file){try{if(!file)return;if(file.size>LIMITS.bytes)throw Error('File too large: maximum 750 KB');const d=normalizeDocument(JSON.parse(await file.text()));replaceCourse(d,'Imported course. Undo restores the previous map.');}catch(e){status('Import rejected: '+e.message);}}
 $('import').onchange=e=>importFile(e.target.files[0]);$('view').ondragover=e=>{e.preventDefault();$('dropOverlay').hidden=false;};$('view').ondragleave=()=>{$('dropOverlay').hidden=true;};$('view').ondrop=e=>{e.preventDefault();$('dropOverlay').hidden=true;importFile(e.dataTransfer.files[0]);};
-for(const id of ['routes','classes','cut'])$(id).onchange=draw;
-$('tool').onchange=()=>{drawGizmo();if(blocksWorldTransform())status(attachmentTransformHint);else if(profileTools.includes($('tool').value))status(handles.length?'Drag either highlighted surface handle along its arrow. Front / Side / Orbit views reveal vertical changes.':'This primitive has no effect for this handle. Helices use Arc angle; other ramps use Bend.');};
+for(const id of ['routes','classes','cut'])$(id).onchange=()=>{cancelAttachmentPick('Surface pick cancelled.');draw();};
+$('tool').onchange=()=>{cancelAttachmentPick('Surface pick cancelled.');drawGizmo();if(blocksWorldTransform())status(attachmentTransformHint);else if(profileTools.includes($('tool').value))status(handles.length?'Drag either highlighted surface handle along its arrow. Front / Side / Orbit views reveal vertical changes.':'This primitive has no effect for this handle. Helices use Arc angle; other ramps use Bend.');};
 $('frame').onclick=frameAll;$('frameSelected').onclick=frameSelected;
-$('cameraMode').onchange=()=>{camera=$('cameraMode').value==='Orbit'?new T.PerspectiveCamera(55,1,1,100000):new T.OrthographicCamera(-1,1,1,-1,1,100000);};
+$('cameraMode').onchange=()=>{cancelAttachmentPick('Surface pick cancelled for camera navigation.');camera=$('cameraMode').value==='Orbit'?new T.PerspectiveCamera(55,1,1,100000):new T.OrthographicCamera(-1,1,1,-1,1,100000);};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),snap=(v,step)=>step>0?Math.round(v/step)*step:v;
 function dragDelta(dx,dy,axis,origin){
   const scale=radius/Math.max(1,canvas.clientHeight),right=V(1,0,0).applyQuaternion(camera.quaternion),up=V(0,1,0).applyQuaternion(camera.quaternion);
@@ -302,7 +361,9 @@ function transformDraft(e){
 }
 canvas.oncontextmenu=e=>e.preventDefault();
 canvas.onpointerdown=e=>{
-  canvas.focus();canvas.setPointerCapture(e.pointerId);const handle=raycast(e,handles),hit=raycast(e),tool=$('tool').value;
+  canvas.focus();
+  if(attachmentPick){if(e.button===0){safe(commitAttachmentPick)(e);e.preventDefault();return;}cancelAttachmentPick('Surface pick cancelled for camera navigation.');}
+  canvas.setPointerCapture(e.pointerId);const handle=raycast(e,handles),hit=raycast(e),tool=$('tool').value;
   if(e.button===0&&['link','join'].includes(tool)){
     if(hit?.object.userData.source.stage!==undefined){const destination=hit.object.userData.source.stage;safe(()=>{if(tool==='join'){$('connectTarget').value=destination;$('connectionPanel').open=true;previewJoin();}else{model.linkStages(stageIndex,destination);markDirty();refresh();status('Linked stage '+(stageIndex+1)+' → '+(destination+1));}})();}canvas.releasePointerCapture(e.pointerId);return;
   }
@@ -321,6 +382,7 @@ canvas.onpointerdown=e=>{
   drag={mode:e.button===2||e.shiftKey&&!hit?'pan':'orbit',x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,distance:0,pointerId:e.pointerId,shift:e.shiftKey};
 };
 canvas.onpointermove=e=>{
+  if(attachmentPick){updateAttachmentPick(e);return;}
   if(!drag)return;if(drag.mode==='edit'){transformDraft(e);return;}
   const dx=e.clientX-drag.lastX,dy=e.clientY-drag.lastY;drag.distance+=Math.abs(dx)+Math.abs(dy);drag.lastX=e.clientX;drag.lastY=e.clientY;
   if(drag.mode==='pan')center.sub(dragDelta(dx,dy,'screen',center));else{orbitYaw-=dx*.006;orbitPitch=clamp(orbitPitch+dy*.006,.05,1.5);}
@@ -333,9 +395,15 @@ function endDrag(e,cancel=false){
   }else{if(!cancel&&drag.distance<5){const hit=raycast(e);if(hit)choose(hit.object.userData.source,drag.shift);}drag=null;}
   if(e.pointerId!==undefined&&canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);
 }
-canvas.onpointerup=e=>endDrag(e);canvas.onpointercancel=e=>endDrag(e,true);
-canvas.onwheel=e=>{e.preventDefault();radius=clamp(radius*Math.exp(e.deltaY*.001),200,60000);drawGizmo();};
+canvas.onpointerup=e=>endDrag(e);canvas.onpointercancel=e=>{cancelAttachmentPick('Surface pick cancelled.');endDrag(e,true);};
+canvas.onpointerleave=()=>{if(attachmentPick)showAttachmentPreview(null);};
+canvas.onwheel=e=>{e.preventDefault();cancelAttachmentPick('Surface pick cancelled for camera navigation.');radius=clamp(radius*Math.exp(e.deltaY*.001),200,60000);drawGizmo();};
+document.addEventListener('pointerdown',event=>{if(attachmentPick&&event.target!==canvas&&!$('anchorPick').contains(event.target))cancelAttachmentPick('Surface pick cancelled.');},true);
+window.addEventListener('blur',()=>cancelAttachmentPick('Surface pick cancelled when the window lost focus.'));
+window.addEventListener('pagehide',()=>cancelAttachmentPick());
 window.addEventListener('keydown',e=>{
+  if(e.code==='Escape'&&attachmentPick){cancelAttachmentPick('Surface pick cancelled.');e.preventDefault();return;}
+  if(attachmentPick&&(e.code==='Tab'||['KeyW','KeyE','KeyR','KeyQ','KeyF','Delete','Backspace'].includes(e.code)||(e.ctrlKey||e.metaKey)&&['KeyS','KeyC','KeyV','KeyD','KeyA','KeyZ','KeyY'].includes(e.code)))cancelAttachmentPick('Surface pick cancelled.');
   if(e.code==='Escape'&&drag){endDrag({pointerId:drag.pointerId},true);e.preventDefault();return;}
   if(e.code==='Escape'&&connectionPreview){connectionPreview=null;draw();e.preventDefault();return;}
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyS'){e.preventDefault();$('save').click();return;}
@@ -369,7 +437,9 @@ if(new URLSearchParams(location.search).has('test'))window.workshopTest={
   selectStage(i){stageIndex=i;stageSelection=new Set([i]);selectTarget('stage');refresh();},selectStages(indices){stageSelection=new Set(indices);stageIndex=indices[0];selectTarget('stage');refresh();},selectObject(i){objectIndex=i;selection=new Set([i]);selectTarget('object');refresh();},
   import(d){replaceCourse(normalizeDocument(d),'Test import');},stats:()=>({renderCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,selectedStage:stageIndex,selectedStages:[...stageSelection],selectedObjects:[...selection],canUndo:model.canUndo,canRedo:model.canRedo,connectionPreview:!!connectionPreview}),
   projectStage(i){const s=model.document.stages[i],section=stageFrame(s,model.document.theme,model.document.stageProperties[i]||{},.5);return V(...section.center).lerp(V(...section.left),.35).project(camera).toArray();},
+  projectSurface(i,side=1,t=.5,across=.35){return V(...rampPoint(stageFaceGeometry(model.document.stages[i],model.document.theme,model.document.stageProperties[i]||{},side),across,t)).project(camera).toArray();},
   projectObject(i){const mesh=meshes.find(mesh=>mesh.userData.source.object===i);return mesh?new T.Box3().setFromObject(mesh).getCenter(V()).project(camera).toArray():null;},
+  attachmentPick:()=>({active:!!attachmentPick,valid:!!attachmentPreview,...(attachmentPreview?{anchor:structuredClone(attachmentPreview.anchor),position:[...attachmentPreview.position],ghostPosition:attachmentGroup.userData.ghost.position.toArray(),ghostYaw:attachmentGroup.userData.ghost.rotation.y,deviation:attachmentPreview.deviation}:{})}),
   profileHandles:()=>handles.filter(handle=>handle.userData.profile).map(handle=>{const profile=handle.userData.profile;return {...profile,screen:V(...profile.point).project(camera).toArray(),stepScreen:V(...profile.point).addScaledVector(V(...profile.derivative),profile.sample).project(camera).toArray()};}),
   editorState:()=>editorState()
 };

@@ -3,6 +3,8 @@ import { spawn } from 'node:child_process';
 import { mkdir, readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { PHYSICS_VERSION } from './simulation.mjs';
+import { EVALUATION_PROTOCOL, CHECKS } from './evaluator.mjs';
+import { getCourse } from './courses.mjs';
 
 const port = 4183;
 const server = spawn(process.execPath, ['tools/serve.mjs'], { env: { ...process.env, PORT: String(port), HOST: '127.0.0.1' }, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -27,6 +29,11 @@ try {
   assert.match(await page.locator('.hold-badge').textContent(), /DRAFT.*HOLD/);
   assert.equal(await page.locator('#attestation').isDisabled(), true);
   assert.equal(await page.locator('#check-reference input[value="not-evaluated"]').isChecked(), true);
+  for (const href of new Set(CHECKS.flatMap(check => check.links.map(([,href]) => href)))) {
+    const url = new URL(href, `http://127.0.0.1:${port}/`);
+    assert.equal((await page.request.get(url.href)).status(), 200, 'every evaluator link resolves locally');
+    if (url.searchParams.has('course')) assert.ok(getCourse(url.searchParams.get('course')));
+  }
 
   const note = 'AUTOMATED FORM FIXTURE: no physical surf evaluation was performed.';
   await page.locator('#candidate').fill('AUTOMATED UI FIXTURE — not owner acceptance');
@@ -67,6 +74,8 @@ try {
   assert.equal(report.physicalEvaluation.complete, false);
   assert.equal(report.evaluation.checks.reference.notes, note);
   assert.equal(report.environment.physicsVersion, PHYSICS_VERSION);
+  assert.equal(report.protocol, EVALUATION_PROTOCOL);
+  assert.deepEqual(report.prompts, CHECKS.map(({id,title,instruction,question}) => ({id,title,instruction,question})), 'export retains the exact assessed prompts');
   assert.equal(report.environment.viewport.width, 1440);
   assert.ok(report.environment.userAgent.length > 0 && report.environment.devicePixelRatio > 0);
 

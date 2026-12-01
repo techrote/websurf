@@ -2,3 +2,4 @@
 :root .button-link{display:inline-flex;align-items:center;background:#21323c;border:1px solid #3c5360;border-radius:4px;padding:7px;font-size:11px;color:var(--accent)}#viewOptions{right:16px;align-items:center;gap:6px 12px}#viewOptions button{font-size:10px;padding:5px 7px}#shareResult{display:block}#shareURL{display:block;width:100%;margin-top:7px;font-size:11px}#connectionSummary{padding:9px;border-left:2px solid var(--accent);background:#10222b}#connectionPanel>label{align-items:flex-start}#connectionPanel input[type=checkbox]{flex-shrink:0}
 #viewportHint{right:16px;max-width:calc(100% - 34px);line-height:1.4}#viewOptions{bottom:52px}
 input[readonly]{border-style:dashed;color:var(--muted);background:#17212a}#anchorStatus{padding:9px;border-left:2px solid var(--gold);background:#25241f}#anchorPanel>label{align-items:flex-start}
+canvas.surface-picking{cursor:crosshair}
