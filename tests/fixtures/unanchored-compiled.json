@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "description": "Entire pure compiled output for the 23-course pre-anchor catalog. Unanchored compilation must remain byte-exact.",
+  "courses": [
+    {
+      "id": "training-ridge",
+      "sha256": "87e110e17440280a471da7c7b33773da42dd86fa47acac1fa31d566d93fa1a9c"
+    },
+    {
+      "id": "canyon",
+      "sha256": "96dad6c360d5ecdd6aa55ef78e87bfd0fadaa5f3862a38bbafb2333f3bb55acb"
+    },
+    {
+      "id": "velocity",
+      "sha256": "8f8f120967261dd9b28ab9e0b50ce9a54f2ff3dbbebda7816869e98679c062ac"
+    },
+    {
+      "id": "tenfold-junction",
+      "sha256": "dc046d3c9d18903a5f7518028eec05817edbe46b8f34dea0e53b4d48cd079d7f"
+    },
+    {
+      "id": "river-terraces",
+      "sha256": "83d46578d95b81eb47270dee5cb01718b8a2bd87f07f317cf1a431f9043bb9b6"
+    },
+    {
+      "id": "garden-descent",
+      "sha256": "d05778fe73c68fcd5b1a0978a524976c28f41777dbdc6f52935daeedb62bafb2"
+    },
+    {
+      "id": "machine-drop",
+      "sha256": "56579e8c6d58236de3e7e33bdec0e6480995340bbe353f33fd151301bff91e3e"
+    },
+    {
+      "id": "fruit-chambers",
+      "sha256": "a908028e4fa873036eb95ace0c48eaf9d10452caae6043751c7c13ca2ce88100"
+    },
+    {
+      "id": "vegetable-foundry",
+      "sha256": "b7a671bba2397bc5d93c31fad0508ab9ad74cd5dcab4c57908db5dad89765bb3"
+    },
+    {
+      "id": "glass-river",
+      "sha256": "d0ef2fdeafc7791bb7c6ebaea363269b58af169ccf1ec368eb0b8ed19325c8db"
+    },
+    {
+      "id": "cathedral",
+      "sha256": "706f1257c8056bf3b336c072dfaf348cd6536dc1325a34c0ff83a1ba28568462"
+    },
+    {
+      "id": "switchyard",
+      "sha256": "29714ad0df421ec6c539b0b7fe5a13b5708a30837583a5324ade5bbcf7c2d853"
+    },
+    {
+      "id": "momentum-garden",
+      "sha256": "2e15864d47f87d9b3cdaea777964e359ec5b0ff993ae41ee139a413aad947341"
+    },
+    {
+      "id": "helix",
+      "sha256": "c03b325d509fffbeda9d919ad231e08ba2b26755af9d6c623e1355f90f41380b"
+    },
+    {
+      "id": "needle",
+      "sha256": "eafb7242cb861d94593810c9fd7789a3e8798931dc52cf4fd8394594bdfcb70c"
+    },
+    {
+      "id": "foundry-ii",
+      "sha256": "3f36b012793f497480196c2e07a5d86d7bba5d0517aee8f4ddac6a10d0f47bb7"
+    },
+    {
+      "id": "tidal-bowl",
+      "sha256": "dab28683aea2762e489ca4848bcfa83c9df93e18f97cafda1e2164db1ca20c55"
+    },
+    {
+      "id": "pendulum",
+      "sha256": "88a904cb4c6b1bcac7f2503f665bcacb4a8358e8a9e70bf43bcd4e1dc7b931d6"
+    },
+    {
+      "id": "loom",
+      "sha256": "4d9fa4030e3bab597fdf9aaca66825a9f8ec19ffe1dce87be916d1c82111a3a7"
+    },
+    {
+      "id": "spiral-atrium",
+      "sha256": "0547900caa8f30a7c2575923d19ae5f58400c84ae92ad4d690abe8b2e09eda62"
+    },
+    {
+      "id": "braid-junction",
+      "sha256": "e3bb858049fd06e1275f8a52d3445462eaafa07e54212859615dc6b099b5c64f"
+    },
+    {
+      "id": "counterweight",
+      "sha256": "46f8830e20870bb2d2635f28c3d0b4d1e38f9bd1493adaf7435cae5b20120c82"
+    },
+    {
+      "id": "springwell",
+      "sha256": "2e16ef88fedbb6fde8f2f7a08e6e08a87b5359072b0bc2427a175dd0c6583d01"
+    }
+  ]
+}

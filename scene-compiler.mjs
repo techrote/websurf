@@ -1,4 +1,4 @@
-import {rampTriangles,rampPoint,rampProfile,rampTangent,hasTransition,rampKinds,materials} from './scene-objects.mjs';
+import {rampTriangles,rampPoint,rampProfile,rampTangent,hasTransition,rampKinds,materials,validateAnchor} from './scene-objects.mjs';
 
 export const palettes = [
   [0xb6c8dc,0xa96b4f,0x48556b],[0x777d43,0x436c73,0x68665b],
@@ -35,6 +35,19 @@ export function stageYaw(s,props={},t=0) {
 }
 
 const wrapYaw=value=>((value+180)%360+360)%360-180;
+
+/** Resolve an attachment into an ordinary base pose. Unanchored objects take
+ * the original arithmetic path; there is no runtime parent hierarchy. */
+export function resolveObjectAnchor(object,stages,theme,properties=[]) {
+  if(object.anchor===undefined)return object;
+  validateAnchor(object.anchor);const anchor=object.anchor,stage=stages[anchor.stage];
+  if(!stage)throw Error('Anchored object '+(object.id||object.label||object.kind)+' references a missing stage');
+  const profile=properties[anchor.stage]||{},point=rampPoint(stageFaceGeometry(stage,theme,profile,anchor.side),anchor.across,anchor.t);
+  point[1]+=anchor.height||0;
+  if(point.some(value=>!Number.isFinite(value)||Math.abs(value)>12000))throw Error('Anchored object '+(object.id||object.label||object.kind)+' resolves outside the 12000-unit coordinate bound');
+  const yaw=wrapYaw(stageFrame(stage,theme,profile,anchor.t).crossYaw+(anchor.yawOffset||0));
+  return {...object,x:point[0],y:point[1],z:point[2],yaw};
+}
 
 /** Return a proposed target transform; this never mutates either input stage. */
 export function alignStageToExit(source,sourceProps,target,targetProps,theme,{gap=0,lateral=0,height=0,matchProfile=true,matchGrade=true}={}) {
@@ -126,7 +139,8 @@ export function compileScene(stages,theme,objects=[],options={}) {
       add('finish',stagePosition(s,theme,props,0,e.offset,t),[e.width*2,e.height,props.finishDepth||e.width*2],0x44cc88,{id:'finish',label:'Finish',yaw:stageYaw(s,props,t)});
     }
   });
-  objects.forEach((o,i)=>{
+  objects.forEach((source,i)=>{
+    const o=resolveObjectAnchor(source,stages,theme,properties);
     const extra={id:o.id?`object:${o.id}`:`object:${i}`,object:i,color:materials[o.material],surface:o.surface||'surf',label:o.label||o.kind};
     if(o.motion) extra.motion=structuredClone(o.motion);
     if(rampKinds.includes(o.kind)) out.push({...extra,kind:'ramp',shape:o.kind,pivot:[o.x,o.y,o.z],triangles:rampTriangles(o)});
@@ -135,7 +149,9 @@ export function compileScene(stages,theme,objects=[],options={}) {
   for(const o of out){for(const k of ['pos','size','pivot','dest'])if(o[k])o[k]=o[k].map(v=>v===0?0:v);if(o.yaw===0)o.yaw=0;for(const t of o.triangles||[])for(const p of t)for(let i=0;i<3;i++)if(p[i]===0)p[i]=0;}
   const spawn=options.spawn?[...options.spawn]:stageEntry(stages[0],theme,properties[0]||{});
   let killY=Math.min(-4500,...stages.map((s,i)=>s[1]-s[5]*s[6]-(properties[i]?.drop||0)-1600));
-  if(properties.some(hasTransition)||objects.some(hasTransition)) for(const o of out) for(const triangle of o.triangles||[]) for(const point of triangle) killY=Math.min(killY,point[1]-1600);
+  const attached=objects.some(object=>object.anchor);
+  if(properties.some(hasTransition)||objects.some(hasTransition)||attached) for(const o of out) for(const triangle of o.triangles||[]) for(const point of triangle) killY=Math.min(killY,point[1]-1600);
+  if(attached)for(const o of out)if(['wall','floor','ceiling'].includes(o.kind))killY=Math.min(killY,o.pos[1]-o.size[1]/2-1600);
   const first=properties[0]||{},entryYaw=hasTransition(first)?stageFrame(stages[0],theme,first,40/stages[0][4]).heading:stageYaw(stages[0],first,40/stages[0][4]);
   return {objects:out,spawn,yaw:options.yaw??entryYaw,mode:options.mode||'standard',killY:options.killY??killY};
 }

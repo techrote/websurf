@@ -1,4 +1,4 @@
-import {stageGeometry,stageFaceGeometry} from './scene-compiler.mjs';
+import {stageGeometry,stageFaceGeometry,resolveObjectAnchor} from './scene-compiler.mjs';
 import {rampKinds,rampPoint} from './scene-objects.mjs';
 import {validateDocument,analyzePhysicalConnections} from './map-schema.mjs';
 
@@ -16,7 +16,7 @@ export function profileHandle(document,{target='stage',index=0}={},tool,{side=1}
   const stage=target==='stage',source=stage?document.stages[index]:document.objects[index];
   if(!source)return null;
   const properties=stage?(document.stageProperties?.[index]||{}):source;
-  const geometry=stage?stageGeometry(source,document.theme,properties):source,shape=geometry.shape||geometry.kind||'ramp';
+  const geometry=stage?stageGeometry(source,document.theme,properties):resolveObjectAnchor(source,document.stages,document.theme,document.stageProperties),shape=geometry.shape||geometry.kind||'ramp';
   if(!rampKinds.includes(shape)||(tool==='curve'&&shape!=='helix')||(tool==='bend'&&shape==='helix'))return null;
   const end=['endWidth','endSlope','bankEnd','curve'].includes(tool),middle=['bend','bank'].includes(tool),t=end?1:middle?.5:0;
   const u=['bend','curve'].includes(tool)?0:1;
@@ -51,7 +51,8 @@ function endpointGroups(document) {
 }
 
 /** Atomic, bounded direct manipulation. Joined endpoints share width/slope/bank
- * when requested; stage transforms, links and authored machinery stay fixed. */
+ * when requested. Stage transforms, links and independent world objects stay
+ * fixed; attached object base poses follow their edited surface. */
 export function applyProfileDelta(document,selection,tool,delta,{snap=0,angleSnap=0,keepJoins=true}={}) {
   if(!profileTools.includes(tool)||!Number.isFinite(delta)||!Number.isFinite(snap)||snap<0||!Number.isFinite(angleSnap)||angleSnap<0)throw Error('Invalid profile edit');
   validateDocument(document,{topology:false});const next=structuredClone(document),stages=[...new Set(selection.stages||[])],objects=[...new Set(selection.objects||[])];

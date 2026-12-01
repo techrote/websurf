@@ -1,0 +1,231 @@
+{
+  "version": 2,
+  "id": "generated-v3-relay-42-b1f5345b",
+  "name": "Seeded line · relay-42",
+  "description": "A connected descent/turn/transfer grammar. Geometry checks and entry-flight estimates do not prove human completion.",
+  "theme": 1,
+  "mode": "standard",
+  "launch": 720,
+  "stages": [
+    [
+      0,
+      3200,
+      0,
+      0,
+      2036.04,
+      385.25,
+      1.62,
+      [
+        1
+      ]
+    ],
+    [
+      284.3584422706759,
+      2874.23,
+      -2009.3183059268692,
+      -16.110000000000014,
+      2021.38,
+      381.51,
+      1.62,
+      [
+        2
+      ]
+    ],
+    [
+      372.05332965355325,
+      2591.24,
+      -4009.849096400956,
+      11.089999999999918,
+      1956.99,
+      352.28,
+      1.66,
+      [
+        3
+      ]
+    ],
+    [
+      79.5062650973959,
+      1769.2999999999997,
+      -5944.226416003393,
+      6.1099999999999,
+      1897.02,
+      520,
+      1.72,
+      [
+        4
+      ]
+    ],
+    [
+      378.5710405940325,
+      1276.0699999999997,
+      -7794.800852207075,
+      -24.470000000000027,
+      2035.08,
+      321.75,
+      1.5,
+      [
+        5
+      ]
+    ],
+    [
+      1370.5820506915015,
+      838.5299999999997,
+      -9569.068332505922,
+      -33.950000000000045,
+      2004.12,
+      439.98,
+      1.68,
+      []
+    ]
+  ],
+  "stageProperties": [
+    {
+      "scenery": false,
+      "bend": 0,
+      "bank": 0,
+      "linkMode": "physical",
+      "finishDepth": 240,
+      "shape": "helix",
+      "curve": 16.11,
+      "drop": 325.77,
+      "endWidth": 381.51,
+      "endSlope": 1.62,
+      "bankStart": 0,
+      "bankEnd": 26.33,
+      "entryGrade": 0.16,
+      "exitGrade": 0.16,
+      "transitionEase": "smooth",
+      "split": "Source",
+      "checkpoint": false
+    },
+    {
+      "scenery": false,
+      "bend": 0,
+      "bank": 0,
+      "linkMode": "physical",
+      "finishDepth": 240,
+      "shape": "helix",
+      "curve": -27.2,
+      "drop": 282.99,
+      "endWidth": 352.28,
+      "endSlope": 1.66,
+      "bankStart": 26.33,
+      "bankEnd": 40.58,
+      "entryGrade": 0.15999999999999998,
+      "exitGrade": 0.12,
+      "transitionEase": "smooth",
+      "split": "Approach",
+      "checkpoint": true
+    },
+    {
+      "scenery": false,
+      "bend": 0,
+      "bank": 0,
+      "linkMode": "physical",
+      "finishDepth": 240,
+      "shape": "helix",
+      "curve": 4.98,
+      "drop": 821.94,
+      "endWidth": 520,
+      "endSlope": 1.72,
+      "bankStart": 40.58,
+      "bankEnd": -19.54,
+      "entryGrade": 0.12000000000000001,
+      "exitGrade": 0.27,
+      "transitionEase": "smooth",
+      "split": "Lower descent",
+      "checkpoint": true
+    },
+    {
+      "scenery": false,
+      "bend": 0,
+      "bank": 0,
+      "linkMode": "physical",
+      "finishDepth": 240,
+      "shape": "helix",
+      "curve": 30.58,
+      "drop": 493.23,
+      "endWidth": 321.75,
+      "endSlope": 1.5,
+      "bankStart": -19.54,
+      "bankEnd": -4.38,
+      "entryGrade": 0.26999999999999996,
+      "exitGrade": 0.25,
+      "transitionEase": "smooth",
+      "split": "Convergence",
+      "checkpoint": true
+    },
+    {
+      "scenery": false,
+      "bend": 0,
+      "bank": 0,
+      "linkMode": "physical",
+      "finishDepth": 240,
+      "shape": "helix",
+      "curve": 9.48,
+      "drop": 437.54,
+      "endWidth": 439.98,
+      "endSlope": 1.68,
+      "bankStart": -4.379999999999999,
+      "bankEnd": -56.12,
+      "entryGrade": 0.25,
+      "exitGrade": 0.18,
+      "transitionEase": "smooth",
+      "split": "Release",
+      "checkpoint": true
+    },
+    {
+      "scenery": false,
+      "bend": 0,
+      "bank": 0,
+      "linkMode": "physical",
+      "finishDepth": 240,
+      "shape": "ribbon",
+      "curve": 0,
+      "drop": 330.68,
+      "endWidth": 339.72,
+      "endSlope": 1.55,
+      "bankStart": -56.11999999999999,
+      "bankEnd": 9.16,
+      "entryGrade": 0.18000000000000005,
+      "exitGrade": 0.15,
+      "transitionEase": "smooth",
+      "split": "Return",
+      "checkpoint": true
+    }
+  ],
+  "objects": [],
+  "generator": {
+    "version": 3,
+    "seed": "relay-42",
+    "technical": true,
+    "branch": false,
+    "count": 6,
+    "grammar": "physical joins / profile transitions / opt-in LAB crest skip",
+    "branchDisposition": "disabled"
+  },
+  "difficulty": {
+    "label": "Generated connected technical",
+    "speed": 3,
+    "precision": 3,
+    "transfers": 3,
+    "routes": 1,
+    "recovery": 4
+  },
+  "design": {
+    "family": "connected",
+    "routes": [
+      {
+        "name": "Follow the descent",
+        "stages": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ]
+  }
+}

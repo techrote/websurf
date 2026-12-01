@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.js';
-import {compileScene,stageGeometry,stageFrame,stageConnection} from './scene-compiler.mjs';
+import {compileScene,stageGeometry,stageFrame,stageConnection,resolveObjectAnchor} from './scene-compiler.mjs';
 import {courses,getCourse} from './courses.mjs';
 import {validateDocument,normalizeDocument,diagnoseCourse,LIMITS} from './map-schema.mjs';
 import {kinds,rampKinds,triggerKinds,materials,surfaces,surfaceColors,newObject,validateObjects,transitionKeys} from './scene-objects.mjs';
@@ -17,6 +17,8 @@ const transitionFields=transitionKeys.filter(key=>key!=='transitionEase');
 const fieldLabels={endWidth:'End width',endSlope:'End slope',bankStart:'Entry bank · units',bankEnd:'Exit bank · units',entryGrade:'Entry grade',exitGrade:'Exit grade'};
 const objectKeys=['x','y','z','yaw','w','h','d','slope','bend','bank','curve','drop','waveHeight','frequency','dx','dy','dz','arrival','strength','gravityScale'];
 const motionKeys=['axisX','axisY','axisZ','amplitude','period','phase','rotation'];
+const worldPoseKeys=['x','y','z','yaw'];
+const anchorFormIds=['anchorStage','anchorT','anchorSide','anchorAcross','anchorHeight','anchorYaw'];
 let model=createWorkshopModel(getCourse(3)),stageIndex=0,objectIndex=0,selection=new Set(),stageSelection=new Set([0]),preview=null,connectionPreview=null,clipboard=null,drag=null,dirty=false,needsDraw=false;
 let saveTimer=null,collectionPromise=null;
 let stageSnapshot=null,objectSnapshot=null;
@@ -38,7 +40,7 @@ function fillOptions(id,values){$(id).replaceChildren(...values.map(v=>new Optio
 function numericFields(id,keys,prefix){for(const key of keys){const label=document.createElement('label');label.textContent=fieldLabels[key]||(key==='segments'?'segments (0 = auto)':key);const input=document.createElement('input');input.type='number';input.step='any';input.id=prefix+key;label.append(input);$(id).append(label);}}
 function formState(ids){return JSON.stringify(ids.map(id=>$(id).type==='checkbox'?$(id).checked:$(id).value));}
 const stageFormIds=[...stageFields.map((_,i)=>'f'+i),...profileKeys.map(key=>'p-'+key),...transitionFields.map(key=>'p-'+key),'links','stageShape','stageSurface','linkMode','stagePolicy','splitName','stageCheckpoint','stageScenery','transitionEase'];
-const objectFormIds=[...objectKeys.map(key=>'o-'+key),...transitionFields.map(key=>'o-'+key),...motionKeys.map(key=>'m-'+key),'kind','material','surface','objectLabel','velocityPolicy','motionType','objectTransitionEase'];
+const objectFormIds=[...objectKeys.map(key=>'o-'+key),...transitionFields.map(key=>'o-'+key),...motionKeys.map(key=>'m-'+key),...anchorFormIds,'kind','material','surface','objectLabel','velocityPolicy','motionType','objectTransitionEase'];
 fillOptions('template',[['Load a template…',''],...courses.map(c=>[c.name,String(c.index)])]);fillOptions('kind',kinds);fillOptions('material',Object.keys(materials));fillOptions('surface',surfaces);fillOptions('stageSurface',surfaces);fillOptions('stageShape',rampKinds);
 numericFields('fields',stageFields.map((_,i)=>i),'f');stageFields.forEach((name,i)=>$('f'+i).parentElement.firstChild.textContent=name);
 numericFields('profileFields',profileKeys,'p-');numericFields('objectFields',objectKeys,'o-');numericFields('motionFields',motionKeys,'m-');
@@ -61,17 +63,30 @@ function syncInspector(){
   for(const k of transitionFields)$('p-'+k).value=p[k]??'';$('transitionEase').value=p.transitionEase||'';
   $('object').replaceChildren(...d.objects.map((o,i)=>new Option((i+1)+' · '+(o.label||o.kind),i)));$('object').value=objectIndex;
   setObjectFields(d.objects[objectIndex]||newObject($('kind').value||'wall'));
-  $('multiStatus').textContent=selection.size>1?selection.size+' objects selected. Transforms and duplication affect this group.':'Shift-click objects to create a transform group.';
+  const attachedCount=selectedAttachedObjects().length;
+  $('multiStatus').textContent=attachedCount?attachedCount+' selected object(s) are attached. Edit their attachment fields, or detach before world transforms.':selection.size>1?selection.size+' objects selected. Transforms and duplication affect this group.':'Shift-click objects to create a transform group.';
   $('undo').disabled=!model.canUndo;$('redo').disabled=!model.canRedo;
   stageSnapshot={index:stageIndex,form:formState(stageFormIds)};objectSnapshot={index:objectIndex,form:formState(objectFormIds)};
 }
 function setObjectFields(o){
+  const d=current(),pose=resolveObjectAnchor(o,d.stages,d.theme,d.stageProperties),anchor=o.anchor||{stage:stageIndex,t:.5,side:1,across:.25,height:0,yawOffset:0};
   $('kind').value=o.kind;$('material').value=o.material;$('surface').value=o.surface||'surf';$('objectLabel').value=o.label||'';$('velocityPolicy').value=o.velocityPolicy||'align';
-  for(const k of objectKeys)$('o-'+k).value=o[k]??({curve:90,waveHeight:80,frequency:1,strength:900,gravityScale:1}[k]||0);
+  for(const k of objectKeys)$('o-'+k).value=pose[k]??({curve:90,waveHeight:80,frequency:1,strength:900,gravityScale:1}[k]||0);
+  for(const k of worldPoseKeys){$('o-'+k).readOnly=!!o.anchor;$('o-'+k).title=o.anchor?'Resolved stage attachment. Edit attachment fields or Detach to change world coordinates.':'';}
+  $('anchorStage').replaceChildren(...d.stages.map((_,i)=>new Option('Stage '+(i+1),i)));$('anchorStage').value=anchor.stage;
+  for(const [id,key] of [['anchorT','t'],['anchorSide','side'],['anchorAcross','across'],['anchorHeight','height'],['anchorYaw','yawOffset']])$(id).value=anchor[key]??0;
+  const attached=selectedAttachedObjects();
+  $('anchorApply').disabled=!d.objects[objectIndex];$('anchorApply').textContent=o.anchor?'Update attachment':'Attach to stage';
+  $('anchorDetach').disabled=!attached.length;$('anchorDetach').textContent=attached.length>1?'Detach '+attached.length+' selected':'Detach at current pose';
+  $('anchorStatus').textContent=o.anchor?'Attached to Stage '+(o.anchor.stage+1)+'. The shown position and yaw are resolved world values. Edit the attachment or detach before world transforms.':'Independent world placement. Attach this object to follow a stage as its shape or placement changes.';
   for(const k of transitionFields)$('o-'+k).value=o[k]??'';$('objectTransitionEase').value=o.transitionEase||'';
   const m=o.motion||{axis:[1,0,0],amplitude:200,period:6,phase:0,rotation:0};$('motionType').value=o.motion?.type||'none';
   for(const [i,k] of ['axisX','axisY','axisZ'].entries())$('m-'+k).value=m.axis[i];for(const k of ['amplitude','period','phase','rotation'])$('m-'+k).value=m[k];
 }
+function selectedAttachedObjects(){return [...(selection.size?selection:new Set([objectIndex]))].filter(index=>current().objects[index]?.anchor);}
+function blocksWorldTransform(){return $('target').value==='object'&&selectedAttachedObjects().length>0&&['move','rotate','scale'].includes($('tool').value);}
+const attachmentTransformHint='Attached objects follow their stage. Edit the attachment fields or Detach before moving, rotating or scaling this object group.';
+function readAnchorFields(){return {stage:Number($('anchorStage').value),t:Number($('anchorT').value),side:Number($('anchorSide').value),across:Number($('anchorAcross').value),height:Number($('anchorHeight').value),yawOffset:Number($('anchorYaw').value)};}
 function selectTarget(target){$('target').value=target;$('stagePanel').hidden=target!=='stage';$('objectPanel').hidden=target!=='object';$('stageTab').classList.toggle('active',target==='stage');$('objectTab').classList.toggle('active',target==='object');}
 function applyStage(){
   if(stageSnapshot?.index===stageIndex&&stageSnapshot.form===formState(stageFormIds))return false;
@@ -83,15 +98,29 @@ function applyStage(){
   if(model.edit(d=>{if(stageIndex===0){const before=stageGeometry(d.stages[0],d.theme,d.stageProperties[0]||{}),after=stageGeometry(s,d.theme,p),keys=['x','y','z','yaw','w','d','slope','bend','bank','drop',...transitionKeys];if(keys.some(k=>(before[k]??0)!==(after[k]??0))||(before.shape||'ramp')!==(after.shape||'ramp')||(after.shape==='helix'&&(before.curve??90)!==after.curve)||(after.shape==='wave'&&((before.waveHeight??80)!==after.waveHeight||(before.frequency??1)!==after.frequency))){delete d.spawn;delete d.yaw;}}d.stages[stageIndex]=s;d.stageProperties[stageIndex]=p;}))markDirty();refresh();
 }
 function readObject(){
-  const o={...(model.document.objects[objectIndex]||{}),kind:$('kind').value,material:$('material').value,surface:$('surface').value,label:$('objectLabel').value,velocityPolicy:$('velocityPolicy').value};
-  for(const k of objectKeys)o[k]=Number($('o-'+k).value);
+  const source=model.document.objects[objectIndex],o={...(source||{}),kind:$('kind').value,material:$('material').value,surface:$('surface').value,label:$('objectLabel').value,velocityPolicy:$('velocityPolicy').value};
+  const pose=source?.anchor?resolveObjectAnchor(source,model.document.stages,model.document.theme,model.document.stageProperties):null;
+  for(const k of objectKeys){
+    const value=Number($('o-'+k).value);
+    if(pose&&worldPoseKeys.includes(k)){if(value!==pose[k])throw Error('Detach the object before editing world position or yaw.');o[k]=source[k];}
+    else o[k]=value;
+  }
+  if(source?.anchor)o.anchor=readAnchorFields();
   for(const k of transitionFields){const value=$('o-'+k).value.trim();if(value==='')delete o[k];else o[k]=Number(value);}
   if($('objectTransitionEase').value)o.transitionEase=$('objectTransitionEase').value;else delete o.transitionEase;
   if($('motionType').value==='none')delete o.motion;else o.motion={type:$('motionType').value,axis:['axisX','axisY','axisZ'].map(k=>Number($('m-'+k).value)),...Object.fromEntries(['amplitude','period','phase','rotation'].map(k=>[k,Number($('m-'+k).value)]))};
   validateObjects([o]);return o;
 }
 function applyCourseMeta(){if(model.edit(d=>{d.name=$('courseName').value;d.mode=$('courseMode').value;d.theme=Number($('theme').value);}))markDirty();}
-function applySelected(){const meta={name:$('courseName').value,mode:$('courseMode').value,theme:Number($('theme').value)};if($('target').value==='stage')applyStage();else if(model.document.objects[objectIndex]&&!(objectSnapshot?.index===objectIndex&&objectSnapshot.form===formState(objectFormIds))){const o=readObject();if(model.edit(d=>d.objects[objectIndex]=o))markDirty();}if(model.edit(d=>Object.assign(d,meta)))markDirty();}
+function applySelected(){
+  const meta={name:$('courseName').value,mode:$('courseMode').value,theme:Number($('theme').value)};let changed=false;
+  if($('target').value==='stage')applyStage();
+  else if(model.document.objects[objectIndex]&&!(objectSnapshot?.index===objectIndex&&objectSnapshot.form===formState(objectFormIds))){const object=readObject();if(model.edit(d=>d.objects[objectIndex]=object)){markDirty();changed=true;}}
+  if(model.edit(d=>Object.assign(d,meta))){markDirty();changed=true;}
+  // Resolved attachment coordinates change with the descriptor. Refresh their
+  // readonly fields and form snapshot before another Save, Share or Play action.
+  if(changed)refresh();
+}
 function refresh({frame=false}={}){syncInspector();draw();designCheck();if(frame)frameAll();}
 function loadDocument(d,message='Course loaded',{incomplete=false}={}){clearTimeout(saveTimer);model.load(d,{topology:!incomplete});stageIndex=objectIndex=0;selection.clear();stageSelection=new Set([0]);preview=connectionPreview=null;motionTime=0;dirty=false;$('save').textContent='Save draft';selectTarget('stage');refresh({frame:true});status(message);}
 function designCheck(){
@@ -138,7 +167,7 @@ function drawConnectionPreview(){
 }
 function setPose(mesh,o,time){const pose=sampleMotion(o,time),pivot=pose.pivot,base=o.kind==='ramp'?pivot:o.pos,local=V(...base).sub(V(...pivot)).applyAxisAngle(V(0,1,0),pose.yaw);mesh.position.copy(local).add(V(...pivot)).add(V(...pose.offset));mesh.rotation.y=(o.kind==='ramp'?0:(o.yaw||0)*rad)+pose.yaw;}
 function drawGizmo(){
-  disposeGroup(gizmo);handles=[];const box=selectionBox();if(box.isEmpty()||['orbit','link','join'].includes($('tool').value))return;
+  disposeGroup(gizmo);handles=[];const box=selectionBox();if(box.isEmpty()||['orbit','link','join'].includes($('tool').value)||blocksWorldTransform())return;
   if(profileTools.includes($('tool').value)){
     const target=$('target').value,index=target==='stage'?stageIndex:objectIndex,tool=$('tool').value;
     const sides=target==='stage'&&!['bend','curve'].includes(tool)?[1,-1]:[1];
@@ -166,18 +195,27 @@ $('stageTab').onclick=()=>{selectTarget('stage');if(!stageSelection.size)stageSe
 $('target').onchange=()=>{selectTarget($('target').value);if($('target').value==='object'&&model.document.objects.length&&!selection.size)selection.add(objectIndex);draw();};
 $('stage').onchange=()=>{stageIndex=Number($('stage').value);stageSelection=new Set([stageIndex]);connectionPreview=null;selectTarget('stage');refresh();};
 $('object').onchange=()=>{objectIndex=Number($('object').value);selection=new Set([objectIndex]);selectTarget('object');refresh();};
-$('kind').onchange=()=>setObjectFields({...newObject($('kind').value),x:Number($('o-x').value),y:Number($('o-y').value),z:Number($('o-z').value)});
+$('kind').onchange=()=>{const source=model.document.objects[objectIndex];setObjectFields({...newObject($('kind').value),x:Number($('o-x').value),y:Number($('o-y').value),z:Number($('o-z').value),...(source?.anchor?{anchor:source.anchor}:{})});};
 $('apply').onclick=safe(()=>{applyStage();status('Stage updated. Playtest the new line.');});
 $('objectApply').onclick=safe(()=>{if(!model.document.objects[objectIndex])throw Error('Add an object first');const o=readObject();model.edit(d=>d.objects[objectIndex]=o);markDirty();refresh();status('Object updated');});
+$('anchorApply').onclick=safe(()=>{
+  if(!model.document.objects[objectIndex])throw Error('Add an object first');
+  const object=readObject();object.anchor=readAnchorFields();model.edit(d=>d.objects[objectIndex]=object);
+  markDirty();refresh();status('Attached to Stage '+(object.anchor.stage+1)+'. The object follows its surface profile. Motion axes remain in world coordinates.');
+});
+$('anchorDetach').onclick=safe(()=>{
+  const indices=selectedAttachedObjects();if(!indices.length)throw Error('Select an attached object first');
+  model.detachObjects(indices);markDirty();refresh();status('Detached '+indices.length+' object(s) at their current world poses. Their existing motion is preserved.');
+});
 $('objectAdd').onclick=safe(()=>{applyCourseMeta();const o=readObject(),ids=new Set(model.document.objects.map(o=>o.id));let n=1;while(ids.has('object-'+n))n++;o.id='object-'+n;model.edit(d=>d.objects.push(o));objectIndex=model.document.objects.length-1;selection=new Set([objectIndex]);markDirty();refresh();status('Object added');});
-$('add').onclick=safe(()=>{applyStage();stageSelection=new Set(model.duplicateStages(stageSelection.size?[...stageSelection]:[stageIndex]));stageIndex=[...stageSelection][0];markDirty();refresh();status('Stage group duplicated with its internal links. Connect the group before playtesting.');});
-$('remove').onclick=safe(()=>{model.removeStages(stageSelection.size?[...stageSelection]:[stageIndex]);stageIndex=Math.min(stageIndex,model.document.stages.length-1);stageSelection=new Set([stageIndex]);markDirty();refresh();status('Selected stages deleted; affected link indices were repaired.');});
-function duplicate(){if($('target').value==='stage'){$('add').click();return;}const indices=selection.size?[...selection]:model.document.objects[objectIndex]?[objectIndex]:[];if(!indices.length)throw Error('Select an object');selection=new Set(model.duplicateObjects(indices));objectIndex=[...selection][0];markDirty();refresh();status('Selection duplicated');}
+$('add').onclick=safe(()=>{applyStage();const previousCount=model.document.objects.length;stageSelection=new Set(model.duplicateStages(stageSelection.size?[...stageSelection]:[stageIndex]));stageIndex=[...stageSelection][0];const attachments=model.document.objects.length-previousCount;markDirty();refresh();status('Stage group duplicated with its internal links'+(attachments?' and '+attachments+' attached object(s)':'')+'. Connect the group before playtesting.');});
+$('remove').onclick=safe(()=>{const indices=stageSelection.size?[...stageSelection]:[stageIndex],detached=model.document.objects.filter(object=>object.anchor&&indices.includes(object.anchor.stage)).length;model.removeStages(indices);stageIndex=Math.min(stageIndex,model.document.stages.length-1);stageSelection=new Set([stageIndex]);markDirty();refresh();status('Selected stages deleted; affected link indices were repaired.'+(detached?' '+detached+' attached object(s) detached at their current world poses.':''));});
+function duplicate(){if($('target').value==='stage'){$('add').click();return;}const indices=selection.size?[...selection]:model.document.objects[objectIndex]?[objectIndex]:[];if(!indices.length)throw Error('Select an object');const detached=indices.filter(index=>model.document.objects[index]?.anchor).length;selection=new Set(model.duplicateObjects(indices));objectIndex=[...selection][0];markDirty();refresh();status('Selection duplicated.'+(detached?' '+detached+' copied attachment(s) now have independent world placement; originals remain attached.':''));}
 function deleteSelection(){if($('target').value==='stage'){$('remove').click();return;}model.deleteObjects(selection.size?[...selection]:[objectIndex]);selection.clear();markDirty();refresh();status('Objects deleted');}
 $('objectCopy').onclick=safe(duplicate);$('objectRemove').onclick=safe(deleteSelection);
 function selectedDescriptor(){return $('target').value==='stage'?{stages:[...stageSelection]}:{objects:[...selection]};}
-function copySelected(){clipboard=model.copy(selectedDescriptor());try{sessionStorage.setItem('websurf-workshop-selection',JSON.stringify(clipboard));}catch{}status('Copied '+clipboard.stages.length+' stage(s) and '+clipboard.objects.length+' object(s). Internal stage links travel with the selection.');}
-function pasteSelected(){if(!clipboard){const saved=sessionStorage.getItem('websurf-workshop-selection');if(saved)clipboard=JSON.parse(saved);}if(!clipboard)throw Error('Copy a Workshop selection first');const pasted=model.paste(clipboard);stageSelection=new Set(pasted.stages);selection=new Set(pasted.objects);if(pasted.stages.length){stageIndex=pasted.stages[0];selectTarget('stage');}else{objectIndex=pasted.objects[0];selectTarget('object');}markDirty();refresh();frameSelected();status('Pasted selection. Connect any open stage ends before playtesting.');}
+function copySelected(){clipboard=model.copy(selectedDescriptor());try{sessionStorage.setItem('websurf-workshop-selection',JSON.stringify(clipboard));}catch{}status('Copied '+clipboard.stages.length+' stage(s) and '+clipboard.objects.length+' object(s). Internal links travel with the selection.'+(clipboard.copiedAttachments?' '+clipboard.copiedAttachments+' attachment(s) travel with their copied stages.':'')+(clipboard.detachedAnchors?' '+clipboard.detachedAnchors+' object-only copies are detached; originals remain attached.':''));}
+function pasteSelected(){if(!clipboard){const saved=sessionStorage.getItem('websurf-workshop-selection');if(saved)clipboard=JSON.parse(saved);}if(!clipboard)throw Error('Copy a Workshop selection first');const pasted=model.paste(clipboard);stageSelection=new Set(pasted.stages);selection=new Set(pasted.objects);if(pasted.stages.length){stageIndex=pasted.stages[0];selectTarget('stage');}else{objectIndex=pasted.objects[0];selectTarget('object');}markDirty();refresh();frameSelected();status('Pasted selection. Connect any open stage ends before playtesting.'+(clipboard.copiedAttachments?' Copied attachments follow their copied stages.':'')+(clipboard.detachedAnchors?' Object-only copies retain independent world placement.':''));}
 function selectAll(){if($('target').value==='stage')stageSelection=new Set(model.document.stages.map((_,i)=>i));else selection=new Set(model.document.objects.map((_,i)=>i));refresh();status('Selected all '+($('target').value==='stage'?'stages':'objects'));}
 $('copySelection').onclick=safe(copySelected);$('pasteSelection').onclick=safe(pasteSelected);$('selectAll').onclick=selectAll;
 function connectionOptions(){return {gap:Number($('connectGap').value),height:Number($('connectHeight').value),lateral:Number($('connectLateral').value),matchProfile:$('connectProfile').checked,matchGrade:$('connectGrade').checked};}
@@ -188,10 +226,10 @@ $('cancelConnection').onclick=()=>{connectionPreview=null;draw();status('Connect
 $('extendStage').onclick=safe(()=>{const source=stageIndex;stageIndex=model.extendStage(source,connectionOptions());stageSelection=new Set([stageIndex]);markDirty();refresh();frameSelected();status('Extended stage '+(source+1)+' with an aligned physical successor. Shape the new exit in Transition profile.');});
 for(const id of ['connectTarget','connectGap','connectHeight','connectLateral','connectProfile','connectGrade'])$(id).onchange=safe(()=>{if(connectionPreview)previewJoin();});
 $('undo').onclick=()=>{if(model.undo()){preview=null;markDirty();refresh();status('Undid edit');}};$('redo').onclick=()=>{if(model.redo()){preview=null;markDirty();refresh();status('Redid edit');}};
-function replaceCourse(d,message){model.replace(normalizeDocument(d));stageIndex=objectIndex=0;selection.clear();stageSelection=new Set([0]);markDirty();refresh({frame:true});status(message);}
+function replaceCourse(d,message){model.replace(normalizeDocument(d));stageIndex=objectIndex=0;selection.clear();stageSelection=new Set([0]);selectTarget('stage');markDirty();refresh({frame:true});status(message);}
 $('template').onchange=safe(()=>{if($('template').value!=='')replaceCourse(getCourse(Number($('template').value)),'Template loaded. Previous work is available through Undo.');});
 for(const id of ['courseName','courseMode','theme'])$(id).onchange=safe(()=>{applyCourseMeta();refresh();});
-$('generate').onclick=safe(()=>replaceCourse(generateCourse($('seed').value,{count:Number($('generateCount').value),technical:$('technical').checked,branch:$('generateBranch').checked}),'Connected seeded line generated. Inspect joins and any crest skip, then playtest.'));
+$('generate').onclick=safe(()=>{const course=generateCourse($('seed').value,{count:Number($('generateCount').value),technical:$('technical').checked,branch:$('generateBranch').checked});replaceCourse(course,course.mode==='lab'?'LAB research line generated. The crest-skip alternate is not qualified across supported rates; the main descent remains editable.':'Connected seeded line generated. Inspect its joins, then playtest.');});
 $('stress').onclick=safe(()=>replaceCourse(generateStressCourse($('seed').value),'LAB stress specimen: 64 stages, 128 objects. Profile cost in gameplay.'));
 $('mutate').onclick=safe(()=>replaceCourse(mutateCourse(model.document,$('seed').value,Number($('mutationAmount').value)),'Course mutated. The seed and parent identity are included in exported JSON.'));
 function pack(){applySelected();const d=normalizeDocument(model.document),check=diagnoseCourse(d);if(!check.valid)throw Error(check.errors.join('\n'));return d;}
@@ -231,7 +269,7 @@ $('share').onclick=safe(async()=>{const url=await makeCourseLink(pack(),location
 async function importFile(file){try{if(!file)return;if(file.size>LIMITS.bytes)throw Error('File too large: maximum 750 KB');const d=normalizeDocument(JSON.parse(await file.text()));replaceCourse(d,'Imported course. Undo restores the previous map.');}catch(e){status('Import rejected: '+e.message);}}
 $('import').onchange=e=>importFile(e.target.files[0]);$('view').ondragover=e=>{e.preventDefault();$('dropOverlay').hidden=false;};$('view').ondragleave=()=>{$('dropOverlay').hidden=true;};$('view').ondrop=e=>{e.preventDefault();$('dropOverlay').hidden=true;importFile(e.dataTransfer.files[0]);};
 for(const id of ['routes','classes','cut'])$(id).onchange=draw;
-$('tool').onchange=()=>{drawGizmo();if(profileTools.includes($('tool').value))status(handles.length?'Drag either highlighted surface handle along its arrow. Front / Side / Orbit views reveal vertical changes.':'This primitive has no effect for this handle. Helices use Arc angle; other ramps use Bend.');};
+$('tool').onchange=()=>{drawGizmo();if(blocksWorldTransform())status(attachmentTransformHint);else if(profileTools.includes($('tool').value))status(handles.length?'Drag either highlighted surface handle along its arrow. Front / Side / Orbit views reveal vertical changes.':'This primitive has no effect for this handle. Helices use Arc angle; other ramps use Bend.');};
 $('frame').onclick=frameAll;$('frameSelected').onclick=frameSelected;
 $('cameraMode').onchange=()=>{camera=$('cameraMode').value==='Orbit'?new T.PerspectiveCamera(55,1,1,100000):new T.OrthographicCamera(-1,1,1,-1,1,100000);};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),snap=(v,step)=>step>0?Math.round(v/step)*step:v;
@@ -273,6 +311,7 @@ canvas.onpointerdown=e=>{
     if(e.shiftKey&&hit&&!handle){choose(hit.object.userData.source,true);canvas.releasePointerCapture(e.pointerId);return;}
     if(hit&&!handle&&!isSelected(hit.object.userData.source))choose(hit.object.userData.source,e.shiftKey);
     if($('target').value==='object'&&!selection.size||$('target').value==='stage'&&!stageSelection.size){canvas.releasePointerCapture(e.pointerId);return;}
+    if(blocksWorldTransform()){status(attachmentTransformHint);canvas.releasePointerCapture(e.pointerId);return;}
     $('animate').checked=false;motionTime=0;for(const {mesh,o}of dynamic)setPose(mesh,o,0);
     const box=selectionBox();if(box.isEmpty()){canvas.releasePointerCapture(e.pointerId);return;}
     const target=$('target').value,profile=profileTools.includes(tool)?handle?.object.userData.profile||profileHandle(model.document,{target,index:target==='stage'?stageIndex:objectIndex},tool):null;
@@ -309,7 +348,7 @@ window.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyD'){e.preventDefault();safe(duplicate)();return;}
   if(e.code==='Delete'||e.code==='Backspace'){e.preventDefault();safe(deleteSelection)();return;}
   if(e.code==='KeyF'){frameSelected();return;}
-  const tools={KeyW:'move',KeyE:'rotate',KeyR:'scale',KeyQ:'orbit'};if(tools[e.code]){$('tool').value=tools[e.code];drawGizmo();}
+  const tools={KeyW:'move',KeyE:'rotate',KeyR:'scale',KeyQ:'orbit'};if(tools[e.code]){$('tool').value=tools[e.code];$('tool').onchange();}
 });
 function frame(now){
   requestAnimationFrame(frame);const w=$('view').clientWidth,h=$('view').clientHeight,dpr=renderer.getPixelRatio();
@@ -330,6 +369,7 @@ if(new URLSearchParams(location.search).has('test'))window.workshopTest={
   selectStage(i){stageIndex=i;stageSelection=new Set([i]);selectTarget('stage');refresh();},selectStages(indices){stageSelection=new Set(indices);stageIndex=indices[0];selectTarget('stage');refresh();},selectObject(i){objectIndex=i;selection=new Set([i]);selectTarget('object');refresh();},
   import(d){replaceCourse(normalizeDocument(d),'Test import');},stats:()=>({renderCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,selectedStage:stageIndex,selectedStages:[...stageSelection],selectedObjects:[...selection],canUndo:model.canUndo,canRedo:model.canRedo,connectionPreview:!!connectionPreview}),
   projectStage(i){const s=model.document.stages[i],section=stageFrame(s,model.document.theme,model.document.stageProperties[i]||{},.5);return V(...section.center).lerp(V(...section.left),.35).project(camera).toArray();},
+  projectObject(i){const mesh=meshes.find(mesh=>mesh.userData.source.object===i);return mesh?new T.Box3().setFromObject(mesh).getCenter(V()).project(camera).toArray():null;},
   profileHandles:()=>handles.filter(handle=>handle.userData.profile).map(handle=>{const profile=handle.userData.profile;return {...profile,screen:V(...profile.point).project(camera).toArray(),stepScreen:V(...profile.point).addScaledVector(V(...profile.derivative),profile.sample).project(camera).toArray()};}),
   editorState:()=>editorState()
 };

@@ -17,26 +17,35 @@ const round=v=>Math.round(v*100)/100||0;
 const seedId=seed=>String(seed).replace(/[^a-zA-Z0-9_-]/g,'-').slice(0,28)+'-'+seedHash(seed).toString(16).padStart(8,'0');
 
 /** A bounded descent/turn/branch/convergence grammar, exported as ordinary editable data. */
-export function generateCourse(seed='river-1',{count=6,technical=false,branch=true}={}) {
+export function generateCourse(seed='river-1',{count=6,technical=false,branch=false}={}) {
   count=Math.max(3,Math.min(8,Math.trunc(count)||6));
   const seedText=String(seed);if(seedText.length>128)throw Error('Seed must contain at most 128 characters');
   const random=seededRandom(seed),specifications=[],theme=Math.floor(random()*6),baseLength=Math.min(2200,11200/(count-.5));
-  const shortcut=branch&&count>=5;let heading=0,grade=.16;
+  // The ordinary descent has the same geometry with or without the research
+  // link. Enabling a skip changes topology and disposition, never its receiver.
+  const forkable=count>=5,shortcut=branch&&forkable;let heading=0,grade=.16;
   for(let i=0;i<count;i++) {
     const length=round(baseLength*(.92+random()*.15)),width=round((technical?330:650)+random()*100),slope=round((technical?1.45:1.2)+random()*.2);
     let curve=i===count-1?0:round(clamp((random()-.5)*65-heading*.3,-40,40));
-    curve=clamp(curve,-55-heading,55-heading);if(shortcut&&i===2)curve=round((random()-.5)*24);heading+=curve;
-    let exitGrade=round(.13+random()*.14);if(shortcut&&i===1)exitGrade=.12;if(shortcut&&i===2)exitGrade=.27;
-    let endWidth=round((technical?250:540)+random()*(technical?220:250));if(shortcut&&i===2)endWidth=Math.max(technical?520:720,endWidth);
-    const specification={length,width,slope,shape:curve?'helix':'ribbon',curve,drop:round(length*(grade+exitGrade)/2),endWidth,endSlope:round((technical?1.4:1.2)+random()*.35),bankStart:i===0?0:undefined,bankEnd:round((random()-.5)*(technical?130:90)),entryGrade:grade,exitGrade,transitionEase:'smooth',split:['Source','Approach',shortcut?'Lower descent':'Transfer','Convergence','Release','Return','Last turn','Finish'][i],checkpoint:i>0};
-    if(shortcut&&i===2)specification.drop=round(length*.42);
-    if(technical&&!shortcut&&i>1&&i%3===2){specification.gap=round(120+random()*100);specification.height=-round(60+random()*50);}
+    curve=clamp(curve,-55-heading,55-heading);if(forkable&&i===2)curve=round((random()-.5)*24);heading+=curve;
+    let exitGrade=round(.13+random()*.14);if(forkable&&i===1)exitGrade=.12;if(forkable&&i===2)exitGrade=.27;
+    let endWidth=round((technical?250:540)+random()*(technical?220:250));if(forkable&&i===2)endWidth=Math.max(technical?520:720,endWidth);
+    const specification={length,width,slope,shape:curve?'helix':'ribbon',curve,drop:round(length*(grade+exitGrade)/2),endWidth,endSlope:round((technical?1.4:1.2)+random()*.35),bankStart:i===0?0:undefined,bankEnd:round((random()-.5)*(technical?130:90)),entryGrade:grade,exitGrade,transitionEase:'smooth',split:['Source','Approach',forkable?'Lower descent':'Transfer','Convergence','Release','Return','Last turn','Finish'][i],checkpoint:i>0};
+    if(forkable&&i===2)specification.drop=round(length*.42);
+    if(technical&&!forkable&&i>1&&i%3===2){specification.gap=round(120+random()*100);specification.height=-round(60+random()*50);}
     specifications.push(specification);grade=exitGrade;
   }
   const line=makePhysicalLine(specifications,{origin:[0,3200,0],theme});
   if(shortcut)line.stages[1][7]=[2,3];
   const objects=!technical&&count>=4?[recoveryShelf(line,theme,{stage:count-2,t:.7,side:random()>.5?'left':'right',id:'generated-recovery',label:'Recovery terrace',width:420,length:650,material:'tile'})]:[];
-  const d={version:2,id:'generated-v2-'+seedId(seed),name:'Seeded line · '+seedText.slice(0,35),description:'A connected descent/turn/transfer grammar. Its optional crest skip is a physical momentum route. Geometry checks and entry-flight estimates do not prove human completion.',theme,mode:'standard',launch:technical?720:620,...line,objects,generator:{version:2,seed:seedText,technical,branch:shortcut,count,grammar:'physical joins / profile transitions / optional crest skip'},difficulty:{label:technical?'Generated connected technical':'Generated connected flow',speed:3,precision:technical?3:2,transfers:3,routes:shortcut?3:1,recovery:4},design:{family:'connected',routes:[{name:'Follow the descent',stages:Array.from({length:count},(_,i)=>i)},...(shortcut?[{name:'Crest skip',stages:[0,1,...Array.from({length:count-3},(_,i)=>i+3)]}]:[]) ]}};
+  const d={
+    version:2,id:'generated-v3-'+seedId(seed),name:'Seeded line · '+seedText.slice(0,35)+(shortcut?' · LAB':''),
+    description:'A connected descent/turn/transfer grammar. '+(shortcut?'LAB crest-skip research: the alternate route is not qualified across supported rates. ':'')+'Geometry checks and entry-flight estimates do not prove human completion.',
+    theme,mode:shortcut?'lab':'standard',launch:technical?720:620,...line,objects,
+    generator:{version:3,seed:seedText,technical,branch:shortcut,count,grammar:'physical joins / profile transitions / opt-in LAB crest skip',branchDisposition:shortcut?'lab-unqualified':'disabled'},
+    difficulty:{label:shortcut?'LAB crest-skip research':technical?'Generated connected technical':'Generated connected flow',speed:3,precision:technical?3:2,transfers:3,routes:shortcut?3:1,recovery:4},
+    design:{family:'connected',routes:[{name:'Follow the descent',stages:Array.from({length:count},(_,i)=>i)},...(shortcut?[{name:'Crest skip · research',stages:[0,1,...Array.from({length:count-3},(_,i)=>i+3)],disposition:'lab-unqualified'}]:[])]}
+  };
   const estimate=analyzePhysicalConnections(d).find(connection=>connection.from===1&&connection.to===3)?.ballistic;
   if(shortcut)d.generator.shortcutEntryEstimate=estimate?.available?{speed:round(estimate.entrySpeed),gravity:estimate.gravity,assumption:estimate.assumption}:null;
   validateDocument(d);return d;

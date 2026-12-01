@@ -1,5 +1,5 @@
 import {validateObjects,validateGeometryOptions,surfaces,rampKinds,rampSegments,hasTransition,rampPoint} from './scene-objects.mjs';
-import {compileScene,stagePosition,stageGeometry,stageConnection,stageFaceGeometry} from './scene-compiler.mjs';
+import {compileScene,stagePosition,stageGeometry,stageConnection,stageFaceGeometry,resolveObjectAnchor} from './scene-compiler.mjs';
 
 export const MAP_VERSION=2;
 export const LIMITS=Object.freeze({stages:64,objects:128,triangles:12000,bytes:750000,coordinate:12000});
@@ -64,6 +64,7 @@ export function validateDocument(d,{topology=true}={}) {
     if(o.kind==='helix'&&Math.abs(o.curve??90)>1e-6&&Math.max(o.w,o.endWidth||o.w)>=o.d/Math.abs((o.curve??90)*Math.PI/180)*.95) throw Error('Helix inner radius is too tight');
     triangles+=geometryCount(o);
   }
+  for(const object of d.objects||[])if(object.anchor!==undefined)resolveObjectAnchor(object,d.stages,d.theme,props);
   if(triangles>LIMITS.triangles) throw Error('Course exceeds '+LIMITS.triangles+' collision triangles');
   if(JSON.stringify(d).length>LIMITS.bytes) throw Error('Course JSON exceeds size limit');
   return d;

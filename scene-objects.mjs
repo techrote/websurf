@@ -6,6 +6,17 @@ export const surfaces = ['surf','ice','grip','bounce'];
 export const materials = {stone:0x888e98,metal:0x65798a,brick:0xa56b50,tile:0x4599a8,glass:0x78c5cb,gold:0xcaa76a,violet:0x9c83c7};
 export const surfaceColors = {surf:0x55b3c7,ice:0xb8edf7,grip:0x91ad6c,bounce:0xeab16a};
 
+/** Compile-time placement on a stage face. Motion axes remain world-space. */
+export function validateAnchor(anchor) {
+  if(anchor===undefined)return;
+  const keys=['stage','t','side','across','height','yawOffset'];
+  if(!anchor||typeof anchor!=='object'||Array.isArray(anchor)||Object.keys(anchor).some(key=>!keys.includes(key)))throw Error('Invalid stage anchor descriptor');
+  if(!Number.isInteger(anchor.stage)||anchor.stage<0||anchor.stage>=64)throw Error('Anchor stage must be a valid stage index');
+  if(!Number.isFinite(anchor.t)||anchor.t<0||anchor.t>1||!Number.isFinite(anchor.across)||anchor.across<0||anchor.across>1||![1,-1].includes(anchor.side))throw Error('Anchor position needs t/across from 0 to 1 and side 1 or -1');
+  if(anchor.height!==undefined&&(!Number.isFinite(anchor.height)||Math.abs(anchor.height)>2000))throw Error('Anchor height must be within 2000 units');
+  if(anchor.yawOffset!==undefined&&(!Number.isFinite(anchor.yawOffset)||Math.abs(anchor.yawOffset)>360))throw Error('Anchor yaw offset must be within 360 degrees');
+}
+
 export function validateMotion(m) {
   if (m == null) return;
   if (!['oscillate','rotate'].includes(m.type)) throw Error('Motion must oscillate or rotate');
@@ -34,7 +45,7 @@ export function validateObjects(objects=[]) {
     if(o.velocityPolicy!==undefined&&!['align','preserve','rotate','reset'].includes(o.velocityPolicy)) throw Error('Unknown teleport velocity policy');
     if(o.label!==undefined&&(typeof o.label!=='string'||o.label.length>80)) throw Error('Object label is too long');
     if(o.id!==undefined) {if(typeof o.id!=='string'||!/^[a-zA-Z0-9_-]{1,64}$/.test(o.id)||ids.has(o.id)) throw Error('Object IDs must be unique simple names');ids.add(o.id);}
-    validateGeometryOptions(o);validateMotion(o.motion);
+    validateGeometryOptions(o);validateMotion(o.motion);validateAnchor(o.anchor);
     if(o.gravityScale!==undefined&&(!Number.isFinite(o.gravityScale)||o.gravityScale<.1||o.gravityScale>2)) throw Error('Gravity scale must be 0.1–2');
     if(o.strength!==undefined&&(!Number.isFinite(o.strength)||o.strength<0||o.strength>2500)) throw Error('Booster strength must be 0–2500');
     if(o.direction!==undefined&&(!Array.isArray(o.direction)||o.direction.length!==3||!o.direction.every(Number.isFinite)||Math.hypot(...o.direction)<1e-6||o.direction.some(v=>Math.abs(v)>1))) throw Error('Invalid booster direction');

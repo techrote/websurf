@@ -28,6 +28,7 @@ jobs:
       - run: npm run test:witnesses
       - run: node tools/movement-regression.mjs
       - run: node tools/lab-relay-witness.mjs
+      - run: node tools/generator-witness.mjs
       - run: node tools/movement-stress.mjs
       - uses: actions/upload-artifact@v4
         if: ${{ always() && steps.evidence.outcome == 'success' }}
@@ -39,6 +40,7 @@ jobs:
             docs/evidence/movement-stress.json
             docs/evidence/movement-v2-v3-comparison.json
             docs/evidence/springwell-relay.json
+            docs/evidence/generated-course-witnesses.json
   chromium-application:
     runs-on: ubuntu-24.04
     timeout-minutes: 25

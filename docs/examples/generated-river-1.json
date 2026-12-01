@@ -1,0 +1,258 @@
+{
+  "version": 2,
+  "id": "generated-v3-river-1-6bc2959f",
+  "name": "Seeded line · river-1",
+  "description": "A connected descent/turn/transfer grammar. Geometry checks and entry-flight estimates do not prove human completion.",
+  "theme": 4,
+  "mode": "standard",
+  "launch": 620,
+  "stages": [
+    [
+      0,
+      3200,
+      0,
+      0,
+      1901.45,
+      739.95,
+      1.27,
+      [
+        1
+      ]
+    ],
+    [
+      -213.9697754601521,
+      2857.74,
+      -1885.3020065289745,
+      12.950000000000045,
+      1943.73,
+      776.88,
+      1.49,
+      [
+        2
+      ]
+    ],
+    [
+      -1045.5570261646444,
+      2546.74,
+      -3624.852590331929,
+      38.15000000000009,
+      1904.59,
+      684.33,
+      1.44,
+      [
+        3
+      ]
+    ],
+    [
+      -2088.6997655668056,
+      1746.81,
+      -5215.606916411002,
+      28.360000000000127,
+      2046.53,
+      720,
+      1.29,
+      [
+        4
+      ]
+    ],
+    [
+      -3188.2318305381627,
+      1276.11,
+      -6939.533956005458,
+      36.70000000000016,
+      2050.64,
+      712.19,
+      1.45,
+      [
+        5
+      ]
+    ],
+    [
+      -4653.358250261969,
+      835.2199999999999,
+      -8361.821583252644,
+      55.00000000000023,
+      2056.32,
+      622.55,
+      1.41,
+      []
+    ]
+  ],
+  "stageProperties": [
+    {
+      "scenery": false,
+      "bend": 0,
+      "bank": 0,
+      "linkMode": "physical",
+      "finishDepth": 240,
+      "shape": "helix",
+      "curve": -12.95,
+      "drop": 342.26,
+      "endWidth": 776.88,
+      "endSlope": 1.49,
+      "bankStart": 0,
+      "bankEnd": -8.14,
+      "entryGrade": 0.16,
+      "exitGrade": 0.2,
+      "transitionEase": "smooth",
+      "split": "Source",
+      "checkpoint": false
+    },
+    {
+      "scenery": false,
+      "bend": 0,
+      "bank": 0,
+      "linkMode": "physical",
+      "finishDepth": 240,
+      "shape": "helix",
+      "curve": -25.2,
+      "drop": 311,
+      "endWidth": 684.33,
+      "endSlope": 1.44,
+      "bankStart": -8.14,
+      "bankEnd": -44.18,
+      "entryGrade": 0.19999999999999996,
+      "exitGrade": 0.12,
+      "transitionEase": "smooth",
+      "split": "Approach",
+      "checkpoint": true
+    },
+    {
+      "scenery": false,
+      "bend": 0,
+      "bank": 0,
+      "linkMode": "physical",
+      "finishDepth": 240,
+      "shape": "helix",
+      "curve": 9.79,
+      "drop": 799.93,
+      "endWidth": 720,
+      "endSlope": 1.29,
+      "bankStart": -44.18,
+      "bankEnd": -29.98,
+      "entryGrade": 0.12000000000000001,
+      "exitGrade": 0.27,
+      "transitionEase": "smooth",
+      "split": "Lower descent",
+      "checkpoint": true
+    },
+    {
+      "scenery": false,
+      "bend": 0,
+      "bank": 0,
+      "linkMode": "physical",
+      "finishDepth": 240,
+      "shape": "helix",
+      "curve": -8.34,
+      "drop": 470.7,
+      "endWidth": 712.19,
+      "endSlope": 1.45,
+      "bankStart": -29.98,
+      "bankEnd": 23.07,
+      "entryGrade": 0.2700000000000001,
+      "exitGrade": 0.19,
+      "transitionEase": "smooth",
+      "split": "Convergence",
+      "checkpoint": true
+    },
+    {
+      "scenery": false,
+      "bend": 0,
+      "bank": 0,
+      "linkMode": "physical",
+      "finishDepth": 240,
+      "shape": "helix",
+      "curve": -18.299999999999997,
+      "drop": 440.89,
+      "endWidth": 622.55,
+      "endSlope": 1.41,
+      "bankStart": 23.069999999999997,
+      "bankEnd": -8.23,
+      "entryGrade": 0.19,
+      "exitGrade": 0.24,
+      "transitionEase": "smooth",
+      "split": "Release",
+      "checkpoint": true
+    },
+    {
+      "scenery": false,
+      "bend": 0,
+      "bank": 0,
+      "linkMode": "physical",
+      "finishDepth": 240,
+      "shape": "ribbon",
+      "curve": 0,
+      "drop": 421.55,
+      "endWidth": 658.31,
+      "endSlope": 1.31,
+      "bankStart": -8.23,
+      "bankEnd": 26.35,
+      "entryGrade": 0.23999999999999996,
+      "exitGrade": 0.17,
+      "transitionEase": "smooth",
+      "split": "Return",
+      "checkpoint": true
+    }
+  ],
+  "objects": [
+    {
+      "kind": "floor",
+      "material": "tile",
+      "surface": "grip",
+      "x": -4694.272616035322,
+      "y": 21.141078246400184,
+      "z": -7367.9019761474965,
+      "yaw": 49.510000000000154,
+      "w": 420,
+      "h": 50,
+      "d": 650,
+      "slope": 1.5,
+      "bend": 0,
+      "bank": 0,
+      "dx": 0,
+      "dy": 700,
+      "dz": -1000,
+      "arrival": 0,
+      "curve": 90,
+      "drop": 0,
+      "waveHeight": 80,
+      "frequency": 1,
+      "velocityPolicy": "align",
+      "label": "Recovery terrace",
+      "id": "generated-recovery"
+    }
+  ],
+  "generator": {
+    "version": 3,
+    "seed": "river-1",
+    "technical": false,
+    "branch": false,
+    "count": 6,
+    "grammar": "physical joins / profile transitions / opt-in LAB crest skip",
+    "branchDisposition": "disabled"
+  },
+  "difficulty": {
+    "label": "Generated connected flow",
+    "speed": 3,
+    "precision": 2,
+    "transfers": 3,
+    "routes": 1,
+    "recovery": 4
+  },
+  "design": {
+    "family": "connected",
+    "routes": [
+      {
+        "name": "Follow the descent",
+        "stages": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ]
+  }
+}

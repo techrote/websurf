@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {connectedCourses} from './connected-courses.mjs';
 import {makePhysicalLine,recoveryShelf,surfacePlacement} from './course-construction.mjs';
 import {generateCourse,mutateCourse,seededRandom} from './course-generator.mjs';
@@ -44,22 +45,37 @@ close(shelf.y+shelf.h/2,edge[1]-20,'recovery shelf is just below actual tapered 
 assert.throws(()=>makePhysicalLine([{length:1800,width:600,slope:1.4,shape:'helix',curve:300}]),/inner radius/);
 
 let generationCases=0;
+// Captured from the three qualified revision-2 main descents before making the
+// crest-skip link an opt-in LAB experiment. Standard revision 3 keeps their line.
+for(const [seed,technical,expected] of [
+  ['river-1',false,'1af0a307a416d2146ce0092af93031b1ae278b064af1dc541e16c74b9990cf55'],
+  ['glass-flow',false,'ed2f0ef1f747fb298d66329ff6562a06185246c671250666c02629508fb19fbc'],
+  ['relay-42',true,'5583a8bdd4f5ac30d7c1ef0be3066ce6610530c37f8d36980d3f7fd669dea9d0'],
+]) {
+  const compiled=compileCourse(generateCourse(seed,{technical}));
+  assert.equal(createHash('sha256').update(JSON.stringify({objects:compiled.objects,spawn:compiled.spawn,yaw:compiled.yaw})).digest('hex'),expected,seed+' qualified main geometry remains exact');
+}
 for(let count=3;count<=8;count++) for(const technical of [false,true]) for(const branch of [false,true]) for(let seed=0;seed<12;seed++) {
   const d=generateCourse('construction-'+seed,{count,technical,branch}),connections=analyzePhysicalConnections(d);
   validateDocument(d);generationCases++;
-  assert.equal(d.stages.length,count);assert.equal(d.generator.version,2);
+  assert.equal(d.stages.length,count);assert.equal(d.generator.version,3);
+  assert.equal(d.mode,branch&&count>=5?'lab':'standard');
   assert.deepEqual(d,generateCourse('construction-'+seed,{count,technical,branch}),'seed and options are deterministic');
   assert.deepEqual(compileCourse(d),compileCourse(JSON.parse(JSON.stringify(d))),'all generated information survives JSON');
   assert.equal(compileCourse(d).objects.some(object=>object.kind==='teleport'),false,'physical generator has no portals');
   for(const connection of connections) {
     const deliberateSkip=connection.from===1&&connection.to===3&&branch&&count>=5;
-    const deliberateTransfer=technical&&!(branch&&count>=5)&&connection.to>1&&connection.to%3===2;
+    const deliberateTransfer=technical&&count<5&&connection.to>1&&connection.to%3===2;
     assert.equal(connection.joined,!(deliberateSkip||deliberateTransfer),'only specified transfers are open');
   }
   if(branch&&count>=5) {
     assert.deepEqual(d.stages[1][7],[2,3]);
     const shortcut=d.design.routes[1].stages;assert.equal(shortcut.includes(2),false);assert.equal(shortcut.at(-1),count-1);
     assert.match(d.description,/do not prove human/);
+    assert.equal(d.generator.branchDisposition,'lab-unqualified');
+    const ordinary=generateCourse('construction-'+seed,{count,technical});
+    assert.equal(ordinary.mode,'standard');assert.equal(ordinary.design.routes.length,1);assert.deepEqual(ordinary.stages[1][7],[2]);
+    assert.deepEqual(compileCourse(ordinary).objects,compileCourse(d).objects,'research topology does not change the main-line geometry or trigger volumes');
   }
 }
 
