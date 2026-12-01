@@ -7,6 +7,7 @@ import {GhostTrack, validateReplay, verifyReplay} from './replay.mjs';
 import {loadSettings, saveSettings, bindKey, movementInput, keyLabel} from './settings.mjs';
 import {createAudioFeedback} from './audio.mjs';
 import {createPresentationBuffer} from './presentation.mjs';
+import {stageTheatreReplay, makeReplayBundle} from './replay-session.mjs';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -79,6 +80,7 @@ function chooseGhost() {
     catch (error) { notice('Ghost unavailable: ' + error.message); }
   }
   $('ghost-status').textContent = ghostTrack ? (selected === 'pb' ? 'PB' : selected === 'previous' ? 'Previous' : 'Imported') + ' ghost' : selected === 'off' ? 'Ghost off' : 'No compatible ghost yet';
+  $('watch-pb').disabled = !store.getReplay(identity);
 }
 
 function prepareRun() {
@@ -353,6 +355,18 @@ $('edit-course').onclick = () => {
 $('export-records').onclick = () => download('websurf-personal-bests.json', store.export());
 $('clear-pb').onclick = () => { run.clearPB(); chooseGhost(); updateHUD(); notice('PB reset for this course, physics version and tick rate.'); };
 $('export-replay').onclick = () => { try { download('websurf-' + (documentMap.id || 'workshop') + '-' + identity.hz + 'hz-replay.json', run.exportReplay()); } catch (error) { notice(error.message); } };
+$('analyse-run').onclick = () => {
+  try {
+    const transfer = stageTheatreReplay({replay: JSON.parse(run.exportReplay()), course: documentMap, context: {label: documentMap.name + ' / latest attempt', source: 'Game result', status: run.result?.status || run.status, reason: run.result?.reason || ''}});
+    if (!transfer.ok) throw Error(transfer.reason);
+    location.href = transfer.href;
+  } catch (error) { $('result-description').textContent = error.message; }
+};
+$('export-bundle').onclick = () => {
+  try { download('websurf-' + (documentMap.id || 'workshop') + '-run-and-course.json', JSON.stringify(makeReplayBundle({replay: JSON.parse(run.exportReplay()), course: documentMap, result: run.result}), null, 2)); }
+  catch (error) { $('result-description').textContent = error.message; }
+};
+$('watch-pb').onclick = () => { if (store.getReplay(identity)) location.href = 'replay-theatre.html?pb=' + encodeURIComponent(identity.key); };
 $('replay-import').onchange = async event => {
   const file = event.target.files[0]; if (!file) return;
   try {

@@ -11,6 +11,9 @@ const generatedOutputs = {
     'docs/evidence/movement-stress.json',
   ],
   chromium: [
+    'docs/evidence/replay-theatre/qualification.json',
+    'docs/evidence/replay-theatre/theatre-desktop.png',
+    'docs/evidence/replay-theatre/theatre-compact.png',
     'docs/evidence/input-capture-audit/after-capture.json',
     'artifacts/application-browser.json',
     'artifacts/game-training.png',

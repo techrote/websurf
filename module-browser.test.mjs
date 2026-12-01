@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readdir, readFile} from 'node:fs/promises';
 import path from 'node:path';
 
-const pages = ['index.html', 'lab.html', 'workshop.html', 'classic.html', 'evaluator.html'];
+const pages = (await readdir('.')).filter(file => file.endsWith('.html'));
 const modules = (await readdir('.')).filter(file => file.endsWith('.mjs') && !file.endsWith('.test.mjs'));
 for (const file of [...pages, ...modules]) {
   const source = await readFile(file, 'utf8');
@@ -17,5 +17,5 @@ for (const file of [...pages, ...modules]) {
   }
   assert.ok(!/document\.write\(/.test(source), file + ' avoids document replacement');
 }
-for (const file of modules.filter(file => !['game.mjs', 'workshop.mjs', 'lab.mjs', 'evaluator.mjs'].includes(file))) await import('./' + file);
+for (const file of modules.filter(file => !['game.mjs', 'workshop.mjs', 'lab.mjs', 'evaluator.mjs', 'replay-theatre.mjs', 'collection.mjs'].includes(file))) await import('./' + file);
 console.log('Local application module graph PASS: ' + pages.length + ' pages, ' + modules.length + ' modules; no CDN imports');

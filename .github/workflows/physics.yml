@@ -59,6 +59,7 @@ jobs:
         env:
           WEBSURF_PRODUCT_EVIDENCE: artifacts/product-runtime
       - run: npm run test:workshop
+      - run: node replay-theatre-browser.test.mjs
       - run: node evaluator-browser.test.mjs
       - run: node renderer-browser.test.mjs
         env:
@@ -77,6 +78,7 @@ jobs:
             docs/evidence/renderer-surf-renaissance-001/foundry-ii.png
             docs/evidence/browser-performance/qualification.json
             docs/evidence/input-capture-audit/after-capture.json
+            docs/evidence/replay-theatre/
   firefox-and-laboratory:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

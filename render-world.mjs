@@ -174,6 +174,10 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
   const ghostBody = new T.Mesh(ghostGeometry, ghostMaterial); ghostBody.scale.set(0.65, 1.5, 0.8); ghostBody.position.y = -13; ghostGroup.add(ghostBody);
   const arrowGeometry = new T.ConeGeometry(5, 18, 4), arrowMaterial = new T.MeshBasicMaterial({ color: 0xd6fbff, transparent: true, opacity: 0.8, depthWrite: false });
   const ghostArrow = new T.Mesh(arrowGeometry, arrowMaterial); ghostArrow.rotation.x = -Math.PI / 2; ghostArrow.position.set(0, -4, -18); ghostGroup.add(ghostArrow);
+  const actorGroup = new T.Group(); scene.add(actorGroup); actorGroup.visible = false; actorGroup.userData.replayActor = true;
+  const actorMaterial = new T.MeshBasicMaterial({color:0xe5f4db,transparent:true,opacity:.86,depthWrite:false});
+  const actorBody = new T.Mesh(ghostGeometry,actorMaterial); actorBody.scale.copy(ghostBody.scale); actorBody.position.copy(ghostBody.position); actorGroup.add(actorBody);
+  const actorArrow = new T.Mesh(arrowGeometry,arrowMaterial); actorArrow.rotation.copy(ghostArrow.rotation); actorArrow.position.copy(ghostArrow.position); actorGroup.add(actorArrow);
 
   function resize() {
     const rect = container === document.body ? { width: innerWidth, height: innerHeight } : container.getBoundingClientRect();
@@ -192,6 +196,9 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
       const points = [start, start.clone().add(new T.Vector3(0, item.lift, 0)), item.destination.clone().add(new T.Vector3(0, item.lift, 0)), item.destination];
       const attribute = item.geometry.getAttribute('position'); points.forEach((point, i) => attribute.setXYZ(i, point.x, point.y, point.z)); attribute.needsUpdate = true; item.geometry.computeBoundingSphere();
     }
+    const spectator = options.spectator;
+    actorGroup.visible = Boolean(options.showPlayer || spectator && spectator.mode !== 'first');
+    if (actorGroup.visible) { actorGroup.position.set(...state.position); actorGroup.rotation.y = state.yaw || 0; }
     const ghost = options.ghost;
     ghostGroup.visible = Boolean(ghost?.position);
     if (ghostGroup.visible) { ghostGroup.position.set(...ghost.position); ghostGroup.rotation.y = ghost.yaw || 0; }
@@ -199,6 +206,20 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
       camera.fov = 53; camera.position.copy(center).addScaledVector(new T.Vector3(0.72, 1.0, 0.95).normalize(), overviewRadius);
       camera.up.copy(up); camera.lookAt(center); camera.far = Math.max(60000, overviewRadius * 4);
       scene.fog.density = 0.000025;
+    } else if (spectator && ['chase','orbit','free'].includes(spectator.mode)) {
+      camera.fov = clamp(spectator.fov ?? options.fov ?? 80, 45, 115); camera.up.copy(up); camera.far = 60000; scene.fog.density = 0.00006;
+      const valid = p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);
+      if (spectator.mode === 'free' && valid(spectator.position)) {
+        camera.position.set(...spectator.position);
+        camera.rotation.set(clamp(spectator.pitch || 0,-1.5,1.5),spectator.yaw || 0,0,'YXZ');
+      } else {
+        const distance = clamp(spectator.distance ?? (spectator.mode === 'chase' ? 190 : 500), 35, 12000);
+        const yaw = Number.isFinite(spectator.yaw) ? spectator.yaw : state.yaw || 0;
+        const pitch = clamp(spectator.pitch ?? (spectator.mode === 'chase' ? .28 : .5), -.9, 1.45);
+        const target = valid(spectator.target) ? v3(spectator.target) : v3(state.position);
+        camera.position.copy(target).add(new T.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(distance));
+        camera.lookAt(target);
+      }
     } else {
       const effects = options.reducedMotion ? 0 : clamp(options.effects ?? 0.55, 0, 1), speed = Math.hypot(state.velocity?.[0] || 0, state.velocity?.[2] || 0);
       camera.fov = clamp(options.fov ?? 90, 65, 115) + Math.min(8, speed / 2200 * 8) * effects;
@@ -216,7 +237,7 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
   function setPixelRatio(value) { ratio = clamp(Number(value) || 1, 0.75, 2); resize(); }
   function dispose() {
     clearWorld(); for (const m of materials.values()) m.dispose(); for (const t of textures.values()) t.dispose();
-    ghostGeometry.dispose(); ghostMaterial.dispose(); arrowGeometry.dispose(); arrowMaterial.dispose();
+    ghostGeometry.dispose(); ghostMaterial.dispose(); actorMaterial.dispose(); arrowGeometry.dispose(); arrowMaterial.dispose();
     renderer.dispose(); renderer.domElement.remove();
   }
   resize(); return { renderer, camera, scene, canvas: renderer.domElement, load, render, resize, setPixelRatio, stats, dispose };

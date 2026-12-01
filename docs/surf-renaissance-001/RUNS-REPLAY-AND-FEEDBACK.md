@@ -42,7 +42,7 @@ A replay contains:
 
 Reproducibility is demonstrated for the implementation and environment that ran the verification. This is not a guarantee of bit-identical trigonometry on every JavaScript engine forever. A browser or implementation that diverges rejects the replay rather than silently comparing incompatible times.
 
-A targeted [cross-engine probe](../evidence/cross-engine-replay.json) exercised Helix, Foundry II and Tidal Bowl at 66 Hz in Node 24.22.3, Chromium 141.0.7390.37 and Firefox 142.0.1. All three specimens reproduced exactly when recorded and replayed within the same tested runtime. Node recordings were correctly rejected by the other engines at the following first differing sample/checkpoint ticks:
+A baseline-physics-version-1 [cross-engine probe](../evidence/cross-engine-replay.json) exercised Helix, Foundry II and Tidal Bowl at 66 Hz in Node 24.22.3, Chromium 141.0.7390.37 and Firefox 142.0.1. All three specimens reproduced exactly when recorded and replayed within the same tested runtime. Node recordings were correctly rejected by the other engines at the following first differing sample/checkpoint ticks:
 
 | Specimen | Chromium rejection tick | Firefox rejection tick |
 | --- | ---: | ---: |
@@ -60,15 +60,31 @@ Splits record their stable authored ID, label, cumulative time, segment time and
 
 The post-run model contains maximum speed, falls, assists, restart count, a 10 Hz speed trace and major one-tick speed losses. A loss is currently defined as a drop exceeding both 80 units/s and 12% of the previous horizontal speed. It is a useful inspection marker, not a judgement that the manoeuvre was wrong.
 
+## Replay Theatre
+
+Open [`replay-theatre.html`](../../replay-theatre.html) to inspect a local PB, a transferred attempt, a raw input replay, or a portable replay-and-course bundle. The theatre recreates the exact course and current simulation options, checks the browser/runtime identity, then feeds the inputs through the same authoritative verifier used by the game. Verification runs in cancellable slices so long imports can show progress. Incompatible imports never become playback references or PBs.
+
+The viewer provides first-person, chase, orbit, free and course-overview cameras. Orbit uses drag and scroll. Free camera uses drag to look, WASD to translate and Q/E to move vertically; Shift increases camera speed. Pause/play, quarter-to-four-times speed, loop, single-tick steps and timeline scrubbing move a separate spectator cursor. These controls cannot step the live game, change input, or save a PB.
+
+`replay-analysis.mjs` derives at most 30,001 display samples, with separate teleport/recovery discontinuity markers. Every original tick contributes to maximum/mean horizontal speed, distance and contact totals. Contact-strip changes are capped at 4,096 with a truncation note; major one-tick speed losses are capped at 128. Camera interpolation never crosses teleport/recovery gaps and never returns to physics. Dynamic geometry renders at the recorded absolute simulation time.
+
+A comparison recording must have the identical course, physics, tick rate and runtime/settings identity. Comparison uses elapsed time and common authored gate IDs. It does not infer progress from spatial proximity because branches can intersect. Different portal routes remain visible; segment deltas require a shared preceding gate. Exports include replay plus exact course, derived speed/contact CSV, and summary JSON with splits, route and loss markers.
+
+**Playback verification and competitive eligibility are separate facts.** A pause between ticks is not in the movement input stream. An imported replay can reproduce perfectly without proving a clean attempt. The theatre identifies an existing stored PB by its source and treats transferred run-status notes as non-authoritative context. It never promotes an import or writes the PB store.
+
+Game integration uses `stageTheatreReplay({ replay, course, result, context }, sessionStorage)` from `replay-session.mjs`, then navigates to its returned `href` in the same tab. Blocked session storage returns an explanatory failure; export/import remains available. `makeReplayBundle()` embeds the exact bounded course and recording. `replay-theatre.html?pb=<identity.key>` opens an existing local PB directly.
+
+The [first theatre qualification](../evidence/replay-theatre/qualification.json) exercised actual Chromium/SwiftShader rendering, all five camera modes, local PB/session loading, transport, comparison, incompatible/tampered import rejection, JSON/CSV downloads and a 390 px layout. Three repeated loads retained 10 geometry and three texture resources. PB storage remained byte-for-byte unchanged. Desktop and compact screenshots were visually inspected. These are cloud functionality checks, not physical mouse or owner-device acceptance.
+
 ## Audio and presentation
 
 `audio.mjs` uses Web Audio only after an explicit user gesture. It is muted by default. A short deterministic noise buffer drives low-pass wind and filtered surface contact. Wind strength follows horizontal speed; surf/ground contact adds a quieter contact layer. Checkpoint, split, teleport, booster, bounce, fall, finish and PB events have distinct short synthesized cues. Cue voices and repeated-event rate are bounded. Master output has conservative gain and a compressor. The audio stream does not drive physics.
 
-`settings.mjs` validates sensitivity, FOV, reduced motion, effect intensity, HUD scale, audio level, pixel ratio and ghost selection. Key bindings reject duplicates and reserve Escape for browser/pointer-lock recovery. Browser reduced-motion preference is respected when no saved preference exists.
+`settings.mjs` validates sensitivity, FOV, reduced motion, effect intensity, HUD scale, audio level, pixel ratio, ghost selection and movement presentation interpolation. Interpolation defaults on for older version-two preferences and does not enter the physics identity. Key bindings reject duplicates and reserve Escape for browser/pointer-lock recovery. Browser reduced-motion preference is respected when no saved preference exists.
 
 `render-world.mjs` batches static ramp and box triangles by material/color and reuses grid textures. Static outlines and signal volumes are batched; authored moving objects remain separate pivot groups. Every moving mesh samples the same analytic `sampleMotion()` function at the same simulation time used by collision. Signals are outlined and faintly filled so the ramp remains visible through them. Finish/checkpoint/split labels are bounded to 18 sprites per course.
 
-The first-person camera uses the simulation's position directly: no additional eye-height offset. Mouse yaw/pitch are applied without view smoothing or forced roll. Speed response adds at most eight degrees of FOV multiplied by effect intensity; reduced motion removes that response. The overview camera is a rendering option only. It cannot change the run's physics or time.
+The first-person camera uses the supplied presentation position directly, with no additional eye-height offset. The game can interpolate fixed-tick positions while preserving the latest raw view direction and snapping over teleport/recovery boundaries. Mouse yaw/pitch are applied without view smoothing or forced roll. Speed response adds at most eight degrees of FOV multiplied by effect intensity; reduced motion removes that response. The overview camera is a rendering option only. It cannot change the run's physics or time.
 
 ## Integration sketch
 
