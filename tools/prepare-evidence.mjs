@@ -52,6 +52,8 @@ const generatedOutputs = {
     'artifacts/game-replay-handoff.png',
     'artifacts/game-stage-practice.png',
     'artifacts/workshop-browser.json',
+    'artifacts/workshop-lifecycle-browser.json',
+    'artifacts/workshop-drag-lifecycle.png',
     'artifacts/workshop-foundry.png',
     'artifacts/workshop-compact.png',
     'artifacts/workshop-profile-handles.png',

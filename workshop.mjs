@@ -317,7 +317,7 @@ for(const id of ['courseName','courseMode','theme'])$(id).onchange=safe(()=>{app
 $('generate').onclick=safe(()=>{const course=generateCourse($('seed').value,{count:Number($('generateCount').value),technical:$('technical').checked,branch:$('generateBranch').checked});replaceCourse(course,course.mode==='lab'?'LAB research line generated. The crest-skip alternate is not qualified across supported rates; the main descent remains editable.':'Connected seeded line generated. Inspect its joins, then playtest.');});
 $('stress').onclick=safe(()=>replaceCourse(generateStressCourse($('seed').value),'LAB stress specimen: 64 stages, 128 objects. Profile cost in gameplay.'));
 $('mutate').onclick=safe(()=>replaceCourse(mutateCourse(model.document,$('seed').value,Number($('mutationAmount').value)),'Course mutated. The seed and parent identity are included in exported JSON.'));
-function pack(){applySelected();const d=normalizeDocument(model.document),check=diagnoseCourse(d);if(!check.valid)throw Error(check.errors.join('\n'));return d;}
+function pack(){cancelEditingGesture('Temporary drag cancelled before preparing the course.');applySelected();const d=normalizeDocument(model.document),check=diagnoseCourse(d);if(!check.valid)throw Error(check.errors.join('\n'));return d;}
 // Keep the original details order stable for existing saved editor views. The
 // new practice panel has its own persisted settings and open state.
 const editorPanels=()=>[...document.querySelectorAll('details:not(#stagePracticePanel)')];
@@ -350,7 +350,7 @@ function restoreEditorState(){
   if(saved.history)model.restoreHistory(saved.history);refresh();
   if(Number.isFinite(saved.inspectorScroll))document.querySelector('.inspector').scrollTop=Math.max(0,saved.inspectorScroll);
 }
-function save(){applySelected();const d=persistDraft(normalizeDocument(model.document,{topology:false})),check=diagnoseCourse(d);status('Saved locally · '+d.name+(check.valid?'':' · unfinished route retained; resolve the design errors before playtesting.'));return d;}
+function save(){cancelEditingGesture('Temporary drag cancelled before saving.');applySelected();const d=persistDraft(normalizeDocument(model.document,{topology:false})),check=diagnoseCourse(d);status('Saved locally · '+d.name+(check.valid?'':' · unfinished route retained; resolve the design errors before playtesting.'));return d;}
 $('save').onclick=safe(save);$('play').onclick=safe(()=>{persistDraft(pack());location.href='index.html?workshop=1';});
 $('practiceSelected').onclick=safe(()=>{
   const raw=$('practiceSpeed').value.trim(),speed=Number(raw),side=Number($('practiceFace').value);
@@ -367,7 +367,7 @@ $('practiceSelected').onclick=safe(()=>{
 $('stagePracticePanel').ontoggle=updatePracticePreview;
 $('practiceFace').onchange=updatePracticePreview;
 $('framePracticeEntry').onclick=safe(framePracticeEntry);
-window.addEventListener('pagehide',()=>{try{if(dirty)persistDraft(normalizeDocument(model.document,{topology:false}));else if(localStorage.getItem('websurf-workshop'))localStorage.setItem('websurf-workshop-editor-v1',JSON.stringify(editorState()));}catch{}});
+window.addEventListener('pagehide',()=>{cancelEditingGesture('Temporary drag cancelled when leaving the editor.');try{if(dirty)persistDraft(normalizeDocument(model.document,{topology:false}));else if(localStorage.getItem('websurf-workshop'))localStorage.setItem('websurf-workshop-editor-v1',JSON.stringify(editorState()));}catch{}});
 $('validate').onclick=safe(()=>{applySelected();const check=designCheck();status(check.valid?'Topology and geometry valid. '+check.warnings.length+' design hint(s). Human completion needs playtesting.':check.errors.join('\n'));});
 $('export').onclick=safe(()=>{const d=pack(),url=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=(d.name||'websurf-course').replace(/[^a-zA-Z0-9_-]+/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status('JSON exported');});
 $('collectionSave').onclick=safe(async()=>{const course=pack();collectionPromise||=openCourseCollection();const collection=await collectionPromise,saved=await collection.save(course);status(collection.persistent?(saved.added?'Saved to local collection · ':'Already in local collection · ')+saved.course.name:collection.warning+' Export JSON to keep this course.');});
@@ -408,6 +408,7 @@ function transformDraft(e){
 }
 canvas.oncontextmenu=e=>e.preventDefault();
 canvas.onpointerdown=e=>{
+  if(drag)return;
   canvas.focus();
   if(attachmentPick){if(e.button===0){safe(commitAttachmentPick)(e);e.preventDefault();return;}cancelAttachmentPick('Surface pick cancelled for camera navigation.');}
   canvas.setPointerCapture(e.pointerId);const handle=raycast(e,handles),hit=raycast(e),tool=$('tool').value;
@@ -430,11 +431,14 @@ canvas.onpointerdown=e=>{
 };
 canvas.onpointermove=e=>{
   if(attachmentPick){updateAttachmentPick(e);return;}
-  if(!drag)return;if(drag.mode==='edit'){transformDraft(e);return;}
+  if(!drag||e.pointerId!==drag.pointerId)return;
+  if(e.buttons===0){cancelEditingGesture('Drag cancelled after the pointer button was released.');return;}
+  if(drag.mode==='edit'){transformDraft(e);return;}
   const dx=e.clientX-drag.lastX,dy=e.clientY-drag.lastY;drag.distance+=Math.abs(dx)+Math.abs(dy);drag.lastX=e.clientX;drag.lastY=e.clientY;
   if(drag.mode==='pan')center.sub(dragDelta(dx,dy,'screen',center));else{orbitYaw-=dx*.006;orbitPitch=clamp(orbitPitch+dy*.006,.05,1.5);}
 };
 function endDrag(e,cancel=false){
+  if(drag&&e.pointerId!==undefined&&e.pointerId!==drag.pointerId)return;
   if(!drag){if(e.pointerId!==undefined&&canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);return;}
   if(drag.mode==='edit'){
     if(!cancel&&preview){if(model.replace(preview))markDirty();status('Transform applied');}else if(cancel)status('Transform cancelled');
@@ -442,12 +446,21 @@ function endDrag(e,cancel=false){
   }else{if(!cancel&&drag.distance<5){const hit=raycast(e);if(hit)choose(hit.object.userData.source,drag.shift);}drag=null;}
   if(e.pointerId!==undefined&&canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);
 }
-canvas.onpointerup=e=>endDrag(e);canvas.onpointercancel=e=>{cancelAttachmentPick('Surface pick cancelled.');endDrag(e,true);};
+function cancelEditingGesture(message){
+  const hadPick=cancelAttachmentPick(),hadDrag=!!drag;
+  if(drag)endDrag({pointerId:drag.pointerId},true);
+  if((hadPick||hadDrag)&&message)status(message);
+  return hadPick||hadDrag;
+}
+canvas.onpointerup=e=>endDrag(e);
+canvas.onpointercancel=e=>{if(!drag||drag.pointerId===e.pointerId)cancelEditingGesture('Pointer gesture cancelled.');};
+canvas.onlostpointercapture=e=>{if(drag?.pointerId===e.pointerId)cancelEditingGesture('Drag cancelled after pointer capture was lost.');};
+canvas.addEventListener('blur',()=>cancelEditingGesture('Drag cancelled when the viewport lost focus.'));
 canvas.onpointerleave=()=>{if(attachmentPick)showAttachmentPreview(null);};
-canvas.onwheel=e=>{e.preventDefault();cancelAttachmentPick('Surface pick cancelled for camera navigation.');radius=clamp(radius*Math.exp(e.deltaY*.001),200,60000);drawGizmo();};
+canvas.onwheel=e=>{e.preventDefault();cancelEditingGesture('Pointer gesture cancelled for camera navigation.');radius=clamp(radius*Math.exp(e.deltaY*.001),200,60000);drawGizmo();};
 document.addEventListener('pointerdown',event=>{if(attachmentPick&&event.target!==canvas&&!$('anchorPick').contains(event.target))cancelAttachmentPick('Surface pick cancelled.');},true);
-window.addEventListener('blur',()=>cancelAttachmentPick('Surface pick cancelled when the window lost focus.'));
-window.addEventListener('pagehide',()=>cancelAttachmentPick());
+window.addEventListener('blur',()=>cancelEditingGesture('Pointer gesture cancelled when the window lost focus.'));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')cancelEditingGesture('Pointer gesture cancelled while the editor is hidden.');});
 window.addEventListener('keydown',e=>{
   if(e.code==='Escape'&&attachmentPick){cancelAttachmentPick('Surface pick cancelled.');e.preventDefault();return;}
   if(attachmentPick&&(e.code==='Tab'||['KeyW','KeyE','KeyR','KeyQ','KeyF','Delete','Backspace'].includes(e.code)||(e.ctrlKey||e.metaKey)&&['KeyS','KeyC','KeyV','KeyD','KeyA','KeyZ','KeyY'].includes(e.code)))cancelAttachmentPick('Surface pick cancelled.');
@@ -455,6 +468,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='Escape'&&connectionPreview){connectionPreview=null;draw();e.preventDefault();return;}
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyS'){e.preventDefault();$('save').click();return;}
   if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
+  if(drag&&(((e.ctrlKey||e.metaKey)&&['KeyZ','KeyY','KeyC','KeyV','KeyA','KeyD'].includes(e.code))||['Delete','Backspace','KeyF','KeyW','KeyE','KeyR','KeyQ'].includes(e.code)))cancelEditingGesture('Temporary drag cancelled for the editor command.');
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();$(e.shiftKey?'redo':'undo').click();return;}
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyY'){e.preventDefault();$('redo').click();return;}
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyC'){e.preventDefault();safe(copySelected)();return;}
@@ -481,11 +495,13 @@ $('template').value='';
 try{const saved=localStorage.getItem('websurf-workshop');if(saved){if(saved.length>LIMITS.bytes)throw Error('Saved draft exceeds the course size limit');loadDocument(JSON.parse(saved),'Saved draft restored.',{incomplete:true});try{restoreEditorState();}catch(error){status('Saved draft restored. Editor history unavailable: '+error.message);}}else loadDocument(getCourse(3),'Choose a template, then shape the line.');}catch(e){loadDocument(getCourse(3),'Saved draft unavailable: '+e.message);}
 if(new URLSearchParams(location.search).has('test'))window.workshopTest={
   document:()=>structuredClone(model.document),validate:()=>diagnoseCourse(model.document),
+  interaction:()=>({drag:drag?{mode:drag.mode,target:drag.target,tool:drag.tool,pointerId:drag.pointerId,captured:canvas.hasPointerCapture(drag.pointerId)}:null,preview:!!preview}),
   selectStage(i){stageIndex=i;stageSelection=new Set([i]);selectTarget('stage');refresh();},selectStages(indices){stageSelection=new Set(indices);stageIndex=indices[0];selectTarget('stage');refresh();},selectObject(i){objectIndex=i;selection=new Set([i]);selectTarget('object');refresh();},
   import(d){replaceCourse(normalizeDocument(d),'Test import');},stats:()=>({renderCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,selectedStage:stageIndex,selectedStages:[...stageSelection],selectedObjects:[...selection],canUndo:model.canUndo,canRedo:model.canRedo,connectionPreview:!!connectionPreview}),
   projectStage(i){const s=model.document.stages[i],section=stageFrame(s,model.document.theme,model.document.stageProperties[i]||{},.5);return V(...section.center).lerp(V(...section.left),.35).project(camera).toArray();},
   projectSurface(i,side=1,t=.5,across=.35){return V(...rampPoint(stageFaceGeometry(model.document.stages[i],model.document.theme,model.document.stageProperties[i]||{},side),across,t)).project(camera).toArray();},
   projectObject(i){const mesh=meshes.find(mesh=>mesh.userData.source.object===i);return mesh?new T.Box3().setFromObject(mesh).getCenter(V()).project(camera).toArray():null;},
+  objectPose(i){const mesh=meshes.find(mesh=>mesh.userData.source.object===i);return mesh?{position:mesh.position.toArray(),yaw:mesh.rotation.y}:null;},
   attachmentPick:()=>({active:!!attachmentPick,valid:!!attachmentPreview,...(attachmentPreview?{anchor:structuredClone(attachmentPreview.anchor),position:[...attachmentPreview.position],ghostPosition:attachmentGroup.userData.ghost.position.toArray(),ghostYaw:attachmentGroup.userData.ghost.rotation.y,deviation:attachmentPreview.deviation}:{})}),
   practicePreview:()=>({visible:entryGroup.visible,...(entryPreview?{...structuredClone(entryPreview),worldPosition:entryGroup.getWorldPosition(V()).toArray(),worldFootpoint:entryGroup.children[2].getWorldPosition(V()).toArray(),worldFacing:V(0,0,-1).transformDirection(entryGroup.matrixWorld).toArray(),screen:V(...entryPreview.position).project(camera).toArray()}:{}),geometryIds:entryGroup.children.map(object=>object.geometry?.uuid)}),
   profileHandles:()=>handles.filter(handle=>handle.userData.profile).map(handle=>{const profile=handle.userData.profile;return {...profile,screen:V(...profile.point).project(camera).toArray(),stepScreen:V(...profile.point).addScaledVector(V(...profile.derivative),profile.sample).project(camera).toArray()};}),

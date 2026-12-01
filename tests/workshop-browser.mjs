@@ -8,25 +8,27 @@ import {qualifyWorkshopAnchors} from './workshop-anchor-actions.mjs';
 import {qualifyWorkshopPicking} from './workshop-picking-actions.mjs';
 import {qualifyWorkshopPractice} from './workshop-practice-actions.mjs';
 import {qualifyWorkshopEntryPreview} from './workshop-entry-preview-actions.mjs';
+import {qualifyWorkshopLifecycle} from './workshop-lifecycle-actions.mjs';
 const baseline=JSON.parse(await readFile(new URL('./fixtures/renaissance-geometry.json',import.meta.url)));
 assert.deepEqual(courses.slice(0,18).map(course=>course.id),baseline.courses.map(course=>course.id),'original 18 course indices remain available');
 const server=spawn(process.execPath,['tools/serve.mjs'],{env:{...process.env,PORT:'4185'},stdio:['ignore','pipe','inherit']});
 await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);server.once('exit',code=>reject(Error('server exit '+code)));});
 let browser;const errors=[],executablePath=process.env.WEBSURF_CHROMIUM_EXECUTABLE||undefined;
-const sourceFiles=['workshop.html','workshop.css','workshop.mjs','workshop-model.mjs','workshop-handles.mjs','workshop-surface-pick.mjs','workshop-practice-preview.mjs','stage-practice.mjs','map-schema.mjs','scene-objects.mjs','scene-compiler.mjs','courses.mjs','connected-courses.mjs','experimental-courses.mjs','expedition-courses.mjs','spillway-courses.mjs','course-construction.mjs','course-generator.mjs','simulation.mjs','game.mjs','course-collection.mjs','course-sharing.mjs','tests/workshop-browser.mjs','tests/workshop-anchor-actions.mjs','tests/workshop-picking-actions.mjs','tests/workshop-practice-actions.mjs','tests/workshop-entry-preview-actions.mjs'];
+const sourceFiles=['workshop.html','workshop.css','workshop.mjs','workshop-model.mjs','workshop-handles.mjs','workshop-surface-pick.mjs','workshop-practice-preview.mjs','stage-practice.mjs','map-schema.mjs','scene-objects.mjs','scene-compiler.mjs','courses.mjs','connected-courses.mjs','experimental-courses.mjs','expedition-courses.mjs','spillway-courses.mjs','course-construction.mjs','course-generator.mjs','simulation.mjs','game.mjs','course-collection.mjs','course-sharing.mjs','tests/workshop-browser.mjs','tests/workshop-anchor-actions.mjs','tests/workshop-picking-actions.mjs','tests/workshop-practice-actions.mjs','tests/workshop-entry-preview-actions.mjs','tests/workshop-lifecycle-actions.mjs'];
 const hashSources=async()=>Object.fromEntries(await Promise.all(sourceFiles.map(async file=>[file,createHash('sha256').update(await readFile(file)).digest('hex')])));
 const sourceHashes=await hashSources();
 async function evidence(passed,error){
   const sourceHashesAfter=await hashSources(),mixedSourceSnapshot=Object.entries(sourceHashes).some(([file,hash])=>sourceHashesAfter[file]!==hash);
   await mkdir('artifacts',{recursive:true});
   await writeFile('artifacts/workshop-browser.json',JSON.stringify({
-    version:6,passed:passed&&!mixedSourceSnapshot,checkpoint:process.env.QUALIFICATION_COMMIT||null,at:new Date().toISOString(),browser:'Chromium / Playwright',
+    version:7,passed:passed&&!mixedSourceSnapshot,checkpoint:process.env.QUALIFICATION_COMMIT||null,at:new Date().toISOString(),browser:'Chromium / Playwright',
     executableOverride:executablePath||null,launchArgs:['--disable-dev-shm-usage'],viewport:{width:1280,height:800},sourceHashes,sourceHashesAfter,mixedSourceSnapshot,
-    consoleErrors:errors,error:error?.message||null,
+    consoleErrors:errors,error:error?.message||null,lifecycle: lifecycleEvidence,
     checks:[courses.length+' templates; original 18 indices protected','stage attachments: real inspector and blocked world drag','stage attachment copy/delete/detach/invalid-import atomicity','anchored machinery edit/play/reload roundtrip','actual-mesh surface picking and phase-correct object preview','surface-pick single-step history and clean cancellation','surface-pick foreground occlusion, hidden walls and shared-region identity','exact practice entry/facing/footpoint with Top and Orbit framing','entry preview follows real stage/profile drags and cancel/undo without extra history','selected-stage practice handoff and explicit assisted idle entry','practice save failure keeps the durable draft and avoids stale navigation','practice return restores full draft, view, selected stage and undo history','seven malformed practice-query fallbacks preserve the original draft and PBs','transition profile','physical join preview/apply/undo','connected extension','stage group pointer selection and drag','internal-link copy/paste','stage apply/undo/redo','object motion/duplicate/delete','invalid import atomicity','viewport drag/undo/cancel','saved editor view and history','incomplete draft restore','collection and share link','responsive layout','Workshop to game navigation']
   },null,2)+'\n');
   if(passed)assert.equal(mixedSourceSnapshot,false,'Workshop qualification must use one source snapshot');
 }
+let lifecycleEvidence=null;
 try{
   browser=await chromium.launch({headless:true,executablePath,args:['--disable-dev-shm-usage']});const page=await browser.newPage({viewport:{width:1280,height:800}});
   page.on('pageerror',e=>{errors.push(e.message);console.log('Workshop page error:',e.message);});page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
@@ -34,7 +36,7 @@ try{
   console.log('Workshop initialized');
   assert.equal(await page.locator('#template option:not([value=""])').count(),courses.length);assert.equal(await page.locator('#template').inputValue(),'','template command never mislabels the restored draft');
   for(let i=0;i<courses.length;i++){await page.selectOption('#template',String(i));const check=await page.evaluate(()=>workshopTest.validate());assert.ok(check.valid,'template '+i+' validates');}console.log(courses.length+' templates validated');
-  await mkdir('artifacts',{recursive:true});await qualifyWorkshopAnchors(page,courses);await qualifyWorkshopPicking(page,courses);await qualifyWorkshopEntryPreview(page,courses);await qualifyWorkshopPractice(page,courses);
+  await mkdir('artifacts',{recursive:true});await qualifyWorkshopAnchors(page,courses);await qualifyWorkshopPicking(page,courses);lifecycleEvidence=await qualifyWorkshopLifecycle(page,courses);await qualifyWorkshopEntryPreview(page,courses);await qualifyWorkshopPractice(page,courses);
   await page.selectOption('#template','0');assert.equal(await page.locator('#target').inputValue(),'stage','loading a template opens its first stage after object editing');await page.click('#save');assert.deepEqual(await page.evaluate(()=>workshopTest.document().spawn),[-180,465,-40],'saving untouched reference preserves spawn');
   await page.fill('#f1','1800');await page.fill('#f4','1600');await page.fill('#p-drop','360');
   await page.locator('#stagePanel summary').filter({hasText:'Transition profile'}).click();
