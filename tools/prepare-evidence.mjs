@@ -11,6 +11,7 @@ const generatedOutputs = {
     'docs/evidence/movement-stress.json',
   ],
   chromium: [
+    'docs/evidence/attempt-library/qualification.json',
     'docs/evidence/course-collection/chromium.json',
     'docs/evidence/course-collection/chromium-desktop.png',
     'docs/evidence/course-collection/chromium-compact.png',
@@ -24,6 +25,9 @@ const generatedOutputs = {
     'docs/evidence/replay-theatre/qualification.json',
     'docs/evidence/replay-theatre/theatre-desktop.png',
     'docs/evidence/replay-theatre/theatre-compact.png',
+    'docs/evidence/replay-theatre/theatre-contacts.png',
+    'docs/evidence/replay-theatre/theatre-contacts-compact.png',
+    'docs/evidence/replay-theatre/failure.png',
     'docs/evidence/input-capture-audit/after-capture.json',
     'artifacts/application-browser.json',
     'artifacts/game-training.png',
@@ -37,6 +41,7 @@ const generatedOutputs = {
     'artifacts/workshop-browser.json',
     'artifacts/workshop-foundry.png',
     'artifacts/workshop-compact.png',
+    'artifacts/workshop-profile-handles.png',
     'artifacts/evaluator.png',
     'artifacts/product-runtime/product-runtime.json',
     'artifacts/product-runtime/product-runtime-failure.png',
@@ -48,6 +53,7 @@ const generatedOutputs = {
     'docs/evidence/browser-performance/qualification.json',
   ],
   numerical: [
+    'docs/evidence/attempt-library-firefox/qualification.json',
     'docs/evidence/course-collection/firefox.json',
     'docs/evidence/course-collection/firefox-desktop.png',
     'docs/evidence/course-collection/firefox-compact.png',

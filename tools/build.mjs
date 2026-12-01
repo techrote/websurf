@@ -12,6 +12,7 @@ files.push('tools/serve.mjs', 'tools/serve.py', 'start-websurf.cmd', 'start-webs
   'docs/QUALIFICATION-RENAISSANCE-001.md', 'docs/evidence/movement-contract.md',
   'docs/surf-renaissance-001/RUNS-REPLAY-AND-FEEDBACK.md');
 files.push('docs/COURSE-COLLECTION.md', 'docs/laboratory-inspection.md');
+files.push('docs/surf-renaissance-001/ATTEMPT-LIBRARY.md');
 const checksums = {};
 for (const f of files.sort()) {
   await mkdir(path.dirname(path.join('dist', f)), { recursive: true });

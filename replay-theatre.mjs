@@ -8,12 +8,14 @@ import {inspectReplay,compareAnalyses,ReplayTransport} from './replay-analysis.m
 import {parseReplayBundle,makeReplayBundle,readTheatreReplay,THEATRE_BUNDLE_LIMIT} from './replay-session.mjs';
 import {loadSettings} from './settings.mjs';
 import {createReplayChart} from './replay-chart.mjs';
+import {createReplayContactPanel} from './replay-contact-panel.mjs';
 
 const $=id=>document.getElementById(id),query=new URLSearchParams(location.search),settings=loadSettings().settings;
 let library=new RunStore(),primary=null,reference=null,comparison=null,transport=null,view=null,verificationController=null,loadToken=0;
-let cameraMode='orbit',orbit={yaw:0,pitch:.5,distance:500},free={position:[0,0,0],yaw:0,pitch:0},drag=null,last=performance.now(),renderDirty=true;
+let cameraMode='orbit',orbit={yaw:0,pitch:.5,distance:500},free={position:[0,0,0],yaw:0,pitch:0},drag=null,last=performance.now(),renderDirty=true,contactOverlay=null;
 const keys=new Set(),controls=['camera-mode','jump-start','step-back','play-replay','step-next','playback-rate','loop','scrub','comparison-import','export-bundle','export-csv','export-analysis'];
 const chart=createReplayChart($('speed-timeline'),tick=>{if(transport){transport.pause();transport.seekTick(tick);renderDirty=true;updatePlayback();}});
+const contactPanel=createReplayContactPanel({container:$('contact-panel'),onSeek:seek,onPause(){transport?.pause();keys.clear();updatePlayback();},onOverlay(row){contactOverlay=row;renderDirty=true;}});
 function notice(text,kind=''){ $('notice').textContent=text;$('notice').className=kind; }
 function badge(text,kind=''){ $('verification-badge').textContent=text;$('verification-badge').className='badge '+kind; }
 function download(name,text,type='application/json'){
@@ -39,6 +41,7 @@ function resolveRecording(bundle){
   return {course,compiled,expected,options};
 }
 async function loadRecording(value,{asReference=false,source='Imported recording'}={}){
+  contactPanel.setDisabled(true);
   verificationController?.abort();const token=++loadToken,controller=new AbortController();verificationController=controller;
   transport?.pause();keys.clear();renderDirty=true;updatePlayback();controls.forEach(id=>$(id).disabled=true);badge('VERIFYING INPUTS','checking');$('verification-progress').hidden=false;$('progress').value=0;document.body.dataset.replayStatus='validating';
   try{
@@ -52,6 +55,7 @@ async function loadRecording(value,{asReference=false,source='Imported recording
     if(asReference){reference=item;comparison=compareAnalyses(primary.analysis,reference.analysis);}
     else{
       primary=item;reference=null;comparison=null;transport=new ReplayTransport(item.analysis);transport.setRate(Number($('playback-rate').value));transport.loop=$('loop').checked;
+      contactPanel.setRecording(item);
       orbit={yaw:item.analysis.atTick(0).yaw,pitch:.5,distance:500};cameraMode=$('camera-mode').value;
       try{if(!view){view=createWorldRenderer({container:$('viewport'),pixelRatio:settings.pixelRatio});view.canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();suspend();$('view-error').hidden=false;$('view-error').textContent='The graphics context was lost. Reload to restore 3D playback; analysis data remains available.';});}view.load(item.compiled,item.course);$('view-error').hidden=true;}
       catch(error){$('view-error').hidden=false;$('view-error').textContent='3D playback is unavailable: '+error.message+'. Verified timeline analysis and exports remain available.';view?.dispose();view=null;}
@@ -60,8 +64,8 @@ async function loadRecording(value,{asReference=false,source='Imported recording
     updateSummary();drawSplits();chart.setAnalyses(primary.analysis,reference?.analysis);updatePlayback();renderDirty=true;
     badge('INPUT REPLAY VERIFIED','verified');notice(asReference?'Reference verified. Compare elapsed speed and common authored gates.':'Every recorded input matched its integrity checks. Playback controls only the spectator cursor.','success');
     document.body.dataset.replayStatus='ready';
-  }catch(error){if(token!==loadToken)return;notice(error.message,'error');badge(primary?'INPUT REPLAY VERIFIED':'REPLAY REJECTED',primary?'verified':'rejected');document.body.dataset.replayStatus=primary?'ready':'rejected';}
-  finally{if(token===loadToken){$('verification-progress').hidden=true;verificationController=null;controls.forEach(id=>$(id).disabled=!primary);}}
+  }catch(error){if(token!==loadToken)return;notice('Import rejected. '+error.message+(primary?' The previous verified recording remains open.':''),'error');badge(primary?'INPUT REPLAY VERIFIED':'REPLAY REJECTED',primary?'verified':'rejected');document.body.dataset.replayStatus=primary?'ready':'rejected';}
+  finally{if(token===loadToken){$('verification-progress').hidden=true;verificationController=null;controls.forEach(id=>$(id).disabled=!primary);contactPanel.setDisabled(!primary);}}
 }
 function updateSummary(){
   if(!primary)return;const a=primary.analysis;
@@ -97,6 +101,7 @@ function updatePlayback(){
   for(const [id,value,label] of [['input-forward',input.forward,input.forward>0?'W':input.forward<0?'S':'W / S'],['input-strafe',input.strafe,input.strafe>0?'D':input.strafe<0?'A':'A / D'],['input-jump',input.jump,'JUMP']]){$(id).classList.toggle('active',Boolean(value));$(id).textContent=label;}
   if(comparison){const moment=comparison.atTime(transport.tick/primary.analysis.hz);$('comparison-delta').textContent=formatDelta(moment.splitDelta);$('comparison-delta').style.color=moment.splitDelta>0?'var(--amber)':'var(--mint)';$('comparison-split').textContent=moment.splitLabel||'No common gate reached';}
   chart.draw(transport.tick);
+  contactPanel.setCursor(transport.tick);
 }
 function selectCamera(mode){
   cameraMode=mode;
@@ -120,7 +125,7 @@ function frame(now){
       if(cameraMode==='chase')spectator={mode:'chase',distance:Math.min(orbit.distance,800),pitch:.28};
       if(cameraMode==='orbit')spectator={mode:'orbit',...orbit};
       if(cameraMode==='free')spectator={mode:'free',...free};
-      view.render(state,{fov:settings.fov,effects:0,reducedMotion:true,overview:cameraMode==='overview',spectator,showPlayer:cameraMode!=='first',ghost:other,routes:false});
+      view.render(state,{fov:settings.fov,effects:0,reducedMotion:true,overview:cameraMode==='overview',spectator,showPlayer:cameraMode!=='first',ghost:other,routes:false,inspection:contactOverlay});
     }
     updatePlayback();renderDirty=false;
   }
@@ -159,7 +164,7 @@ $('viewport').addEventListener('pointermove',event=>{
 const releasePointer=()=>{drag=null;};$('viewport').addEventListener('pointerup',releasePointer);$('viewport').addEventListener('pointercancel',releasePointer);$('viewport').addEventListener('lostpointercapture',releasePointer);
 $('viewport').addEventListener('wheel',event=>{if(primary&&['chase','orbit'].includes(cameraMode)){event.preventDefault();orbit.distance=Math.max(35,Math.min(12000,orbit.distance*Math.exp(event.deltaY*.001)));renderDirty=true;}},{passive:false});
 document.addEventListener('keydown',event=>{
-  if(event.code==='Escape'){verificationController?.abort();transport?.pause();keys.clear();drag=null;renderDirty=true;return;}
+  if(event.code==='Escape'){verificationController?.abort();contactPanel.cancel();transport?.pause();keys.clear();drag=null;renderDirty=true;return;}
   if(!transport||event.ctrlKey||event.metaKey||event.altKey||event.target instanceof HTMLElement&&event.target.matches('input,select,button,textarea,a,summary'))return;
   if(cameraMode==='free'&&['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ShiftLeft','ShiftRight'].includes(event.code)){event.preventDefault();keys.add(event.code);return;}
   if(event.code==='Space'){event.preventDefault();transport.playing?transport.pause():transport.play();}
@@ -172,9 +177,9 @@ document.addEventListener('keyup',event=>keys.delete(event.code));
 function suspend(){transport?.pause();keys.clear();drag=null;renderDirty=true;updatePlayback();}
 window.addEventListener('blur',suspend);document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();});
 const observer=new ResizeObserver(()=>{view?.resize();chart.resize();renderDirty=true;});observer.observe($('viewport'));observer.observe($('speed-timeline'));
-window.addEventListener('pagehide',event=>{suspend();verificationController?.abort();if(!event.persisted){observer.disconnect();view?.dispose();chart.dispose();}});
+window.addEventListener('pagehide',event=>{suspend();verificationController?.abort();contactPanel.cancel();if(!event.persisted){observer.disconnect();contactPanel.dispose();view?.dispose();chart.dispose();}});
 window.addEventListener('pageshow',()=>{last=performance.now();renderDirty=true;});
 refreshLibrary();chart.resize();document.body.dataset.replayStatus='empty';requestAnimationFrame(frame);
 if(query.has('session')){const staged=readTheatreReplay();if(staged.ok)loadRecording(staged.bundle,{source:'Recording from game'});else notice(staged.reason,'error');}
 else if(query.has('pb')){const record=library.get(query.get('pb'));if(record?.replay){$('library').value=record.identity.key;loadRecording(record.replay,{source:'Local personal best'});}else notice('This local PB recording is unavailable. Choose another entry or import an exported replay.','error');}
-if(query.has('test'))window.websurfTheatreTest={snapshot:()=>({status:document.body.dataset.replayStatus,verified:primary?.verification.ok||false,identity:primary?.analysis.identity||null,tick:transport?.tick||0,playing:transport?.playing||false,cameraMode,reference:Boolean(reference),state:transport?.state()||null,renderer:view?.stats()||null,summary:primary?.analysis.summary()||null})};
+if(query.has('test'))window.websurfTheatreTest={snapshot:()=>({status:document.body.dataset.replayStatus,verified:primary?.verification.ok||false,identity:primary?.analysis.identity||null,tick:transport?.tick||0,playing:transport?.playing||false,cameraMode,reference:Boolean(reference),state:transport?.state()||null,renderer:view?.stats()||null,summary:primary?.analysis.summary()||null,contactInspection:contactPanel.snapshot()})};

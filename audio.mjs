@@ -71,7 +71,7 @@ export function createAudioFeedback(options = {}) {
       } else { previousTick = null; previousContact = 'AIR'; }
     },
     event(type) {
-      if (!context || !enabled || context.state !== 'running' || !cues[type] || eventVolume === 0) return;
+      if (!context || !enabled || context.state !== 'running' || !cues[type] || eventVolume < 0.000001) return;
       const now = context.currentTime;
       if (now - (lastCue.get(type) ?? -100) < 0.12) return;
       lastCue.set(type, now);

@@ -45,6 +45,32 @@ try{
   const exported=page.waitForEvent('download');await page.click('#export-bundle');const file=await exported;const parsed=JSON.parse(await readFile(await file.path(),'utf8'));
   assert.equal(parsed.format,'websurf-replay-bundle');assert.equal(parsed.replay.identity.key,fixtures.key);assert.equal(parsed.context.competitiveEligibility,'not-established-by-playback');
   const csvPromise=page.waitForEvent('download');await page.click('#export-csv');const csv=await csvPromise;assert.match(await readFile(await csv.path(),'utf8'),/horizontal_speed/);
+  await page.locator('#scrub').evaluate(input=>{input.value=input.max;input.dispatchEvent(new Event('input',{bubbles:true}));});
+  await page.locator('#contact-panel summary').click();await page.click('#contact-panel [data-ui="inspect"]');
+  await page.waitForFunction(()=>websurfTheatreTest.snapshot().contactInspection.status==='ready');
+  const contactSnapshot=(await page.evaluate(()=>websurfTheatreTest.snapshot())).contactInspection;
+  assert.ok(contactSnapshot.rows>0&&contactSnapshot.rows<=65);assert.ok(contactSnapshot.contacts>0,'finish contact is observed from the exact solver');
+  assert.match(await page.locator('#contact-panel .contact-card').first().textContent(),/Relative tangent speed/);
+  await page.check('#contact-panel [data-ui="overlay"]');await page.waitForFunction(()=>websurfTheatreTest.snapshot().renderer.inspection.visible);
+  const overlay=(await page.evaluate(()=>websurfTheatreTest.snapshot())).renderer.inspection;assert.ok(overlay.lines<=192);assert.ok(overlay.contacts<=12);assert.ok(overlay.segments<=32);
+  const contactJSONPromise=page.waitForEvent('download');await page.click('#contact-panel [data-ui="export"]');const contactJSON=JSON.parse(await readFile(await (await contactJSONPromise).path(),'utf8'));
+  assert.equal(contactJSON.format,'websurf-replay-contacts');assert.equal(contactJSON.inspection.identity.key,fixtures.key);assert.ok(contactJSON.inspection.totals.contacts>0);
+  const contactCSVPromise=page.waitForEvent('download');await page.click('#contact-panel [data-ui="csv"]');assert.match(await readFile(await (await contactCSVPromise).path(),'utf8'),/relative_normal_in/);
+  if(directory){await mkdir(directory,{recursive:true});await page.screenshot({path:directory+'/theatre-contacts.png',fullPage:true});}
+  await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'open contact inspector has no compact overflow');
+  if(directory)await page.screenshot({path:directory+'/theatre-contacts-compact.png',fullPage:true});await page.setViewportSize({width:1440,height:1000});
+  await page.locator('#scrub').evaluate(input=>{input.value=0;input.dispatchEvent(new Event('input',{bubbles:true}));});
+  assert.match(await page.locator('#contact-panel [data-ui="row-title"]').textContent(),/outside this window/);
+  await page.waitForFunction(()=>!websurfTheatreTest.snapshot().renderer.inspection.visible);
+  const longBundle=await page.evaluate(async()=>{
+    const {getCourse,compileCourse}=await import('/courses.mjs'),{createSimulation,PHYSICS_VERSION}=await import('/simulation.mjs'),{makeRunIdentity}=await import('/run-system.mjs'),{ReplayRecorder}=await import('/replay.mjs'),{makeReplayBundle}=await import('/replay-session.mjs');
+    const course=getCourse('helix'),compiled=compileCourse(course),options={hz:66,launch:compiled.launch,gravity:800,killY:compiled.killY},identity=makeRunIdentity({course,courseId:course.id,physicsVersion:PHYSICS_VERSION,hz:66,settings:{...options,numericRuntime:navigator.userAgent}}),sim=createSimulation(compiled,options),recorder=new ReplayRecorder(identity,{initialState:sim.state});
+    for(let i=0;i<1000&&!sim.state.done;i++){const input={strafe:1,yaw:sim.state.yaw,pitch:0};sim.step(input);recorder.record(input,sim.state);}return makeReplayBundle({replay:recorder.finish(sim.state),course,context:{status:'assisted',label:'Cancellable contact specimen'}});
+  });
+  await page.locator('#replay-import').setInputFiles(upload(longBundle));await page.waitForFunction(()=>websurfTheatreTest.snapshot().status==='ready');
+  await page.evaluate(()=>{document.querySelector('#contact-panel [data-ui="inspect"]').click();document.querySelector('#contact-panel [data-ui="cancel"]').click();});
+  await page.waitForFunction(()=>websurfTheatreTest.snapshot().contactInspection.status==='cancelled');
+  assert.equal((await page.evaluate(()=>websurfTheatreTest.snapshot())).contactInspection.rows,0,'cancelled inspection discards all partial rows');
   const lifecycle=[];
   for(let i=0;i<3;i++){await page.locator('#replay-import').setInputFiles(upload(fixtures.bundle));await page.waitForFunction(()=>websurfTheatreTest.snapshot().status==='ready');await page.evaluate(()=>new Promise(requestAnimationFrame));lifecycle.push((await page.evaluate(()=>websurfTheatreTest.snapshot())).renderer);}
   assert.equal(lifecycle[1].geometries,lifecycle[2].geometries);assert.equal(lifecycle[1].textures,lifecycle[2].textures);
@@ -59,7 +85,7 @@ try{
     await page.setViewportSize({width:390,height:844});await page.screenshot({path:directory+'/theatre-compact.png',fullPage:true});
   }
   assert.deepEqual(errors,[]);
-  const evidence={browser:browser.version(),scope:'Actual theatre UI, exact in-browser input replay and Chromium/SwiftShader rendering. Camera controls are spectator-only. No physical feel, owner-device performance or Firefox WebGL claim.',verified:true,localPB:true,sessionHandoff:true,scrubbing:true,cameraModes:5,comparison:true,incompatibleRejected:true,tamperRejected:true,PBStoreUnchanged:true,portableExport:true,CSV:true,compactOverflow:false,lifecycle:lifecycle.map(({geometries,textures})=>({geometries,textures})),errors};
+  const evidence={browser:browser.version(),scope:'Actual theatre UI, exact in-browser input replay and Chromium/SwiftShader rendering. Camera controls are spectator-only. No physical feel, owner-device performance or Firefox WebGL claim.',verified:true,localPB:true,sessionHandoff:true,scrubbing:true,cameraModes:5,comparison:true,incompatibleRejected:true,tamperRejected:true,PBStoreUnchanged:true,portableExport:true,CSV:true,contactInspection:contactSnapshot,contactOverlay:overlay,contactJSON:true,contactCSV:true,contactCancellation:true,compactOverflow:false,lifecycle:lifecycle.map(({geometries,textures})=>({geometries,textures})),errors};
   if(directory)await writeFile(directory+'/qualification.json',JSON.stringify(evidence,null,2)+'\n');
   console.log(JSON.stringify(evidence,null,2));console.log('Replay theatre Chromium/WebGL qualification PASS');
 }catch(error){if(directory&&page){await mkdir(directory,{recursive:true});await page.screenshot({path:directory+'/failure.png',fullPage:true}).catch(()=>{});console.log('Theatre failure',await page.evaluate(()=>({status:document.body.dataset.replayStatus,notice:document.getElementById('notice')?.textContent,snapshot:window.websurfTheatreTest?.snapshot()})).catch(()=>null));}throw error;}

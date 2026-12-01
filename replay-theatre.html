@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101b28"><title>Replay Theatre · WebSurf</title><link rel="stylesheet" href="replay-theatre.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101b28"><title>Replay Theatre · WebSurf</title><link rel="stylesheet" href="replay-theatre.css"><link rel="stylesheet" href="replay-contact-panel.css"></head>
 <body>
 <header class="topbar"><a class="brand" href="index.html" aria-label="WebSurf home"><svg viewBox="0 0 42 32" aria-hidden="true"><path d="M2 26 13 7l8 13L31 3l9 23M7 26h28"/></svg><span>WEB<span class="light">SURF</span><small>MOVEMENT IS THE PRODUCT</small></span></a><nav aria-label="Tools"><a href="index.html">Ride</a><a href="workshop.html">Workshop</a><a href="lab.html">Physics Lab</a></nav><span class="page-tag">REPLAY THEATRE</span></header>
 <main>
@@ -28,6 +28,7 @@
 </aside>
 </div>
 <section class="analysis-panel panel"><div class="section-top"><div><p class="eyebrow">MOMENTUM OVER TIME</p><h2>Read the shape of your run.</h2></div><div class="legend"><span><i class="primary-line"></i>Your recording</span><span id="reference-legend" hidden><i class="reference-line"></i>Reference</span></div></div><canvas id="speed-timeline" height="180" aria-label="Horizontal speed over elapsed time; click to seek"></canvas><p id="chart-description" class="fine">Load a verified recording to inspect speed, surface contact and authored gates.</p></section>
+<section id="contact-panel" aria-label="Exact replay contacts"></section>
 <div class="analysis-grid"><section class="panel splits-panel"><p class="eyebrow">AUTHOR-PLACED GATES</p><h2>Splits &amp; route</h2><div class="table-wrap"><table><thead><tr><th>Gate</th><th>Elapsed</th><th>Segment</th><th>Reference Δ</th></tr></thead><tbody id="splits"><tr><td colspan="4" class="empty">No splits to display.</td></tr></tbody></table></div><div id="route" class="route"><span class="muted">Portal route appears here.</span></div></section><section class="panel losses-panel"><p class="eyebrow">MOMENTS TO REVISIT</p><h2>Major speed losses</h2><p class="fine">Horizontal drops of more than 80 u/s and 12% in one tick. Teleports and recovery jumps are excluded.</p><div id="losses"><p class="empty">No recording loaded.</p></div></section></div>
 <footer><span>Local playback. No account, leaderboard or upload.</span><span>Desktop browser candidate · owner physical evaluation remains open.</span></footer>
 </main><noscript><p>Replay Theatre needs JavaScript. Your saved courses and recordings remain local.</p></noscript><script type="module" src="replay-theatre.mjs"></script>

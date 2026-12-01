@@ -2,6 +2,7 @@ import * as T from './vendor/three.module.js';
 import { sampleMotion, transformPoint } from './simulation.mjs';
 import { signalGlyph, signalLabelPresentation } from './world-presentation.mjs';
 import { createWorldAtmosphere } from './world-atmosphere.mjs';
+import { contactOverlayLines, CONTACT_OVERLAY_LIMITS } from './contact-overlay.mjs';
 
 const RAD = Math.PI / 180;
 const TRIGGERS = new Set(['teleport', 'booster', 'checkpoint', 'split', 'finish', 'void', 'gravity']);
@@ -72,6 +73,7 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
     for (const g of allocated) g.dispose(); allocated.clear();
     for (const t of labelTextures) t.dispose(); labelTextures.clear();
     signalLabels.length = 0;
+    contactOverlay.visible = false; activeContactRow = null; overlayCounts = {contacts:0,segments:0,lines:0,omittedContacts:0,omittedSegments:0};
     dynamic = []; routeDynamic = []; source = null;
   }
   function geometryFor(o, pivot = [0, 0, 0]) {
@@ -195,6 +197,22 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
   const actorMaterial = new T.MeshBasicMaterial({color:0xe5f4db,transparent:true,opacity:.86,depthWrite:false});
   const actorBody = new T.Mesh(ghostGeometry,actorMaterial); actorBody.scale.copy(ghostBody.scale); actorBody.position.copy(ghostBody.position); actorGroup.add(actorBody);
   const actorArrow = new T.Mesh(arrowGeometry,arrowMaterial); actorArrow.rotation.copy(ghostArrow.rotation); actorArrow.position.copy(ghostArrow.position); actorGroup.add(actorArrow);
+  // One reusable, explicitly enabled spectator overlay. It is excluded from
+  // collision, course bounds and ordinary gameplay, and allocates no tick history.
+  const contactGeometry = new T.BufferGeometry(), contactMaterial = new T.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.95,depthWrite:false});
+  contactGeometry.setAttribute('position',new T.BufferAttribute(new Float32Array(CONTACT_OVERLAY_LIMITS.lines*6),3));
+  contactGeometry.setAttribute('color',new T.BufferAttribute(new Float32Array(CONTACT_OVERLAY_LIMITS.lines*6),3));contactGeometry.setDrawRange(0,0);
+  const contactOverlay = new T.LineSegments(contactGeometry,contactMaterial); contactOverlay.visible=false;contactOverlay.frustumCulled=false;contactOverlay.userData.inspectionOverlay=true;scene.add(contactOverlay);
+  let activeContactRow=null,overlayCounts={contacts:0,segments:0,lines:0,omittedContacts:0,omittedSegments:0};
+
+  function updateContactOverlay(row){
+    contactOverlay.visible=Boolean(row);
+    if(row===activeContactRow)return;activeContactRow=row;
+    const lines=contactOverlayLines(row);overlayCounts={contacts:lines.contacts,segments:lines.segments,lines:lines.positions.length/6,omittedContacts:lines.omittedContacts,omittedSegments:lines.omittedSegments};
+    for(const [attribute,array] of [['position',lines.positions],['color',lines.color]]){contactGeometry.getAttribute(attribute).array.set(array);contactGeometry.getAttribute(attribute).needsUpdate=true;}
+    contactGeometry.setDrawRange(0,lines.positions.length/3);
+    if(!lines.positions.length)contactOverlay.visible=false;
+  }
 
   function resize() {
     const rect = container === document.body ? { width: innerWidth, height: innerHeight } : container.getBoundingClientRect();
@@ -206,6 +224,7 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
   }
   function render(state, options = {}) {
     resize(); atmosphere.setEnabled(options.atmosphere !== false); const time = state.time ?? state.tick / (state.hz || 66);
+    updateContactOverlay(options.inspection || null);
     for (const item of dynamic) applyMotion(item, time);
     routeGroup.visible = Boolean(options.routes);
     if (routeGroup.visible) for (const item of routeDynamic) {
@@ -257,12 +276,13 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
     return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ...atmosphere.stats(), loadMs, labelCount, visibleLabels:signalLabels.filter(label=>label.visible).length, geometryAttributeBytes: attributeBytes, shaderPrograms: renderer.info.programs?.length || 0,
       courseChildren: world.children.length, objects: totalObjects, geometryTriangles: totalTriangles,
       dynamicObjects: dynamic.length, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
-      width, height, pixelRatio: renderer.getPixelRatio(), camera: camera.position.toArray() };
+      width, height, pixelRatio: renderer.getPixelRatio(), camera: camera.position.toArray(), inspection:{visible:contactOverlay.visible,...overlayCounts} };
   }
   function setPixelRatio(value) { ratio = clamp(Number(value) || 1, 0.75, 2); resize(); }
   function dispose() {
     clearWorld(); atmosphere.dispose(); for (const m of materials.values()) m.dispose(); for (const t of textures.values()) t.dispose();
     ghostGeometry.dispose(); ghostMaterial.dispose(); actorMaterial.dispose(); arrowGeometry.dispose(); arrowMaterial.dispose();
+    contactGeometry.dispose();contactMaterial.dispose();
     renderer.dispose(); renderer.domElement.remove();
   }
   resize(); return { renderer, camera, scene, canvas: renderer.domElement, load, render, resize, setPixelRatio, stats, dispose };
