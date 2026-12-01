@@ -1,6 +1,6 @@
 {
   "name": "websurf",
-  "version": "0.17.0-renaissance.3",
+  "version": "0.17.0-renaissance.4",
   "private": true,
   "type": "module",
   "description": "A fixed-tick browser surf game, course foundry and movement laboratory",

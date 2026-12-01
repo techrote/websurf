@@ -2,7 +2,7 @@
 
 Generator revision 3 produces ordinary editable course documents. The default is one physically connected descent. Its opt-in crest-skip route is explicitly LAB research: a topology link and an entry-flight estimate do not establish a playable alternative across supported rates.
 
-These three six-stage examples have input-only completion witnesses at both 66 and 100 Hz under `websurf-surf-renaissance-3`. The witness uses the same bounded geometric pursuit as recorded course demonstrations. It supplies ordinary view and strafe inputs; it does not assign player positions or velocities, inject finishes, or add portals.
+These three six-stage examples have input-only completion witnesses at both 66 and 100 Hz under `websurf-surf-renaissance-4`. The witness uses the same bounded geometric pursuit as recorded course demonstrations. It supplies ordinary view and strafe inputs; it does not assign player positions or velocities, inject finishes, or add portals.
 
 | Editable document | Generator setup | Pursuit settings | 66 Hz | 100 Hz |
 | --- | --- | --- | --- | --- |

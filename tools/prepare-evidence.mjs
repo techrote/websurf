@@ -9,7 +9,9 @@ const generatedOutputs = {
   movement: [
     'docs/evidence/course-movement-witnesses.json',
     'docs/evidence/movement-stress.json',
-    'docs/evidence/movement-v2-v3-comparison.json',
+    'docs/evidence/movement-v2-v4-comparison.json',
+    'docs/evidence/movement-v3-v4-comparison.json',
+    'docs/evidence/trigger-order-v4.json',
     'docs/evidence/springwell-relay.json',
     'docs/evidence/generated-course-witnesses.json',
   ],

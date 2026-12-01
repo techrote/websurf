@@ -27,6 +27,8 @@ jobs:
       - run: npm run test:modules
       - run: npm run test:witnesses
       - run: node tools/movement-regression.mjs
+      - run: node tools/movement-v3-v4.mjs
+      - run: node tools/trigger-order-research.mjs
       - run: node tools/lab-relay-witness.mjs
       - run: node tools/generator-witness.mjs
       - run: node tools/movement-stress.mjs
@@ -38,7 +40,9 @@ jobs:
             artifacts/movement-context.json
             docs/evidence/course-movement-witnesses.json
             docs/evidence/movement-stress.json
-            docs/evidence/movement-v2-v3-comparison.json
+            docs/evidence/movement-v2-v4-comparison.json
+            docs/evidence/movement-v3-v4-comparison.json
+            docs/evidence/trigger-order-v4.json
             docs/evidence/springwell-relay.json
             docs/evidence/generated-course-witnesses.json
   chromium-application:
