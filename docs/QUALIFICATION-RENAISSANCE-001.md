@@ -9,22 +9,23 @@ The qualification workflow checks the candidate commit itself, not an implicit m
 | Area | Engineering evidence | Boundary |
 | --- | --- | --- |
 | Movement primitives | Original physics, swept volume and scene compiler regression suites | Explicit WebSurf semantics, no Source equivalence |
-| Integrated collision | 26 adversarial simulation groups: high-speed thin/rotated solids, triangles, seams, corners, trigger ordering, portals, boosts, dynamic contacts, edge release, invalid overlap and finite budgets | Support-point ramp model and bounded kinematic approximations |
-| Courses and authoring | 18-course compile/serialization checks, 100 seeded generation/mutation samples, limits, atomic history, duplication and topology repair | Validation cannot prove human completion or good design |
-| Reachable new routes | Nine new courses at 66 and 100 Hz: 18 normal-input witnesses, zero falls or invalid states | Synthetic input controllers; LAB policy still excludes competitive PBs |
+| Integrated collision | 41 adversarial simulation groups plus 13 causal-boundary groups: high-speed solids, triangles, seams, corners, finite contact constraints, portals, boosts, dynamic contacts, edge release and explicit work limits | Support-point ramp model and bounded kinematic approximations |
+| Courses and authoring | 24-course compile/serialization checks, exact original geometry fixtures, 288 connected construction cases, 100 generation/mutation samples, attached objects, direct profile/picking controls and atomic history | Validation cannot prove human completion or good design |
+| Reachable authored routes | 64 ordinary-input witnesses cover all 24 courses and 32 finite routes at 66/100 Hz, with no falls or invalid states | Synthetic controllers; connected routes additionally require every physical stage; LAB policy still excludes PBs |
 | Runs and ghosts | 15 product regression groups; actual-game short-course finish, replay, PB, assisted exclusion, storage, imports, options, audio and pointer lock | Local integrity, not cryptographic anti-cheat or network competition |
 | Chromium application | Full course catalog, visible WebGL, recorded keyboard input, accelerated Glass River finish, responsive layout, Laboratory and Workshop playtest | Cloud software renderer; no physical latency/feel acceptance |
 | Workshop | All templates, numeric/direct edits, object operations, history, invalid import, save/load and actual game roundtrip | Latest workflow result and its current-job evidence are authoritative |
-| Renderer | 18 courses, dynamic transforms, nonempty pixels, repeated resource disposal and bounded presentation effects | Visible screenshots are specimens, not a subjective quality verdict |
-| Firefox and Chromium numerical behavior | Three full-course replay specimens and eleven Laboratory UI/Canvas2D experiments in each engine | Firefox GPU/WebGL acceptance remains physical and separate |
-| Evaluator | Real form, persistence, attestation classification, JSON download and compact-layout checks with WebGL disabled | Reports preserve HOLD and cannot grant acceptance or merge |
+| Replay theatre and racing | Exact input reconstruction, contact inspection, route-aware analysis, recent attempts, 14 example route/rate pairs and actual theatre-to-game target handoff with cancellation and storage fallbacks | A verified recording is not evidence of human play or clean eligibility; target context remains separate from the player's run |
+| Renderer | Full catalog, dynamic transforms, nonempty pixels, repeated resource disposal, lighter gate cues, bounded labels and near-camera ghost fade | Visible screenshots are specimens, not a subjective quality verdict |
+| Firefox and Chromium numerical behavior | Three full-course replay specimens, eighteen Laboratory modes, a bounded fifty-cell study and curated example reconstruction in each engine | Firefox GPU/WebGL acceptance remains physical and separate |
+| Evaluator | Source and packaged forms, content-scoped persistence, exact build/protocol capture, attestation classification, JSON download and compact-layout checks with WebGL disabled | Reports preserve HOLD and cannot grant acceptance or merge |
 | Static package | Local import graph, checksums, Node/Python HTTP servers, no external executable resources, browser test with nonlocal requests blocked | Requires local HTTP and an installed runtime; Windows wrapper not physically tested |
 
 The workflow is the reproducible gate. Checked-in JSON and images preserve prior cloud specimens; consult their scope and the new run's provenance before using a number as current evidence. Tests that fail retain partial results rather than a synthetic success.
 
 ## Representative cloud observations
 
-The retained standalone renderer specimen uses Chromium/SwiftShader at 1440×900 with render density 1. All 18 course overviews performed visible rendering, with 7–36 draw calls. Foundry II used 36 draws and five moving objects. Tidal Bowl was the largest overview at 3,312 rendered triangles. Returning to Training Ridge after three full catalog cycles stabilized at six geometry resources and three textures. See `docs/evidence/renderer-surf-renaissance-001/`.
+At the original 18-course checkpoint, the retained standalone renderer specimen used Chromium/SwiftShader at 1440×900 with render density 1. All overviews performed visible rendering, with 7–36 draw calls. Foundry II used 36 draws and five moving objects. Tidal Bowl was the largest overview at 3,312 rendered triangles. Returning to Training Ridge after three full catalog cycles stabilized at six geometry resources and three textures. These counts describe that historical snapshot. The current workflow regenerates the expanded catalog evidence; its source hashes and job context identify the measured version.
 
 The Node stress specimen has 64 stages, 128 authored objects, 4,096 collision triangles, 4,224 collision records and 16 moving objects. Over 4,000 ticks per rate, mean candidate counts were approximately 32.8 at 66 Hz and 30.8 at 100 Hz, with a peak of 88 and no exhausted contact budget. Timing varies with JIT warm-up and host scheduling; these counts are more portable than its wall-clock values. See `docs/evidence/movement-stress.json`.
 
@@ -41,7 +42,7 @@ These short windows had only 23–45 frame samples each. Cloud scheduling and so
 
 ## Replay portability
 
-Node, Chromium and Firefox each exactly verified their own recordings for Helix at 66 Hz, Foundry II at 66 Hz and Tidal Bowl at 100 Hz. The tested browser specimens reached the same finish ticks as Node with no falls or invalid state. Cross-engine exact verification rejected some imports: final position residues were approximately 1.4e-12 to 3.1e-11 world units. The verifier intentionally does not hide these differences with a tolerance.
+Under movement v4, Node, Chromium and Firefox each exactly verified their own recordings for Helix at 66 Hz, Foundry II at 66 Hz and Tidal Bowl at 100 Hz. The tested browser specimens reached the same finish ticks as Node with no falls or invalid state. Exact Node replay imports were rejected by both browsers: final position residues were approximately 1.4e-14 to 4.9e-12 world units. The verifier intentionally does not hide these differences with a tolerance.
 
 The supported promise is exact verified local replay in the tested runtime. Runtime identity is conservatively partitioned by a hashed browser identifier, alongside course, physics, rate and effective movement settings. This can split equivalent runtimes and cannot detect every possible engine change. Strict verification remains authoritative. Cross-browser exchange may be refused. See `docs/evidence/cross-engine-replay.json` and the run-system guide.
 
@@ -55,9 +56,9 @@ No physical owner desktop, mouse, monitor, audio device or Firefox GPU was avail
 
 | Disposition | Included work | Rationale |
 | --- | --- | --- |
-| PROMOTE into this candidate | Explicit contact constraints, swept interactions, broadphase, spatial Workshop, bounded schema, clean-run verification, splits/ghosts, pinned offline assets; Glass River, Cathedral, Switchyard, Momentum Garden | Coherent implementation and repeatable engineering evidence; owner approval still required |
-| CANDIDATE | Helix, Needle, Foundry II; rotating/oscillating machinery; curve/bowl authoring | Useful playable geometry, with approximation and human-readability questions remaining |
-| LAB | Tidal Bowl gravity, Pendulum moving surf lines, procedural/mutation research | Explicitly experimental; generation is editable and seeded, not a human-completion guarantee |
+| PROMOTE into this candidate | Explicit contact constraints and causal boundaries, spatial profile/picking tools, local collection/attempts, exact replay racing, Lab inspection, offline assets; Glass River, Cathedral, Switchyard, Momentum Garden, Loom, Spiral Atrium, Braid Junction, Counterweight, Meridian | Coherent implementation and repeatable engineering evidence; owner approval still required |
+| CANDIDATE | Helix, Needle, Foundry II; rotating/oscillating machinery; constrained generation/mutation beyond the witnessed seeds | Useful playable geometry, with approximation and human-readability questions remaining |
+| LAB | Tidal Bowl gravity, Pendulum moving surf lines, Springwell bounce relay, optional generated crest-skip branches | Explicitly experimental; one observed branch/rate completion is not a general human-completion guarantee |
 | REJECT / defer | Opaque general physics engine, arbitrary mesh import, backend leaderboards/accounts, automatic main merge, tolerance-based replay acceptance, PWA cache layer | Outside the mission's movement-first scope or unsupported by current evidence |
 
 The owner test route and requested observations are in `docs/OWNER-EVALUATOR.md`. A later acceptance decision should identify the package manifest's commit and record the tested browser/device configuration.

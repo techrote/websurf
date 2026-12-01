@@ -5,9 +5,12 @@ import {createHash} from 'node:crypto';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {connectedCourses} from '../connected-courses.mjs';
 import {experimentalCourses} from '../experimental-courses.mjs';
+import {expeditionCourses} from '../expedition-courses.mjs';
 
-const documents=[...connectedCourses,...experimentalCourses],port=4187,origin='http://127.0.0.1:'+port;
-const sourceFiles=['connected-courses.mjs','experimental-courses.mjs','course-construction.mjs','scene-objects.mjs','scene-compiler.mjs','map-schema.mjs','physics.mjs','simulation.mjs','game.mjs','render-world.mjs','world-atmosphere.mjs','workshop.mjs','workshop-handles.mjs','tools/route-pursuit.mjs'];
+const available=[...connectedCourses,...experimentalCourses,...expeditionCourses],selection=process.env.WEBSURF_CONNECTED_COURSES?.split(',').filter(Boolean),documents=selection?available.filter(document=>selection.includes(document.id)):available,port=4187,origin='http://127.0.0.1:'+port;
+if(selection)assert.equal(documents.length,new Set(selection).size,'every requested course must exist');
+const evidencePath=selection?'artifacts/selected-connected-courses-browser.json':'artifacts/connected-courses-browser.json';
+const sourceFiles=['connected-courses.mjs','experimental-courses.mjs','expedition-courses.mjs','course-construction.mjs','scene-objects.mjs','scene-compiler.mjs','map-schema.mjs','physics.mjs','simulation.mjs','game.mjs','render-world.mjs','world-atmosphere.mjs','workshop.mjs','workshop-handles.mjs','route-guidance.mjs','tools/route-pursuit.mjs'];
 const hashes=async()=>Object.fromEntries(await Promise.all(sourceFiles.map(async path=>[path,createHash('sha256').update(await readFile(path)).digest('hex')])));
 const before=await hashes(),errors=[],outsideHost=[],results=[];
 await mkdir('artifacts/connected-courses',{recursive:true});
@@ -16,7 +19,7 @@ await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.o
 let browser;
 async function report(passed,error) {
   const after=await hashes(),changed=sourceFiles.filter(file=>before[file]!==after[file]);
-  await writeFile('artifacts/connected-courses-browser.json',JSON.stringify({version:1,passed,at:new Date().toISOString(),head:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),qualificationCommit:process.env.QUALIFICATION_COMMIT||null,scope:'Actual Chromium game and Workshop, custom normal-schema documents, ordinary input/view controller at both tick rates. Fast-forward qualification is not owner input, subjective feel, latency or device performance. First-person scene screenshots use the normal riding CSS to hide navigation while simulation stays under the explicit test input driver.',sourceHashes:before,sourceHashesAfter:after,mixedSourceSnapshot:changed.length>0,changedDuringGate:changed,errors,outsideHost,error:error?.message||null,results},null,2)+'\n');
+  await writeFile(evidencePath,JSON.stringify({version:1,passed,at:new Date().toISOString(),head:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),qualificationCommit:process.env.QUALIFICATION_COMMIT||null,scope:'Actual Chromium game and Workshop, custom normal-schema documents, ordinary input/view controller at both tick rates. Fast-forward qualification is not owner input, subjective feel, latency or device performance. First-person scene screenshots use the normal riding CSS to hide navigation while simulation stays under the explicit test input driver.',sourceHashes:before,sourceHashesAfter:after,mixedSourceSnapshot:changed.length>0,changedDuringGate:changed,errors,outsideHost,error:error?.message||null,results},null,2)+'\n');
 }
 try {
   browser=await chromium.launch({headless:true,args:['--disable-dev-shm-usage']});
@@ -31,10 +34,10 @@ try {
     for(const hz of [66,100])for(const [routeIndex,route] of routes.entries()) {
       await page.goto(origin+'/index.html?workshop=1&test=1&hz='+hz);await page.waitForFunction(()=>window.websurfTest&&websurfTest.renderState().calls>0);
       assert.equal(await page.locator('#course').inputValue(),'custom');
-      const options=document.id==='spiral-atrium'?{lookahead:800,faceFraction:.25}:document.id==='braid-junction'?(routeIndex===0?{lookahead:800,faceFraction:.1,side:1}:{lookahead:600,faceFraction:.5,side:-1}):document.id==='springwell'?{lookahead:600,faceFraction:.25}:{lookahead:300,faceFraction:.25};
+      const options=document.id==='meridian'?{lookahead:600,faceFraction:.1}:document.id==='spiral-atrium'?{lookahead:800,faceFraction:.25}:document.id==='braid-junction'?(routeIndex===0?{lookahead:800,faceFraction:.1,side:1}:{lookahead:600,faceFraction:.5,side:-1}):document.id==='springwell'?{lookahead:600,faceFraction:.25}:{lookahead:300,faceFraction:.25};
       if(hz===66&&routeIndex===0){await page.click('#overview');await page.waitForTimeout(150);await page.screenshot({path:'artifacts/connected-courses/'+document.id+'-overview.png'});await page.click('#overview');}
       await page.evaluate(async({document,route,options})=>{const {createRoutePursuit}=await import('./tools/route-pursuit.mjs');window.connectedPursuit=createRoutePursuit(document,route,options);window.connectedCourseId=document.id;window.connectedSplits=[];window.connectedBounces=[];}, {document,route:route.stages,options});
-      const stopAt=document.id==='spiral-atrium'?280:document.id==='counterweight'?240:document.id==='springwell'?260:220;
+      const stopAt=document.id==='meridian'?550:document.id==='spiral-atrium'?280:document.id==='counterweight'?240:document.id==='springwell'?260:220;
       const advance=async limit=>page.evaluate(limit=>{
         let state=websurfTest.state();
         while(state.tick<limit&&!state.done&&!state.falls&&!state.invalid){
@@ -59,5 +62,5 @@ try {
     await page.selectOption('#cameraMode','Orbit');await page.selectOption('#tool','orbit');await page.click('#frame');await page.waitForTimeout(120);
     await page.screenshot({path:'artifacts/connected-courses/'+document.id+'-workshop.png'});
   }
-  assert.deepEqual(errors,[]);assert.deepEqual(outsideHost,[]);await report(true);console.log('Connected course browser PASS: five editable worlds, all routes at both tick rates, real rendering, LAB validity boundary and local-only loading.');
+  assert.deepEqual(errors,[]);assert.deepEqual(outsideHost,[]);await report(true);console.log('Connected course browser PASS: '+documents.length+' editable worlds, all selected routes at both tick rates, real rendering, LAB validity boundary and local-only loading.');
 }catch(error){await report(false,error);throw error;}finally{await browser?.close();server.kill();}

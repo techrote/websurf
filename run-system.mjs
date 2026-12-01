@@ -1,5 +1,5 @@
 import { hashData, ReplayRecorder, verifyReplay, validateReplay, captureState, validateRunIdentity } from './replay.mjs';
-import { SpeedTrace } from './speed-analysis.mjs';
+import { SpeedTrace, gateObservationSpeed } from './speed-analysis.mjs';
 
 export const RUN_STORAGE_KEY = 'websurf-runs-v2';
 export const RUN_STORE_LIMITS = Object.freeze({ entries: 64, bytes: 4_000_000, replayBytes: 2_000_000 });
@@ -161,7 +161,7 @@ export class RunTracker {
         const reference = this.best?.splits.find(s => s.id === id);
         this.splits.push({ id, label: String(event.label || id).slice(0, 100), tick: this.ticks,
           time: this.ticks / this.identity.hz, segment: (this.ticks - previousTick) / this.identity.hz,
-          speed, delta: reference ? (this.ticks - reference.tick) / this.identity.hz : null });
+          speed: gateObservationSpeed(event,speed), delta: reference ? (this.ticks - reference.tick) / this.identity.hz : null });
       }
     }
     if (state.done) return this.finish();

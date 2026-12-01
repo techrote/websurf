@@ -1,7 +1,8 @@
 import { PHYSICS_VERSION } from './simulation.mjs';
+import { BUILD_INFO } from './build-info.mjs';
 
-export const EVALUATOR_KEY = 'websurf-owner-evaluator-v1';
-export const EVALUATION_PROTOCOL = 'surf-renaissance-001/connected-foundry-2';
+export const EVALUATOR_KEY = 'websurf-owner-evaluator-v2';
+export const EVALUATION_PROTOCOL = 'surf-renaissance-001/connected-foundry-3';
 export const CHECKS = Object.freeze([
   { id: 'reference', title: 'Training Ridge reference', subtitle: 'Establish the familiar baseline',
     instruction: 'Ride Training Ridge at 66 Hz. Steer with the mouse, strafe into a face, leave its edge and restart. Repeat a short section at 100 Hz.',
@@ -20,7 +21,7 @@ export const CHECKS = Object.freeze([
     question: 'Do visible surfaces and collisions agree? Note tunnelling, trapping, sudden impulses, flicker or a stutter when a mechanism becomes visible.',
     links: [['Counterweight', 'index.html?course=counterweight'], ['Foundry II', 'index.html?course=foundry-ii']] },
   { id: 'competition', title: 'Clean PB, ghost and assisted exclusion', subtitle: 'Chase a compatible run',
-    instruction: 'Finish Training Ridge or Loom, restart with its PB ghost, then inspect that run in the replay theatre. Compare a previous attempt and scrub a speed loss. Pause or recover in another run and confirm that it cannot replace a clean PB.',
+    instruction: 'Finish Training Ridge or Loom, restart with its PB ghost, then inspect that run in the replay theatre. Choose Race this line for a fresh run against that recording. Compare a previous attempt and scrub a speed loss. Pause or recover in another run and confirm that it cannot replace a clean PB.',
     question: 'Does the ghost help without obscuring the ramp? Are splits, source assistance and PB changes understandable? Export/import a recording and inspect a contact; incompatible tick-rate or runtime comparisons should remain separate.',
     links: [['Training Ridge', 'index.html?course=training-ridge'], ['Loom', 'index.html?course=loom'], ['Replay theatre', 'replay-theatre.html']] },
   { id: 'workshop', title: 'Workshop edit → play → return', subtitle: 'Make one useful spatial change',
@@ -28,9 +29,9 @@ export const CHECKS = Object.freeze([
     question: 'Can you select the intended face, judge depth and make a precise change? Do attachments follow as expected? Note lost edits, surprising transforms, camera friction or a slow edit/play loop.',
     links: [['Edit from Counterweight', 'index.html?course=counterweight'], ['Course Workshop', 'workshop.html'], ['Course collection', 'collection.html']] },
   { id: 'curves', title: 'Curved and compound geometry', subtitle: 'Inspect the face as you traverse it',
-    instruction: 'Compare a Spiral Atrium arc with Loom’s matched profile transitions. In the Lab, run the heading/speed entry study, select a measured cell and inspect its trajectory. Export a short CSV if a contact surprises you.',
+    instruction: 'Compare a Spiral Atrium arc with Loom’s matched profile transitions. Try Meridian’s longer two-orbit descent and bridge transfer. In the Lab, run the heading/speed entry study, select a measured cell and inspect its trajectory. Export a short CSV if a contact surprises you.',
     question: 'Does the visible surface communicate its slope and direction? Can you feel segmentation or an unexpected speed loss? Do the Lab’s contact, exit-plane and no-contact outcomes explain what happened?',
-    links: [['Spiral Atrium', 'index.html?course=spiral-atrium'], ['Loom', 'index.html?course=loom'], ['Physics Lab', 'lab.html']] },
+    links: [['Spiral Atrium', 'index.html?course=spiral-atrium'], ['Meridian Observatory', 'index.html?course=meridian'], ['Physics Lab', 'lab.html']] },
   { id: 'lab', title: 'Experimental LAB courses', subtitle: 'Springwell / Tidal Bowl',
     instruction: 'Try Springwell’s bounce receiver and raised return, then Tidal Bowl’s gravity chamber. Check that LAB play and its example recordings stay visibly separate from clean-run competition.',
     question: 'Which experiment deserves more work? Note confusing gravity, moving-face contact, unstable motion or a mechanic that adds little to the surfing.',
@@ -56,18 +57,29 @@ const text = (value, limit) => typeof value === 'string' ? value.slice(0, limit)
 const timestamp = (value, fallback) => typeof value === 'string' && value.length <= 40 && Number.isFinite(Date.parse(value)) ? value : fallback;
 const storageDefault = () => { try { return globalThis.localStorage || null; } catch { return null; } };
 
-export function newEvaluation(now = new Date().toISOString()) {
+export function evaluationBuild(build = BUILD_INFO) {
+  const packaged = build?.kind === 'package' && /^[a-f0-9]{64}$/.test(build.contentDigest || '');
+  return { kind: packaged ? 'package' : 'source',
+    commit: packaged && /^[a-f0-9]{40}$/.test(build.commit || '') ? build.commit : null,
+    contentDigest: packaged ? build.contentDigest : null,
+    sourceDirty: packaged && typeof build.sourceDirty === 'boolean' ? build.sourceDirty : null,
+    packageVersion: packaged ? text(build.packageVersion, 80) : null };
+}
+export function evaluationStorageKey(build = BUILD_INFO) {
+  return [EVALUATOR_KEY, EVALUATION_PROTOCOL, PHYSICS_VERSION, evaluationBuild(build).contentDigest || 'source-checkout'].join('/');
+}
+export function newEvaluation(now = new Date().toISOString(), build = BUILD_INFO) {
   return { version: 1, createdAt: now, updatedAt: now, context: 'not-specified', physicalAttestation: false,
-    candidate: '', device: '', display: '', firefoxVersion: '', chromiumVersion: '',
+    candidate: evaluationBuild(build).commit || '', device: '', display: '', firefoxVersion: '', chromiumVersion: '',
     checks: Object.fromEntries(CHECKS.map(check => [check.id, { status: 'not-evaluated', notes: '' }])),
     observations: Object.fromEntries(OBSERVATIONS.map(([id]) => [id, 'not-assessed'])), recommendation: 'not-evaluated', summary: '' };
 }
-export function normaliseEvaluation(value, now = new Date().toISOString()) {
-  const result = newEvaluation(now), input = value && typeof value === 'object' ? value : {};
+export function normaliseEvaluation(value, now = new Date().toISOString(), build = BUILD_INFO) {
+  const result = newEvaluation(now, build), input = value && typeof value === 'object' ? value : {};
   result.createdAt = timestamp(input.createdAt, now); result.updatedAt = timestamp(input.updatedAt, now);
   result.context = contexts.includes(input.context) ? input.context : 'not-specified';
   result.physicalAttestation = result.context === 'owner-desktop' && input.physicalAttestation === true;
-  for (const [key, limit] of [['candidate', 120], ['device', 240], ['display', 240], ['firefoxVersion', 100], ['chromiumVersion', 100], ['summary', 4000]]) result[key] = text(input[key], limit);
+  for (const [key, limit] of [['candidate', 120], ['device', 240], ['display', 240], ['firefoxVersion', 100], ['chromiumVersion', 100], ['summary', 4000]]) if (typeof input[key] === 'string') result[key] = text(input[key], limit);
   for (const check of CHECKS) {
     const answer = input.checks?.[check.id];
     result.checks[check.id] = { status: answer && Object.hasOwn(CHECK_STATUSES, answer.status) ? answer.status : 'not-evaluated', notes: text(answer?.notes, 2000) };
@@ -86,32 +98,33 @@ export function summariseEvaluation(value) {
   else if (answered) physicalStatus = 'UNATTESTED_OBSERVATIONS';
   return { answered, total: CHECKS.length, complete: answered === CHECKS.length, counts, physicalStatus, acceptanceGranted: false, disposition: 'DRAFT/HOLD' };
 }
-export function captureEnvironment(source = globalThis) {
+export function captureEnvironment(source = globalThis, build = BUILD_INFO) {
   let timezone = 'unknown'; try { timezone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch {}
   const finite = value => Number.isFinite(value) ? value : null;
   return { capturedAt: new Date().toISOString(), userAgent: text(source.navigator?.userAgent, 2000),
     devicePixelRatio: finite(source.devicePixelRatio), viewport: { width: finite(source.innerWidth), height: finite(source.innerHeight) },
-    screen: { width: finite(source.screen?.width), height: finite(source.screen?.height) }, timezone, physicsVersion: PHYSICS_VERSION };
+    screen: { width: finite(source.screen?.width), height: finite(source.screen?.height) }, timezone, physicsVersion: PHYSICS_VERSION,
+    build: evaluationBuild(build) };
 }
-export function exportEvaluation(value, environment = captureEnvironment()) {
-  const draft = normaliseEvaluation(value);
+export function exportEvaluation(value, environment = captureEnvironment(), build = BUILD_INFO) {
+  const draft = normaliseEvaluation(value, new Date().toISOString(), build);
   return { format: 'websurf-owner-evaluation', version: 1, programme: 'SURF-RENAISSANCE-001', disposition: 'DRAFT/HOLD',
-    protocol: EVALUATION_PROTOCOL, prompts: CHECKS.map(({id,title,instruction,question}) => ({id,title,instruction,question})),
+    protocol: EVALUATION_PROTOCOL, package: evaluationBuild(build), prompts: CHECKS.map(({id,title,instruction,question}) => ({id,title,instruction,question})),
     ownerAcceptance: 'NOT_GRANTED_BY_THIS_REPORT', physicalEvaluation: summariseEvaluation(draft), environment,
     evidenceBoundary: 'Owner observations only when explicitly attested on physical hardware. Cloud functional/rendering evidence cannot establish subjective feel, owner-device latency or physical Firefox GPU acceptance.',
     evaluation: draft };
 }
-export function loadEvaluation(storage = storageDefault()) {
+export function loadEvaluation(storage = storageDefault(), build = BUILD_INFO) {
   try {
-    const raw = storage?.getItem(EVALUATOR_KEY);
-    if (!raw) return { draft: newEvaluation(), warning: storage ? '' : 'Browser storage is unavailable. Download JSON to keep your report.' };
+    const raw = storage?.getItem(evaluationStorageKey(build));
+    if (!raw) return { draft: newEvaluation(undefined, build), warning: storage ? '' : 'Browser storage is unavailable. Download JSON to keep your report.' };
     if (raw.length > 100000) throw new Error('Saved form is too large');
     const parsed = JSON.parse(raw); if (parsed?.version !== 1) throw new Error('Unsupported saved form');
-    return { draft: normaliseEvaluation(parsed), warning: '' };
-  } catch { return { draft: newEvaluation(), warning: 'The saved form could not be read. A blank, not-evaluated report is open.' }; }
+    return { draft: normaliseEvaluation(parsed, undefined, build), warning: '' };
+  } catch { return { draft: newEvaluation(undefined, build), warning: 'The saved form could not be read. A blank, not-evaluated report is open.' }; }
 }
-export function saveEvaluation(draft, storage = storageDefault()) {
-  try { if (!storage) throw new Error('No storage'); storage.setItem(EVALUATOR_KEY, JSON.stringify(normaliseEvaluation(draft))); return { saved: true, warning: '' }; }
+export function saveEvaluation(draft, storage = storageDefault(), build = BUILD_INFO) {
+  try { if (!storage) throw new Error('No storage'); storage.setItem(evaluationStorageKey(build), JSON.stringify(normaliseEvaluation(draft, undefined, build))); return { saved: true, warning: '' }; }
   catch { return { saved: false, warning: 'Changes are kept in this tab only. Download JSON to keep your report.' }; }
 }
 
@@ -177,6 +190,9 @@ function startEvaluator() {
   function refreshEnvironment() {
     const environment = captureEnvironment(); $('viewport').textContent = environment.viewport.width + ' × ' + environment.viewport.height;
     $('dpr').textContent = environment.devicePixelRatio ?? 'Unknown'; $('physics-version').textContent = environment.physicsVersion; $('user-agent').textContent = environment.userAgent;
+    const build = environment.build;
+    $('build-identity').textContent = build.kind === 'package' ? 'Package ' + (build.packageVersion || '') + ' · commit ' + (build.commit?.slice(0, 12) || 'unversioned') + (build.sourceDirty ? ' · includes working-tree changes' : '') : 'Source checkout: enter a commit or label above. Packaged releases identify themselves automatically.';
+    $('build-digest').textContent = build.contentDigest || 'No packaged content identity';
   }
   for (const [id, key] of Object.entries(fields)) $(id).oninput = () => { draft[key] = $(id).value; changed(); };
   $('context').onchange = () => { draft.context = $('context').value; if (draft.context !== 'owner-desktop') draft.physicalAttestation = false; changed(); };

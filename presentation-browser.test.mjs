@@ -48,7 +48,17 @@ try{
     const cuePose=sampleMotion(cueScene.objects[0],1.25);let actualCue;
     view.scene.traverse(o=>{if(o.userData.courseObjectId==='cue-checkpoint')actualCue={position:o.position.toArray(),yaw:o.rotation.y,lines:o.children.filter(child=>child.isLineSegments).length};});
     const gateCues={...view.stats(),sourceUnchanged:cueBefore===JSON.stringify(cueScene),actual:actualCue,expected:{position:cuePose.pivot.map((n,i)=>n+cuePose.offset[i]),yaw:cuePose.yaw}};
-    return {physicsVersion:PHYSICS_VERSION,face,reducedMotion,dpi,profiles,labelProjection,gateCues};
+    const ghostState={position:[0,100,0],velocity:[0,0,0],tick:0,time:0,yaw:0,pitch:0},coincident={position:[0,100,0],yaw:0},ghostBefore=JSON.stringify(coincident);
+    view.load({spawn:[0,100,0],objects:[]},{legacy:true,theme:0});
+    const ghostPixels=()=>{const data=new Uint8Array(256*256*4);gl.readPixels((gl.drawingBufferWidth-256)/2,(gl.drawingBufferHeight-256)/2,256,256,gl.RGBA,gl.UNSIGNED_BYTE,data);let value=2166136261;for(const n of data)value=Math.imul(value^n,16777619);return value>>>0;};
+    view.render(ghostState,{reducedMotion:true,atmosphere:false});const ghostBaseline=ghostPixels();
+    view.render(ghostState,{reducedMotion:true,atmosphere:false,ghost:{position:[0,100,-160],yaw:0}});const warmGhost=view.stats();
+    const ghostSamples=[];
+    for(const distance of [0,24,48,72,96,160]){view.render(ghostState,{reducedMotion:true,atmosphere:false,ghost:{position:[0,100,-distance],yaw:0}});ghostSamples.push({distance,pixels:ghostPixels(),...view.stats().ghost});}
+    for(let i=0;i<20;i++)view.render(ghostState,{reducedMotion:true,atmosphere:false,ghost:i%2?coincident:{position:[0,100,-160],yaw:0}});
+    const afterGhost=view.stats();view.render(ghostState,{reducedMotion:true,atmosphere:false,ghost:coincident,spectator:{mode:'orbit',distance:300,pitch:.4}});
+    const ghostVisibility={baseline:ghostBaseline,samples:ghostSamples,spectator:view.stats().ghost,sourceUnchanged:ghostBefore===JSON.stringify(coincident),resources:{before:{geometries:warmGhost.geometries,textures:warmGhost.textures},after:{geometries:afterGhost.geometries,textures:afterGhost.textures}}};
+    return {physicsVersion:PHYSICS_VERSION,face,reducedMotion,dpi,profiles,labelProjection,gateCues,ghostVisibility};
   });
   assert.ok(result.face.front>40,'ramp front is visible');assert.ok(result.face.reverse<result.face.front*.7,'ramp reverse is visibly darker');
   assert.equal(result.reducedMotion.first,result.reducedMotion.second,'static atmosphere does not animate with time or speed');assert.equal(result.reducedMotion.fov,95);assert.equal(result.reducedMotion.afterFov,95);
@@ -60,6 +70,8 @@ try{
   assert.equal(result.gateCues.lightGateCount,2);assert.equal(result.gateCues.geometryTriangles,0,'split/checkpoint cues no longer add translucent volume faces');
   assert.equal(result.gateCues.sourceUnchanged,true,'rendering keeps exact trigger positions, dimensions and motion');
   assert.deepEqual(result.gateCues.actual.position,result.gateCues.expected.position);assert.equal(result.gateCues.actual.yaw,result.gateCues.expected.yaw);assert.equal(result.gateCues.actual.lines,2,'moving cues retain bounded line batches');
+  for(const row of result.ghostVisibility.samples){assert.equal(row.visible,row.distance>48);assert.equal(row.fade,Math.max(0,Math.min(1,(row.distance-48)/48)));if(row.distance<=48)assert.equal(row.pixels,result.ghostVisibility.baseline,'a close ghost cannot paint over the camera');else assert.notEqual(row.pixels,result.ghostVisibility.baseline,'separated ghosts remain visible');}
+  assert.equal(result.ghostVisibility.spectator.visible,true);assert.equal(result.ghostVisibility.spectator.fade,1);assert.equal(result.ghostVisibility.sourceUnchanged,true);assert.deepEqual(result.ghostVisibility.resources.before,result.ghostVisibility.resources.after,'ghost fading creates no additional GPU resources');
   const quantiles=values=>{const sorted=[...values].sort((a,b)=>a-b);return {samples:sorted.length,p50:sorted[Math.floor(sorted.length*.5)],p95:sorted[Math.min(sorted.length-1,Math.floor(sorted.length*.95))]};};
   for(const profile of result.profiles)profile.observedRenderMs={off:quantiles(profile.samples.off),on:quantiles(profile.samples.on)};
   if(directory){

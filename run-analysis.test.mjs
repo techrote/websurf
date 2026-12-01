@@ -6,6 +6,7 @@ import {createSimulation,PHYSICS_VERSION} from './simulation.mjs';
 import {ReplayRecorder} from './replay.mjs';
 import {RunTracker,RunStore,makeRunIdentity} from './run-system.mjs';
 import {inspectReplay,compareAnalyses,ANALYSIS_LIMITS} from './replay-analysis.mjs';
+import {gateObservationSpeed,MAX_GATE_SPEED} from './speed-analysis.mjs';
 
 const quick={schedule:()=>Promise.resolve()},neutral={forward:0,strafe:0,jump:false,yaw:0,pitch:0};
 async function analyseBundle(bundle){
@@ -60,6 +61,25 @@ test('run and theatre speed-loss markers exclude real reset portals and falls bu
       else{assert.equal(specimen.sim.state.falls,1);assert.equal(specimen.run.status,'assisted');}
     }
   }
+});
+
+test('split summaries preserve real crossing speed before a later wall contact in the same tick',async()=>{
+  for(const hz of [66,100]){
+    const scene={id:'split-before-wall',spawn:[0,100,0],yaw:0,objects:[
+      {kind:'split',id:'fast-crossing',pos:[0,100,-8],size:[100,100,2]},
+      {kind:'checkpoint',id:'checkpoint-crossing',pos:[0,100,-12],size:[100,100,2]},
+      {kind:'wall',id:'later-wall',pos:[0,100,-40],size:[100,100,2]},
+    ]},options={hz,gravity:0,launch:3500},identity=makeRunIdentity({course:scene,physicsVersion:PHYSICS_VERSION,hz,settings:options}),factory=()=>createSimulation(scene,options),sim=factory();
+    const run=new RunTracker({identity,store:new RunStore({getItem(){return null;},setItem(){}}),simulationFactory:factory});run.reset(sim.state);sim.step(neutral);run.update(neutral,sim.state);
+    assert.equal(Math.hypot(sim.state.velocity[0],sim.state.velocity[2]),0);assert.equal(sim.state.events.find(event=>event.type==='split').speed,3500);
+    assert.equal(run.splits.find(split=>split.id==='fast-crossing').speed,3500);assert.equal(run.splits.find(split=>split.id==='checkpoint-crossing').speed,3500);
+    const checked=await inspectReplay(JSON.parse(run.exportReplay()),factory,identity,quick);assert.equal(checked.ok,true);
+    assert.equal(checked.analysis.splits.find(split=>split.id==='fast-crossing').speed,3500);assert.equal(checked.analysis.splits.find(split=>split.id==='checkpoint-crossing').speed,3500);
+    assert.equal(checked.analysis.atTick(1).speed,0,'the chart still describes the final authoritative state');
+  }
+  assert.equal(gateObservationSpeed({speed:0},123),0);assert.equal(gateObservationSpeed({speed:MAX_GATE_SPEED},123),MAX_GATE_SPEED);
+  for(const speed of [undefined,-1,Infinity,NaN,MAX_GATE_SPEED+1])assert.equal(gateObservationSpeed({speed},123),123);
+  assert.equal(gateObservationSpeed({type:'checkpoint'},0),0,'a synthetic older checkpoint observation without speed retains the final-state fallback');
 });
 
 test('a truncated contact strip never extends across omitted different contacts',async()=>{

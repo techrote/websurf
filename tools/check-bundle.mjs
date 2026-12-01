@@ -4,12 +4,20 @@ import {createHash} from 'node:crypto';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const root = path.resolve('dist');
 const manifest = JSON.parse(await readFile(path.join(root, 'build-manifest.json'), 'utf8'));
 assert.ok(manifest.files['vendor/three.module.js']);
 assert.ok(manifest.files['evaluator.html']);
 assert.ok(manifest.files['start-websurf.cmd']);
+assert.ok(manifest.files['build-info.mjs']);
+const { BUILD_INFO } = await import(pathToFileURL(path.join(root, 'build-info.mjs')).href);
+const payload = Object.entries(manifest.files).filter(([file]) => file !== 'build-info.mjs').sort(([a], [b]) => a.localeCompare(b));
+assert.equal(createHash('sha256').update(JSON.stringify(payload)).digest('hex'), manifest.contentDigest, 'package content identity');
+assert.deepEqual(BUILD_INFO, { format: 'websurf-build-info', version: 1, kind: 'package',
+  commit: manifest.commit, contentDigest: manifest.contentDigest, sourceDirty: manifest.sourceDirty,
+  packageVersion: manifest.packageVersion, physicsVersion: manifest.physicsVersion });
 for (const [file, expected] of Object.entries(manifest.files)) {
   const bytes = await readFile(path.join(root, file));
   assert.equal(createHash('sha256').update(bytes).digest('hex'), expected, file + ' checksum');

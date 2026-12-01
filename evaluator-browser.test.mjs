@@ -1,13 +1,19 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { PHYSICS_VERSION } from './simulation.mjs';
-import { EVALUATION_PROTOCOL, CHECKS } from './evaluator.mjs';
+import { EVALUATION_PROTOCOL, CHECKS, evaluationStorageKey } from './evaluator.mjs';
 import { getCourse } from './courses.mjs';
+import { BUILD_INFO } from './build-info.mjs';
 
 const port = 4183;
-const server = spawn(process.execPath, ['tools/serve.mjs'], { env: { ...process.env, PORT: String(port), HOST: '127.0.0.1' }, stdio: ['ignore', 'pipe', 'pipe'] });
+const staticRoot = process.env.WEBSURF_STATIC_ROOT;
+const build = staticRoot ? (await import(pathToFileURL(path.resolve(staticRoot, 'build-info.mjs')).href)).BUILD_INFO : BUILD_INFO;
+const suffix = staticRoot ? '-package' : '';
+const server = spawn(process.execPath, ['tools/serve.mjs', ...(staticRoot ? [staticRoot] : [])], { env: { ...process.env, PORT: String(port), HOST: '127.0.0.1' }, stdio: ['ignore', 'pipe', 'pipe'] });
 let browser;
 try {
   await new Promise((resolve, reject) => {
@@ -29,6 +35,7 @@ try {
   assert.match(await page.locator('.hold-badge').textContent(), /DRAFT.*HOLD/);
   assert.equal(await page.locator('#attestation').isDisabled(), true);
   assert.equal(await page.locator('#check-reference input[value="not-evaluated"]').isChecked(), true);
+  assert.equal(await page.locator('#candidate').inputValue(), build.commit || '', 'packaged commit fills the editable candidate label');
   for (const href of new Set(CHECKS.flatMap(check => check.links.map(([,href]) => href)))) {
     const url = new URL(href, `http://127.0.0.1:${port}/`);
     assert.equal((await page.request.get(url.href)).status(), 200, 'every evaluator link resolves locally');
@@ -41,7 +48,7 @@ try {
   await page.locator('#check-reference input[value="pass"]').check();
   assert.equal(await page.locator('#progress-count').textContent(), '1 / 10');
   assert.match(await page.locator('#evaluation-status').textContent(), /not confirmed/);
-  await page.waitForFunction(note => JSON.parse(localStorage.getItem('websurf-owner-evaluator-v1') || '{}').checks?.reference?.notes === note, note);
+  await page.waitForFunction(({note,key}) => JSON.parse(localStorage.getItem(key) || '{}').checks?.reference?.notes === note, {note,key:evaluationStorageKey(build)});
   await page.reload();
   await page.waitForSelector('#check-reference textarea');
   assert.equal(await page.locator('#check-reference textarea').inputValue(), note);
@@ -75,6 +82,10 @@ try {
   assert.equal(report.evaluation.checks.reference.notes, note);
   assert.equal(report.environment.physicsVersion, PHYSICS_VERSION);
   assert.equal(report.protocol, EVALUATION_PROTOCOL);
+  assert.equal(report.package.kind, build.kind);
+  assert.equal(report.package.contentDigest, build.contentDigest);
+  assert.equal(report.package.commit, build.commit);
+  assert.match(await page.locator('#build-identity').textContent(), build.kind === 'package' ? /Package/ : /Source checkout/);
   assert.deepEqual(report.prompts, CHECKS.map(({id,title,instruction,question}) => ({id,title,instruction,question})), 'export retains the exact assessed prompts');
   assert.equal(report.environment.viewport.width, 1440);
   assert.ok(report.environment.userAgent.length > 0 && report.environment.devicePixelRatio > 0);
@@ -89,11 +100,14 @@ try {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.evaluate(() => scrollTo(0, 0));
   await mkdir('artifacts', { recursive: true });
-  await page.screenshot({ path: 'artifacts/evaluator.png', fullPage: true });
+  const screenshot = 'artifacts/evaluator' + suffix + '.png';
+  await page.screenshot({ path: screenshot, fullPage: true });
   assert.equal(await page.locator('canvas').count(), 0, 'the evaluator never creates a graphics canvas');
   assert.equal(requests.some(request => /(?:game\.mjs|render-world\.mjs|three\.module\.js)/.test(request.url)), false, 'no game or WebGL module is loaded');
   assert.equal(requests.some(request => request.method !== 'GET'), false, 'form answers are never posted');
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({ browser: await browser.version(), webgl: 'disabled', checks: 10, initialNotEvaluated: true, persistence: true, attestationGating: true, exportNeverAccepts: true, compactOverflow: false, screenshot: 'artifacts/evaluator.png', errors }, null, 2));
+  const evidence = { browser: await browser.version(), webgl: 'disabled', protocol:EVALUATION_PROTOCOL, package:report.package, checks: 10, initialNotEvaluated: true, persistence: true, attestationGating: true, exportNeverAccepts: true, compactOverflow: false, screenshot, errors };
+  await writeFile('artifacts/evaluator' + suffix + '-browser.json', JSON.stringify(evidence, null, 2) + '\n');
+  console.log(JSON.stringify(evidence, null, 2));
   console.log('Owner evaluator static-browser UI qualification PASS');
 } finally { await browser?.close(); server.kill(); }

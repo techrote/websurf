@@ -18,6 +18,7 @@ const generatedOutputs = {
   chromium: [
     'docs/evidence/course-demonstrations/chromium.json',
     ...['qualification.json', 'example-desktop.png', 'example-compact.png', 'incomplete.json'].map(file => `docs/evidence/replay-examples/${file}`),
+    ...['qualification.json', 'race-target-ready.png', 'race-target-compact.png', 'race-example-ready.png', 'race-example-input-capture.png', 'incomplete.json', 'failure.png'].map(file => `docs/evidence/replay-race/${file}`),
     'docs/evidence/attempt-library/qualification.json',
     'docs/evidence/course-collection/chromium.json',
     'docs/evidence/course-collection/chromium-desktop.png',
@@ -53,9 +54,10 @@ const generatedOutputs = {
     'artifacts/workshop-anchors.png',
     'artifacts/workshop-surface-pick.png',
     'artifacts/connected-courses-browser.json',
-    ...['loom', 'spiral-atrium', 'braid-junction', 'counterweight', 'springwell'].flatMap(id =>
+    ...['loom', 'spiral-atrium', 'braid-junction', 'counterweight', 'springwell', 'meridian'].flatMap(id =>
       ['overview', 'line', 'workshop'].map(view => `artifacts/connected-courses/${id}-${view}.png`)),
     'artifacts/evaluator.png',
+    'artifacts/evaluator-browser.json',
     'artifacts/product-runtime/product-runtime.json',
     'artifacts/product-runtime/product-runtime-failure.png',
     'docs/evidence/renderer-surf-renaissance-001/renderer-qualification.json',

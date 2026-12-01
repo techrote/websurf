@@ -15,6 +15,11 @@ The owner requested a further five-to-six-hour implementation session with the s
 | `5e20e14` | Physically connected generation, matched profile mutation, entry/exit face handles and four normal-schema course drafts. Both CI runs passed; PR run `46573481481`. |
 | `f699717` | Physics v3, five fully witnessed connected worlds, bounded persistent attempt playback and collection lifecycle repairs. Both CI runs passed all four jobs; PR run `46575474610`. |
 | `08b1dc1` | Verified, explicitly assisted example lines for the five new worlds; game-to-theatre learning path; lighter split/checkpoint entrance cues. Numerical examples passed in Chromium and Firefox; rendered examples passed separately. |
+| `710e57c` | Fifty-cell Laboratory entry studies and route-aware replay analysis, preserving discontinuities and bounded contact timelines. |
+| `65b7472` | Stage-relative machinery attachments, exact detach semantics, and normal-schema seeded descents with separately labelled crest-skip research. |
+| `2407e05` | Recording event-budget overflow fails explicitly, and rejected imports retain the visible identity of the previous verified playback. The PR workflow passed; a separate push run exposed an intermittent cancellation-test wait, subsequently corrected to await the exact imported recording. |
+| `0734e86` | Direct visible-face attachment picking and an updated ten-check physical owner route. |
+| `34b4948` | Physics v4: causal portal/finish boundaries and earlier checkpoint preservation before fatal collision. All 62 frozen v3 input streams retain their finish ticks; intentional state changes and measured terminal-scan costs remain explicit. |
 
 ## Current engineering direction
 
@@ -51,3 +56,17 @@ Run comparison now distinguishes physical branches using the observed gate seque
 Workshop objects can attach to an actual stage face using bounded along/across coordinates, a height and a yaw offset. Compilation resolves an ordinary base pose; there is no runtime hierarchy. Existing analytic motion keeps its world axes and phase. Editing the parent profile moves the attachment; detaching or deleting its parent preserves the resolved pose. Copying stages remaps their attachments, while copying an object alone produces an independent copy. Twenty-three frozen complete compiler outputs protect unanchored content. The actual Workshop gate also verifies repeated Save, readonly resolved coordinates, import rejection, undo/redo and the game-return loop.
 
 Seeded generation defaults to a single physically connected descent. Three reproducible editable examples have exact main-route witnesses at both rates. A separate optional crest-skip remains LAB research: 288 bounded steering attempts found one exact physical skip at 100 Hz. Its paired 66 Hz run touched the skipped stage even though the split sequence looked right. This is evidence for separating physical contacts from trigger-envelope observations, and not a proof that other inputs or routes are impossible.
+
+## Longer lines and racing a verified reference
+
+Meridian Observatory appends a ten-section, two-orbit descent to the preserved catalog. A deliberate open bridge connects the upper and lower lines; eight joined seams and broad physical recovery galleries remain ordinary geometry. The same bounded input policy completes both rates in 1,411/2,030 ticks, touching every stage and split without using a recovery gallery. The first steeper prototype was not promoted merely because one controller finished: it crawled along a gallery and needed a different policy at the other rate. Reduced grade and evolving widths produced the witnessed continuous line. Cloud first-person, overview and Workshop views were inspected before catalog promotion.
+
+The 24-course catalog now has 64 input-only witnesses over 32 routes. Six recent courses expose 14 verified example route/rate pairs. Theatre playback can hand its exact course and recording to **Race this line**. The game re-verifies the inputs asynchronously before creating an optional target ghost, starts at the normal course entry with no autoplay, and preserves the target's source assistance separately from the player's own run. Incomplete-duration prefixes visibly end at their recorded scope. Raw imported documents preserve omitted optional fields across course and practice returns so their identity does not change silently.
+
+Actual Chromium qualification covers the same-tab path, a durable-attempt fallback when session storage is blocked, failed transfer preserving the open theatre, tampered input rejection, cancellation of a long verification, ghost selection, restart, course/rate changes and a new clean PB earned against an assisted target. Visual review found a close ghost arrow covering the camera; rendering now fades ghosts from zero visibility at 48 units to full visibility at 96, while distant/spectator samples remain visible. Pixel and resource specimens verify that change without altering replay or simulation state.
+
+## Identified owner packages
+
+Static builds generate a checksummed identity module with the source commit, working-tree flag, physics/package versions and a digest of the complete packaged payload. The digest excludes only its own generated identity module, avoiding a self-hash cycle. The owner evaluator fills the commit and exports that captured identity separately from the user's editable label. Draft storage is partitioned by package content, physics and prompt protocol, so earlier physical observations are retained under their original key and never silently applied to a new package. Source checkouts remain explicitly unversioned at the package layer.
+
+The ordinary source evaluator and the extracted packaged evaluator have separate browser checks with WebGL disabled. Both begin unevaluated, preserve explicit attestation boundaries, export the exact prompts and remain Draft/HOLD.

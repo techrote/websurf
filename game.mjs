@@ -3,7 +3,7 @@ import {normalizeDocument} from './map-schema.mjs';
 import {createSimulation, PHYSICS_VERSION} from './simulation.mjs';
 import {createWorldRenderer} from './render-world.mjs';
 import {createRunTracker, createRunStore, makeRunIdentity, formatTime, formatDelta} from './run-system.mjs';
-import {GhostTrack, validateReplay, verifyReplay} from './replay.mjs';
+import {GhostTrack, validateReplay, verifyReplay, canonicalStringify} from './replay.mjs';
 import {loadSettings, saveSettings, bindKey, movementInput, keyLabel} from './settings.mjs';
 import {createAudioFeedback} from './audio.mjs';
 import {createPresentationBuffer} from './presentation.mjs';
@@ -14,6 +14,7 @@ import {makeStagePractice, cleanRunsAllowed} from './stage-practice.mjs';
 import {createMovementFeedback} from './movement-feedback.mjs';
 import {openAttemptLibrary, captureAttempt} from './attempt-library.mjs';
 import {DEMONSTRATION_IDS} from './course-demonstration.mjs';
+import {readRaceReplay, verifyRaceReplay} from './replay-race.mjs';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -33,6 +34,8 @@ let accumulator = 0, last = performance.now(), frameAverage = 16.67, tickAverage
 let latestSplit = '', splitUntil = 0, resultShown = false, movementFeedback;
 let frameCount = 0, renderStats = {}, frameSamples = [], simulationSamples = [];
 let startupWarning = '';
+let raceTarget = null, raceLoadController = null;
+document.body.dataset.raceStatus = 'idle';
 let captureReady = false;
 const presentation = createPresentationBuffer();
 const isPlaying = () => captureReady && document.pointerLockElement === world.canvas && !document.hidden;
@@ -121,13 +124,63 @@ function updateExampleLink() {
 function chooseGhost() {
   ghostTrack = null;
   const selected = $('ghost').value;
+  if (raceTarget && raceTarget.identity.key === identity.key && !$('ghost').querySelector('option[value="target"]')) $('ghost').append(new Option('Target line / verified', 'target'));
   const replay = selected === 'imported' ? importedReplay : selected === 'previous' ? previousReplay : selected === 'pb' ? store.getReplay(identity) : null;
-  if (replay) {
+  if (selected === 'target' && raceTarget?.identity.key === identity.key) ghostTrack = raceTarget.ghost;
+  else if (replay) {
     try { ghostTrack = new GhostTrack(replay, identity); }
     catch (error) { notice('Ghost unavailable: ' + error.message); }
   }
-  $('ghost-status').textContent = ghostTrack ? (selected === 'pb' ? 'PB' : selected === 'previous' ? 'Previous' : 'Imported') + ' ghost' : selected === 'off' ? 'Ghost off' : 'No compatible ghost yet';
+  $('ghost-status').textContent = ghostTrack ? (selected === 'target' ? 'Target · ' + raceTarget.status : (selected === 'pb' ? 'PB' : selected === 'previous' ? 'Previous' : 'Imported') + ' ghost') : selected === 'off' ? 'Ghost off' : 'No compatible ghost yet';
   $('watch-pb').disabled = !store.getReplay(identity);
+}
+
+function removeRaceTarget({hide = true} = {}) {
+  raceTarget = null;
+  const selected = $('ghost').value === 'target';
+  $('ghost').querySelector('option[value="target"]')?.remove();
+  if (selected) $('ghost').value = settings.ghost;
+  if (hide) $('target-line').hidden = true;
+  if (document.body.dataset.raceStatus !== 'idle') document.body.dataset.raceStatus = 'removed';
+  if (identity) chooseGhost();
+}
+
+function cancelRaceTarget() {
+  if (!raceLoadController) return;
+  raceLoadController.abort(); $('cancel-target').disabled = true;
+  $('target-description').textContent = 'Cancelling target verification. A fresh course will remain available.';
+}
+
+async function loadRaceTarget() {
+  const controller = new AbortController(); raceLoadController = controller;
+  document.body.dataset.raceStatus = 'loading';
+  $('target-line').hidden = false; $('target-label').textContent = 'Loading target line';
+  $('target-description').textContent = 'Reading the exact course and recorded inputs.';
+  $('cancel-target').hidden = false; $('cancel-target').disabled = false; $('remove-target').hidden = true;
+  for (const id of ['course', 'rate', 'ghost']) $(id).disabled = true;
+  try {
+    const aborted = new Promise(resolve => controller.signal.addEventListener('abort', () => resolve({ok:false, cancelled:true, reason:'Target-line loading cancelled.'}), {once:true}));
+    const read = await Promise.race([readRaceReplay({search: location.search, loadAttempt: async id => (await attemptLibrary).get(id)}), aborted]);
+    if (!read.ok) throw Error(read.reason);
+    document.body.dataset.raceStatus = 'verifying';
+    $('target-label').textContent = 'Checking target inputs'; $('target-progress').hidden = false;
+    const checked = await verifyRaceReplay(read.handoff, {numericRuntime: navigator.userAgent, signal: controller.signal,
+      onProgress: ({tick, total}) => { if (controller.signal.aborted) return; $('target-progress').max = Math.max(1,total); $('target-progress').value = tick; $('target-description').textContent = 'Replaying ' + tick.toLocaleString() + ' / ' + total.toLocaleString() + ' ticks. You can cancel this check.'; }});
+    if (!checked.ok || controller.signal.aborted) throw Error(checked.reason || 'Target-line verification cancelled.');
+    raceTarget = checked.target;
+    $('target-label').textContent = 'Race a verified line';
+    $('target-description').textContent = raceTarget.description + ' · ' + raceTarget.hz + ' Hz. This optional ghost does not change your own run eligibility.';
+    document.body.dataset.raceStatus = 'ready';
+    return raceTarget;
+  } catch (error) {
+    raceTarget = null; document.body.dataset.raceStatus = controller.signal.aborted ? 'cancelled' : 'rejected';
+    $('target-label').textContent = controller.signal.aborted ? 'Target check cancelled' : 'Target unavailable';
+    $('target-description').textContent = error.message + ' Training Ridge is ready below.';
+    return null;
+  } finally {
+    raceLoadController = null; $('target-progress').hidden = true; $('cancel-target').hidden = true; $('remove-target').hidden = false;
+    for (const id of ['course', 'rate', 'ghost']) $(id).disabled = false;
+  }
 }
 
 function prepareRun() {
@@ -150,12 +203,15 @@ function prepareRun() {
   updateHUD();
 }
 
-function selectCourse(index, {practice = false} = {}) {
+function selectCourse(index, {practice = false, exactDocument = null, preserveTarget = false} = {}) {
   keepAttempt({label: 'Previous line'});
   pressed.clear();
+  if (!preserveTarget) removeRaceTarget();
   if (!practice) practiceBase = null;
   currentIndex = index === 'custom' ? 'custom' : Number.isInteger(index) ? index : Number(index);
-  documentMap = currentIndex === 'custom' ? normalizeDocument(customMap) : getCourse(currentIndex);
+  // Verified portable targets retain their original optional fields. Adding
+  // normalisation defaults here would change their established course identity.
+  documentMap = exactDocument ? structuredClone(exactDocument) : currentIndex === 'custom' ? customSource === 'Target line' ? structuredClone(customMap) : normalizeDocument(customMap) : getCourse(currentIndex);
   compiled = compileCourse(documentMap);
   previousReplay = null; importedReplay = null; overview = false;
   const importedOption = $('ghost').querySelector('option[value="imported"]'); importedOption?.remove();
@@ -360,6 +416,7 @@ function displayKeymap() {
 }
 
 document.addEventListener('keydown', event => {
+  if (event.code === 'Escape' && raceLoadController) { event.preventDefault(); cancelRaceTarget(); return; }
   if (rebinding) {
     event.preventDefault();
     if (event.code === 'Escape') { rebinding = null; displayKeymap(); notice('Binding unchanged.'); return; }
@@ -391,7 +448,7 @@ document.addEventListener('pointerlockchange', () => {
 document.addEventListener('pointerlockerror', () => { captureReady = false; notice('Mouse capture was not granted. Click Ride the line to retry.'); });
 window.addEventListener('blur', () => pause('Window lost focus'));
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause('Tab hidden during the run'); });
-window.addEventListener('pagehide', () => { attemptLibrary.then(library => library.close()); });
+window.addEventListener('pagehide', () => { raceLoadController?.abort(); attemptLibrary.then(library => library.close()); });
 window.addEventListener('pageshow', event => { if (event.persisted) attemptLibrary.then(library => library.reopen()); });
 window.addEventListener('resize', () => { world.resize(); if (! $('results').hidden && run?.result) drawSpeedChart(run.result.speedTrace); });
 world.canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); pause('WebGL context lost'); notice('The graphics context was lost. Reload this page to restore rendering.'); });
@@ -400,14 +457,17 @@ $('reset').onclick = reset;
 $('retry').onclick = () => { reset(); play(); };
 $('close-results').onclick = () => { $('results').hidden = true; $('menu').hidden = false; $('play').textContent = 'Ride again ↗'; };
 $('course').onchange = () => selectCourse($('course').value);
+$('cancel-target').onclick = cancelRaceTarget;
+$('remove-target').onclick = () => { removeRaceTarget(); notice('Target ghost removed. Your course and current run are unchanged.'); };
 $('rate').onchange = () => {
   keepAttempt({label: 'Before rate change'});
+  removeRaceTarget();
   previousReplay = null; importedReplay = null;
   $('ghost').querySelector('option[value="imported"]')?.remove();
   $('ghost').value = settings.ghost;
   prepareRun(); updateExampleLink(); notice('Tick rate changed. This has a separate PB and replay identity.');
 };
-$('ghost').onchange = () => { if ($('ghost').value !== 'imported') { settings.ghost = $('ghost').value; preferencesChanged(); } chooseGhost(); };
+$('ghost').onchange = () => { if (!['imported', 'target'].includes($('ghost').value)) { settings.ghost = $('ghost').value; preferencesChanged(); } chooseGhost(); };
 $('overview').onclick = () => { overview = !overview; $('overview').textContent = overview ? 'Back to first person' : 'Course overview'; };
 $('start-practice').onclick = () => {
   try {
@@ -486,7 +546,16 @@ $('replay-import').onchange = async event => {
 };
 
 const sharedCourse = coursePayloadFromLocation();
-if (sharedCourse) {
+const requestedRace = query.has('race') || query.has('race-attempt');
+if (requestedRace) {
+  const target = await loadRaceTarget();
+  if (target) {
+    const builtin = courses.find(course => course.id === target.course.id && canonicalStringify(getCourse(course.id)) === canonicalStringify(target.course));
+    if (builtin) currentIndex = builtin.index;
+    else { customMap = structuredClone(target.course); customSource = 'Target line'; currentIndex = 'custom'; }
+    $('rate').value = String(target.hz);
+  }
+} else if (sharedCourse) {
   try { customMap = await decodeCoursePayload(sharedCourse); customSource = 'Shared'; currentIndex = 'custom'; }
   catch (error) { startupWarning = 'Shared course unavailable: ' + error.message + '. Training ridge is loaded.'; }
 } else if (query.has('local')) {
@@ -507,8 +576,12 @@ if (sharedCourse) {
   const requested = query.get('course'), selected = courses.find(c => c.id === requested) || courses[Number(requested)];
   if (selected) currentIndex = selected.index;
 }
-if (['66', '100'].includes(query.get('hz'))) $('rate').value = query.get('hz');
-populateCourses(); displayPreferences(); selectCourse(currentIndex);
+if (!requestedRace && ['66', '100'].includes(query.get('hz'))) $('rate').value = query.get('hz');
+populateCourses(); displayPreferences(); selectCourse(currentIndex, {exactDocument: raceTarget?.course, preserveTarget: requestedRace});
+if (raceTarget) {
+  if (identity.key !== raceTarget.identity.key) { removeRaceTarget({hide:false}); $('target-label').textContent = 'Target unavailable'; $('target-description').textContent = 'The loaded course identity differs from this recording. Choose another target in the theatre.'; document.body.dataset.raceStatus = 'rejected'; }
+  else { $('ghost').value = 'target'; chooseGhost(); notice('Target ready. Press Ride the line to start your own run.'); }
+}
 if (startupWarning || loaded.warning) notice([startupWarning, loaded.warning].filter(Boolean).join(' '));
 
 // Deliberately opt-in qualification API. It does not change production inputs.
@@ -531,6 +604,7 @@ if (query.has('test')) {
     view(value) { overview = value === 'overview'; world.render(sim.state, renderOptions()); },
     renderState() { return {...world.stats(), camera: world.camera.position.toArray()}; },
     replay() { return JSON.parse(run.exportReplay()); },
+    target() { return structuredClone({status:document.body.dataset.raceStatus,available:!!raceTarget,selected:$('ghost').value === 'target',identity:raceTarget?.identity || null,description:raceTarget?.description || '',source:raceTarget?.source || '',context:raceTarget?.context || null,hz:raceTarget?.hz || null,duration:raceTarget?.duration || null,ghost:ghostTrack?.atTick(sim.state.tick) || null}); },
     metrics() { return {frameMs: [...frameSamples], simulationMs: [...simulationSamples], renderer: world.stats(), physics: PHYSICS_VERSION, hz: identity.hz}; }
   };
 }

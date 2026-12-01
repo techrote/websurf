@@ -1,5 +1,5 @@
 import {validateReplay, verifyReplayAsync} from './replay.mjs';
-import {SpeedTrace} from './speed-analysis.mjs';
+import {SpeedTrace,gateObservationSpeed} from './speed-analysis.mjs';
 
 export const ANALYSIS_LIMITS = Object.freeze({samples: 30001, contacts: 4096, losses: 128});
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
@@ -109,7 +109,7 @@ export async function inspectReplay(replay, simulationFactory, expectedIdentity,
         else contactTimelineTruncated = true;
       } else old.to = tick + 1;
     }
-    for (const event of state.events) if (['split','checkpoint','finish'].includes(event.type)) splitSpeeds.set(tick + ':' + event.id, speed);
+    for (const event of state.events) if (['split','checkpoint','finish'].includes(event.type)) splitSpeeds.set(tick + ':' + event.id, gateObservationSpeed(event,speed));
     if (jump) {
       discontinuities.push(tick);
       if (previous) append(previous, tick - 1);

@@ -81,6 +81,9 @@ jobs:
       - run: node replay-example-browser.test.mjs
         env:
           WEBSURF_EXAMPLE_EVIDENCE: docs/evidence/replay-examples
+      - run: node replay-race-browser.test.mjs
+        env:
+          WEBSURF_RACE_EVIDENCE: docs/evidence/replay-race
       - run: node evaluator-browser.test.mjs
       - run: node renderer-browser.test.mjs
         env:
@@ -108,6 +111,7 @@ jobs:
             docs/evidence/renderer-presentation/
             docs/evidence/course-demonstrations/chromium.json
             docs/evidence/replay-examples/
+            docs/evidence/replay-race/
   firefox-and-laboratory:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -168,6 +172,10 @@ jobs:
       - run: npm run check:bundle
       - name: Qualify the extracted static package
         run: npm run test:browser
+        env:
+          WEBSURF_STATIC_ROOT: dist
+      - name: Verify packaged evaluator identity
+        run: node evaluator-browser.test.mjs
         env:
           WEBSURF_STATIC_ROOT: dist
       - uses: actions/upload-artifact@v4

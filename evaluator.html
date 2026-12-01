@@ -34,6 +34,8 @@
           <h2 id="environment-heading">Test environment</h2>
           <label class="field">Where were these tests run?<select id="context"><option value="not-specified">Not specified</option><option value="owner-desktop">My physical desktop</option><option value="hosted-cloud">Hosted / cloud session</option></select></label>
           <label class="field">Candidate commit or bundle label<input id="candidate" maxlength="120" placeholder="From the build manifest, if available"></label>
+          <p id="build-identity" class="fine"></p>
+          <details class="technical"><summary>Package content identity</summary><p id="build-digest" class="code-wrap"></p><p class="fine">Saved assessments are separate for each package, physics version and test protocol. An older package keeps its earlier draft. A source checkout cannot identify uncommitted edits automatically.</p></details>
           <label class="field">Computer / operating system / GPU<input id="device" maxlength="240" placeholder="Your machine and graphics hardware"></label>
           <label class="field">Display / refresh rate / input device<input id="display" maxlength="240" placeholder="Resolution, Hz and mouse, if useful"></label>
           <label class="field">Firefox version tested<input id="firefox-version" maxlength="100" placeholder="Not yet tested"></label>

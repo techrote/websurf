@@ -1,6 +1,6 @@
 {
-  "physicsVersion": "websurf-surf-renaissance-3",
-  "generated": "2026-12-01T04:14:04.465Z",
+  "physicsVersion": "websurf-surf-renaissance-4",
+  "generated": "2026-12-01T05:37:35.748Z",
   "scope": "Synthetic input-only full-route reachability through the actual fixed-tick movement and collision. No state injection, finish injection or hidden teleports. This is not human play, subjective feel, latency, visual quality or owner acceptance.",
   "controllerNotes": "Historical normal-feedback policies remain unchanged. Additional portal branches use bounded perpendicular air-strafe steering toward the authored face. Connected courses use local monotonic geometric lookahead with ordinary strafe inputs; each result records the selected guidance parameters. Helix retains finite tangent lookahead; Tidal Bowl uses channel-forward input. Optional contact traces only observe physical stage transfer and never alter movement. Every finite authored start-to-finish path in the selected bounded catalog is checked independently at both rates.",
   "timingNote": "Host Node timing includes opt-in contact trace capture, excludes controller computation and rendering, and is not a browser or owner-device frame-rate claim.",
@@ -654,6 +654,38 @@
           "status": "PASS"
         }
       ]
+    },
+    {
+      "course": "meridian",
+      "legacy": false,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        }
+      ]
     }
   ],
   "results": [
@@ -692,10 +724,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 8,
       "candidateMean": 4.082975679542203,
-      "hostNodeMeanTracedSimulationMs": 0.047472057224606866,
+      "hostNodeMeanTracedSimulationMs": 0.04782176967095834,
       "courseSHA256": "62e68baaf40543c036009942e686c4aaaa9535a58181dfd00815a2b747f511e9",
       "inputSHA256": "011964c3ab9947457a9a426ac916a00d9cf91e2b0676bd7a38af535a7aa21dba",
-      "finalStateSHA256": "d4f774eafd9382458fc082618390752fe75ac5bfb4bd0cc77024e925eb5d086a"
+      "finalStateSHA256": "c3e857118f6faeadb38437e89d756e017b64df6d4e84d9e8618d47441f729dbd"
     },
     {
       "course": "training-ridge",
@@ -732,10 +764,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 8,
       "candidateMean": 4.6521739130434785,
-      "hostNodeMeanTracedSimulationMs": 0.041044875236295,
+      "hostNodeMeanTracedSimulationMs": 0.04330413799621898,
       "courseSHA256": "62e68baaf40543c036009942e686c4aaaa9535a58181dfd00815a2b747f511e9",
       "inputSHA256": "1c3ca8d749efd96180d6f3e6f6347262509b764f9755a08ee136f12e080207bb",
-      "finalStateSHA256": "fc75bcbdac263d500f42ed432444d0c3957f3216ad53461382b52faf1a12f1b5"
+      "finalStateSHA256": "7016d6f2c0dc5e01b668cd032ad4c3c33a748da5cd40784cc77e4091e2b7a176"
     },
     {
       "course": "canyon",
@@ -786,10 +818,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 8,
       "candidateMean": 3.622574955908289,
-      "hostNodeMeanTracedSimulationMs": 0.021368252204585204,
+      "hostNodeMeanTracedSimulationMs": 0.018944039682540208,
       "courseSHA256": "9b49debc20f048908b1b5689e649f3c3e7294c8e38d208d1a9d459fd8d9e52f6",
       "inputSHA256": "10824461c8dc89146b9b3c304a7145f1600405a5271b7479c352619baa960832",
-      "finalStateSHA256": "be6c3604d7d2c6f7f1167aabc10755156f29dd8f55d9b937a25457e3b5b53b25"
+      "finalStateSHA256": "bdf1be87a990710cd5922efe9506a1df6c4626c4b144425aabf2277a770e7441"
     },
     {
       "course": "canyon",
@@ -840,10 +872,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 8,
       "candidateMean": 3.761211415259173,
-      "hostNodeMeanTracedSimulationMs": 0.018660222481071093,
+      "hostNodeMeanTracedSimulationMs": 0.016447284799068266,
       "courseSHA256": "9b49debc20f048908b1b5689e649f3c3e7294c8e38d208d1a9d459fd8d9e52f6",
       "inputSHA256": "814c739a957ccf0b9d9870918ea38b2fc5c1439a6c994ed9c067bd97679b72fd",
-      "finalStateSHA256": "843295a255af2c14b6137284af4cbbce4ee6fcbe5ea2e2ab3455960cc6ea8793"
+      "finalStateSHA256": "0127695def9d40bad4518f75996686ac7fe98d274dc59cdc65011681a8b0035d"
     },
     {
       "course": "velocity",
@@ -890,10 +922,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 8,
       "candidateMean": 3.1224707135250265,
-      "hostNodeMeanTracedSimulationMs": 0.01660007774227798,
+      "hostNodeMeanTracedSimulationMs": 0.014581102236421147,
       "courseSHA256": "fb63ada9e3e65f91fe053c68cefdeacbfad9daa4f2a6d5645a739b48a3de02f5",
       "inputSHA256": "ef83e2d76ea055f194f573da5d2d55822f5f22e1124043331dc809d5f04f664b",
-      "finalStateSHA256": "0121b00e45a8d65b08a562468dbd0b44c06a7bc2ff3823d12dcb33aa11017de9"
+      "finalStateSHA256": "0d175aff653772b99300418d5c0a3f9fd7359d63db918cc34916283eab9a22f8"
     },
     {
       "course": "velocity",
@@ -940,10 +972,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 8,
       "candidateMean": 3.196064652143359,
-      "hostNodeMeanTracedSimulationMs": 0.016058163738580558,
+      "hostNodeMeanTracedSimulationMs": 0.013067595221362164,
       "courseSHA256": "fb63ada9e3e65f91fe053c68cefdeacbfad9daa4f2a6d5645a739b48a3de02f5",
       "inputSHA256": "c330984286e4c351ccfd1b2126331fc0980c2da8c1b3e3dfad416833a62a042a",
-      "finalStateSHA256": "74e662e06cd49aca5b6b3eb4e5571de7bb01572c789c94658ad04992614c90ce"
+      "finalStateSHA256": "f9112a4e9a7c6a4a918102892d76e18e00c6c76472eb4a8f28ed92154089baeb"
     },
     {
       "course": "tenfold-junction",
@@ -995,10 +1027,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 8,
       "candidateMean": 4.877840909090909,
-      "hostNodeMeanTracedSimulationMs": 0.042844735795456626,
+      "hostNodeMeanTracedSimulationMs": 0.03945034375000231,
       "courseSHA256": "d40681278f21a9ebb7745c828e42fea0dadbb14610bfd51ace7db58520d6b280",
       "inputSHA256": "babd9f36f651b9dbe95dc52e7d726504a50c552ace4274c3948b551ad06e866e",
-      "finalStateSHA256": "52405a3ae9f1174e04ac870addc2db728fee21facf16f4d89fad8d2907fbf87d"
+      "finalStateSHA256": "56415b96d8583b7601064f61994372b7328b5f60500b8bf57d1c911783196e19"
     },
     {
       "course": "tenfold-junction",
@@ -1054,10 +1086,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 8,
       "candidateMean": 3.9747634069400632,
-      "hostNodeMeanTracedSimulationMs": 0.035840996845424314,
+      "hostNodeMeanTracedSimulationMs": 0.03385368769716042,
       "courseSHA256": "d40681278f21a9ebb7745c828e42fea0dadbb14610bfd51ace7db58520d6b280",
       "inputSHA256": "99ae0a81a7453a288ef28378d205eb452ae66f988b14b034977190dd402f9633",
-      "finalStateSHA256": "ad78be774b3ddfb115ca7e7b5eeabd2e041ab3a15b21c71aba778d105aaa7499"
+      "finalStateSHA256": "b77a6cb8cdeaca4450d2e8b003e9188e949319399024281545f96a78a9983900"
     },
     {
       "course": "tenfold-junction",
@@ -1109,10 +1141,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 8,
       "candidateMean": 4.870544090056285,
-      "hostNodeMeanTracedSimulationMs": 0.037120791744839406,
+      "hostNodeMeanTracedSimulationMs": 0.04312289681050691,
       "courseSHA256": "d40681278f21a9ebb7745c828e42fea0dadbb14610bfd51ace7db58520d6b280",
       "inputSHA256": "491da7673033a9e49528779b1d3f03c6bf08b308f772ca58f93fa72830924bb1",
-      "finalStateSHA256": "92840ca9e6b4dabc7294fd6c3cff3a90dd37f6cf7991aa0faaca9f5b282f79ee"
+      "finalStateSHA256": "d35030b33924de2e87daed1d9867ced56ac12b2a943c2ce8bc91b4778e6b1cf7"
     },
     {
       "course": "tenfold-junction",
@@ -1168,10 +1200,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 8,
       "candidateMean": 3.8605150214592276,
-      "hostNodeMeanTracedSimulationMs": 0.02990586266094369,
+      "hostNodeMeanTracedSimulationMs": 0.027481821888413263,
       "courseSHA256": "d40681278f21a9ebb7745c828e42fea0dadbb14610bfd51ace7db58520d6b280",
       "inputSHA256": "34962dcb8bec531839362936f65f3dac578a551ef85b849cc3cfb0a58a3906cb",
-      "finalStateSHA256": "aa8e1dbb4626901d0027946ce3915088ea954e4572d4cde83dba7435dea84b78"
+      "finalStateSHA256": "7fed27e1e03386262958e9cf568714320a77461575530e438830af7fbc5d3db4"
     },
     {
       "course": "river-terraces",
@@ -1223,10 +1255,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 24,
       "candidateMean": 9.239786856127886,
-      "hostNodeMeanTracedSimulationMs": 0.03911699822380018,
+      "hostNodeMeanTracedSimulationMs": 0.03745495914742618,
       "courseSHA256": "c843b15154c4d13bcca28b3dcd48b8c3042c9d0a0384271911bf3756c6e066ae",
       "inputSHA256": "2f780344d596053fc53912828d9d3668688fa576eb348d83c37d321b03a72abb",
-      "finalStateSHA256": "e9b226eaf72e1d4944ff1ccf291ebc968d862c824c81c3225ad5c2309856c3f6"
+      "finalStateSHA256": "adca6c4f4f383e814178e738d5e56d8a412ab2891a68cf2aae7969b000709cba"
     },
     {
       "course": "river-terraces",
@@ -1278,10 +1310,10 @@
       "contactPlanePeak": 2,
       "candidatePeak": 24,
       "candidateMean": 8.940766550522648,
-      "hostNodeMeanTracedSimulationMs": 0.03200618699186931,
+      "hostNodeMeanTracedSimulationMs": 0.026777804878047623,
       "courseSHA256": "c843b15154c4d13bcca28b3dcd48b8c3042c9d0a0384271911bf3756c6e066ae",
       "inputSHA256": "2173d21b289a8bc3186cb932ecfb042e4cbc9351d5cc2486ee853bce224c0a21",
-      "finalStateSHA256": "bc4b668cfaadf569a0b22e4574f5353615338e60d5bc36fcc008ad51c3d8f415"
+      "finalStateSHA256": "373c7fda2d25d7b6a6db63674357c88c8dbe57421c116b6c37b940ca111a1a55"
     },
     {
       "course": "garden-descent",
@@ -1340,10 +1372,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 10,
       "candidateMean": 5.892561983471074,
-      "hostNodeMeanTracedSimulationMs": 0.038118663223140024,
+      "hostNodeMeanTracedSimulationMs": 0.03212086983471199,
       "courseSHA256": "44279bc9aa90cc3f6b05579da72325d0e18f5edc2e760907378c97fbbfbbef4b",
       "inputSHA256": "898ff9bd16468678f0390ff60c5b690cb37b65e0c4da6c7da754d63469dee66d",
-      "finalStateSHA256": "0f9a9044ede084d5aa4f48a3d487c0dcf312abfa76ee40f56d2b9551429a5ab7"
+      "finalStateSHA256": "66eb1a8e50c821cec12b509ad0b6df32f9e1de9a0dfb034ad7ce24a0dd6c57e1"
     },
     {
       "course": "garden-descent",
@@ -1402,10 +1434,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 10,
       "candidateMean": 5.465116279069767,
-      "hostNodeMeanTracedSimulationMs": 0.030967980848152953,
+      "hostNodeMeanTracedSimulationMs": 0.025180815321478894,
       "courseSHA256": "44279bc9aa90cc3f6b05579da72325d0e18f5edc2e760907378c97fbbfbbef4b",
       "inputSHA256": "183707001457d021b97d4e798f96cbe898dd3c6bff5b1e2a905c47db7eefe9c6",
-      "finalStateSHA256": "17ce238b831db8ee710481794fa1ead7bd155c9d6644a45df2e57a48b40e2c27"
+      "finalStateSHA256": "88e03611a6f392974be88649d16498f348f3c251435da6175a21adeeaef2d004"
     },
     {
       "course": "machine-drop",
@@ -1476,10 +1508,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 8,
       "candidateMean": 4.29296875,
-      "hostNodeMeanTracedSimulationMs": 0.044188496093750196,
+      "hostNodeMeanTracedSimulationMs": 0.04599618750000145,
       "courseSHA256": "7c80cdbf4055d7bf86b5915bd54d238b45f33e049b240ed644032cf7f381484a",
       "inputSHA256": "2909076002aa91f92f9564b0d95f2817baff32a2d4ee9b27d9100283536e6931",
-      "finalStateSHA256": "e1ae9c0c0181c25558c1a59028aa2087e72adbb52fc8f16c9ca56b413a7ab1b2"
+      "finalStateSHA256": "ebc24769def06674c2981deb8ac659bbae2e1fd29dc49de31c979615ea991c1d"
     },
     {
       "course": "machine-drop",
@@ -1550,10 +1582,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 8,
       "candidateMean": 4.27906976744186,
-      "hostNodeMeanTracedSimulationMs": 0.038377576227386974,
+      "hostNodeMeanTracedSimulationMs": 0.038626981912147806,
       "courseSHA256": "7c80cdbf4055d7bf86b5915bd54d238b45f33e049b240ed644032cf7f381484a",
       "inputSHA256": "37c487663751f457c88378fe83ed0718175de2ca31e16290bf8089ea08f523b8",
-      "finalStateSHA256": "09de3404454759b42e5a62de0215e49cdd1cfd3633823d69fb1f8cf4e186b14e"
+      "finalStateSHA256": "66e386d80caf3b11a79ee67b23e1cd96d144153934abfe2387910339217d3d67"
     },
     {
       "course": "fruit-chambers",
@@ -1605,10 +1637,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 4,
       "candidateMean": 3.7314487632508833,
-      "hostNodeMeanTracedSimulationMs": 0.03401119434628885,
+      "hostNodeMeanTracedSimulationMs": 0.06312467491165716,
       "courseSHA256": "b1df41073f652112376dea8a0151e26293d6e79d7961130789146fdbe3e76ab5",
       "inputSHA256": "1c0349a09917dbaeeaef39691c666b739e35bc10fb841258252d26c269dd6dac",
-      "finalStateSHA256": "2123ae23554bd92d22e5ddb9f1bc66d38835b0ef72fb6edadf335733256ed4e6"
+      "finalStateSHA256": "8bd994dfcacbed44900bfcc1c6bce8e32e3cef919bb879bd2e217eaf16f07b92"
     },
     {
       "course": "fruit-chambers",
@@ -1664,10 +1696,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 8,
       "candidateMean": 3.3645484949832776,
-      "hostNodeMeanTracedSimulationMs": 0.029234294314380006,
+      "hostNodeMeanTracedSimulationMs": 0.04131493311037166,
       "courseSHA256": "b1df41073f652112376dea8a0151e26293d6e79d7961130789146fdbe3e76ab5",
       "inputSHA256": "0dff942680cf20e62a5c5335c71e1a88aaea0be642d6244b1e06b3190a5df9bd",
-      "finalStateSHA256": "f638795e254520ad92191f51f80dc7e9468d52eff8ec79d014203922f5edd335"
+      "finalStateSHA256": "543a32687f55542d4f1d95b1ae9b65b4c123ec2c0244bea2365e035d29ddc5cd"
     },
     {
       "course": "fruit-chambers",
@@ -1719,10 +1751,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 4,
       "candidateMean": 3.7236533957845435,
-      "hostNodeMeanTracedSimulationMs": 0.03086865339578354,
+      "hostNodeMeanTracedSimulationMs": 0.04142330210772926,
       "courseSHA256": "b1df41073f652112376dea8a0151e26293d6e79d7961130789146fdbe3e76ab5",
       "inputSHA256": "31fadcf0affbf97f326f5d52005d07e94dacf0d891a29a9221fa9c28a68d0809",
-      "finalStateSHA256": "59e40982079dfb903a831370470dd2b9f7cd88e5b2f1c8957685da70edfdd58f"
+      "finalStateSHA256": "51200818737884911604d0b1a810cea2eeaf34881278645b0cdf6506206a7837"
     },
     {
       "course": "fruit-chambers",
@@ -1778,10 +1810,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 8,
       "candidateMean": 3.2488888888888887,
-      "hostNodeMeanTracedSimulationMs": 0.02884172666666801,
+      "hostNodeMeanTracedSimulationMs": 0.03260950000000245,
       "courseSHA256": "b1df41073f652112376dea8a0151e26293d6e79d7961130789146fdbe3e76ab5",
       "inputSHA256": "52a6fccd33965c42916a78f5c52e5e4fa10c51da6d69c6fa98e9e2f091fc2e36",
-      "finalStateSHA256": "cfdfcb956910a8abc0b285191bd10679345c73615eca6c5455e5d1a1497bfd04"
+      "finalStateSHA256": "9683d25d553296e2b8eb367adcb924f6bdcc287b79502add4c7db2a9bfe1d3a1"
     },
     {
       "course": "vegetable-foundry",
@@ -1860,15 +1892,15 @@
         }
       ],
       "traceOmitted": 0,
-      "peakSpeed": 1386.4776224875811,
-      "contacts": 74,
+      "peakSpeed": 1388.9206496772874,
+      "contacts": 73,
       "contactPlanePeak": 1,
       "candidatePeak": 12,
-      "candidateMean": 4.068702290076335,
-      "hostNodeMeanTracedSimulationMs": 0.055282396946567315,
+      "candidateMean": 4.0458015267175576,
+      "hostNodeMeanTracedSimulationMs": 0.05243401526717683,
       "courseSHA256": "a2cd708e7e8067b4b1a0da598395650181d04cf0a6f8fb4138b4a4a19640e505",
       "inputSHA256": "8fee7e1ffc11859651d4903f47d5f3925eb0d1a27b77b390e4ce638efa8a3bde",
-      "finalStateSHA256": "4a9d149ed9c3f64b9f687fdbb1a80b16b800a188ffbdb106854406ff88e20998"
+      "finalStateSHA256": "9830fd4f813c5ea9b604c6d37002215b3e46ea176cd9c32d1ddfe123a4a864e3"
     },
     {
       "course": "vegetable-foundry",
@@ -1957,10 +1989,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 16,
       "candidateMean": 4.479166666666667,
-      "hostNodeMeanTracedSimulationMs": 0.04074182638889133,
+      "hostNodeMeanTracedSimulationMs": 0.04471054513888638,
       "courseSHA256": "a2cd708e7e8067b4b1a0da598395650181d04cf0a6f8fb4138b4a4a19640e505",
       "inputSHA256": "9c2a4b1c912596484189f1ce3063d6742830ed204ab9cb73d760e33eb0d91928",
-      "finalStateSHA256": "56ddfee9c4197c0c70db1917a07c6e0dbd0644d8c15e2fb9150cf7c57952436d"
+      "finalStateSHA256": "0555c6e97cdc93c06f4344652580ec6c060a24284bfc6cee93104cacfe4dfde6"
     },
     {
       "course": "vegetable-foundry",
@@ -2039,15 +2071,15 @@
         }
       ],
       "traceOmitted": 0,
-      "peakSpeed": 1379.0410648647144,
-      "contacts": 106,
+      "peakSpeed": 1381.396373688193,
+      "contacts": 105,
       "contactPlanePeak": 1,
       "candidatePeak": 12,
-      "candidateMean": 3.809045226130653,
-      "hostNodeMeanTracedSimulationMs": 0.03361733919597893,
+      "candidateMean": 3.8040201005025125,
+      "hostNodeMeanTracedSimulationMs": 0.044116989949745444,
       "courseSHA256": "a2cd708e7e8067b4b1a0da598395650181d04cf0a6f8fb4138b4a4a19640e505",
-      "inputSHA256": "94b2b5137af0f0a84d6321a3a40335588705cf1303a936acea7dd4920da29d79",
-      "finalStateSHA256": "a35af61055efc8f236cefc31c50586e54caf66b89659a7ad6fd8bc640b4031bb"
+      "inputSHA256": "e5b0da58c587a9443021112cf7c5f2addd47ac6adaa050b60b985f75d700442b",
+      "finalStateSHA256": "ff270881159107547b22b64bd7db294a1a75751fee660294b88114bba06223e7"
     },
     {
       "course": "vegetable-foundry",
@@ -2136,10 +2168,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 16,
       "candidateMean": 3.6553287981859413,
-      "hostNodeMeanTracedSimulationMs": 0.0397195079365056,
+      "hostNodeMeanTracedSimulationMs": 0.036826764172332944,
       "courseSHA256": "a2cd708e7e8067b4b1a0da598395650181d04cf0a6f8fb4138b4a4a19640e505",
       "inputSHA256": "e4613f067ddc4a62f8e92e828127b7b80ac3921c109faf24d781e58370b60a81",
-      "finalStateSHA256": "7cd9ae892ad39d5083a3b0731eb55e18dc9a5625c65a0b8ad08a9729edaf5a34"
+      "finalStateSHA256": "5cbf62561a8878982a4df80371207074edbd2c5400b74713981a7cdc321e9d66"
     },
     {
       "course": "glass-river",
@@ -2199,10 +2231,10 @@
       "contactPlanePeak": 2,
       "candidatePeak": 24,
       "candidateMean": 4.972060535506403,
-      "hostNodeMeanTracedSimulationMs": 0.042307568102445084,
+      "hostNodeMeanTracedSimulationMs": 0.042240209545982295,
       "courseSHA256": "f946ce34bef2f5e59fc513b8b175e216d03002bc9dc4fd31bf576dc81a7ff3cb",
       "inputSHA256": "810ae812b530946d815bb7455b56b575aa28c4d1c564a55349f91861b1f4c22c",
-      "finalStateSHA256": "4d98775bfcf30d966bc8bab8059735aab33aba77db89c3597c6b1d9f2f9d7a37"
+      "finalStateSHA256": "80e032ed7c4728eeecef03e00dd28fa9513126b5807b51cf33eb58db7002042f"
     },
     {
       "course": "glass-river",
@@ -2262,10 +2294,10 @@
       "contactPlanePeak": 2,
       "candidatePeak": 21,
       "candidateMean": 4.517190929041697,
-      "hostNodeMeanTracedSimulationMs": 0.0399621411850763,
+      "hostNodeMeanTracedSimulationMs": 0.036884310534017604,
       "courseSHA256": "f946ce34bef2f5e59fc513b8b175e216d03002bc9dc4fd31bf576dc81a7ff3cb",
       "inputSHA256": "791aa0357fc576ad931ae38b1592ea2d231bacddfee021015347e2d7a37c803c",
-      "finalStateSHA256": "4cb3ec2f9a55ef62d2fd02fe9a89da3ba1166be0c9770f1fcd7b7033489b5dc2"
+      "finalStateSHA256": "51af31a4b5ef45ca9a31bd9eacd3a83425c23a5e6633b17cdc3edbd7404e4376"
     },
     {
       "course": "cathedral",
@@ -2351,11 +2383,11 @@
       "contacts": 805,
       "contactPlanePeak": 2,
       "candidatePeak": 27,
-      "candidateMean": 7.255301102629347,
-      "hostNodeMeanTracedSimulationMs": 0.050722192536047116,
+      "candidateMean": 7.249363867684479,
+      "hostNodeMeanTracedSimulationMs": 0.06462393129770941,
       "courseSHA256": "9a6fb133e88de63e43683dd947bfd9f3e53745b04f3a9e09212ea2ad7431dee7",
-      "inputSHA256": "0a933a850ef8e7e09a9e1baadff00e3792b456902e2d1456b6cfd7472a7d748a",
-      "finalStateSHA256": "a7634f37a2f0a5334496d98ad132816628915f7610fead636d61d4856023e951"
+      "inputSHA256": "068a4e357422824009b57167f54e8eefccf4afea8307eba886d23043d24e6327",
+      "finalStateSHA256": "2a8362bab6e8526d912cc50a9511968515d56580308d4698bfd89a364dd992ff"
     },
     {
       "course": "cathedral",
@@ -2438,14 +2470,14 @@
       "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 796.1705812393645,
-      "contacts": 1247,
+      "contacts": 1246,
       "contactPlanePeak": 1,
       "candidatePeak": 27,
-      "candidateMean": 6.8502645502645505,
-      "hostNodeMeanTracedSimulationMs": 0.05564482275132288,
+      "candidateMean": 6.8465608465608465,
+      "hostNodeMeanTracedSimulationMs": 0.07400713915343755,
       "courseSHA256": "9a6fb133e88de63e43683dd947bfd9f3e53745b04f3a9e09212ea2ad7431dee7",
       "inputSHA256": "2e4f890f606ab45d84ef0f155de3b22b01a098751d738509e4c74c030887f5ff",
-      "finalStateSHA256": "ce900f4fd1608ca3a171b591b28b5fc458db15548fc086e0134490c8dc5f1d02"
+      "finalStateSHA256": "274bf568858b6521c874516b920d32f7481bb1a423fa4bc6f7714c927e4f7d3d"
     },
     {
       "course": "switchyard",
@@ -2545,10 +2577,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 16,
       "candidateMean": 5.063725490196078,
-      "hostNodeMeanTracedSimulationMs": 0.07822252941176479,
+      "hostNodeMeanTracedSimulationMs": 0.08986903758169977,
       "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
       "inputSHA256": "85477381128020c630d43467e2e370fc9f8b9c588d2fa40e8691f38c27cf1ab1",
-      "finalStateSHA256": "1867efed4f54e6ffc0f0ca1319e12209657baa706689b3cec12b0dd751b46fc8"
+      "finalStateSHA256": "bc568ea876d1e2986c9ff610f985e366d2db7f584ddb46906e5383f7516d3c8c"
     },
     {
       "course": "switchyard",
@@ -2641,10 +2673,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 51,
       "candidateMean": 10.060650887573965,
-      "hostNodeMeanTracedSimulationMs": 0.0934535857988095,
+      "hostNodeMeanTracedSimulationMs": 0.11815668786981928,
       "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
       "inputSHA256": "a7554551c441d1cba24dbe4d527abf3315c9b8f132b77be6cfe60b87a516240f",
-      "finalStateSHA256": "32d824af96c444ed85ab3fc3e57a23073d0f31025d21edf4c379bea10cd78dff"
+      "finalStateSHA256": "ea8687e2d7632e21985543a2b30302335950866c59329b5996f8f1ee08ff09d6"
     },
     {
       "course": "switchyard",
@@ -2744,10 +2776,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 51,
       "candidateMean": 9.454833597464342,
-      "hostNodeMeanTracedSimulationMs": 0.07630739302694074,
+      "hostNodeMeanTracedSimulationMs": 0.09954566561014135,
       "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
       "inputSHA256": "a9a31d5ff0930083a231c3c17826457203e333665232b909067eb589206ebbc5",
-      "finalStateSHA256": "90ec063bca9b87751a0af5ad94943a69a85dc2d38db740eebd38e9ec3f259d67"
+      "finalStateSHA256": "c009c27ee8e1fbcd03ca9454d14d7c51f2b13d8948a678b8121fc6a0f86c4294"
     },
     {
       "course": "switchyard",
@@ -2847,10 +2879,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 16,
       "candidateMean": 5,
-      "hostNodeMeanTracedSimulationMs": 0.06731154816112798,
+      "hostNodeMeanTracedSimulationMs": 0.06748920315236548,
       "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
       "inputSHA256": "416dcfa9b1331d294a405da662005e5647d82514df745e5113db5791489a8807",
-      "finalStateSHA256": "840b3e7016a737287692312ca6f0fc4471b0ccbdac85f2343c5aee8cc889ea03"
+      "finalStateSHA256": "1d51ea94e157c65c67c1fb7e74e15ba126aa0902784a1ccfb1745d2c2ce9018b"
     },
     {
       "course": "switchyard",
@@ -2950,10 +2982,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 16,
       "candidateMean": 4.738942826321467,
-      "hostNodeMeanTracedSimulationMs": 0.056936857605178776,
+      "hostNodeMeanTracedSimulationMs": 0.07202673139158514,
       "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
       "inputSHA256": "a8d8ef3e0fa318c72b164059280e3df0e087aa4f1af9598578833f48490bde57",
-      "finalStateSHA256": "af74c2945d8b0de2f8e97141ef6305b5748c0fea4fa2fb190c58e6f945fa1be0"
+      "finalStateSHA256": "908c913d9bce21a69b3a945f742d3fc2c30392b356b82e86c79af7aa3b4c2dcf"
     },
     {
       "course": "switchyard",
@@ -3046,10 +3078,10 @@
       "contactPlanePeak": 2,
       "candidatePeak": 51,
       "candidateMean": 9.326633165829145,
-      "hostNodeMeanTracedSimulationMs": 0.06392663015075317,
+      "hostNodeMeanTracedSimulationMs": 0.0696276462311554,
       "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
       "inputSHA256": "ffd2019bc58f5309c42cf0a89d0c908819fa65e37c9b917caea66557aad76a77",
-      "finalStateSHA256": "96bfd184519fdb4b2af551e694e2e7b4ead6a901311c2996b0b9734ef3da8ca7"
+      "finalStateSHA256": "2e27f7b342b07ebbf6ad2a6eceaabb3b8e626cf2045f2324bc20b951102a687f"
     },
     {
       "course": "switchyard",
@@ -3149,10 +3181,10 @@
       "contactPlanePeak": 2,
       "candidatePeak": 51,
       "candidateMean": 8.67303609341826,
-      "hostNodeMeanTracedSimulationMs": 0.059398087048834904,
+      "hostNodeMeanTracedSimulationMs": 0.0715860647558354,
       "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
       "inputSHA256": "2fa24314e9bba5912e6863029bd5430190908c0bb18bab9d956edcb9b57bea6b",
-      "finalStateSHA256": "f292869547146bf3e9eecc9e46c5175b920df1d6bc180143424650d939e41ffb"
+      "finalStateSHA256": "3291b46a25f669499665588c96af74a15491ca06c1b63800db4709065fab78ef"
     },
     {
       "course": "switchyard",
@@ -3252,10 +3284,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 14,
       "candidateMean": 4.722408026755853,
-      "hostNodeMeanTracedSimulationMs": 0.05110038127090744,
+      "hostNodeMeanTracedSimulationMs": 0.0597974615384632,
       "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
       "inputSHA256": "d4057e91e33cc97ae19ecbc8f64057aa779f15fefe23e5747ba69f4019b7fe3c",
-      "finalStateSHA256": "20ff9e8f8e746f359b510e8214d2f260c9c76b134d14c1dd48fa56d40bb77abe"
+      "finalStateSHA256": "5434da798d65948d29af2b6c2a369dbe4cc65b413eba42d464ba6595a9ebfeff"
     },
     {
       "course": "momentum-garden",
@@ -3333,10 +3365,10 @@
       "contactPlanePeak": 2,
       "candidatePeak": 27,
       "candidateMean": 6.290865384615385,
-      "hostNodeMeanTracedSimulationMs": 0.05668544230769147,
+      "hostNodeMeanTracedSimulationMs": 0.06582580168269203,
       "courseSHA256": "af631e835a31e9096445208625e883da53ef635b754d5abea338973a92bb5096",
       "inputSHA256": "f1bfff5d0888c8d53ca7e2e9be2c8bbfe93f5317ed7c1d2f14dfba1ad27166f3",
-      "finalStateSHA256": "140744002d0ee054de1cb9f8a74905afdc6a7c54d5b1764d6c79b836427ab76c"
+      "finalStateSHA256": "a395db848a1a0b1088ed41b7564e333b18ec50217830a919ef33e6a7229446bd"
     },
     {
       "course": "momentum-garden",
@@ -3412,10 +3444,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 24,
       "candidateMean": 5.064120054570259,
-      "hostNodeMeanTracedSimulationMs": 0.048797103683491425,
+      "hostNodeMeanTracedSimulationMs": 0.05407002592087313,
       "courseSHA256": "af631e835a31e9096445208625e883da53ef635b754d5abea338973a92bb5096",
       "inputSHA256": "86bfe9e126459c6fe01fb23952a12d35dfe5c066cc873696c2e2cf7acb3645b8",
-      "finalStateSHA256": "16c30db2c5680fbe0b42fc97cabda298a5c328c84a01cc188e45b69b4b8956c0"
+      "finalStateSHA256": "c34025dcb730d4cd1fc3867bfa5a5e7d93336552191511506e734ba366fc11ac"
     },
     {
       "course": "momentum-garden",
@@ -3493,10 +3525,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 27,
       "candidateMean": 5.605035405192762,
-      "hostNodeMeanTracedSimulationMs": 0.05811271990558722,
+      "hostNodeMeanTracedSimulationMs": 0.056725269079461474,
       "courseSHA256": "af631e835a31e9096445208625e883da53ef635b754d5abea338973a92bb5096",
       "inputSHA256": "bcfe7a8d2f8470ba2fdec63f455d267a06b98becd6209fc8386615c27fa65a76",
-      "finalStateSHA256": "ec776fe90a879c6c9a7d9dd5370d779b85d7f4b9fd92aa516ebad0c16a2bb08c"
+      "finalStateSHA256": "83c03e53f38661957d934c30ebaeeb4c3186a89d1525dde581321eb1358b04f3"
     },
     {
       "course": "momentum-garden",
@@ -3572,10 +3604,10 @@
       "contactPlanePeak": 2,
       "candidatePeak": 21,
       "candidateMean": 4.463031423290204,
-      "hostNodeMeanTracedSimulationMs": 0.041875606284660215,
+      "hostNodeMeanTracedSimulationMs": 0.04602969963031095,
       "courseSHA256": "af631e835a31e9096445208625e883da53ef635b754d5abea338973a92bb5096",
       "inputSHA256": "138dfbc1c653e0cfb1820612e1307cd74a62e28b37b9fe4f7cf29f57e3fe3147",
-      "finalStateSHA256": "0f3ba2a52a288f8b36c6d513e6334bd1d23e7d46e16fe9e5a195e5e7979cc3c3"
+      "finalStateSHA256": "142277f979e75d533e0e85a44c0b420efcc6e6862724998b800ae26dc464d40d"
     },
     {
       "course": "helix",
@@ -3651,10 +3683,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 21,
       "candidateMean": 6.005354752342704,
-      "hostNodeMeanTracedSimulationMs": 0.03873402008031547,
+      "hostNodeMeanTracedSimulationMs": 0.04188722222222559,
       "courseSHA256": "68a0d7ce9eddbf37f5ae0e7d0edc70fd276c2ccb3ad08ee56929179fc0f6d0c9",
       "inputSHA256": "2484b4dde4b16d7c7a6513353911b13931afae87e87eb6cc4876f177dd3b6bb3",
-      "finalStateSHA256": "cc43abcca6a9cecb586b9bd85cbff8535ae7dab154e7daa2ed2c43994df70599"
+      "finalStateSHA256": "7293a3359d123d6d83971d0da9075f1b6b8ee593269d174ffa31e338fd084f9e"
     },
     {
       "course": "helix",
@@ -3730,10 +3762,10 @@
       "contactPlanePeak": 2,
       "candidatePeak": 21,
       "candidateMean": 5.716216216216216,
-      "hostNodeMeanTracedSimulationMs": 0.037067690090081776,
+      "hostNodeMeanTracedSimulationMs": 0.036036305405405034,
       "courseSHA256": "68a0d7ce9eddbf37f5ae0e7d0edc70fd276c2ccb3ad08ee56929179fc0f6d0c9",
       "inputSHA256": "34669b90226536f6fbc66b83a1896a9a52257d8e3602acd642d7a22a1e46eef3",
-      "finalStateSHA256": "af17ee63984513d2a112acb04f8babfbba473744d5b700095274abdeb7168efc"
+      "finalStateSHA256": "4fb10a71b2a4b94aed6fbad7c705cbc0ae35d79760b37bebf9061fb2a48482a6"
     },
     {
       "course": "needle",
@@ -3820,10 +3852,10 @@
       "contactPlanePeak": 2,
       "candidatePeak": 24,
       "candidateMean": 8.7324973876698,
-      "hostNodeMeanTracedSimulationMs": 0.0463432424242407,
+      "hostNodeMeanTracedSimulationMs": 0.05306338975966144,
       "courseSHA256": "4d6880f7a417fde563b9b82b3697e13ae1750f187428331fd92131e3a2565354",
       "inputSHA256": "cb828d9d5fbdf9215218adae0ea780e2b964638eef0dc48dbdc2800dd99f5b7c",
-      "finalStateSHA256": "37f357b20d55ed58261d0fddf5f1d6c673e6e32eaeb7239478860fffb0a1649b"
+      "finalStateSHA256": "dae2ee0849ec3f3851115266207cc027f4e63f427761f41a7b647056cc1f74c4"
     },
     {
       "course": "needle",
@@ -3910,10 +3942,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 26,
       "candidateMean": 8.01568894952251,
-      "hostNodeMeanTracedSimulationMs": 0.04041547885402209,
+      "hostNodeMeanTracedSimulationMs": 0.04655519099590878,
       "courseSHA256": "4d6880f7a417fde563b9b82b3697e13ae1750f187428331fd92131e3a2565354",
       "inputSHA256": "97947c18eebd11e1f99d8928cf771c0b6e26266e681cb2ae911d800f74615e21",
-      "finalStateSHA256": "190809c797f7159d75c4a2c0088c550b284c011bede5d36d4cab4d085e1433d5"
+      "finalStateSHA256": "1419a60d74620b2bf4115003340b68362d7ed39cd6852051a1e99c904f94a8c7"
     },
     {
       "course": "foundry-ii",
@@ -3989,10 +4021,10 @@
       "contactPlanePeak": 2,
       "candidatePeak": 48,
       "candidateMean": 16.30710382513661,
-      "hostNodeMeanTracedSimulationMs": 0.08565370819672581,
+      "hostNodeMeanTracedSimulationMs": 0.09274985027322459,
       "courseSHA256": "d5a2c8f0fd4f6784ab7dff5312bf0df11e5fcae8e3a988a97523b45968801683",
       "inputSHA256": "5f4e33a4324905f315ee66a75ae8d5fca3e06b17b114c16acd729f3b1013b64b",
-      "finalStateSHA256": "607b332cecd18056384cea6741e83fa2772f82e2a43fba0360b75f12470dcff1"
+      "finalStateSHA256": "c4550537b8fa9c1fe0d241223904a0de462ed0c5b254ef91637e4ffad8a5e4c3"
     },
     {
       "course": "foundry-ii",
@@ -4068,10 +4100,10 @@
       "contactPlanePeak": 2,
       "candidatePeak": 48,
       "candidateMean": 15.13888888888889,
-      "hostNodeMeanTracedSimulationMs": 0.08099549715100232,
+      "hostNodeMeanTracedSimulationMs": 0.08222061538461624,
       "courseSHA256": "d5a2c8f0fd4f6784ab7dff5312bf0df11e5fcae8e3a988a97523b45968801683",
       "inputSHA256": "fe993e0e71ccf4e63bce963b2f5024f9e1a73c0cf730e07a2e29d29b3edc823f",
-      "finalStateSHA256": "62fcf2f2b9d05c3eb0c5a8735e6966cb0650e338a6ff8362268dfee7e1d9a366"
+      "finalStateSHA256": "956f5398e57574fd9e210314f6267f10714ee0aeb7913bdc93237a6b05a66324"
     },
     {
       "course": "tidal-bowl",
@@ -4136,10 +4168,10 @@
       "contactPlanePeak": 2,
       "candidatePeak": 24,
       "candidateMean": 8.931652932622395,
-      "hostNodeMeanTracedSimulationMs": 0.07834679253513487,
+      "hostNodeMeanTracedSimulationMs": 0.09487116432379498,
       "courseSHA256": "1ab9552a12fb2a041e24473f754943282496ce18494008fe969fe3b7d6619f58",
       "inputSHA256": "1a36334b8450b3a3ecc02be88e117468242af0f2fc425aef5e7d8bff2c66f3a2",
-      "finalStateSHA256": "1f9bc38207637cdb9894619c6ee882fd58b060a6278e6832dd1af04a863942c9"
+      "finalStateSHA256": "6793fdacf3bd2f17baaffc35b4aef4e7784309d261dff4112b014cb4da907091"
     },
     {
       "course": "tidal-bowl",
@@ -4204,10 +4236,10 @@
       "contactPlanePeak": 2,
       "candidatePeak": 24,
       "candidateMean": 8.770607028753993,
-      "hostNodeMeanTracedSimulationMs": 0.049399870926517264,
+      "hostNodeMeanTracedSimulationMs": 0.05177600766772857,
       "courseSHA256": "1ab9552a12fb2a041e24473f754943282496ce18494008fe969fe3b7d6619f58",
       "inputSHA256": "65b19fdd61c9262cf0a43bcbe72309fe643d6025595e6d5cf0f01cea03d3b0bd",
-      "finalStateSHA256": "d37740400488c4fa70534662984d81627144923850b4a898b32984e7d765354f"
+      "finalStateSHA256": "4a72ac6908174806658cc9cb12039893f345364513b58f31ebf1d8235ebc55e7"
     },
     {
       "course": "pendulum",
@@ -4272,10 +4304,10 @@
       "contactPlanePeak": 2,
       "candidatePeak": 288,
       "candidateMean": 119.80329949238579,
-      "hostNodeMeanTracedSimulationMs": 0.307262751269047,
+      "hostNodeMeanTracedSimulationMs": 0.31549543020305165,
       "courseSHA256": "9cc27f0f020a46545883fa558ea216900c54a058f0ef8279d24797fe35fba726",
       "inputSHA256": "cf73b77ddd8d73d16728d7eed7d85a55e3a8b78017adad78d4d8dcfca67d8e5e",
-      "finalStateSHA256": "fb0a52848b1ac82202f396355e15366971780ac20aee37ea54387e3ead474969"
+      "finalStateSHA256": "07e76e2e0d55d746b234facbe123605bde567187e1656e4963054bda213a0cee"
     },
     {
       "course": "pendulum",
@@ -4340,10 +4372,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 288,
       "candidateMean": 114.1805441055235,
-      "hostNodeMeanTracedSimulationMs": 0.28917978483099716,
+      "hostNodeMeanTracedSimulationMs": 0.3035893462489707,
       "courseSHA256": "9cc27f0f020a46545883fa558ea216900c54a058f0ef8279d24797fe35fba726",
       "inputSHA256": "90d67a06881c08e74c78daa47f554abfc69b5c6e49a39b1f09144d0df649b6ea",
-      "finalStateSHA256": "0be681f2fd39540c6f4e1db4203be361c1b5a4e0f824c15cf447464bed9a5984"
+      "finalStateSHA256": "9681bb251bfe80ee7ded5eaaf93fcbb680af4aab401ef7b39d08d9307d812a15"
     },
     {
       "course": "loom",
@@ -4412,10 +4444,10 @@
       "contactPlanePeak": 2,
       "candidatePeak": 24,
       "candidateMean": 6.270034843205575,
-      "hostNodeMeanTracedSimulationMs": 0.032545076655031105,
+      "hostNodeMeanTracedSimulationMs": 0.035144006968647765,
       "courseSHA256": "2b1fca21a8a9b3f0c6a11edfa971b5b00406c0072beb92b83bf9c99d146c69cc",
       "inputSHA256": "e127ef8f589141eacb2d024c3939e32e1569c66d63073868753c486e5c236273",
-      "finalStateSHA256": "7f84921ac14fe36b3ee23023a0b74e36fcaa3f0888a2abd7816a0ae75d36e7cb"
+      "finalStateSHA256": "328a2aa2cdba319560d3363eac9c5236eb474f1ff1761b2fbb951b36a332763d"
     },
     {
       "course": "loom",
@@ -4484,10 +4516,10 @@
       "contactPlanePeak": 2,
       "candidatePeak": 24,
       "candidateMean": 5.446280991735537,
-      "hostNodeMeanTracedSimulationMs": 0.028657034238490413,
+      "hostNodeMeanTracedSimulationMs": 0.03035885714286849,
       "courseSHA256": "2b1fca21a8a9b3f0c6a11edfa971b5b00406c0072beb92b83bf9c99d146c69cc",
       "inputSHA256": "abdccc9c7d19506b4adace209ee392d2539d077e8e7505d91c3b5b4be0c17348",
-      "finalStateSHA256": "c4e9a45044d2e695234bbc4ef7a1b3f401cf2adb06eed46bed52263a93af8887"
+      "finalStateSHA256": "8f29a3a6ceded991bd4853f4d6b7d256c1a1711b89084c14a1884bf1e10afbac"
     },
     {
       "course": "spiral-atrium",
@@ -4556,10 +4588,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 21,
       "candidateMean": 5.995535714285714,
-      "hostNodeMeanTracedSimulationMs": 0.03776777083333202,
+      "hostNodeMeanTracedSimulationMs": 0.03855254761904735,
       "courseSHA256": "bfd82fb187da7ff356711557e6da4415d46ff6193c2de540b4bb5aaf1243cbbe",
       "inputSHA256": "075babb74750df5822d0b813a18972f6ab0bd5829115f9730c4fd9ffb3a8db9c",
-      "finalStateSHA256": "f3cfb72269f1c3012078f4d0da6ebae2de1654eb8951fa64dfbb3d465b4bb798"
+      "finalStateSHA256": "651d4b9df1fc2a805eb600fba5b8b2ae8f18c209b2cd8b917556b87e32140ddc"
     },
     {
       "course": "spiral-atrium",
@@ -4628,10 +4660,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 21,
       "candidateMean": 5.285279187817259,
-      "hostNodeMeanTracedSimulationMs": 0.03361409949239174,
+      "hostNodeMeanTracedSimulationMs": 0.03354202131979018,
       "courseSHA256": "bfd82fb187da7ff356711557e6da4415d46ff6193c2de540b4bb5aaf1243cbbe",
       "inputSHA256": "b5f0c26eeadef9a54f05f7010884c94c2790fe9475cd01162e0ae9923d33fc79",
-      "finalStateSHA256": "a5b32f046801e7cc96502e01f3cdd7c7fe66af12e933da8e5da52673074d4376"
+      "finalStateSHA256": "56e6ab1c35e8b0b6501604e60dd4c2f56ddfad546c08aa57dfdc32edef70e31f"
     },
     {
       "course": "braid-junction",
@@ -4694,10 +4726,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 21,
       "candidateMean": 4.9614604462474645,
-      "hostNodeMeanTracedSimulationMs": 0.03491901419877965,
+      "hostNodeMeanTracedSimulationMs": 0.03905238336712895,
       "courseSHA256": "546a6e7e2c3a84266f282bfad2ad1f0909d93efa3bdcd48337a990f254efd7e6",
       "inputSHA256": "8b132a8ad15e6088bb1db64e58ac4ae6fccbe382fad17d1324091fef00dae0ac",
-      "finalStateSHA256": "12ff71f6369e50b97ed4e151aad70ff878289f330e87f88d24f8309659ee89dc"
+      "finalStateSHA256": "0d019f52f8efc28df7f54a59d8ca572c3042607423d66b8fb90aa0a4bd530b85"
     },
     {
       "course": "braid-junction",
@@ -4767,15 +4799,15 @@
         }
       ],
       "traceOmitted": 0,
-      "peakSpeed": 2421.582775663787,
-      "contacts": 307,
+      "peakSpeed": 2421.01678725326,
+      "contacts": 306,
       "contactPlanePeak": 1,
       "candidatePeak": 34,
-      "candidateMean": 5.669354838709677,
-      "hostNodeMeanTracedSimulationMs": 0.0435554616935567,
+      "candidateMean": 5.649193548387097,
+      "hostNodeMeanTracedSimulationMs": 0.044143330645151614,
       "courseSHA256": "546a6e7e2c3a84266f282bfad2ad1f0909d93efa3bdcd48337a990f254efd7e6",
       "inputSHA256": "e28f50e5d004a5e88bd1027885d5678b80f4c79eb62bdb2b5524fc770a822e97",
-      "finalStateSHA256": "4f784bbe1b547bb1b2c67da118baa7044e0e2b12354699498f8e2cfe3de99c3d"
+      "finalStateSHA256": "70b140a441e839408b28ec95bf22453496ccab07595efabb90f15b1946e618cc"
     },
     {
       "course": "braid-junction",
@@ -4838,10 +4870,10 @@
       "contactPlanePeak": 2,
       "candidatePeak": 21,
       "candidateMean": 4.047425474254743,
-      "hostNodeMeanTracedSimulationMs": 0.035283375338776186,
+      "hostNodeMeanTracedSimulationMs": 0.036719348238490566,
       "courseSHA256": "546a6e7e2c3a84266f282bfad2ad1f0909d93efa3bdcd48337a990f254efd7e6",
       "inputSHA256": "438f55b5c18943467f0fdd0a37614116cb660b722b46d4108bde5c53975c0cc5",
-      "finalStateSHA256": "0e93192747c301184d79d364e421e597ab7d8ccb2602da050adc3c9eccd691f0"
+      "finalStateSHA256": "36fff4ce8d3665b1dafba39ba51da47d42c75f6b552d6a3cfb4caa9826628dab"
     },
     {
       "course": "braid-junction",
@@ -4916,10 +4948,10 @@
       "contactPlanePeak": 2,
       "candidatePeak": 24,
       "candidateMean": 4.653638814016173,
-      "hostNodeMeanTracedSimulationMs": 0.03496360781669886,
+      "hostNodeMeanTracedSimulationMs": 0.035694758760097825,
       "courseSHA256": "546a6e7e2c3a84266f282bfad2ad1f0909d93efa3bdcd48337a990f254efd7e6",
       "inputSHA256": "00e6b9d025d14ee8959d875f8ff2e679f3800a3bf44d08599dd4d24379751f4f",
-      "finalStateSHA256": "a829da039c20ad4af259ada632fcb50e7d17a02428091fd359902b923e9fd44f"
+      "finalStateSHA256": "f908bde5c45b9eff488b5d319929ef8835b59c8a7b6f75ad82c3787efb211c3c"
     },
     {
       "course": "counterweight",
@@ -4997,10 +5029,10 @@
       "contactPlanePeak": 2,
       "candidatePeak": 621,
       "candidateMean": 129.28209191759112,
-      "hostNodeMeanTracedSimulationMs": 0.3620457242472352,
+      "hostNodeMeanTracedSimulationMs": 0.382194275752762,
       "courseSHA256": "04c0257b2f025daa08b8fe2eb68214ef190bff404063c50e9cfe2a5d16cc96e7",
       "inputSHA256": "ffba8ab7c5bf72eb7064efa1a24e448725531c1a9c7218baa2daa4ab555e58eb",
-      "finalStateSHA256": "1a044eac8f77e3cf405c7f9abddb9e6fd13942ef4fe067fa81d21bf785202d34"
+      "finalStateSHA256": "a16d1a8d35738885dc09e115e85f443a97ba40557985dba34eb043639f853541"
     },
     {
       "course": "counterweight",
@@ -5074,14 +5106,14 @@
       ],
       "traceOmitted": 0,
       "peakSpeed": 1794.6969521837823,
-      "contacts": 478,
+      "contacts": 477,
       "contactPlanePeak": 2,
       "candidatePeak": 490,
-      "candidateMean": 108.36869747899159,
-      "hostNodeMeanTracedSimulationMs": 0.46278592331932744,
+      "candidateMean": 108.29201680672269,
+      "hostNodeMeanTracedSimulationMs": 0.3162418707983165,
       "courseSHA256": "04c0257b2f025daa08b8fe2eb68214ef190bff404063c50e9cfe2a5d16cc96e7",
       "inputSHA256": "7ebee2926dcd2e0d71cfe38670b1f6216cc9c0282cf6f23a8fb21597dce88d97",
-      "finalStateSHA256": "705f40692d80589478a40d91d4ba87fd75d5c8b820d58a6a08d00d7aa4283bac"
+      "finalStateSHA256": "762bc609132719d993f00b32dc6a40e6a82ea40e799da66cfd5d2187b301461b"
     },
     {
       "course": "springwell",
@@ -5160,10 +5192,10 @@
       "contactPlanePeak": 1,
       "candidatePeak": 36,
       "candidateMean": 4.803220035778176,
-      "hostNodeMeanTracedSimulationMs": 0.03491739355992742,
+      "hostNodeMeanTracedSimulationMs": 0.0598109606440103,
       "courseSHA256": "7b98a18e7fd4f07c5492d759b79c7df297ced1a2556de2c01a2ecf2ec45ee1cc",
       "inputSHA256": "5482a3deb5c93c1692c4abaf66004e9077f5915978ef158e12ee0a728cef299b",
-      "finalStateSHA256": "0d5c56263130941a84a94591b21cf3e6e89c50ed91412b9560fc2131ab786126"
+      "finalStateSHA256": "4999870b3b9355b93cbe55d2e3d6c6a9dd63d75243bf5668879d3fd7da69d49d"
     },
     {
       "course": "springwell",
@@ -5242,14 +5274,218 @@
       "contactPlanePeak": 1,
       "candidatePeak": 30,
       "candidateMean": 3.909090909090909,
-      "hostNodeMeanTracedSimulationMs": 0.030975232057446636,
+      "hostNodeMeanTracedSimulationMs": 0.04258139593303225,
       "courseSHA256": "7b98a18e7fd4f07c5492d759b79c7df297ced1a2556de2c01a2ecf2ec45ee1cc",
       "inputSHA256": "8417eca4c5e41b08722f3c356ed84521124551173e34fb9fc3ddce4ea0ed5be8",
-      "finalStateSHA256": "e3fe4160b9c0247d82ec027659705a8f4e18ff6f00b77f02f88426d063fe2110"
+      "finalStateSHA256": "eec58a2dbe3d351383acaafb4952964932f742a7dc2b8a89a7c3248f8f38d5a9"
+    },
+    {
+      "course": "meridian",
+      "name": "Meridian Observatory",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 600,
+        "lookaheadTime": 0,
+        "faceFraction": 0.1,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 1411,
+      "seconds": 21.37878787878788,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 170
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 417
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 606
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 743
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 858
+        },
+        {
+          "id": "stage:5:split",
+          "tick": 978
+        },
+        {
+          "id": "stage:6:split",
+          "tick": 1107
+        },
+        {
+          "id": "stage:7:split",
+          "tick": 1216
+        },
+        {
+          "id": "stage:8:split",
+          "tick": 1302
+        },
+        {
+          "id": "stage:9:split",
+          "tick": 1377
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
+      "traceOmitted": 0,
+      "peakSpeed": 2387.1879522417853,
+      "contacts": 658,
+      "contactPlanePeak": 1,
+      "candidatePeak": 24,
+      "candidateMean": 5.481927710843373,
+      "hostNodeMeanTracedSimulationMs": 0.0491826442239568,
+      "courseSHA256": "e2aade664c7a1dc6158d8f3d128ed05ff8c6ba66725df26c746c314f63b13a6d",
+      "inputSHA256": "1357132778ec086dfede765d04b130c2decf9c59938d5e90d584de5c0a82354c",
+      "finalStateSHA256": "f6c83f9fcc9a38ea7496fca115bac31a522e93fbfd53f5335b88f1262e977b4f"
+    },
+    {
+      "course": "meridian",
+      "name": "Meridian Observatory",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 600,
+        "lookaheadTime": 0,
+        "faceFraction": 0.1,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 2030,
+      "seconds": 20.3,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 249
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 603
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 873
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 1070
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 1237
+        },
+        {
+          "id": "stage:5:split",
+          "tick": 1409
+        },
+        {
+          "id": "stage:6:split",
+          "tick": 1595
+        },
+        {
+          "id": "stage:7:split",
+          "tick": 1751
+        },
+        {
+          "id": "stage:8:split",
+          "tick": 1874
+        },
+        {
+          "id": "stage:9:split",
+          "tick": 1982
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
+      "traceOmitted": 0,
+      "peakSpeed": 2504.5082373171017,
+      "contacts": 677,
+      "contactPlanePeak": 1,
+      "candidatePeak": 24,
+      "candidateMean": 4.591625615763546,
+      "hostNodeMeanTracedSimulationMs": 0.041082483251234696,
+      "courseSHA256": "e2aade664c7a1dc6158d8f3d128ed05ff8c6ba66725df26c746c314f63b13a6d",
+      "inputSHA256": "c9beb1597d070a00e35cdbdb6027b0aac5d369f1b1be035fb3ee7cf99d3b02d5",
+      "finalStateSHA256": "61ef44b892d6f9b6140048cf815fa3eb38df32044ce8bd11a498c918c9de753a"
     }
   ],
-  "courseCount": 23,
-  "routeCount": 31,
-  "witnessCount": 62,
+  "courseCount": 24,
+  "routeCount": 32,
+  "witnessCount": 64,
   "status": "PASS"
 }

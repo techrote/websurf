@@ -1,0 +1,1033 @@
+{
+  "status": "PASS",
+  "browser": "141.0.7390.37",
+  "scope": "Hosted Chromium/SwiftShader rendering correctness and small paired render submissions including gl.finish. Timings are environment observations, not gameplay frame rate or owner-device performance. Static scenery is decorative and absent from collision.",
+  "sourceSHA256": {
+    "render-world.mjs": "fd55ecee0a67a8c21631b6b7516257d891e399d729380109800826b088486f55",
+    "world-atmosphere.mjs": "dd9d731b59c8567fac45b8843ef43d2a5214598c970bb7fe44bb92767c95cd0b",
+    "world-presentation.mjs": "619783373df3c29edf1b94c20ba65e6a9c29a05aee124abe9146d67dca1566a4",
+    "courses.mjs": "6688586e374596363d4d4d88a5788326e04689dafd8956283020d26f1eda0e0d",
+    "connected-courses.mjs": "ee85e0882fad8dc10d873f2ea22bc3a83585b53a440e9d012dc901267018021b",
+    "scene-compiler.mjs": "9f0ea96379af0503aead5793662aac923dff212d2790bdf3861939fc5c068b4a",
+    "simulation.mjs": "a6959bc3e8ba10938b6fdb69197d7df31f5b705efda4333dcb4ee1327a822daf",
+    "stage-practice.mjs": "234e991f2e00d37db7780a402a29304c9945fb089b9d32b951592cbfdb8bb95b",
+    "tools/route-pursuit.mjs": "7bbd585731f98c2a46c52364e505b424cf1005ac76f4c8df161f3165839edad9"
+  },
+  "sourceSHA256After": {
+    "render-world.mjs": "fd55ecee0a67a8c21631b6b7516257d891e399d729380109800826b088486f55",
+    "world-atmosphere.mjs": "dd9d731b59c8567fac45b8843ef43d2a5214598c970bb7fe44bb92767c95cd0b",
+    "world-presentation.mjs": "619783373df3c29edf1b94c20ba65e6a9c29a05aee124abe9146d67dca1566a4",
+    "courses.mjs": "6688586e374596363d4d4d88a5788326e04689dafd8956283020d26f1eda0e0d",
+    "connected-courses.mjs": "ee85e0882fad8dc10d873f2ea22bc3a83585b53a440e9d012dc901267018021b",
+    "scene-compiler.mjs": "9f0ea96379af0503aead5793662aac923dff212d2790bdf3861939fc5c068b4a",
+    "simulation.mjs": "a6959bc3e8ba10938b6fdb69197d7df31f5b705efda4333dcb4ee1327a822daf",
+    "stage-practice.mjs": "234e991f2e00d37db7780a402a29304c9945fb089b9d32b951592cbfdb8bb95b",
+    "tools/route-pursuit.mjs": "7bbd585731f98c2a46c52364e505b424cf1005ac76f4c8df161f3165839edad9"
+  },
+  "physicsVersion": "websurf-surf-renaissance-4",
+  "face": {
+    "front": 190.60373307291945,
+    "reverse": 28.94227612847159
+  },
+  "reducedMotion": {
+    "first": 2537138596,
+    "second": 2537138596,
+    "fov": 95,
+    "afterFov": 95
+  },
+  "dpi": [
+    {
+      "ratio": 1.5,
+      "calls": 15,
+      "triangles": 732,
+      "theme": "Glass / tidal",
+      "landmarks": 18,
+      "visibleLandmarks": 18,
+      "sceneryTriangles": 180,
+      "sceneryAttributeBytes": 12960,
+      "atmosphereDraws": 2,
+      "loadMs": 18.599999997764826,
+      "labelCount": 8,
+      "visibleLabels": 1,
+      "geometryAttributeBytes": 67416,
+      "shaderPrograms": 8,
+      "courseChildren": 19,
+      "objects": 17,
+      "geometryTriangles": 536,
+      "lightGateCount": 7,
+      "dynamicObjects": 0,
+      "geometries": 14,
+      "textures": 3,
+      "width": 960,
+      "height": 600,
+      "pixelRatio": 1.5,
+      "camera": [
+        -125.11233003040809,
+        1760.0643834984796,
+        -40
+      ],
+      "ghost": {
+        "visible": false,
+        "distance": null,
+        "fade": 0
+      },
+      "inspection": {
+        "visible": false,
+        "contacts": 0,
+        "segments": 0,
+        "lines": 0,
+        "omittedContacts": 0,
+        "omittedSegments": 0
+      },
+      "buffer": [
+        1440,
+        900
+      ]
+    },
+    {
+      "ratio": 0.75,
+      "calls": 15,
+      "triangles": 732,
+      "theme": "Glass / tidal",
+      "landmarks": 18,
+      "visibleLandmarks": 18,
+      "sceneryTriangles": 180,
+      "sceneryAttributeBytes": 12960,
+      "atmosphereDraws": 2,
+      "loadMs": 18.599999997764826,
+      "labelCount": 8,
+      "visibleLabels": 1,
+      "geometryAttributeBytes": 67416,
+      "shaderPrograms": 8,
+      "courseChildren": 19,
+      "objects": 17,
+      "geometryTriangles": 536,
+      "lightGateCount": 7,
+      "dynamicObjects": 0,
+      "geometries": 14,
+      "textures": 3,
+      "width": 960,
+      "height": 600,
+      "pixelRatio": 0.75,
+      "camera": [
+        -125.11233003040809,
+        1760.0643834984796,
+        -40
+      ],
+      "ghost": {
+        "visible": false,
+        "distance": null,
+        "fade": 0
+      },
+      "inspection": {
+        "visible": false,
+        "contacts": 0,
+        "segments": 0,
+        "lines": 0,
+        "omittedContacts": 0,
+        "omittedSegments": 0
+      },
+      "buffer": [
+        720,
+        450
+      ]
+    },
+    {
+      "ratio": 1,
+      "calls": 15,
+      "triangles": 732,
+      "theme": "Glass / tidal",
+      "landmarks": 18,
+      "visibleLandmarks": 18,
+      "sceneryTriangles": 180,
+      "sceneryAttributeBytes": 12960,
+      "atmosphereDraws": 2,
+      "loadMs": 18.599999997764826,
+      "labelCount": 8,
+      "visibleLabels": 1,
+      "geometryAttributeBytes": 67416,
+      "shaderPrograms": 8,
+      "courseChildren": 19,
+      "objects": 17,
+      "geometryTriangles": 536,
+      "lightGateCount": 7,
+      "dynamicObjects": 0,
+      "geometries": 14,
+      "textures": 3,
+      "width": 960,
+      "height": 600,
+      "pixelRatio": 1,
+      "camera": [
+        -125.11233003040809,
+        1760.0643834984796,
+        -40
+      ],
+      "ghost": {
+        "visible": false,
+        "distance": null,
+        "fade": 0
+      },
+      "inspection": {
+        "visible": false,
+        "contacts": 0,
+        "segments": 0,
+        "lines": 0,
+        "omittedContacts": 0,
+        "omittedSegments": 0
+      },
+      "buffer": [
+        960,
+        600
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "id": "glass-river",
+      "off": {
+        "calls": 12,
+        "triangles": 548,
+        "theme": "Glass / tidal",
+        "landmarks": 18,
+        "visibleLandmarks": 0,
+        "sceneryTriangles": 180,
+        "sceneryAttributeBytes": 12960,
+        "atmosphereDraws": 0,
+        "loadMs": 14.300000000745058,
+        "labelCount": 8,
+        "visibleLabels": 0,
+        "geometryAttributeBytes": 67416,
+        "shaderPrograms": 7,
+        "courseChildren": 19,
+        "objects": 17,
+        "geometryTriangles": 536,
+        "lightGateCount": 7,
+        "dynamicObjects": 0,
+        "geometries": 14,
+        "textures": 2,
+        "width": 960,
+        "height": 600,
+        "pixelRatio": 1,
+        "camera": [
+          5131.79309101478,
+          6757.517046439799,
+          97.57421731116756
+        ],
+        "ghost": {
+          "visible": false,
+          "distance": null,
+          "fade": 0
+        },
+        "inspection": {
+          "visible": false,
+          "contacts": 0,
+          "segments": 0,
+          "lines": 0,
+          "omittedContacts": 0,
+          "omittedSegments": 0
+        }
+      },
+      "on": {
+        "calls": 14,
+        "triangles": 730,
+        "theme": "Glass / tidal",
+        "landmarks": 18,
+        "visibleLandmarks": 18,
+        "sceneryTriangles": 180,
+        "sceneryAttributeBytes": 12960,
+        "atmosphereDraws": 2,
+        "loadMs": 14.300000000745058,
+        "labelCount": 8,
+        "visibleLabels": 0,
+        "geometryAttributeBytes": 67416,
+        "shaderPrograms": 7,
+        "courseChildren": 19,
+        "objects": 17,
+        "geometryTriangles": 536,
+        "lightGateCount": 7,
+        "dynamicObjects": 0,
+        "geometries": 14,
+        "textures": 2,
+        "width": 960,
+        "height": 600,
+        "pixelRatio": 1,
+        "camera": [
+          5131.79309101478,
+          6757.517046439799,
+          97.57421731116756
+        ],
+        "ghost": {
+          "visible": false,
+          "distance": null,
+          "fade": 0
+        },
+        "inspection": {
+          "visible": false,
+          "contacts": 0,
+          "segments": 0,
+          "lines": 0,
+          "omittedContacts": 0,
+          "omittedSegments": 0
+        }
+      },
+      "samples": {
+        "off": [
+          0.5999999977648258,
+          0.5,
+          0.6999999992549419,
+          0.6000000014901161,
+          0.5999999977648258,
+          0.5,
+          0.3999999985098839,
+          0.5999999977648258
+        ],
+        "on": [
+          0.5,
+          0.6000000014901161,
+          0.6000000014901161,
+          0.5,
+          0.5,
+          0.6000000014901161,
+          0.5,
+          0.6000000014901161
+        ]
+      },
+      "finishLabels": 1,
+      "observedRenderMs": {
+        "off": {
+          "samples": 8,
+          "p50": 0.5999999977648258,
+          "p95": 0.6999999992549419
+        },
+        "on": {
+          "samples": 8,
+          "p50": 0.6000000014901161,
+          "p95": 0.6000000014901161
+        }
+      }
+    },
+    {
+      "id": "helix",
+      "off": {
+        "calls": 13,
+        "triangles": 724,
+        "theme": "Helix / orbital",
+        "landmarks": 18,
+        "visibleLandmarks": 0,
+        "sceneryTriangles": 1248,
+        "sceneryAttributeBytes": 89856,
+        "atmosphereDraws": 0,
+        "loadMs": 20.100000001490116,
+        "labelCount": 8,
+        "visibleLabels": 0,
+        "geometryAttributeBytes": 85728,
+        "shaderPrograms": 7,
+        "courseChildren": 19,
+        "objects": 19,
+        "geometryTriangles": 676,
+        "lightGateCount": 7,
+        "dynamicObjects": 0,
+        "geometries": 14,
+        "textures": 2,
+        "width": 960,
+        "height": 600,
+        "pixelRatio": 1,
+        "camera": [
+          5728.649431901418,
+          7948.626204789296,
+          2243.890048358424
+        ],
+        "ghost": {
+          "visible": false,
+          "distance": null,
+          "fade": 0
+        },
+        "inspection": {
+          "visible": false,
+          "contacts": 0,
+          "segments": 0,
+          "lines": 0,
+          "omittedContacts": 0,
+          "omittedSegments": 0
+        }
+      },
+      "on": {
+        "calls": 15,
+        "triangles": 1974,
+        "theme": "Helix / orbital",
+        "landmarks": 18,
+        "visibleLandmarks": 18,
+        "sceneryTriangles": 1248,
+        "sceneryAttributeBytes": 89856,
+        "atmosphereDraws": 2,
+        "loadMs": 20.100000001490116,
+        "labelCount": 8,
+        "visibleLabels": 0,
+        "geometryAttributeBytes": 85728,
+        "shaderPrograms": 7,
+        "courseChildren": 19,
+        "objects": 19,
+        "geometryTriangles": 676,
+        "lightGateCount": 7,
+        "dynamicObjects": 0,
+        "geometries": 14,
+        "textures": 2,
+        "width": 960,
+        "height": 600,
+        "pixelRatio": 1,
+        "camera": [
+          5728.649431901418,
+          7948.626204789296,
+          2243.890048358424
+        ],
+        "ghost": {
+          "visible": false,
+          "distance": null,
+          "fade": 0
+        },
+        "inspection": {
+          "visible": false,
+          "contacts": 0,
+          "segments": 0,
+          "lines": 0,
+          "omittedContacts": 0,
+          "omittedSegments": 0
+        }
+      },
+      "samples": {
+        "off": [
+          0.30000000074505806,
+          0.30000000074505806,
+          0.29999999701976776,
+          0.5,
+          0.8999999985098839,
+          0.30000000074505806,
+          0.5,
+          0.3999999985098839
+        ],
+        "on": [
+          0.30000000074505806,
+          0.5,
+          0.7000000029802322,
+          0.6000000014901161,
+          0.19999999925494194,
+          0.5,
+          0.3999999985098839,
+          0.6000000014901161
+        ]
+      },
+      "finishLabels": 1,
+      "observedRenderMs": {
+        "off": {
+          "samples": 8,
+          "p50": 0.3999999985098839,
+          "p95": 0.8999999985098839
+        },
+        "on": {
+          "samples": 8,
+          "p50": 0.5,
+          "p95": 0.7000000029802322
+        }
+      }
+    },
+    {
+      "id": "foundry-ii",
+      "off": {
+        "calls": 26,
+        "triangles": 968,
+        "theme": "Foundry / gantries",
+        "landmarks": 24,
+        "visibleLandmarks": 0,
+        "sceneryTriangles": 288,
+        "sceneryAttributeBytes": 20736,
+        "atmosphereDraws": 0,
+        "loadMs": 28.599999997764826,
+        "labelCount": 8,
+        "visibleLabels": 0,
+        "geometryAttributeBytes": 113712,
+        "shaderPrograms": 7,
+        "courseChildren": 26,
+        "objects": 48,
+        "geometryTriangles": 908,
+        "lightGateCount": 7,
+        "dynamicObjects": 5,
+        "geometries": 26,
+        "textures": 2,
+        "width": 960,
+        "height": 600,
+        "pixelRatio": 1,
+        "camera": [
+          5767.213290530731,
+          7877.517685958481,
+          1245.6918016605568
+        ],
+        "ghost": {
+          "visible": false,
+          "distance": null,
+          "fade": 0
+        },
+        "inspection": {
+          "visible": false,
+          "contacts": 0,
+          "segments": 0,
+          "lines": 0,
+          "omittedContacts": 0,
+          "omittedSegments": 0
+        }
+      },
+      "on": {
+        "calls": 28,
+        "triangles": 1258,
+        "theme": "Foundry / gantries",
+        "landmarks": 24,
+        "visibleLandmarks": 24,
+        "sceneryTriangles": 288,
+        "sceneryAttributeBytes": 20736,
+        "atmosphereDraws": 2,
+        "loadMs": 28.599999997764826,
+        "labelCount": 8,
+        "visibleLabels": 0,
+        "geometryAttributeBytes": 113712,
+        "shaderPrograms": 7,
+        "courseChildren": 26,
+        "objects": 48,
+        "geometryTriangles": 908,
+        "lightGateCount": 7,
+        "dynamicObjects": 5,
+        "geometries": 26,
+        "textures": 2,
+        "width": 960,
+        "height": 600,
+        "pixelRatio": 1,
+        "camera": [
+          5767.213290530731,
+          7877.517685958481,
+          1245.6918016605568
+        ],
+        "ghost": {
+          "visible": false,
+          "distance": null,
+          "fade": 0
+        },
+        "inspection": {
+          "visible": false,
+          "contacts": 0,
+          "segments": 0,
+          "lines": 0,
+          "omittedContacts": 0,
+          "omittedSegments": 0
+        }
+      },
+      "samples": {
+        "off": [
+          0.6000000014901161,
+          0.3999999985098839,
+          0.3999999985098839,
+          0.4000000022351742,
+          0.30000000074505806,
+          0.4000000022351742,
+          0.5,
+          0.6000000014901161
+        ],
+        "on": [
+          0.5,
+          0.6000000014901161,
+          0.5,
+          0.3999999985098839,
+          0.4000000022351742,
+          0.5,
+          0.6999999992549419,
+          0.5
+        ]
+      },
+      "finishLabels": 1,
+      "observedRenderMs": {
+        "off": {
+          "samples": 8,
+          "p50": 0.4000000022351742,
+          "p95": 0.6000000014901161
+        },
+        "on": {
+          "samples": 8,
+          "p50": 0.5,
+          "p95": 0.6999999992549419
+        }
+      }
+    },
+    {
+      "id": "stress-64",
+      "off": {
+        "calls": 45,
+        "triangles": 7168,
+        "theme": "Foundry / gantries",
+        "landmarks": 24,
+        "visibleLandmarks": 0,
+        "sceneryTriangles": 288,
+        "sceneryAttributeBytes": 20736,
+        "atmosphereDraws": 0,
+        "loadMs": 74.10000000149012,
+        "labelCount": 18,
+        "visibleLabels": 0,
+        "geometryAttributeBytes": 827760,
+        "shaderPrograms": 7,
+        "courseChildren": 45,
+        "objects": 384,
+        "geometryTriangles": 6400,
+        "lightGateCount": 64,
+        "dynamicObjects": 16,
+        "geometries": 46,
+        "textures": 2,
+        "width": 960,
+        "height": 600,
+        "pixelRatio": 1,
+        "camera": [
+          7006.216871990187,
+          9924.412295081858,
+          3000.286150542608
+        ],
+        "ghost": {
+          "visible": false,
+          "distance": null,
+          "fade": 0
+        },
+        "inspection": {
+          "visible": false,
+          "contacts": 0,
+          "segments": 0,
+          "lines": 0,
+          "omittedContacts": 0,
+          "omittedSegments": 0
+        }
+      },
+      "on": {
+        "calls": 47,
+        "triangles": 7458,
+        "theme": "Foundry / gantries",
+        "landmarks": 24,
+        "visibleLandmarks": 24,
+        "sceneryTriangles": 288,
+        "sceneryAttributeBytes": 20736,
+        "atmosphereDraws": 2,
+        "loadMs": 74.10000000149012,
+        "labelCount": 18,
+        "visibleLabels": 0,
+        "geometryAttributeBytes": 827760,
+        "shaderPrograms": 7,
+        "courseChildren": 45,
+        "objects": 384,
+        "geometryTriangles": 6400,
+        "lightGateCount": 64,
+        "dynamicObjects": 16,
+        "geometries": 46,
+        "textures": 2,
+        "width": 960,
+        "height": 600,
+        "pixelRatio": 1,
+        "camera": [
+          7006.216871990187,
+          9924.412295081858,
+          3000.286150542608
+        ],
+        "ghost": {
+          "visible": false,
+          "distance": null,
+          "fade": 0
+        },
+        "inspection": {
+          "visible": false,
+          "contacts": 0,
+          "segments": 0,
+          "lines": 0,
+          "omittedContacts": 0,
+          "omittedSegments": 0
+        }
+      },
+      "samples": {
+        "off": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.30000000074505806,
+          0.5,
+          0.4000000022351742,
+          0.8000000007450581
+        ],
+        "on": [
+          0.3999999985098839,
+          0.6000000014901161,
+          0.5,
+          0.3999999985098839,
+          0.3999999985098839,
+          0.30000000074505806,
+          0.29999999701976776,
+          0.4000000022351742
+        ]
+      },
+      "finishLabels": 1,
+      "observedRenderMs": {
+        "off": {
+          "samples": 8,
+          "p50": 0.5,
+          "p95": 0.8000000007450581
+        },
+        "on": {
+          "samples": 8,
+          "p50": 0.3999999985098839,
+          "p95": 0.6000000014901161
+        }
+      }
+    }
+  ],
+  "labelProjection": [
+    {
+      "distance": 20,
+      "visible": false,
+      "opacity": 0,
+      "width": 0,
+      "height": 0,
+      "pixelWidth": 0,
+      "pixelHeight": 0
+    },
+    {
+      "distance": 70,
+      "visible": true,
+      "opacity": 0.07142857142857142,
+      "width": 51.33333333333332,
+      "height": 9.58222222222222,
+      "pixelWidth": 220,
+      "pixelHeight": 41.06666666666667
+    },
+    {
+      "distance": 200,
+      "visible": true,
+      "opacity": 1,
+      "width": 146.66666666666666,
+      "height": 27.377777777777776,
+      "pixelWidth": 220,
+      "pixelHeight": 41.06666666666667
+    },
+    {
+      "distance": 1200,
+      "visible": true,
+      "opacity": 1,
+      "width": 300,
+      "height": 56,
+      "pixelWidth": 75.00000000000001,
+      "pixelHeight": 14.000000000000004
+    }
+  ],
+  "gateCues": {
+    "calls": 6,
+    "triangles": 4,
+    "theme": "Stone / vaulted",
+    "landmarks": 0,
+    "visibleLandmarks": 0,
+    "sceneryTriangles": 0,
+    "sceneryAttributeBytes": 0,
+    "atmosphereDraws": 0,
+    "loadMs": 0.5999999977648258,
+    "labelCount": 2,
+    "visibleLabels": 2,
+    "geometryAttributeBytes": 672,
+    "shaderPrograms": 8,
+    "courseChildren": 4,
+    "objects": 2,
+    "geometryTriangles": 0,
+    "lightGateCount": 2,
+    "dynamicObjects": 1,
+    "geometries": 6,
+    "textures": 4,
+    "width": 960,
+    "height": 600,
+    "pixelRatio": 1,
+    "camera": [
+      0,
+      100,
+      0
+    ],
+    "ghost": {
+      "visible": false,
+      "distance": null,
+      "fade": 0
+    },
+    "inspection": {
+      "visible": false,
+      "contacts": 0,
+      "segments": 0,
+      "lines": 0,
+      "omittedContacts": 0,
+      "omittedSegments": 0
+    },
+    "sourceUnchanged": true,
+    "actual": {
+      "position": [
+        -361.41807012330696,
+        0,
+        -1200
+      ],
+      "yaw": 0.322494794682159,
+      "lines": 2
+    },
+    "expected": {
+      "position": [
+        -361.41807012330696,
+        0,
+        -1200
+      ],
+      "yaw": 0.322494794682159
+    }
+  },
+  "ghostVisibility": {
+    "baseline": 1459658181,
+    "samples": [
+      {
+        "distance": 0,
+        "pixels": 1459658181,
+        "visible": false,
+        "fade": 0
+      },
+      {
+        "distance": 24,
+        "pixels": 1459658181,
+        "visible": false,
+        "fade": 0
+      },
+      {
+        "distance": 48,
+        "pixels": 1459658181,
+        "visible": false,
+        "fade": 0
+      },
+      {
+        "distance": 72,
+        "pixels": 4163540489,
+        "visible": true,
+        "fade": 0.5
+      },
+      {
+        "distance": 96,
+        "pixels": 1780229878,
+        "visible": true,
+        "fade": 1
+      },
+      {
+        "distance": 160,
+        "pixels": 78584097,
+        "visible": true,
+        "fade": 1
+      }
+    ],
+    "spectator": {
+      "visible": true,
+      "distance": 300,
+      "fade": 1
+    },
+    "sourceUnchanged": true,
+    "resources": {
+      "before": {
+        "geometries": 4,
+        "textures": 2
+      },
+      "after": {
+        "geometries": 4,
+        "textures": 2
+      }
+    }
+  },
+  "connectedViews": [
+    {
+      "id": "loom",
+      "overview": false,
+      "tick": 220,
+      "falls": 0,
+      "sourceUnchanged": true,
+      "calls": 17,
+      "triangles": 748,
+      "theme": "Glass / tidal",
+      "landmarks": 18,
+      "visibleLandmarks": 18,
+      "sceneryTriangles": 180,
+      "sceneryAttributeBytes": 12960,
+      "atmosphereDraws": 2,
+      "loadMs": 9.799999997019768,
+      "labelCount": 10,
+      "visibleLabels": 3,
+      "geometryAttributeBytes": 69624,
+      "shaderPrograms": 8,
+      "courseChildren": 21,
+      "objects": 22,
+      "geometryTriangles": 548,
+      "lightGateCount": 9,
+      "dynamicObjects": 0,
+      "geometries": 16,
+      "textures": 5,
+      "width": 1440,
+      "height": 900,
+      "pixelRatio": 1,
+      "camera": [
+        553.0482211269941,
+        2324.937597829259,
+        -2977.2728389193185
+      ],
+      "ghost": {
+        "visible": false,
+        "distance": null,
+        "fade": 0
+      },
+      "inspection": {
+        "visible": false,
+        "contacts": 0,
+        "segments": 0,
+        "lines": 0,
+        "omittedContacts": 0,
+        "omittedSegments": 0
+      }
+    },
+    {
+      "id": "counterweight",
+      "overview": false,
+      "tick": 240,
+      "falls": 0,
+      "sourceUnchanged": true,
+      "calls": 24,
+      "triangles": 976,
+      "theme": "Foundry / gantries",
+      "landmarks": 24,
+      "visibleLandmarks": 24,
+      "sceneryTriangles": 288,
+      "sceneryAttributeBytes": 20736,
+      "atmosphereDraws": 2,
+      "loadMs": 7.5,
+      "labelCount": 10,
+      "visibleLabels": 3,
+      "geometryAttributeBytes": 85656,
+      "shaderPrograms": 8,
+      "courseChildren": 26,
+      "objects": 26,
+      "geometryTriangles": 680,
+      "lightGateCount": 9,
+      "dynamicObjects": 5,
+      "geometries": 22,
+      "textures": 5,
+      "width": 1440,
+      "height": 900,
+      "pixelRatio": 1,
+      "camera": [
+        -692.6669536415855,
+        2267.3219314619087,
+        -3735.9067553778027
+      ],
+      "ghost": {
+        "visible": false,
+        "distance": null,
+        "fade": 0
+      },
+      "inspection": {
+        "visible": false,
+        "contacts": 0,
+        "segments": 0,
+        "lines": 0,
+        "omittedContacts": 0,
+        "omittedSegments": 0
+      }
+    },
+    {
+      "id": "spiral-atrium",
+      "overview": false,
+      "tick": 280,
+      "falls": 0,
+      "sourceUnchanged": true,
+      "calls": 14,
+      "triangles": 1854,
+      "theme": "Helix / orbital",
+      "landmarks": 18,
+      "visibleLandmarks": 18,
+      "sceneryTriangles": 1248,
+      "sceneryAttributeBytes": 89856,
+      "atmosphereDraws": 2,
+      "loadMs": 10.300000000745058,
+      "labelCount": 10,
+      "visibleLabels": 2,
+      "geometryAttributeBytes": 78744,
+      "shaderPrograms": 8,
+      "courseChildren": 23,
+      "objects": 23,
+      "geometryTriangles": 624,
+      "lightGateCount": 9,
+      "dynamicObjects": 0,
+      "geometries": 15,
+      "textures": 4,
+      "width": 1440,
+      "height": 900,
+      "pixelRatio": 1,
+      "camera": [
+        3044.3883973452585,
+        2944.3430510163016,
+        -925.5931732877456
+      ],
+      "ghost": {
+        "visible": false,
+        "distance": null,
+        "fade": 0
+      },
+      "inspection": {
+        "visible": false,
+        "contacts": 0,
+        "segments": 0,
+        "lines": 0,
+        "omittedContacts": 0,
+        "omittedSegments": 0
+      }
+    },
+    {
+      "id": "spiral-atrium",
+      "overview": true,
+      "tick": 280,
+      "falls": 0,
+      "sourceUnchanged": true,
+      "calls": 22,
+      "triangles": 1898,
+      "theme": "Helix / orbital",
+      "landmarks": 18,
+      "visibleLandmarks": 18,
+      "sceneryTriangles": 1248,
+      "sceneryAttributeBytes": 89856,
+      "atmosphereDraws": 2,
+      "loadMs": 9.099999997764826,
+      "labelCount": 10,
+      "visibleLabels": 6,
+      "geometryAttributeBytes": 78744,
+      "shaderPrograms": 8,
+      "courseChildren": 23,
+      "objects": 23,
+      "geometryTriangles": 624,
+      "lightGateCount": 9,
+      "dynamicObjects": 0,
+      "geometries": 18,
+      "textures": 8,
+      "width": 1440,
+      "height": 900,
+      "pixelRatio": 1,
+      "camera": [
+        4874.629586765222,
+        6237.879310570729,
+        3641.6094112043015
+      ],
+      "ghost": {
+        "visible": false,
+        "distance": null,
+        "fade": 0
+      },
+      "inspection": {
+        "visible": false,
+        "contacts": 0,
+        "segments": 0,
+        "lines": 0,
+        "omittedContacts": 0,
+        "omittedSegments": 0
+      }
+    }
+  ],
+  "errors": []
+}

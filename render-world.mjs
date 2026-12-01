@@ -205,6 +205,7 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
   const ghostBody = new T.Mesh(ghostGeometry, ghostMaterial); ghostBody.scale.set(0.65, 1.5, 0.8); ghostBody.position.y = -13; ghostGroup.add(ghostBody);
   const arrowGeometry = new T.ConeGeometry(5, 18, 4), arrowMaterial = new T.MeshBasicMaterial({ color: 0xd6fbff, transparent: true, opacity: 0.8, depthWrite: false });
   const ghostArrow = new T.Mesh(arrowGeometry, arrowMaterial); ghostArrow.rotation.x = -Math.PI / 2; ghostArrow.position.set(0, -4, -18); ghostGroup.add(ghostArrow);
+  let ghostDistance=null,ghostFade=0;
   const actorGroup = new T.Group(); scene.add(actorGroup); actorGroup.visible = false; actorGroup.userData.replayActor = true;
   const actorMaterial = new T.MeshBasicMaterial({color:0xe5f4db,transparent:true,opacity:.86,depthWrite:false});
   const actorBody = new T.Mesh(ghostGeometry,actorMaterial); actorBody.scale.copy(ghostBody.scale); actorBody.position.copy(ghostBody.position); actorGroup.add(actorBody);
@@ -274,6 +275,11 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
       camera.position.set(...state.position); camera.rotation.set(options.pitch ?? state.pitch ?? 0, options.yaw ?? state.yaw ?? 0, 0, 'YXZ');
       camera.far = 60000; scene.fog.density = 0.000075;
     }
+    // At a shared start, the arrow's rear face is only a few units ahead of the
+    // camera. Hide that overlap and fade the ghost in as the lines separate.
+    ghostDistance=ghost?.position?ghostGroup.position.distanceTo(camera.position):null;
+    ghostFade=ghostDistance===null?0:clamp((ghostDistance-48)/48,0,1);
+    ghostGroup.visible=ghostFade>0;ghostMaterial.opacity=.5*ghostFade;arrowMaterial.opacity=.8*ghostFade;
     camera.updateProjectionMatrix(); camera.updateMatrixWorld(); world.updateMatrixWorld();
     for (const sprite of signalLabels) {
       sprite.getWorldPosition(labelPosition); labelViewPosition.copy(labelPosition).applyMatrix4(camera.matrixWorldInverse);
@@ -288,7 +294,7 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
     return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ...atmosphere.stats(), loadMs, labelCount, visibleLabels:signalLabels.filter(label=>label.visible).length, geometryAttributeBytes: attributeBytes, shaderPrograms: renderer.info.programs?.length || 0,
       courseChildren: world.children.length, objects: totalObjects, geometryTriangles: totalTriangles, lightGateCount,
       dynamicObjects: dynamic.length, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
-      width, height, pixelRatio: renderer.getPixelRatio(), camera: camera.position.toArray(), inspection:{visible:contactOverlay.visible,...overlayCounts} };
+      width, height, pixelRatio: renderer.getPixelRatio(), camera: camera.position.toArray(), ghost:{visible:ghostGroup.visible,distance:ghostDistance,fade:ghostFade}, inspection:{visible:contactOverlay.visible,...overlayCounts} };
   }
   function setPixelRatio(value) { ratio = clamp(Number(value) || 1, 0.75, 2); resize(); }
   function dispose() {

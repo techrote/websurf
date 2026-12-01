@@ -11,16 +11,17 @@ import {createReplayChart} from './replay-chart.mjs';
 import {createReplayContactPanel} from './replay-contact-panel.mjs';
 import {createRecordingLibrary} from './replay-recording-library.mjs';
 import {createReplayExamplePanel} from './replay-example-panel.mjs';
+import {stageRaceReplay,raceTargetSummary} from './replay-race.mjs';
 
 const $=id=>document.getElementById(id),query=new URLSearchParams(location.search),settings=loadSettings().settings;
-let primary=null,reference=null,comparison=null,transport=null,view=null,verificationController=null,loadToken=0;
+let primary=null,reference=null,comparison=null,transport=null,view=null,verificationController=null,loadToken=0,raceRequest=0;
 let cameraMode='orbit',orbit={yaw:0,pitch:.5,distance:500},free={position:[0,0,0],yaw:0,pitch:0},drag=null,last=performance.now(),renderDirty=true,contactOverlay=null;
-const keys=new Set(),controls=['camera-mode','jump-start','step-back','play-replay','step-next','playback-rate','loop','scrub','comparison-import','compare-pb','export-bundle','export-csv','export-analysis'];
+const keys=new Set(),controls=['camera-mode','jump-start','step-back','play-replay','step-next','playback-rate','loop','scrub','comparison-import','compare-pb','export-bundle','export-csv','export-analysis','race-line'];
 const chart=createReplayChart($('speed-timeline'),tick=>{if(transport){transport.pause();transport.seekTick(tick);renderDirty=true;updatePlayback();}});
 const contactPanel=createReplayContactPanel({container:$('contact-panel'),onSeek:seek,onPause(){transport?.pause();keys.clear();updatePlayback();},onOverlay(row){contactOverlay=row;renderDirty=true;}});
 const recordingLibrary=createRecordingLibrary({select:$('library'),openButton:$('open-local'),refreshButton:$('refresh-library'),removeButton:$('remove-attempt'),exportButton:$('export-attempt'),note:$('library-note'),onOpen:loadRecording,onNotice:notice,onChange:updatePBReference});
 const examplePanel=createReplayExamplePanel({container:$('examples'),onOpen:loadRecording,onCancel:()=>verificationController?.abort(),onStart(){
-  suspend();verificationController?.abort();verificationController=null;++loadToken;contactPanel.cancel();contactPanel.setDisabled(!primary);
+  suspend();verificationController?.abort();verificationController=null;++loadToken;++raceRequest;contactPanel.cancel();contactPanel.setDisabled(!primary);
   $('verification-progress').hidden=true;controls.forEach(id=>$(id).disabled=!primary);updatePBReference();
   badge(primary?'INPUT REPLAY VERIFIED':'NO RECORDING',primary?'verified':'');document.body.dataset.replayStatus=primary?'ready':'empty';
 }});
@@ -47,6 +48,7 @@ function resolveRecording(bundle){
   return {course,compiled,expected,options};
 }
 async function loadRecording(value,{asReference=false,source='Imported recording',attemptId=null,fromExample=false}={}){
+  ++raceRequest;
   if(!fromExample)examplePanel.cancel({silent:true});
   contactPanel.setDisabled(true);
   verificationController?.abort();const token=++loadToken,controller=new AbortController();verificationController=controller;
@@ -86,6 +88,8 @@ function updateSummary(){
   $('duration').textContent=formatTime(a.duration)+' s';$('peak-speed').textContent=Math.round(a.maxSpeed)+' u/s';$('mean-speed').textContent=Math.round(a.meanSpeed)+' u/s';
   $('air-time').textContent=(100*(a.contactSeconds.AIR||0)/a.duration).toFixed(1)+'%';$('counts').textContent=a.falls+' / '+a.teleports;$('run-hz').textContent=a.hz+' Hz';
   $('time-total').textContent=formatTime(a.duration)+' s';$('scrub').max=a.ticks;
+  const target=raceTargetSummary({bundle:{...primary.bundle,course:primary.course},source:primary.source});
+  $('race-line-note').textContent=target.description+' · '+a.hz+' Hz. Follow this target in a fresh run; start when you press Play.';
   $('identity').textContent=JSON.stringify(a.identity,null,2);
   $('sample-note').textContent=a.samples.length.toLocaleString()+' derived view samples. Original input verification checks every tick; camera interpolation does not change movement.';
   $('chart-description').textContent='Horizontal speed and exact contact spans. Vertical markers identify gates and portals. Click or drag to seek.'+(a.contactTimelineTruncated?' Extremely frequent contact changes exceeded the displayed contact-strip limit.':'');
@@ -157,6 +161,24 @@ async function importFile(input,asReference=false){
   try{if(file.size>THEATRE_BUNDLE_LIMIT)throw Error('Replay file exceeds the portable size limit.');await loadRecording(await file.text(),{asReference,source:'Imported recording'});}
   catch(error){notice(error.message,'error');}finally{input.value='';}
 }
+async function raceThisLine(){
+  if(!primary||verificationController)return;
+  const item=primary,current=++raceRequest;suspend();$('race-line').disabled=true;
+  try{
+    const data={bundle:makeReplayBundle({replay:item.bundle.replay,course:item.course,context:item.bundle.context}),source:item.source};
+    let result=stageRaceReplay(data);
+    if(!result.ok&&item.attemptId){
+      const library=await recordingLibrary.ready,entry=await library.get(item.attemptId);
+      if(current!==raceRequest||primary!==item)return;
+      result=stageRaceReplay(data,{storage:null,fallbackAttempt:entry&&{...entry,durable:library.status.mode==='indexeddb'}});
+    }
+    if(current!==raceRequest||primary!==item)return;
+    if(!result.ok){notice(result.reason,'error');return;}
+    location.href=result.href;
+  }catch(error){if(current===raceRequest)notice('Target handoff unavailable. '+error.message,'error');}
+  finally{if(current===raceRequest)$('race-line').disabled=!primary||Boolean(verificationController);}
+}
+$('race-line').onclick=raceThisLine;
 $('compare-pb').onclick=()=>{if(!primary)return;const record=recordingLibrary.personalBest(primary.analysis.identity);if(record?.replay)loadRecording(record.replay,{asReference:true,source:'Local PB reference'});};
 $('replay-import').onchange=event=>importFile(event.target);
 $('comparison-import').onchange=event=>importFile(event.target,true);
@@ -197,7 +219,7 @@ document.addEventListener('keyup',event=>keys.delete(event.code));
 function suspend(){transport?.pause();keys.clear();drag=null;renderDirty=true;updatePlayback();}
 window.addEventListener('blur',suspend);document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();});
 const observer=new ResizeObserver(()=>{view?.resize();chart.resize();renderDirty=true;});observer.observe($('viewport'));observer.observe($('speed-timeline'));
-window.addEventListener('pagehide',event=>{suspend();verificationController?.abort();examplePanel.cancel({silent:true});contactPanel.cancel();recordingLibrary.suspend();if(!event.persisted){observer.disconnect();recordingLibrary.dispose();contactPanel.dispose();examplePanel.dispose();view?.dispose();chart.dispose();}});
+window.addEventListener('pagehide',event=>{++raceRequest;suspend();verificationController?.abort();examplePanel.cancel({silent:true});contactPanel.cancel();recordingLibrary.suspend();if(!event.persisted){observer.disconnect();recordingLibrary.dispose();contactPanel.dispose();examplePanel.dispose();view?.dispose();chart.dispose();}});
 window.addEventListener('pageshow',event=>{last=performance.now();renderDirty=true;if(event.persisted)recordingLibrary.resume().catch(error=>notice(error.message,'error'));});
 recordingLibrary.refresh();chart.resize();document.body.dataset.replayStatus='empty';requestAnimationFrame(frame);
 if(query.has('session')){const staged=readTheatreReplay();if(staged.ok)loadRecording(staged.bundle,{source:'Recording from game'});else notice(staged.reason,'error');}

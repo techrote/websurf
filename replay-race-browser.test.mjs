@@ -1,0 +1,120 @@
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {chromium} from 'playwright';
+const port=4199,origin='http://127.0.0.1:'+port,directory=process.env.WEBSURF_RACE_EVIDENCE;
+const sources=['replay-race.mjs','replay-theatre.mjs','replay-theatre.html','replay-theatre.css','game.mjs','index.html','game.css','replay.mjs','run-system.mjs','simulation.mjs','physics.mjs','collision.mjs','speed-analysis.mjs','replay-analysis.mjs','replay-session.mjs','attempt-library.mjs','attempt-library-model.mjs','course-demonstration.mjs','route-guidance.mjs','courses.mjs','connected-courses.mjs','map-schema.mjs','scene-compiler.mjs','render-world.mjs','settings.mjs'];
+const hashes=async()=>Object.fromEntries(await Promise.all(sources.map(async name=>[name,createHash('sha256').update(await readFile(name)).digest('hex')])));
+const before=await hashes(),server=spawn(process.execPath,['tools/serve.mjs'],{env:{...process.env,PORT:String(port),HOST:'127.0.0.1'},stdio:['ignore','pipe','pipe']});
+let browser,page;const errors=[],outsideHost=[];
+try{
+  await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Race server timeout')),10000);server.stdout.once('data',()=>{clearTimeout(timer);resolve();});server.once('exit',code=>{clearTimeout(timer);reject(Error('Race server exited '+code));});});
+  browser=await chromium.launch({headless:true,args:['--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  const context=await browser.newContext({viewport:{width:1440,height:1000}});
+  await context.route('**/*',route=>{if(new URL(route.request().url()).hostname==='127.0.0.1')return route.continue();outsideHost.push(route.request().url());return route.abort();});
+  // Enable the normal qualification API across actual button navigation.
+  // Ordinary input stepping remains separate from injected player states.
+  await context.addInitScript(()=>{if(location.protocol==='http:'){const url=new URL(location.href);url.searchParams.set('test','1');history.replaceState(null,'',url);}});
+  const watch=tab=>{tab.on('pageerror',error=>errors.push(error.message));tab.on('console',message=>{if(message.type()==='error')errors.push(message.text());});};
+  page=await context.newPage();watch(page);await page.goto(origin+'/classic.html');
+  const fixtures=await page.evaluate(async()=>{
+    const {compileCourse}=await import('/courses.mjs'),{createSimulation,PHYSICS_VERSION}=await import('/simulation.mjs'),{makeRunIdentity}=await import('/run-system.mjs'),{ReplayRecorder}=await import('/replay.mjs'),{makeReplayBundle}=await import('/replay-session.mjs'),{openAttemptLibrary,captureAttempt}=await import('/attempt-library.mjs');
+    const course={version:2,id:'race-browser-line',name:'Race qualification line',theme:1,launch:650,stages:[[0,1000,0,0,800,400,1.5,[]]],stageProperties:[{scenery:false,split:'First face',finishDepth:120}],objects:[]};
+    const make=(hz,ticks=250)=>{const compiled=compileCourse(course),options={hz,launch:compiled.launch,gravity:800,killY:compiled.killY},identity=makeRunIdentity({course,physicsVersion:PHYSICS_VERSION,hz,settings:{...options,numericRuntime:navigator.userAgent}}),sim=createSimulation(compiled,options),recorder=new ReplayRecorder(identity,{initialState:sim.state});
+      for(let i=0;i<ticks&&!sim.state.done;i++){const input={strafe:0,yaw:sim.state.yaw,pitch:0};sim.step(input);recorder.record(input,sim.state);}return makeReplayBundle({course,replay:recorder.finish(sim.state),context:{source:'Controller demonstration',status:'assisted',label:'Illustrative target line',reason:'A target source never becomes a PB through playback'}});};
+    const full=make(66),partial=make(100,12),library=await openAttemptLibrary();
+    const saved=await library.put(captureAttempt({course,replay:full.replay,run:{status:'assisted',assists:1,assistReasons:['Paused source']},label:'A paused local target'}));const attempt=await library.get(saved.id);library.close();
+    const pb=JSON.stringify({version:2,records:[]},null,2),draft=JSON.stringify({sentinel:'Workshop draft must remain unchanged'});
+    localStorage.setItem('websurf-runs-v2',pb);localStorage.setItem('websurf-workshop',draft);localStorage.setItem('websurf-settings-v2',JSON.stringify({version:2,pixelRatio:1,effects:0,reducedMotion:true,audio:false}));
+    return {full,partial,attempt,pb,draft};
+  });
+  const upload=bundle=>({name:'target-line.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bundle))});
+  const theatreReady=()=>page.waitForFunction(()=>window.websurfTheatreTest?.snapshot().verified&&document.body.dataset.replayStatus==='ready');
+  const targetReady=()=>page.waitForFunction(()=>window.websurfTest?.target().status==='ready',null,{timeout:30000});
+  const target=()=>page.evaluate(()=>websurfTest.target());
+  await page.goto(origin+'/replay-theatre.html');assert.equal(await page.locator('#race-line').isDisabled(),true);
+  await page.locator('#replay-import').setInputFiles(upload(fixtures.full));await theatreReady();
+  assert.match(await page.locator('#race-line-note').textContent(),/Controller demonstration.*assisted.*66 Hz/);
+  await page.click('#race-line');await page.waitForURL(/index\.html\?race=1/);await targetReady();
+  let opponent=await target(),state=await page.evaluate(()=>websurfTest.state());
+  assert.equal(opponent.available,true);assert.equal(opponent.selected,true);assert.equal(opponent.identity.key,fixtures.full.replay.identity.key);assert.equal(state.identity.key,fixtures.full.replay.identity.key);
+  assert.equal(opponent.source,'Controller demonstration');assert.equal(opponent.context.status,'assisted');assert.equal(opponent.hz,66);assert.equal(opponent.duration,fixtures.full.replay.ticks/66);
+  assert.equal(state.tick,0);assert.equal(state.run.status,'ready');assert.equal(state.assisted,false);assert.equal(await page.locator('#ghost').inputValue(),'target');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('websurf-runs-v2')),fixtures.pb,'target transfer does not create a PB');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('websurf-workshop')),fixtures.draft);
+  assert.match(await page.locator('#target-description').textContent(),/assisted/);assert.equal(await page.locator('#target-line').isVisible(),true);
+  await page.selectOption('#ghost','off');assert.equal((await target()).selected,false);assert.equal((await page.evaluate(()=>websurfTest.state())).identity.key,state.identity.key);
+  await page.selectOption('#ghost','target');assert.equal((await target()).selected,true);
+  assert.notEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('websurf-settings-v2')).ghost),'target','transient target selection is not a saved preference');
+  if(directory){await mkdir(directory,{recursive:true});await page.screenshot({path:directory+'/race-target-ready.png',fullPage:true});}
+  await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+  if(directory)await page.screenshot({path:directory+'/race-target-compact.png',fullPage:true});await page.setViewportSize({width:1440,height:1000});
+  await page.click('#play');await page.waitForFunction(()=>document.body.classList.contains('riding')&&document.pointerLockElement&&websurfTest.state().tick>2);
+  assert.equal((await target()).selected,true);await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.pointerLockElement);
+  await page.click('#reset');state=await page.evaluate(()=>websurfTest.state());assert.equal(state.tick,0);assert.equal(state.run.status,'ready');assert.equal((await target()).selected,true);
+  const finish=await page.evaluate(()=>websurfTest.step(200));assert.equal(finish.done,true);assert.equal(finish.run.result.clean,true);assert.equal(finish.run.verification.ok,true);
+  const ownPB=await page.evaluate(()=>localStorage.getItem('websurf-runs-v2'));assert.notEqual(ownPB,fixtures.pb,'only the player\'s newly completed clean run writes a PB');
+  await page.click('#close-results');await page.click('#reset');assert.equal((await target()).available,true);assert.deepEqual((await target()).ghost.position,fixtures.full.replay.initial.position);
+  await page.selectOption('#rate','100');assert.equal((await target()).available,false);assert.equal(await page.locator('#ghost option[value="target"]').count(),0);assert.equal((await page.evaluate(()=>websurfTest.state())).run.status,'ready');
+  await page.goto(origin+'/replay-theatre.html');await page.locator('#replay-import').setInputFiles(upload(fixtures.partial));await theatreReady();await page.click('#race-line');await targetReady();
+  assert.equal((await target()).hz,100);assert.match(await page.locator('#target-description').textContent(),/assisted.*unfinished.*0\.120/);
+  await page.evaluate(()=>websurfTest.step(20));assert.equal((await target()).ghost,null,'an unfinished ghost ends at its recorded scope');
+  await page.click('#reset');await page.selectOption('#course','0');assert.equal((await target()).available,false);
+  await page.selectOption('#course','custom');assert.equal((await page.evaluate(()=>websurfTest.state())).identity.key,fixtures.partial.replay.identity.key,'returning to a raw target course preserves its exact document');
+  await page.locator('#practice-options summary').click();await page.click('#start-practice');
+  assert.equal((await page.evaluate(()=>websurfTest.state())).run.status,'assisted');assert.notEqual((await page.evaluate(()=>websurfTest.state())).identity.key,fixtures.partial.replay.identity.key);
+  await page.waitForFunction(()=>document.body.classList.contains('riding')&&document.pointerLockElement);await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.pointerLockElement);
+  await page.click('#return-course');assert.equal((await page.evaluate(()=>websurfTest.state())).identity.key,fixtures.partial.replay.identity.key);assert.equal((await page.evaluate(()=>websurfTest.state())).run.status,'ready');assert.equal((await target()).available,false);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('websurf-runs-v2')),ownPB);
+  // Keep at most one live WebGL page; the existing native store is shared.
+  await page.close();page=await context.newPage();watch(page);
+  await page.addInitScript(()=>Object.defineProperty(window,'sessionStorage',{get(){throw Error('Qualification blocked session storage');}}));
+  await page.goto(origin+'/replay-theatre.html?attempt='+fixtures.attempt.id);await theatreReady();
+  await page.click('#race-line');await page.waitForURL(/index\.html\?race-attempt=/);await targetReady();
+  assert.equal((await target()).context.status,'assisted');assert.equal((await page.evaluate(()=>websurfTest.state())).tick,0);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('websurf-runs-v2')),ownPB);
+  await page.close();page=await context.newPage();watch(page);
+  await page.addInitScript(()=>Object.defineProperty(window,'sessionStorage',{get(){throw Error('Qualification blocked session storage');}}));
+  await page.goto(origin+'/replay-theatre.html');await page.locator('#replay-import').setInputFiles(upload(fixtures.full));await theatreReady();
+  await page.click('#race-line');await page.waitForFunction(()=>document.querySelector('#notice').textContent.includes('recording remains open'));
+  assert.match(page.url(),/replay-theatre/);assert.equal((await page.evaluate(()=>websurfTheatreTest.snapshot())).verified,true);assert.equal(await page.locator('#race-line').isEnabled(),true);
+  await page.close();page=await context.newPage();watch(page);
+  await page.goto(origin+'/classic.html');await page.evaluate(async bundle=>{const {makeRaceHandoff,RACE_SESSION_KEY}=await import('/replay-race.mjs');const value=makeRaceHandoff({bundle,source:'Imported recording'});value.bundle.replay.samples[1][1]+=20;sessionStorage.setItem(RACE_SESSION_KEY,JSON.stringify(value));},fixtures.full);
+  await page.goto(origin+'/index.html?race=1');await page.waitForFunction(()=>window.websurfTest?.target().status==='rejected');
+  assert.equal((await target()).available,false);assert.equal((await target()).selected,false);assert.equal(await page.evaluate(()=>localStorage.getItem('websurf-runs-v2')),ownPB);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('websurf-workshop')),fixtures.draft);
+  await page.goto(origin+'/replay-theatre.html?example=loom&hz=66');await theatreReady();
+  const example=await page.evaluate(()=>websurfTheatreTest.snapshot());assert.equal(example.example.phase,'ready');assert.equal(example.summary.finished,true);
+  await page.click('#race-line');await targetReady();assert.equal((await target()).identity.key,example.identity.key);assert.equal((await target()).source,'Controller demonstration');
+  assert.notEqual(await page.locator('#course').inputValue(),'custom','an exact curated course retains the ordinary built-in selection');
+  assert.equal((await page.evaluate(()=>websurfTest.state())).tick,0);assert.equal(await page.evaluate(()=>localStorage.getItem('websurf-runs-v2')),ownPB);
+  if(directory)await page.screenshot({path:directory+'/race-example-ready.png',fullPage:true});
+  await page.click('#play');await page.waitForFunction(()=>document.body.classList.contains('riding')&&websurfTest.state().tick>2);
+  if(directory)await page.screenshot({path:directory+'/race-example-input-capture.png'});
+  await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.pointerLockElement);await page.click('#reset');
+  await page.click('#remove-target');assert.equal((await target()).available,false);assert.equal((await page.evaluate(()=>websurfTest.state())).identity.key,example.identity.key);assert.equal((await page.evaluate(()=>websurfTest.state())).tick,0);
+  await page.goto(origin+'/classic.html');
+  const cancellationTicks=await page.evaluate(async()=>{
+    const {compileCourse}=await import('/courses.mjs'),{createSimulation,PHYSICS_VERSION}=await import('/simulation.mjs'),{makeRunIdentity}=await import('/run-system.mjs'),{ReplayRecorder}=await import('/replay.mjs'),{makeReplayBundle}=await import('/replay-session.mjs'),{makeRaceHandoff,RACE_SESSION_KEY}=await import('/replay-race.mjs');
+    const course={version:2,id:'cancel-target-prefix',name:'Cancellation specimen',theme:1,launch:0,spawn:[0,2000,0],stages:[[0,1000,0,0,800,400,1.5,[]]],stageProperties:[{scenery:false}],objects:[]};
+    const compiled=compileCourse(course),options={hz:66,launch:compiled.launch,gravity:800,killY:compiled.killY},identity=makeRunIdentity({course,physicsVersion:PHYSICS_VERSION,hz:66,settings:{...options,numericRuntime:navigator.userAgent}}),sim=createSimulation(compiled,options),recorder=new ReplayRecorder(identity,{initialState:sim.state});
+    for(let i=0;i<10000&&!sim.state.done;i++){const input={strafe:0,yaw:0,pitch:0};sim.step(input);recorder.record(input,sim.state);}
+    const replay=recorder.finish(sim.state);if(!replay.complete||replay.ticks<1000)throw Error('Cancellation specimen is not a long complete prefix');
+    const bundle=makeReplayBundle({course,replay,context:{status:'assisted',label:'Cancellation specimen'}});sessionStorage.setItem(RACE_SESSION_KEY,JSON.stringify(makeRaceHandoff({bundle,source:'Imported recording'})));return replay.ticks;
+  });
+  await page.addInitScript(()=>{
+    const observer=new MutationObserver(()=>{if(document.body?.dataset.raceStatus==='verifying'){document.querySelector('#cancel-target')?.click();observer.disconnect();}});
+    observer.observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['data-race-status']});
+  });
+  await page.goto(origin+'/index.html?race=1');await page.waitForFunction(()=>window.websurfTest?.target().status==='cancelled');
+  assert.equal((await target()).available,false);assert.equal((await page.evaluate(()=>websurfTest.state())).run.status,'ready');
+  assert.equal(await page.locator('#play').isEnabled(),true);assert.equal(await page.evaluate(()=>localStorage.getItem('websurf-runs-v2')),ownPB);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('websurf-workshop')),fixtures.draft);
+  const after=await hashes(),mixed=JSON.stringify(before)!==JSON.stringify(after);
+  assert.deepEqual(errors,[]);assert.deepEqual(outsideHost,[]);assert.equal(mixed,false,'race qualification source remained stable');
+  const evidence={status:'PASS',browser:browser.version(),physics:fixtures.full.replay.identity.physicsVersion,scope:'Actual theatre-to-game clicks, exact replay verification and fresh input-driven game runs in hosted Chromium/SwiftShader. Qualification stepping uses ordinary inputs without state injection; cancellation uses a labelled DOM-click harness. No owner feel, human completion or physical GPU claim.',sourceSHA256:before,sourceSHA256After:after,
+    checks:{sessionHandoff:true,exactCourseWithoutInsertedDefaults:true,assistedTargetContext:true,noAutoplay:true,sourceAssistanceNotTransferred:true,ghostSelection:true,noTransientPreference:true,restartKeepsTarget:true,rateChangeRemovesTarget:true,courseChangeRemovesTarget:true,awayBackIdentity:true,practiceReturnIdentity:true,ownCleanPBOnly:true,unfinishedTargetScope:true,durableAttemptFallback:true,blockedTransportPreservesTheatre:true,tamperedArrivalRejected:true,curatedExampleToRace:true,cancellation:true,workshopUnchanged:true,compactOverflow:false,localOnly:true},ownFinishTicks:finish.tick,targetTicks:fixtures.full.replay.ticks,cancellationTicks,errors,outsideHost};
+  if(directory)await writeFile(directory+'/qualification.json',JSON.stringify(evidence,null,2)+'\n');console.log(JSON.stringify(evidence,null,2));console.log('Race target Chromium/WebGL qualification PASS');
+}catch(error){if(directory){await mkdir(directory,{recursive:true});await writeFile(directory+'/incomplete.json',JSON.stringify({status:'INCOMPLETE',reason:error.message,sourceSHA256:before,errors},null,2)+'\n');await page?.screenshot({path:directory+'/failure.png',fullPage:true}).catch(()=>{});if(page)console.log('Race failure',await page.evaluate(()=>({url:location.href,status:document.body.dataset.raceStatus,notice:document.querySelector('#notice')?.textContent,target:window.websurfTest?.target?.(),theatre:window.websurfTheatreTest?.snapshot?.()})).catch(()=>null));}throw error;
+}finally{await browser?.close();server.kill();}

@@ -93,7 +93,8 @@ try{
     const course=getCourse('helix'),compiled=compileCourse(course),options={hz:66,launch:compiled.launch,gravity:800,killY:compiled.killY},identity=makeRunIdentity({course,courseId:course.id,physicsVersion:PHYSICS_VERSION,hz:66,settings:{...options,numericRuntime:navigator.userAgent}}),sim=createSimulation(compiled,options),recorder=new ReplayRecorder(identity,{initialState:sim.state});
     for(let i=0;i<1000&&!sim.state.done;i++){const input={strafe:1,yaw:sim.state.yaw,pitch:0};sim.step(input);recorder.record(input,sim.state);}return makeReplayBundle({replay:recorder.finish(sim.state),course,context:{status:'assisted',label:'Cancellable contact specimen'}});
   });
-  await page.locator('#replay-import').setInputFiles(upload(longBundle));await page.waitForFunction(()=>websurfTheatreTest.snapshot().status==='ready');
+  assert.ok(longBundle.replay.ticks>400,'the cancellation specimen spans more than one verification slice');
+  await page.locator('#replay-import').setInputFiles(upload(longBundle));await page.waitForFunction(expected=>{const state=websurfTheatreTest.snapshot();return state.status==='ready'&&state.identity.key===expected.key&&state.summary.ticks===expected.ticks;},{key:longBundle.replay.identity.key,ticks:longBundle.replay.ticks});
   await page.evaluate(()=>{document.querySelector('#contact-panel [data-ui="inspect"]').click();document.querySelector('#contact-panel [data-ui="cancel"]').click();});
   await page.waitForFunction(()=>websurfTheatreTest.snapshot().contactInspection.status==='cancelled');
   assert.equal((await page.evaluate(()=>websurfTheatreTest.snapshot())).contactInspection.rows,0,'cancelled inspection discards all partial rows');

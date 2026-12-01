@@ -7,9 +7,10 @@ import {generateCourse,mutateCourse,generateStressCourse} from './course-generat
 import {createWorkshopModel} from './workshop-model.mjs';
 
 const baseline=JSON.parse(readFileSync(new URL('./tests/fixtures/renaissance-geometry.json',import.meta.url),'utf8'));
-assert.ok(courses.length>=23);
+assert.ok(courses.length>=24);
 assert.deepEqual(courses.slice(0,18).map(course=>course.id),baseline.courses.map(course=>course.id),'original 18 catalog indices');
 assert.deepEqual(courses.slice(18,23).map(course=>course.id),['loom','spiral-atrium','braid-junction','counterweight','springwell']);
+assert.equal(courses[23].id,'meridian','the expedition appends without changing older course identities');
 assert.deepEqual(courses.slice(0,3).map(c=>c.id),['training-ridge','canyon','velocity']);
 for(const c of courses){
   const d=getCourse(c.id);validateDocument(d);const compiled=compileCourse(d),check=diagnoseCourse(d);

@@ -1,3 +1,13 @@
+import {SIMULATION_LIMITS} from './simulation.mjs';
+
+/** Gate speed belongs to the crossing instant, which may precede a collision
+ * later in the same tick. Missing/invalid observations use the caller's state. */
+export const MAX_GATE_SPEED=Math.hypot(SIMULATION_LIMITS.maxSpeed,SIMULATION_LIMITS.maxSpeed);
+export function gateObservationSpeed(event,fallback=0){
+  const value=event?.speed;
+  return Number.isFinite(value)&&value>=0&&value<=MAX_GATE_SPEED?value:Number.isFinite(fallback)&&fallback>=0?fallback:0;
+}
+
 /** A bounded speed trace that preserves short peaks and losses. Five-Hz buckets
  * retain their first, minimum, maximum and last tick in chronological order.
  * These are observations only; they never smooth or modify simulation velocity. */

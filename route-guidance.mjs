@@ -35,5 +35,6 @@ export function courseGuidanceOptions(document, route) {
   if(document.id==='spiral-atrium')return Object.freeze({lookahead:800});
   if(document.id==='braid-junction')return Object.freeze(route?.[1]===2?{lookahead:600,faceFraction:.5,side:-1}:{lookahead:800,faceFraction:.1,side:1});
   if(document.id==='springwell')return Object.freeze({lookahead:600});
+  if(document.id==='meridian')return Object.freeze({lookahead:600,faceFraction:.1});
   return Object.freeze({lookahead:300});
 }
