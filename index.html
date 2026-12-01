@@ -29,7 +29,7 @@
     <div class="speed-meta"><span id="route-progress">0 splits</span><span id="ghost-status">No PB ghost yet</span></div>
     <div id="movement-event" role="status" aria-live="polite"></div>
   </section>
-  <aside id="telemetry" class="hud"><span id="frame-metric">— ms / frame</span><span id="sim-metric">— ms / tick</span><span id="geometry-metric">— candidates</span><span id="run-counts">0 falls · 0 teleports</span></aside>
+  <aside id="telemetry" class="hud"><span id="frame-metric">— ms / callback</span><span id="pacing-metric">— callbacks/s · — submissions/s · — ticks/s</span><span id="sim-metric">— ms / tick</span><span id="geometry-metric">— candidates</span><span id="run-counts">0 falls · 0 teleports</span></aside>
   <div id="ride-help">ESC pause <span>·</span> <span id="restart-key">R</span> restart</div>
   <main id="menu" aria-label="Ride setup">
     <div class="menu-heading"><span class="eyebrow">THE MOVEMENT IS THE GAME</span><span id="catalog-count" class="count-tag">18 courses</span></div>
@@ -47,20 +47,42 @@
     <div class="primary-actions"><button id="play" disabled>Loading course…</button><button id="reset" title="Start a fresh run">↻ Restart</button><button id="view-result" hidden>View result</button></div>
     <div id="controls-help"><kbd>A</kbd><kbd>D</kbd> strafe into the face <span>·</span> mouse to steer <span>·</span> <kbd>SPACE</kbd> ground jump</div>
     <details id="practice-options"><summary>Practice a section <span>+</span></summary><div class="practice-grid"><label>Entry<select id="practice-stage" aria-label="Practice stage"></select></label><label>Face<select id="practice-face"><option value="1">Left</option><option value="-1">Right</option></select></label><label>Speed / u/s<input id="practice-speed" type="number" min="0" max="2000" step="10" value="650"></label></div><div class="data-actions"><button id="start-practice">Practice section →</button><button id="return-course" hidden>Return to full course</button></div><p class="fine-print">Choose an entry and repeat a transfer. Section practice is assisted and cannot replace a clean PB.</p></details>
-    <details id="options"><summary>Comfort, audio &amp; controls <span>+</span></summary>
+    <details id="options"><summary>Settings · graphics, camera, audio &amp; controls <span>+</span></summary>
+      <h2 class="settings-heading">Graphics &amp; frame pacing</h2>
       <div class="settings-grid">
-        <label>Sensitivity <output id="sensitivity-value"></output><input id="sensitivity" type="range" min="0.0002" max="0.01" step="0.0001"></label>
-        <label>Field of view <output id="fov-value"></output><input id="fov" type="range" min="65" max="115" step="1"></label>
+        <label>Frame scheduling<select id="frameScheduler"><option value="refresh">Browser refresh (default)</option><option value="timer">Experimental timer / ride only</option></select></label>
+        <label>Application FPS limit<select id="fpsLimit"><option value="0">Unlimited submissions</option><option>30</option><option>60</option><option>90</option><option>120</option><option>144</option><option>165</option><option>240</option><option>360</option></select></label>
         <label>Effect intensity <output id="effects-value"></output><input id="effects" type="range" min="0" max="1" step="0.05"></label>
         <label>HUD scale <output id="hudScale-value"></output><input id="hudScale" type="range" min="0.75" max="1.6" step="0.05"></label>
         <label>Render density <output id="pixelRatio-value"></output><input id="pixelRatio" type="range" min="0.75" max="2" step="0.25"></label>
+        <label>Fog density <output id="fogStrength-value"></output><input id="fogStrength" type="range" min="0" max="2" step="0.05"></label>
+        <label class="check"><input id="antialias" type="checkbox"> Antialiasing (applies on reload)</label>
+      </div>
+      <p id="context-status" class="fine-print" role="status"></p>
+      <p class="fine-print">Unlimited means no application cap. Neither browser-refresh nor experimental timer scheduling guarantees VSync off; browser compositing can still synchronize to the display. Timer mode uses a yielding 4 ms minimum delay while riding; compare submissions and ticks in the HUD. Return to Browser refresh if timing worsens.</p>
+      <button id="reset-graphics" class="text-button" type="button">Reset graphics defaults</button>
+      <h2 class="settings-heading">Camera</h2>
+      <div class="settings-grid">
+        <label>Field of view <output id="fov-value"></output><input id="fov" type="range" min="65" max="115" step="1"></label>
+        <label>Eye height offset / u <output id="cameraHeightOffset-value"></output><input id="cameraHeightOffset" type="range" min="-48" max="96" step="2"></label>
+        <label class="check"><input id="interpolateMovement" type="checkbox"> Smooth movement rendering</label>
+        <label class="check"><input id="reducedMotion" type="checkbox"> Reduced motion</label>
+      </div>
+      <button id="reset-camera" class="text-button" type="button">Reset camera defaults</button>
+      <p class="fine-print">Eye height affects only the view; zero preserves the original camera. It does not change the collider.</p>
+      <h2 class="settings-heading">Movement</h2>
+      <p class="fine-print">Tick rate is selected above in ride setup. Classic movement constants are unchanged in this first settings candidate.</p>
+      <h2 class="settings-heading">Audio</h2>
+      <div class="settings-grid">
         <label>Master volume <output id="volume-value"></output><input id="volume" type="range" min="0" max="1" step="0.05"></label>
         <label>Wind mix <output id="windVolume-value"></output><input id="windVolume" type="range" min="0" max="1" step="0.05"></label>
         <label>Contact mix <output id="contactVolume-value"></output><input id="contactVolume" type="range" min="0" max="1" step="0.05"></label>
         <label>Event mix <output id="eventVolume-value"></output><input id="eventVolume" type="range" min="0" max="1" step="0.05"></label>
-        <label class="check"><input id="reducedMotion" type="checkbox"> Reduced motion</label>
-        <label class="check"><input id="interpolateMovement" type="checkbox"> Smooth movement rendering</label>
         <label class="check"><input id="audio" type="checkbox"> Procedural audio</label>
+      </div>
+      <h2 class="settings-heading">Input</h2>
+      <div class="settings-grid">
+        <label>Sensitivity <output id="sensitivity-value"></output><input id="sensitivity" type="range" min="0.0002" max="0.01" step="0.0001"></label>
       </div>
       <div id="keymap" aria-label="Key bindings"></div>
       <p class="fine-print">Click a binding, then press a key. Presentation settings leave physics unchanged. Pausing an active run marks it assisted.</p>

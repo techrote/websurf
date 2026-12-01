@@ -36,7 +36,7 @@ The timer advances on simulation ticks. An active run paused with Escape, focus 
 
 Open **Practice a section** to choose a stage, surf face and launch speed. Restarts repeat that entry; **Return to full course** restores the normal start. Practice is always assisted and has a separate content identity. From a paused attempt, **Inspect this attempt** opens its recorded inputs in the Replay Theatre even if you have not reached the finish.
 
-FOV, sensitivity, effect intensity, HUD scale, render density, reduced motion, procedural audio and key bindings live under **Comfort, audio & controls**. Presentation settings do not change movement physics. Audio is muted by default and unlocks after a user gesture. Fullscreen has a separate control.
+FOV, sensitivity, eye-height offset, effect intensity, HUD scale, render density, fog, antialiasing, frame submission scheduling and caps, reduced motion, procedural audio and key bindings live under **Settings**. The application cap does not change the fixed-tick simulation; the browser compositor may still synchronize actual display presentation. The experimental timer mode yields for at least 4 ms between scheduled callbacks and is only used while riding in the foreground. Antialiasing changes require a reload. The HUD distinguishes callbacks, submissions and simulation ticks per second. Presentation settings do not change movement physics. Audio is muted by default and unlocks after a user gesture. Fullscreen has a separate control.
 
 ## Course portfolio
 

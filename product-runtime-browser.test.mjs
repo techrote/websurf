@@ -52,6 +52,22 @@ try {
   const settings = await page.evaluate(() => JSON.parse(localStorage.getItem('websurf-settings-v2')));
   assert.equal(settings.fov, 105); assert.equal(settings.reducedMotion, true); assert.equal(settings.audio, true);
   assert.equal((await page.evaluate(() => websurfTest.state())).identity.key, start.identity.key, 'presentation options preserve physics identity');
+  await page.selectOption('#fpsLimit','30');
+  await page.selectOption('#frameScheduler','timer');
+  await page.locator('#cameraHeightOffset').evaluate(input => { input.value = '24'; input.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.locator('#fogStrength').evaluate(input => { input.value = '0'; input.dispatchEvent(new Event('input', { bubbles: true })); });
+  const newGraphics = await page.evaluate(() => {
+    websurfTest.view('first');
+    const s = websurfTest.state(), r = websurfTest.renderState();
+    return {offset: r.camera[1] - s.position[1], identity: s.identity.key, settings: JSON.parse(localStorage.getItem('websurf-settings-v2'))};
+  });
+  assert.equal(newGraphics.offset,24); assert.equal(newGraphics.identity,start.identity.key);
+  assert.equal(newGraphics.settings.fpsLimit,30); assert.equal(newGraphics.settings.frameScheduler,'timer'); assert.equal(newGraphics.settings.fogStrength,0);
+  await page.locator('#antialias').uncheck(); assert.match(await page.locator('#context-status').textContent(), /reload to apply/);
+  await page.click('#reset-graphics'); await page.click('#reset-camera');
+  assert.equal(await page.locator('#fpsLimit').inputValue(),'0');
+  assert.equal(await page.locator('#frameScheduler').inputValue(),'refresh');
+  assert.equal(await page.locator('#cameraHeightOffset').inputValue(),'0');
   await page.locator('#keymap button').filter({ hasText: /^jump/ }).click(); await page.keyboard.press('j');
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('websurf-settings-v2')).keymap.jump), 'KeyJ');
   await page.locator('#keymap button').filter({ hasText: /^jump/ }).click(); await page.keyboard.press('w');

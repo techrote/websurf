@@ -1,8 +1,9 @@
 /** Presentation and input preferences. None of these alter simulation constants. */
+import { FRAME_LIMITS } from './frame-pacing.mjs';
 export const SETTINGS_KEY = 'websurf-settings-v2';
 export const DEFAULT_KEYS = Object.freeze({ forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', restart: 'KeyR' });
 export const DEFAULT_SETTINGS = Object.freeze({ version: 2, sensitivity: 0.002, fov: 90, reducedMotion: false, interpolateMovement: true,
-  effects: 0.55, hudScale: 1, audio: false, volume: 0.28, windVolume: 1, contactVolume: 1, eventVolume: 1, ghost: 'pb', pixelRatio: 1.5, keymap: DEFAULT_KEYS });
+  effects: 0.55, hudScale: 1, fpsLimit: 0, frameScheduler: 'refresh', cameraHeightOffset: 0, fogStrength: 1, antialias: true, audio: false, volume: 0.28, windVolume: 1, contactVolume: 1, eventVolume: 1, ghost: 'pb', pixelRatio: 1.5, keymap: DEFAULT_KEYS });
 const allowedCode = code => typeof code === 'string' && /^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Space|ShiftLeft|ShiftRight|ControlLeft|ControlRight)$/.test(code);
 const clamp = (value, low, high, fallback) => Number.isFinite(value) ? Math.max(low, Math.min(high, value)) : fallback;
 function defaultStorage() { try { return globalThis.localStorage || null; } catch { return null; } }
@@ -23,6 +24,11 @@ export function normaliseSettings(value = {}) {
     reducedMotion: typeof s.reducedMotion === 'boolean' ? s.reducedMotion : DEFAULT_SETTINGS.reducedMotion,
     interpolateMovement: typeof s.interpolateMovement === 'boolean' ? s.interpolateMovement : DEFAULT_SETTINGS.interpolateMovement,
     effects: clamp(s.effects, 0, 1, DEFAULT_SETTINGS.effects), hudScale: clamp(s.hudScale, 0.75, 1.6, DEFAULT_SETTINGS.hudScale),
+    fpsLimit: FRAME_LIMITS.includes(s.fpsLimit) ? s.fpsLimit : DEFAULT_SETTINGS.fpsLimit,
+    frameScheduler: s.frameScheduler === 'timer' ? 'timer' : 'refresh',
+    cameraHeightOffset: clamp(s.cameraHeightOffset, -48, 96, DEFAULT_SETTINGS.cameraHeightOffset),
+    fogStrength: clamp(s.fogStrength, 0, 2, DEFAULT_SETTINGS.fogStrength),
+    antialias: typeof s.antialias === 'boolean' ? s.antialias : DEFAULT_SETTINGS.antialias,
     audio: typeof s.audio === 'boolean' ? s.audio : DEFAULT_SETTINGS.audio,
     volume: clamp(s.volume, 0, 1, DEFAULT_SETTINGS.volume),
     windVolume: clamp(s.windVolume, 0, 1, DEFAULT_SETTINGS.windVolume), contactVolume: clamp(s.contactVolume, 0, 1, DEFAULT_SETTINGS.contactVolume), eventVolume: clamp(s.eventVolume, 0, 1, DEFAULT_SETTINGS.eventVolume), ghost: ['pb', 'previous', 'off'].includes(s.ghost) ? s.ghost : DEFAULT_SETTINGS.ghost,

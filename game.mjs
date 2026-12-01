@@ -4,7 +4,8 @@ import {createSimulation, PHYSICS_VERSION} from './simulation.mjs';
 import {createWorldRenderer} from './render-world.mjs';
 import {createRunTracker, createRunStore, makeRunIdentity, formatTime, formatDuration, formatDelta} from './run-system.mjs';
 import {GhostTrack, validateReplay, verifyReplayAsync, canonicalStringify} from './replay.mjs';
-import {loadSettings, saveSettings, bindKey, movementInput, keyLabel} from './settings.mjs';
+import {DEFAULT_SETTINGS, loadSettings, saveSettings, bindKey, movementInput, keyLabel} from './settings.mjs';
+import {createRenderPacer, createFrameMeter, frameSource} from './frame-pacing.mjs';
 import {createAudioFeedback} from './audio.mjs';
 import {createPresentationBuffer} from './presentation.mjs';
 import {stageTheatreReplay, makeReplayBundle} from './replay-session.mjs';
@@ -20,7 +21,8 @@ const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const loaded = loadSettings();
 let settings = loaded.settings;
-const world = createWorldRenderer({container: $('world'), pixelRatio: settings.pixelRatio});
+const startupAA = settings.antialias;
+const world = createWorldRenderer({container: $('world'), pixelRatio: settings.pixelRatio, antialias: startupAA});
 const audio = createAudioFeedback(settings);
 const store = createRunStore();
 const attemptLibrary = openAttemptLibrary();
@@ -32,7 +34,9 @@ let practiceBase = null;
 let lookYaw = 0, lookPitch = 0, overview = false, rebinding = null;
 let accumulator = 0, last = performance.now(), frameAverage = 16.67, tickAverage = 0;
 let latestSplit = '', splitUntil = 0, resultShown = false, movementFeedback;
-let frameCount = 0, renderStats = {}, frameSamples = [], simulationSamples = [];
+let renderStats = {}, frameSamples = [], simulationSamples = [];
+const renderPacer = createRenderPacer(), frameMeter = createFrameMeter(performance.now());
+let rates = {callbackHz: 0, submissionHz: 0, tickHz: 0}, lastHUD = -Infinity;
 let startupWarning = '';
 let raceTarget = null, raceLoadController = null;
 let runEpoch = 0, finishPanelDismissed = false, finishSoundPlayed = false;
@@ -411,7 +415,8 @@ function updateHUD() {
   if ($('movement-event').textContent !== eventLabel) $('movement-event').textContent = eventLabel;
   $('route-progress').textContent = r.splits.length + ' splits' + (r.assists ? ' · assisted' : '');
   $('run-counts').textContent = state.falls + ' falls · ' + state.teleports + ' teleports';
-  $('frame-metric').textContent = frameAverage.toFixed(1) + ' ms / frame';
+  $('frame-metric').textContent = frameAverage.toFixed(1) + ' ms / callback';
+  $('pacing-metric').textContent = rates.callbackHz.toFixed(0) + ' callbacks/s · ' + rates.submissionHz.toFixed(0) + ' submissions/s · ' + rates.tickHz.toFixed(0) + ' ticks/s';
   $('sim-metric').textContent = tickAverage.toFixed(3) + ' ms / tick';
   $('geometry-metric').textContent = (state.metrics.candidates || 0) + ' candidates · ' + (renderStats.calls || 0) + ' draws';
   updateFinishProgress();
@@ -420,25 +425,41 @@ function updateHUD() {
 
 function renderOptions(renderTick = sim.state.tick) {
   return {yaw: lookYaw, pitch: lookPitch, fov: settings.fov, effects: settings.effects, reducedMotion: settings.reducedMotion,
+    cameraHeightOffset: settings.cameraHeightOffset, fogStrength: settings.fogStrength,
     ghost: ghostTrack?.atTick(renderTick), routes: $('routes').checked, overview};
 }
 
+function scheduleFrame() {
+  // Timer mode experiments with submission cadence, not actual scanout.
+  // Only one callback is outstanding; hidden/paused tabs return to RAF.
+  if (frameSource(settings.frameScheduler, isPlaying() && !sim.state.done, document.hidden) === 'timer') {
+    setTimeout(() => frame(performance.now()), 4);
+  } else requestAnimationFrame(frame);
+}
+
 function frame(now) {
-  requestAnimationFrame(frame);
+  // RAF timestamps may briefly precede a timer timestamp when modes switch.
+  now = Math.max(now, last);
+  scheduleFrame();
   const elapsed = Math.max(0, (now - last) / 1000); last = now;
   if (elapsed < .5) { frameAverage = frameAverage * .95 + elapsed * 1000 * .05; frameSamples.push(elapsed * 1000); if (frameSamples.length > 240) frameSamples.shift(); }
+  let steps = 0;
   if (isPlaying() && !sim.state.done) {
     if (elapsed > .25) run.pause('Frame backlog exceeded 250 ms');
     accumulator += Math.min(.25, elapsed);
-    const dt = 1 / identity.hz; let steps = 0;
+    const dt = 1 / identity.hz;
     while (accumulator >= dt && steps < 16 && !sim.state.done) { tick(); accumulator -= dt; steps++; }
     if (accumulator >= dt) { run.pause('Simulation catch-up budget exhausted'); accumulator = 0; }
   } else accumulator = 0;
   audio.update(sim.state, isPlaying() && !sim.state.done);
-  const view = presentation.sample(accumulator * identity.hz, settings.interpolateMovement !== false && isPlaying() && !sim.state.done);
-  world.render(view, renderOptions(view.fractionalTick)); renderStats = world.stats();
-  window.__websurfRendered = {...renderStats, camera: world.camera.position.toArray()};
-  if (++frameCount % 3 === 0) updateHUD();
+  const submitted = !document.hidden && renderPacer.shouldRender(now, settings.fpsLimit);
+  if (submitted) {
+    const view = presentation.sample(accumulator * identity.hz, settings.interpolateMovement !== false && isPlaying() && !sim.state.done);
+    world.render(view, renderOptions(view.fractionalTick)); renderStats = world.stats();
+    window.__websurfRendered = {...renderStats, camera: world.camera.position.toArray()};
+  }
+  rates = frameMeter.observe(now, submitted, steps);
+  if (now - lastHUD >= 50) { lastHUD = now; updateHUD(); }
 }
 
 function preferencesChanged() {
@@ -446,15 +467,34 @@ function preferencesChanged() {
   document.documentElement.style.setProperty('--hud-scale', settings.hudScale);
   document.body.classList.toggle('reduced-motion', settings.reducedMotion);
   world.setPixelRatio(settings.pixelRatio); audio.setOptions(settings);
+  updateContextStatus();
   if (saved.warning) notice(saved.warning);
 }
 
+function updateContextStatus() {
+  const actual = world.renderer.getContext().getContextAttributes()?.antialias;
+  $('context-status').textContent = 'Context antialiasing: ' + (actual == null ? 'unknown' : actual ? 'on' : 'off') +
+    (settings.antialias !== startupAA ? ' · preference changed; reload to apply' : '');
+}
 function displayPreferences() {
-  for (const key of ['sensitivity', 'fov', 'effects', 'hudScale', 'pixelRatio', 'volume', 'windVolume', 'contactVolume', 'eventVolume']) {
+  for (const key of ['sensitivity', 'fov', 'effects', 'hudScale', 'pixelRatio', 'cameraHeightOffset', 'fogStrength', 'volume', 'windVolume', 'contactVolume', 'eventVolume']) {
     $(key).value = settings[key]; $(key + '-value').textContent = key === 'sensitivity' ? (settings[key] * 1000).toFixed(1) : settings[key];
     $(key).oninput = () => { settings[key] = Number($(key).value); $(key + '-value').textContent = key === 'sensitivity' ? (settings[key] * 1000).toFixed(1) : settings[key]; preferencesChanged(); };
   }
-  for (const key of ['audio', 'reducedMotion', 'interpolateMovement']) {
+  $('fpsLimit').value = String(settings.fpsLimit);
+  $('fpsLimit').onchange = () => { settings.fpsLimit = Number($('fpsLimit').value); preferencesChanged(); };
+  $('frameScheduler').value = settings.frameScheduler;
+  $('frameScheduler').onchange = () => { settings.frameScheduler = $('frameScheduler').value; preferencesChanged(); };
+  $('reset-graphics').onclick = () => {
+    for (const key of ['fpsLimit','frameScheduler','pixelRatio','fogStrength','effects','antialias','hudScale']) settings[key] = DEFAULT_SETTINGS[key];
+    preferencesChanged(); displayPreferences();
+  };
+  $('reset-camera').onclick = () => {
+    for (const key of ['cameraHeightOffset','fov','interpolateMovement']) settings[key] = DEFAULT_SETTINGS[key];
+    preferencesChanged(); displayPreferences();
+  };
+  updateContextStatus();
+  for (const key of ['audio', 'reducedMotion', 'interpolateMovement', 'antialias']) {
     $(key).checked = settings[key];
     $(key).onchange = async () => { settings[key] = $(key).checked; preferencesChanged(); if (key === 'audio' && settings.audio) await audio.unlock(); };
   }
@@ -748,7 +788,7 @@ if (query.has('test')) {
     replay() { return JSON.parse(run.exportReplay()); },
     ghostImport() { return structuredClone({status:document.body.dataset.ghostImportStatus,generation:ghostImportGeneration,settledGeneration:ghostImportSettledGeneration,progress:ghostImport?.progress || null,selected:$('ghost').value,importedIdentity:importedReplay?.identity || null,importedTicks:importedReplay?.ticks || 0}); },
     target() { return structuredClone({status:document.body.dataset.raceStatus,available:!!raceTarget,selected:$('ghost').value === 'target',identity:raceTarget?.identity || null,description:raceTarget?.description || '',source:raceTarget?.source || '',context:raceTarget?.context || null,hz:raceTarget?.hz || null,duration:raceTarget?.duration || null,ghost:ghostTrack?.atTick(sim.state.tick) || null}); },
-    metrics() { return {frameMs: [...frameSamples], simulationMs: [...simulationSamples], renderer: world.stats(), physics: PHYSICS_VERSION, hz: identity.hz}; }
+    metrics() { return {frameMs: [...frameSamples], simulationMs: [...simulationSamples], renderer: world.stats(), physics: PHYSICS_VERSION, hz: identity.hz, pacing: {...rates, fpsLimit: settings.fpsLimit, scheduler: settings.frameScheduler}}; }
   };
 }
 requestAnimationFrame(frame);

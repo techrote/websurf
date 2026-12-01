@@ -13,8 +13,8 @@ const v3 = a => new T.Vector3(...a);
 const up = new T.Vector3(0, 1, 0);
 
 /** Browser-only Three.js view of pure compiled geometry. Physics never reads these meshes. */
-export function createWorldRenderer({ container = document.body, pixelRatio = 1.5 } = {}) {
-  const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+export function createWorldRenderer({ container = document.body, pixelRatio = 1.5, antialias = true } = {}) {
+  const renderer = new T.WebGLRenderer({ antialias, powerPreference: 'high-performance' });
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.28;
   renderer.domElement.id = 'surf-canvas'; renderer.domElement.setAttribute('aria-label', 'WebSurf 3D course');
@@ -272,9 +272,12 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
     } else {
       const effects = options.reducedMotion ? 0 : clamp(options.effects ?? 0.55, 0, 1), speed = Math.hypot(state.velocity?.[0] || 0, state.velocity?.[2] || 0);
       camera.fov = clamp(options.fov ?? 90, 65, 115) + Math.min(8, speed / 2200 * 8) * effects;
-      camera.position.set(...state.position); camera.rotation.set(options.pitch ?? state.pitch ?? 0, options.yaw ?? state.yaw ?? 0, 0, 'YXZ');
+      camera.position.set(...state.position);
+      camera.position.y += Number.isFinite(options.cameraHeightOffset) ? clamp(options.cameraHeightOffset, -48, 96) : 0;
+      camera.rotation.set(options.pitch ?? state.pitch ?? 0, options.yaw ?? state.yaw ?? 0, 0, 'YXZ');
       camera.far = 60000; scene.fog.density = 0.000075;
     }
+    scene.fog.density *= Number.isFinite(options.fogStrength) ? clamp(options.fogStrength, 0, 2) : 1;
     // At a shared start, the arrow's rear face is only a few units ahead of the
     // camera. Hide that overlap and fade the ghost in as the lines separate.
     ghostDistance=ghost?.position?ghostGroup.position.distanceTo(camera.position):null;
