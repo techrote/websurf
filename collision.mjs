@@ -41,6 +41,16 @@ export function pointInTriangle(p, triangle, tolerance=.04) {
   }
   return true;
 }
+// A boundary crossing which immediately leaves a finite face is not an impact
+// with that face's infinite plane. Tangential travel along the edge is retained.
+export function triangleEdgeExit(point,direction,triangle) {
+  const {a,b,c,n}=triangle;
+  for(const [u,v] of [[a,b],[b,c],[c,a]]) {
+    const edge=sub(v,u),length=Math.hypot(...edge);
+    if(dot(cross(edge,sub(point,u)),n)<=1e-8*length&&dot(cross(edge,direction),n)<-1e-9*length)return true;
+  }
+  return false;
+}
 export function sweepTriangle(start, end, triangle, clearance=16) {
   const t=triangle.n ? triangle : triangleRecord(triangle), {a,n}=t;
   if (dot(n,n)<.99) return null;
@@ -49,7 +59,7 @@ export function sweepTriangle(start, end, triangle, clearance=16) {
   if (before < -.08 || after > 1e-8 || after>=before-1e-10) return null;
   const enter=Math.max(0,Math.min(1,before/(before-after)));
   const point=s.map((x,i)=>x+(e[i]-x)*enter);
-  return pointInTriangle(point,t) ? {enter,n,point} : null;
+  return pointInTriangle(point,t)&&!triangleEdgeExit(point,sub(e,s),t) ? {enter,n,point} : null;
 }
 
 export function boundsOverlap(a, b) { return a.min.every((v,i)=>v<=b.max[i] && a.max[i]>=b.min[i]); }

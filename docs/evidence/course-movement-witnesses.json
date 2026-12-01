@@ -1,8 +1,8 @@
 {
-  "physicsVersion": "websurf-surf-renaissance-2",
-  "generated": "2026-12-01T03:07:14.590Z",
+  "physicsVersion": "websurf-surf-renaissance-3",
+  "generated": "2026-12-01T04:14:04.465Z",
   "scope": "Synthetic input-only full-route reachability through the actual fixed-tick movement and collision. No state injection, finish injection or hidden teleports. This is not human play, subjective feel, latency, visual quality or owner acceptance.",
-  "controllerNotes": "Historical normal-feedback policies remain unchanged. Additional branch paths use bounded perpendicular air-strafe steering toward the authored portal face. Helix retains finite tangent lookahead; Tidal Bowl uses channel-forward input. Optional contact traces only observe physical stage transfer and never alter movement. Every finite authored start-to-finish path in this bounded catalog is checked independently at both rates.",
+  "controllerNotes": "Historical normal-feedback policies remain unchanged. Additional portal branches use bounded perpendicular air-strafe steering toward the authored face. Connected courses use local monotonic geometric lookahead with ordinary strafe inputs; each result records the selected guidance parameters. Helix retains finite tangent lookahead; Tidal Bowl uses channel-forward input. Optional contact traces only observe physical stage transfer and never alter movement. Every finite authored start-to-finish path in the selected bounded catalog is checked independently at both rates.",
   "timingNote": "Host Node timing includes opt-in contact trace capture, excludes controller computation and rendering, and is not a browser or owner-device frame-rate claim.",
   "coverage": [
     {
@@ -515,6 +515,145 @@
           "status": "PASS"
         }
       ]
+    },
+    {
+      "course": "loom",
+      "legacy": false,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "spiral-atrium",
+      "legacy": false,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "braid-junction",
+      "legacy": false,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          3,
+          4
+        ],
+        [
+          0,
+          2,
+          3,
+          4
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 2,
+          "totalRoutes": 2,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 2,
+          "totalRoutes": 2,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "counterweight",
+      "legacy": false,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "springwell",
+      "legacy": false,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        }
+      ]
     }
   ],
   "results": [
@@ -525,6 +664,10 @@
       "mode": "standard",
       "legacy": true,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 699,
@@ -541,15 +684,18 @@
         0
       ],
       "splits": [],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 466.27741331733085,
       "contacts": 677,
+      "contactPlanePeak": 1,
       "candidatePeak": 8,
       "candidateMean": 4.082975679542203,
-      "hostNodeMeanTracedSimulationMs": 0.04156558655221729,
+      "hostNodeMeanTracedSimulationMs": 0.047472057224606866,
       "courseSHA256": "62e68baaf40543c036009942e686c4aaaa9535a58181dfd00815a2b747f511e9",
       "inputSHA256": "011964c3ab9947457a9a426ac916a00d9cf91e2b0676bd7a38af535a7aa21dba",
-      "finalStateSHA256": "f20e5fa99d769ab9adc65907460f45912d38b600419cd9c2ba90e16f08442fa9"
+      "finalStateSHA256": "d4f774eafd9382458fc082618390752fe75ac5bfb4bd0cc77024e925eb5d086a"
     },
     {
       "course": "training-ridge",
@@ -558,6 +704,10 @@
       "mode": "standard",
       "legacy": true,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 1058,
@@ -574,15 +724,18 @@
         0
       ],
       "splits": [],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 465.6698163796207,
-      "contacts": 959,
+      "contacts": 960,
+      "contactPlanePeak": 1,
       "candidatePeak": 8,
-      "candidateMean": 4.640831758034026,
-      "hostNodeMeanTracedSimulationMs": 0.01805218052930052,
+      "candidateMean": 4.6521739130434785,
+      "hostNodeMeanTracedSimulationMs": 0.041044875236295,
       "courseSHA256": "62e68baaf40543c036009942e686c4aaaa9535a58181dfd00815a2b747f511e9",
-      "inputSHA256": "1bf0843984d9065697e996c720f547f2cf8228aba3371b9beb3c6b010dd28ed7",
-      "finalStateSHA256": "f1e841d3ab8d052e3a4a7977ac82b07677676b9b2ed36668eb354d508440bb78"
+      "inputSHA256": "1c3ca8d749efd96180d6f3e6f6347262509b764f9755a08ee136f12e080207bb",
+      "finalStateSHA256": "fc75bcbdac263d500f42ed432444d0c3957f3216ad53461382b52faf1a12f1b5"
     },
     {
       "course": "canyon",
@@ -591,6 +744,10 @@
       "mode": "standard",
       "legacy": true,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 1134,
@@ -621,15 +778,18 @@
         7
       ],
       "splits": [],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
-      "peakSpeed": 722.0158653889422,
-      "contacts": 747,
+      "peakSpeed": 722.0202678083208,
+      "contacts": 746,
+      "contactPlanePeak": 1,
       "candidatePeak": 8,
-      "candidateMean": 3.617283950617284,
-      "hostNodeMeanTracedSimulationMs": 0.0197289700176367,
+      "candidateMean": 3.622574955908289,
+      "hostNodeMeanTracedSimulationMs": 0.021368252204585204,
       "courseSHA256": "9b49debc20f048908b1b5689e649f3c3e7294c8e38d208d1a9d459fd8d9e52f6",
-      "inputSHA256": "311489c8f4f5a062a35da716c5cb31aa9b2cf18b7a3328817d0e6a091ac3d8f7",
-      "finalStateSHA256": "8f7987aae9b62356203c8b088cf6c5d38f6c358c674b398f44cf2e6a13b94ca1"
+      "inputSHA256": "10824461c8dc89146b9b3c304a7145f1600405a5271b7479c352619baa960832",
+      "finalStateSHA256": "be6c3604d7d2c6f7f1167aabc10755156f29dd8f55d9b937a25457e3b5b53b25"
     },
     {
       "course": "canyon",
@@ -638,6 +798,10 @@
       "mode": "standard",
       "legacy": true,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 1717,
@@ -668,15 +832,18 @@
         7
       ],
       "splits": [],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 723.6186841147761,
       "contacts": 1097,
+      "contactPlanePeak": 1,
       "candidatePeak": 8,
       "candidateMean": 3.761211415259173,
-      "hostNodeMeanTracedSimulationMs": 0.018807473500291598,
+      "hostNodeMeanTracedSimulationMs": 0.018660222481071093,
       "courseSHA256": "9b49debc20f048908b1b5689e649f3c3e7294c8e38d208d1a9d459fd8d9e52f6",
       "inputSHA256": "814c739a957ccf0b9d9870918ea38b2fc5c1439a6c994ed9c067bd97679b72fd",
-      "finalStateSHA256": "9d26a5a50593087e897a0fb0642d320324889529b8c3a7f14ed77d28292c80a0"
+      "finalStateSHA256": "843295a255af2c14b6137284af4cbbce4ee6fcbe5ea2e2ab3455960cc6ea8793"
     },
     {
       "course": "velocity",
@@ -685,6 +852,10 @@
       "mode": "standard",
       "legacy": true,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 939,
@@ -711,15 +882,18 @@
         5
       ],
       "splits": [],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 1012.5429985686866,
       "contacts": 621,
+      "contactPlanePeak": 1,
       "candidatePeak": 8,
       "candidateMean": 3.1224707135250265,
-      "hostNodeMeanTracedSimulationMs": 0.012334047923322563,
+      "hostNodeMeanTracedSimulationMs": 0.01660007774227798,
       "courseSHA256": "fb63ada9e3e65f91fe053c68cefdeacbfad9daa4f2a6d5645a739b48a3de02f5",
       "inputSHA256": "ef83e2d76ea055f194f573da5d2d55822f5f22e1124043331dc809d5f04f664b",
-      "finalStateSHA256": "e7c5f08aba5326a97169fff90e0f0f2dfde24307a911ac1349e3334e985aa603"
+      "finalStateSHA256": "0121b00e45a8d65b08a562468dbd0b44c06a7bc2ff3823d12dcb33aa11017de9"
     },
     {
       "course": "velocity",
@@ -728,6 +902,10 @@
       "mode": "standard",
       "legacy": true,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 1423,
@@ -754,15 +932,18 @@
         5
       ],
       "splits": [],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 1014.3832117514754,
       "contacts": 913,
+      "contactPlanePeak": 1,
       "candidatePeak": 8,
       "candidateMean": 3.196064652143359,
-      "hostNodeMeanTracedSimulationMs": 0.012971638088544369,
+      "hostNodeMeanTracedSimulationMs": 0.016058163738580558,
       "courseSHA256": "fb63ada9e3e65f91fe053c68cefdeacbfad9daa4f2a6d5645a739b48a3de02f5",
       "inputSHA256": "c330984286e4c351ccfd1b2126331fc0980c2da8c1b3e3dfad416833a62a042a",
-      "finalStateSHA256": "6d35785bb80a867f4240fcfa0132e0dfcd662fdd49ac69c1a4ce05eff4b43b15"
+      "finalStateSHA256": "74e662e06cd49aca5b6b3eb4e5571de7bb01572c789c94658ad04992614c90ce"
     },
     {
       "course": "tenfold-junction",
@@ -771,6 +952,10 @@
       "mode": "standard",
       "legacy": true,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 352,
@@ -802,15 +987,18 @@
         3
       ],
       "splits": [],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 652.9148004687956,
       "contacts": 316,
+      "contactPlanePeak": 1,
       "candidatePeak": 8,
       "candidateMean": 4.877840909090909,
-      "hostNodeMeanTracedSimulationMs": 0.04663100284090905,
+      "hostNodeMeanTracedSimulationMs": 0.042844735795456626,
       "courseSHA256": "d40681278f21a9ebb7745c828e42fea0dadbb14610bfd51ace7db58520d6b280",
       "inputSHA256": "babd9f36f651b9dbe95dc52e7d726504a50c552ace4274c3948b551ad06e866e",
-      "finalStateSHA256": "53e73d16427df8e43a1d738e03bd67ead9d3a5f6f4d3297c67d1d193630afdde"
+      "finalStateSHA256": "52405a3ae9f1174e04ac870addc2db728fee21facf16f4d89fad8d2907fbf87d"
     },
     {
       "course": "tenfold-junction",
@@ -819,6 +1007,10 @@
       "mode": "standard",
       "legacy": true,
       "controller": "authored-branch-air-strafe",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": [
         0,
         2,
@@ -854,15 +1046,18 @@
         3
       ],
       "splits": [],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 754.7365120011086,
       "contacts": 228,
+      "contactPlanePeak": 1,
       "candidatePeak": 8,
       "candidateMean": 3.9747634069400632,
-      "hostNodeMeanTracedSimulationMs": 0.0264176435331232,
+      "hostNodeMeanTracedSimulationMs": 0.035840996845424314,
       "courseSHA256": "d40681278f21a9ebb7745c828e42fea0dadbb14610bfd51ace7db58520d6b280",
       "inputSHA256": "99ae0a81a7453a288ef28378d205eb452ae66f988b14b034977190dd402f9633",
-      "finalStateSHA256": "f874129cb274af1eb95dda2bf7dd23a4e30f08f70ab552d8f44f75514c4438f0"
+      "finalStateSHA256": "ad78be774b3ddfb115ca7e7b5eeabd2e041ab3a15b21c71aba778d105aaa7499"
     },
     {
       "course": "tenfold-junction",
@@ -871,6 +1066,10 @@
       "mode": "standard",
       "legacy": true,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 533,
@@ -902,15 +1101,18 @@
         3
       ],
       "splits": [],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 653.3824654376997,
       "contacts": 476,
+      "contactPlanePeak": 1,
       "candidatePeak": 8,
       "candidateMean": 4.870544090056285,
-      "hostNodeMeanTracedSimulationMs": 0.03611015009380971,
+      "hostNodeMeanTracedSimulationMs": 0.037120791744839406,
       "courseSHA256": "d40681278f21a9ebb7745c828e42fea0dadbb14610bfd51ace7db58520d6b280",
       "inputSHA256": "491da7673033a9e49528779b1d3f03c6bf08b308f772ca58f93fa72830924bb1",
-      "finalStateSHA256": "7882da4e5a66e9181db8af976fb47db75f99986ae3eb350beef65495df1e054a"
+      "finalStateSHA256": "92840ca9e6b4dabc7294fd6c3cff3a90dd37f6cf7991aa0faaca9f5b282f79ee"
     },
     {
       "course": "tenfold-junction",
@@ -919,6 +1121,10 @@
       "mode": "standard",
       "legacy": true,
       "controller": "authored-branch-air-strafe",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": [
         0,
         2,
@@ -954,15 +1160,18 @@
         3
       ],
       "splits": [],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 779.81642040825,
       "contacts": 317,
+      "contactPlanePeak": 1,
       "candidatePeak": 8,
       "candidateMean": 3.8605150214592276,
-      "hostNodeMeanTracedSimulationMs": 0.025773349785406616,
+      "hostNodeMeanTracedSimulationMs": 0.02990586266094369,
       "courseSHA256": "d40681278f21a9ebb7745c828e42fea0dadbb14610bfd51ace7db58520d6b280",
       "inputSHA256": "34962dcb8bec531839362936f65f3dac578a551ef85b849cc3cfb0a58a3906cb",
-      "finalStateSHA256": "b88420d067d021d858ca8fa3ef72e18151637c90afe053444bf473f04cf06e38"
+      "finalStateSHA256": "aa8e1dbb4626901d0027946ce3915088ea954e4572d4cde83dba7435dea84b78"
     },
     {
       "course": "river-terraces",
@@ -971,6 +1180,10 @@
       "mode": "standard",
       "legacy": true,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 563,
@@ -1002,15 +1215,18 @@
         2
       ],
       "splits": [],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 657.8471139087717,
       "contacts": 448,
+      "contactPlanePeak": 1,
       "candidatePeak": 24,
       "candidateMean": 9.239786856127886,
-      "hostNodeMeanTracedSimulationMs": 0.025546449378332007,
+      "hostNodeMeanTracedSimulationMs": 0.03911699822380018,
       "courseSHA256": "c843b15154c4d13bcca28b3dcd48b8c3042c9d0a0384271911bf3756c6e066ae",
       "inputSHA256": "2f780344d596053fc53912828d9d3668688fa576eb348d83c37d321b03a72abb",
-      "finalStateSHA256": "9475fdbcf5f9201650d5b8dacfee05ebd8da580e42f864c62be16976d43f56c8"
+      "finalStateSHA256": "e9b226eaf72e1d4944ff1ccf291ebc968d862c824c81c3225ad5c2309856c3f6"
     },
     {
       "course": "river-terraces",
@@ -1019,6 +1235,10 @@
       "mode": "standard",
       "legacy": true,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 861,
@@ -1050,15 +1270,18 @@
         2
       ],
       "splits": [],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 656.3131803337723,
-      "contacts": 650,
+      "contacts": 648,
+      "contactPlanePeak": 2,
       "candidatePeak": 24,
-      "candidateMean": 8.957026713124273,
-      "hostNodeMeanTracedSimulationMs": 0.024816324041811437,
+      "candidateMean": 8.940766550522648,
+      "hostNodeMeanTracedSimulationMs": 0.03200618699186931,
       "courseSHA256": "c843b15154c4d13bcca28b3dcd48b8c3042c9d0a0384271911bf3756c6e066ae",
-      "inputSHA256": "a48708f860e216079d290414391a05d5c3ef465cb9e0687cd797abdb9c9b4ea2",
-      "finalStateSHA256": "8aad5c3cebf1ac0023c39d7f3d862da0e7f591a5131b69854c596e4176a0dbce"
+      "inputSHA256": "2173d21b289a8bc3186cb932ecfb042e4cbc9351d5cc2486ee853bce224c0a21",
+      "finalStateSHA256": "bc4b668cfaadf569a0b22e4574f5353615338e60d5bc36fcc008ad51c3d8f415"
     },
     {
       "course": "garden-descent",
@@ -1067,6 +1290,10 @@
       "mode": "standard",
       "legacy": true,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 484,
@@ -1105,15 +1332,18 @@
         3
       ],
       "splits": [],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 500.8991914547277,
       "contacts": 429,
+      "contactPlanePeak": 1,
       "candidatePeak": 10,
       "candidateMean": 5.892561983471074,
-      "hostNodeMeanTracedSimulationMs": 0.026375132231404808,
+      "hostNodeMeanTracedSimulationMs": 0.038118663223140024,
       "courseSHA256": "44279bc9aa90cc3f6b05579da72325d0e18f5edc2e760907378c97fbbfbbef4b",
       "inputSHA256": "898ff9bd16468678f0390ff60c5b690cb37b65e0c4da6c7da754d63469dee66d",
-      "finalStateSHA256": "2a2791bc68400616ef0aed6c3077421950a66c81e282fb153803a1f166fb4546"
+      "finalStateSHA256": "0f9a9044ede084d5aa4f48a3d487c0dcf312abfa76ee40f56d2b9551429a5ab7"
     },
     {
       "course": "garden-descent",
@@ -1122,6 +1352,10 @@
       "mode": "standard",
       "legacy": true,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 731,
@@ -1160,15 +1394,18 @@
         3
       ],
       "splits": [],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 500.8991914547277,
       "contacts": 572,
+      "contactPlanePeak": 1,
       "candidatePeak": 10,
       "candidateMean": 5.465116279069767,
-      "hostNodeMeanTracedSimulationMs": 0.025092555403556732,
+      "hostNodeMeanTracedSimulationMs": 0.030967980848152953,
       "courseSHA256": "44279bc9aa90cc3f6b05579da72325d0e18f5edc2e760907378c97fbbfbbef4b",
       "inputSHA256": "183707001457d021b97d4e798f96cbe898dd3c6bff5b1e2a905c47db7eefe9c6",
-      "finalStateSHA256": "a5a347bbffe9317be15b72fb0baabf9f554dd18a6aa782e534b27a121246fd43"
+      "finalStateSHA256": "17ce238b831db8ee710481794fa1ead7bd155c9d6644a45df2e57a48b40e2c27"
     },
     {
       "course": "machine-drop",
@@ -1177,6 +1414,10 @@
       "mode": "standard",
       "legacy": true,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 256,
@@ -1208,15 +1449,37 @@
         2
       ],
       "splits": [],
+      "mechanismContacts": [],
+      "mechanismEvents": [
+        {
+          "type": "boost",
+          "tick": 54,
+          "id": "stage:0:booster:0",
+          "label": "stage:0:booster:0"
+        },
+        {
+          "type": "boost",
+          "tick": 151,
+          "id": "stage:1:booster:0",
+          "label": "stage:1:booster:0"
+        },
+        {
+          "type": "boost",
+          "tick": 231,
+          "id": "stage:2:booster:0",
+          "label": "stage:2:booster:0"
+        }
+      ],
       "traceOmitted": 0,
       "peakSpeed": 1391.074151203118,
       "contacts": 220,
+      "contactPlanePeak": 1,
       "candidatePeak": 8,
       "candidateMean": 4.29296875,
-      "hostNodeMeanTracedSimulationMs": 0.038216132812502135,
+      "hostNodeMeanTracedSimulationMs": 0.044188496093750196,
       "courseSHA256": "7c80cdbf4055d7bf86b5915bd54d238b45f33e049b240ed644032cf7f381484a",
       "inputSHA256": "2909076002aa91f92f9564b0d95f2817baff32a2d4ee9b27d9100283536e6931",
-      "finalStateSHA256": "2c8e2c3a545f194159f1f9a2c1a758767e967b0206239145961d49fd01eca632"
+      "finalStateSHA256": "e1ae9c0c0181c25558c1a59028aa2087e72adbb52fc8f16c9ca56b413a7ab1b2"
     },
     {
       "course": "machine-drop",
@@ -1225,6 +1488,10 @@
       "mode": "standard",
       "legacy": true,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 387,
@@ -1256,15 +1523,37 @@
         2
       ],
       "splits": [],
+      "mechanismContacts": [],
+      "mechanismEvents": [
+        {
+          "type": "boost",
+          "tick": 82,
+          "id": "stage:0:booster:0",
+          "label": "stage:0:booster:0"
+        },
+        {
+          "type": "boost",
+          "tick": 229,
+          "id": "stage:1:booster:0",
+          "label": "stage:1:booster:0"
+        },
+        {
+          "type": "boost",
+          "tick": 350,
+          "id": "stage:2:booster:0",
+          "label": "stage:2:booster:0"
+        }
+      ],
       "traceOmitted": 0,
       "peakSpeed": 1390.3113392290247,
       "contacts": 330,
+      "contactPlanePeak": 1,
       "candidatePeak": 8,
       "candidateMean": 4.27906976744186,
-      "hostNodeMeanTracedSimulationMs": 0.032625899224804536,
+      "hostNodeMeanTracedSimulationMs": 0.038377576227386974,
       "courseSHA256": "7c80cdbf4055d7bf86b5915bd54d238b45f33e049b240ed644032cf7f381484a",
       "inputSHA256": "37c487663751f457c88378fe83ed0718175de2ca31e16290bf8089ea08f523b8",
-      "finalStateSHA256": "312121a1e2366dd0bdb85ba70fc0814dab3532bc525b3198ddc26d9148a9bba6"
+      "finalStateSHA256": "09de3404454759b42e5a62de0215e49cdd1cfd3633823d69fb1f8cf4e186b14e"
     },
     {
       "course": "fruit-chambers",
@@ -1273,6 +1562,10 @@
       "mode": "standard",
       "legacy": true,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 283,
@@ -1304,15 +1597,18 @@
         3
       ],
       "splits": [],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 604.0897915076177,
       "contacts": 245,
+      "contactPlanePeak": 1,
       "candidatePeak": 4,
       "candidateMean": 3.7314487632508833,
-      "hostNodeMeanTracedSimulationMs": 0.02591275265017743,
+      "hostNodeMeanTracedSimulationMs": 0.03401119434628885,
       "courseSHA256": "b1df41073f652112376dea8a0151e26293d6e79d7961130789146fdbe3e76ab5",
       "inputSHA256": "1c0349a09917dbaeeaef39691c666b739e35bc10fb841258252d26c269dd6dac",
-      "finalStateSHA256": "1aeb4a633b7f4d9392369ed6b4cd10b7cdef8380b9a76084769285ca2bc7501c"
+      "finalStateSHA256": "2123ae23554bd92d22e5ddb9f1bc66d38835b0ef72fb6edadf335733256ed4e6"
     },
     {
       "course": "fruit-chambers",
@@ -1321,6 +1617,10 @@
       "mode": "standard",
       "legacy": true,
       "controller": "authored-branch-air-strafe",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": [
         0,
         2,
@@ -1356,15 +1656,18 @@
         3
       ],
       "splits": [],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 669.964919373199,
       "contacts": 216,
+      "contactPlanePeak": 1,
       "candidatePeak": 8,
       "candidateMean": 3.3645484949832776,
-      "hostNodeMeanTracedSimulationMs": 0.025088274247490133,
+      "hostNodeMeanTracedSimulationMs": 0.029234294314380006,
       "courseSHA256": "b1df41073f652112376dea8a0151e26293d6e79d7961130789146fdbe3e76ab5",
       "inputSHA256": "0dff942680cf20e62a5c5335c71e1a88aaea0be642d6244b1e06b3190a5df9bd",
-      "finalStateSHA256": "70da2f3da463e63908895d8b259eef9d1f01d5abb02f0e987e79bb6a11e97df5"
+      "finalStateSHA256": "f638795e254520ad92191f51f80dc7e9468d52eff8ec79d014203922f5edd335"
     },
     {
       "course": "fruit-chambers",
@@ -1373,6 +1676,10 @@
       "mode": "standard",
       "legacy": true,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 427,
@@ -1404,15 +1711,18 @@
         3
       ],
       "splits": [],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 604.4126893397365,
       "contacts": 368,
+      "contactPlanePeak": 1,
       "candidatePeak": 4,
       "candidateMean": 3.7236533957845435,
-      "hostNodeMeanTracedSimulationMs": 0.02726952224824559,
+      "hostNodeMeanTracedSimulationMs": 0.03086865339578354,
       "courseSHA256": "b1df41073f652112376dea8a0151e26293d6e79d7961130789146fdbe3e76ab5",
       "inputSHA256": "31fadcf0affbf97f326f5d52005d07e94dacf0d891a29a9221fa9c28a68d0809",
-      "finalStateSHA256": "5908bf284b62f4af570609291a522d4db2d86491b9b8f7e984a3998d28a3c2a0"
+      "finalStateSHA256": "59e40982079dfb903a831370470dd2b9f7cd88e5b2f1c8957685da70edfdd58f"
     },
     {
       "course": "fruit-chambers",
@@ -1421,6 +1731,10 @@
       "mode": "standard",
       "legacy": true,
       "controller": "authored-branch-air-strafe",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": [
         0,
         2,
@@ -1456,15 +1770,18 @@
         3
       ],
       "splits": [],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 662.1192311504714,
       "contacts": 301,
+      "contactPlanePeak": 1,
       "candidatePeak": 8,
       "candidateMean": 3.2488888888888887,
-      "hostNodeMeanTracedSimulationMs": 0.02081939333333177,
+      "hostNodeMeanTracedSimulationMs": 0.02884172666666801,
       "courseSHA256": "b1df41073f652112376dea8a0151e26293d6e79d7961130789146fdbe3e76ab5",
       "inputSHA256": "52a6fccd33965c42916a78f5c52e5e4fa10c51da6d69c6fa98e9e2f091fc2e36",
-      "finalStateSHA256": "591db3fb1c2c26a11d113829fa68541f6d0b52482582259e53c68a3600c42d79"
+      "finalStateSHA256": "cfdfcb956910a8abc0b285191bd10679345c73615eca6c5455e5d1a1497bfd04"
     },
     {
       "course": "vegetable-foundry",
@@ -1473,6 +1790,10 @@
       "mode": "standard",
       "legacy": true,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 262,
@@ -1511,15 +1832,43 @@
         4
       ],
       "splits": [],
+      "mechanismContacts": [],
+      "mechanismEvents": [
+        {
+          "type": "boost",
+          "tick": 39,
+          "id": "stage:0:booster:0",
+          "label": "stage:0:booster:0"
+        },
+        {
+          "type": "boost",
+          "tick": 113,
+          "id": "stage:1:booster:0",
+          "label": "stage:1:booster:0"
+        },
+        {
+          "type": "boost",
+          "tick": 172,
+          "id": "stage:2:booster:0",
+          "label": "stage:2:booster:0"
+        },
+        {
+          "type": "boost",
+          "tick": 237,
+          "id": "stage:4:booster:0",
+          "label": "stage:4:booster:0"
+        }
+      ],
       "traceOmitted": 0,
       "peakSpeed": 1386.4776224875811,
       "contacts": 74,
+      "contactPlanePeak": 1,
       "candidatePeak": 12,
       "candidateMean": 4.068702290076335,
-      "hostNodeMeanTracedSimulationMs": 0.03280637022900775,
+      "hostNodeMeanTracedSimulationMs": 0.055282396946567315,
       "courseSHA256": "a2cd708e7e8067b4b1a0da598395650181d04cf0a6f8fb4138b4a4a19640e505",
       "inputSHA256": "8fee7e1ffc11859651d4903f47d5f3925eb0d1a27b77b390e4ce638efa8a3bde",
-      "finalStateSHA256": "afe813c5b47bc40b0b252afcc0bb177212e43b6b5bf67a310ed57e8b64b08497"
+      "finalStateSHA256": "4a9d149ed9c3f64b9f687fdbb1a80b16b800a188ffbdb106854406ff88e20998"
     },
     {
       "course": "vegetable-foundry",
@@ -1528,6 +1877,10 @@
       "mode": "standard",
       "legacy": true,
       "controller": "authored-branch-air-strafe",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": [
         0,
         1,
@@ -1571,15 +1924,43 @@
         4
       ],
       "splits": [],
+      "mechanismContacts": [],
+      "mechanismEvents": [
+        {
+          "type": "boost",
+          "tick": 39,
+          "id": "stage:0:booster:0",
+          "label": "stage:0:booster:0"
+        },
+        {
+          "type": "boost",
+          "tick": 115,
+          "id": "stage:1:booster:0",
+          "label": "stage:1:booster:0"
+        },
+        {
+          "type": "boost",
+          "tick": 187,
+          "id": "stage:3:booster:0",
+          "label": "stage:3:booster:0"
+        },
+        {
+          "type": "boost",
+          "tick": 262,
+          "id": "stage:4:booster:0",
+          "label": "stage:4:booster:0"
+        }
+      ],
       "traceOmitted": 0,
       "peakSpeed": 1305.9723792482453,
       "contacts": 123,
+      "contactPlanePeak": 1,
       "candidatePeak": 16,
       "candidateMean": 4.479166666666667,
-      "hostNodeMeanTracedSimulationMs": 0.033376840277776765,
+      "hostNodeMeanTracedSimulationMs": 0.04074182638889133,
       "courseSHA256": "a2cd708e7e8067b4b1a0da598395650181d04cf0a6f8fb4138b4a4a19640e505",
       "inputSHA256": "9c2a4b1c912596484189f1ce3063d6742830ed204ab9cb73d760e33eb0d91928",
-      "finalStateSHA256": "cbdac8918207720f665fcbf6385ab2631aec564221c4a0a3c12de58979467aad"
+      "finalStateSHA256": "56ddfee9c4197c0c70db1917a07c6e0dbd0644d8c15e2fb9150cf7c57952436d"
     },
     {
       "course": "vegetable-foundry",
@@ -1588,6 +1969,10 @@
       "mode": "standard",
       "legacy": true,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 398,
@@ -1626,15 +2011,43 @@
         4
       ],
       "splits": [],
+      "mechanismContacts": [],
+      "mechanismEvents": [
+        {
+          "type": "boost",
+          "tick": 59,
+          "id": "stage:0:booster:0",
+          "label": "stage:0:booster:0"
+        },
+        {
+          "type": "boost",
+          "tick": 172,
+          "id": "stage:1:booster:0",
+          "label": "stage:1:booster:0"
+        },
+        {
+          "type": "boost",
+          "tick": 260,
+          "id": "stage:2:booster:0",
+          "label": "stage:2:booster:0"
+        },
+        {
+          "type": "boost",
+          "tick": 359,
+          "id": "stage:4:booster:0",
+          "label": "stage:4:booster:0"
+        }
+      ],
       "traceOmitted": 0,
       "peakSpeed": 1379.0410648647144,
       "contacts": 106,
+      "contactPlanePeak": 1,
       "candidatePeak": 12,
       "candidateMean": 3.809045226130653,
-      "hostNodeMeanTracedSimulationMs": 0.10006124623115571,
+      "hostNodeMeanTracedSimulationMs": 0.03361733919597893,
       "courseSHA256": "a2cd708e7e8067b4b1a0da598395650181d04cf0a6f8fb4138b4a4a19640e505",
       "inputSHA256": "94b2b5137af0f0a84d6321a3a40335588705cf1303a936acea7dd4920da29d79",
-      "finalStateSHA256": "1b58ddf516d0c4a5c150176a7123379412d14ed97da98553dcd94d859d18be47"
+      "finalStateSHA256": "a35af61055efc8f236cefc31c50586e54caf66b89659a7ad6fd8bc640b4031bb"
     },
     {
       "course": "vegetable-foundry",
@@ -1643,6 +2056,10 @@
       "mode": "standard",
       "legacy": true,
       "controller": "authored-branch-air-strafe",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": [
         0,
         1,
@@ -1686,15 +2103,43 @@
         4
       ],
       "splits": [],
+      "mechanismContacts": [],
+      "mechanismEvents": [
+        {
+          "type": "boost",
+          "tick": 59,
+          "id": "stage:0:booster:0",
+          "label": "stage:0:booster:0"
+        },
+        {
+          "type": "boost",
+          "tick": 180,
+          "id": "stage:1:booster:0",
+          "label": "stage:1:booster:0"
+        },
+        {
+          "type": "boost",
+          "tick": 289,
+          "id": "stage:3:booster:0",
+          "label": "stage:3:booster:0"
+        },
+        {
+          "type": "boost",
+          "tick": 401,
+          "id": "stage:4:booster:0",
+          "label": "stage:4:booster:0"
+        }
+      ],
       "traceOmitted": 0,
       "peakSpeed": 1312.7221674281193,
       "contacts": 134,
+      "contactPlanePeak": 1,
       "candidatePeak": 16,
       "candidateMean": 3.6553287981859413,
-      "hostNodeMeanTracedSimulationMs": 0.03659469614511969,
+      "hostNodeMeanTracedSimulationMs": 0.0397195079365056,
       "courseSHA256": "a2cd708e7e8067b4b1a0da598395650181d04cf0a6f8fb4138b4a4a19640e505",
       "inputSHA256": "e4613f067ddc4a62f8e92e828127b7b80ac3921c109faf24d781e58370b60a81",
-      "finalStateSHA256": "a210ad5a0ee9f4e8ec758140fdf939264a0af1ed9ed2cc617d02ce816289a2da"
+      "finalStateSHA256": "7cd9ae892ad39d5083a3b0731eb55e18dc9a5625c65a0b8ad08a9729edaf5a34"
     },
     {
       "course": "glass-river",
@@ -1703,10 +2148,14 @@
       "mode": "standard",
       "legacy": false,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
-      "ticks": 1704,
-      "seconds": 25.81818181818182,
+      "ticks": 1718,
+      "seconds": 26.03030303030303,
       "falls": 0,
       "assisted": false,
       "invalid": false,
@@ -1735,22 +2184,25 @@
         },
         {
           "id": "stage:2:split",
-          "tick": 983
+          "tick": 986
         },
         {
           "id": "stage:3:split",
-          "tick": 1474
+          "tick": 1475
         }
       ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
-      "peakSpeed": 781.0509439035837,
-      "contacts": 1109,
+      "peakSpeed": 796.440733899146,
+      "contacts": 1104,
+      "contactPlanePeak": 2,
       "candidatePeak": 24,
-      "candidateMean": 4.799882629107981,
-      "hostNodeMeanTracedSimulationMs": 0.032487499413147145,
+      "candidateMean": 4.972060535506403,
+      "hostNodeMeanTracedSimulationMs": 0.042307568102445084,
       "courseSHA256": "f946ce34bef2f5e59fc513b8b175e216d03002bc9dc4fd31bf576dc81a7ff3cb",
-      "inputSHA256": "285a78ac7f24e1bf5844bded4dc169b19a58c91b5c3c926cc76b41391548a13f",
-      "finalStateSHA256": "328e9ba032ec176732801b838c8d12c7812d9e85a777ee63ccbdd2ecb7229228"
+      "inputSHA256": "810ae812b530946d815bb7455b56b575aa28c4d1c564a55349f91861b1f4c22c",
+      "finalStateSHA256": "4d98775bfcf30d966bc8bab8059735aab33aba77db89c3597c6b1d9f2f9d7a37"
     },
     {
       "course": "glass-river",
@@ -1759,6 +2211,10 @@
       "mode": "standard",
       "legacy": false,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 2734,
@@ -1798,15 +2254,18 @@
           "tick": 2341
         }
       ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 741.8634328130819,
-      "contacts": 1571,
+      "contacts": 1574,
+      "contactPlanePeak": 2,
       "candidatePeak": 21,
-      "candidateMean": 4.503291880029261,
-      "hostNodeMeanTracedSimulationMs": 0.03301661155815506,
+      "candidateMean": 4.517190929041697,
+      "hostNodeMeanTracedSimulationMs": 0.0399621411850763,
       "courseSHA256": "f946ce34bef2f5e59fc513b8b175e216d03002bc9dc4fd31bf576dc81a7ff3cb",
-      "inputSHA256": "46bd1211a00c907691a6a306d8c6190120cd9cadbae33a54aa7bff6bc12e9097",
-      "finalStateSHA256": "42ab3db9f31e5d890f0be66a85746fac0e0cc5e1529f5ce94c64c504c9a36556"
+      "inputSHA256": "791aa0357fc576ad931ae38b1592ea2d231bacddfee021015347e2d7a37c803c",
+      "finalStateSHA256": "4cb3ec2f9a55ef62d2fd02fe9a89da3ba1166be0c9770f1fcd7b7033489b5dc2"
     },
     {
       "course": "cathedral",
@@ -1815,6 +2274,10 @@
       "mode": "standard",
       "legacy": false,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 1179,
@@ -1881,15 +2344,18 @@
           "tick": 1122
         }
       ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 823.6031322798932,
-      "contacts": 807,
+      "contacts": 805,
+      "contactPlanePeak": 2,
       "candidatePeak": 27,
-      "candidateMean": 7.26039016115352,
-      "hostNodeMeanTracedSimulationMs": 0.04881303053435106,
+      "candidateMean": 7.255301102629347,
+      "hostNodeMeanTracedSimulationMs": 0.050722192536047116,
       "courseSHA256": "9a6fb133e88de63e43683dd947bfd9f3e53745b04f3a9e09212ea2ad7431dee7",
-      "inputSHA256": "5a053129b68d5333a3ade92423a4fc8a63fd3d1957a07ffe8d97845a7ceaab66",
-      "finalStateSHA256": "72b66bdb5c76686744f235139150aa1558d847b61120d9258873c884bacd0218"
+      "inputSHA256": "0a933a850ef8e7e09a9e1baadff00e3792b456902e2d1456b6cfd7472a7d748a",
+      "finalStateSHA256": "a7634f37a2f0a5334496d98ad132816628915f7610fead636d61d4856023e951"
     },
     {
       "course": "cathedral",
@@ -1898,6 +2364,10 @@
       "mode": "standard",
       "legacy": false,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 1890,
@@ -1964,15 +2434,18 @@
           "tick": 1788
         }
       ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 796.1705812393645,
-      "contacts": 1249,
+      "contacts": 1247,
+      "contactPlanePeak": 1,
       "candidatePeak": 27,
       "candidateMean": 6.8502645502645505,
-      "hostNodeMeanTracedSimulationMs": 0.044179463492062955,
+      "hostNodeMeanTracedSimulationMs": 0.05564482275132288,
       "courseSHA256": "9a6fb133e88de63e43683dd947bfd9f3e53745b04f3a9e09212ea2ad7431dee7",
       "inputSHA256": "2e4f890f606ab45d84ef0f155de3b22b01a098751d738509e4c74c030887f5ff",
-      "finalStateSHA256": "9130dfc2d46d7ab188895c7545bedbdcbc7b9603303e5553ccc4421a29a3b268"
+      "finalStateSHA256": "ce900f4fd1608ca3a171b591b28b5fc458db15548fc086e0134490c8dc5f1d02"
     },
     {
       "course": "switchyard",
@@ -1981,6 +2454,10 @@
       "mode": "standard",
       "legacy": false,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 612,
@@ -2047,15 +2524,31 @@
           "tick": 579
         }
       ],
+      "mechanismContacts": [],
+      "mechanismEvents": [
+        {
+          "type": "boost",
+          "tick": 231,
+          "id": "stage:2:booster:0",
+          "label": "stage:2:booster:0"
+        },
+        {
+          "type": "boost",
+          "tick": 466,
+          "id": "stage:5:booster:0",
+          "label": "stage:5:booster:0"
+        }
+      ],
       "traceOmitted": 0,
-      "peakSpeed": 1172.4005490693771,
-      "contacts": 418,
+      "peakSpeed": 1172.4005490693798,
+      "contacts": 417,
+      "contactPlanePeak": 1,
       "candidatePeak": 16,
       "candidateMean": 5.063725490196078,
-      "hostNodeMeanTracedSimulationMs": 0.08530940849673455,
+      "hostNodeMeanTracedSimulationMs": 0.07822252941176479,
       "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
       "inputSHA256": "85477381128020c630d43467e2e370fc9f8b9c588d2fa40e8691f38c27cf1ab1",
-      "finalStateSHA256": "a216a0fae5965051d3be922b21b6921b16203caef1e2c5af7fafc819f01ae247"
+      "finalStateSHA256": "1867efed4f54e6ffc0f0ca1319e12209657baa706689b3cec12b0dd751b46fc8"
     },
     {
       "course": "switchyard",
@@ -2064,6 +2557,10 @@
       "mode": "standard",
       "legacy": false,
       "controller": "authored-branch-air-strafe",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": [
         0,
         1,
@@ -2136,15 +2633,18 @@
           "tick": 642
         }
       ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 1158.56081289901,
       "contacts": 453,
+      "contactPlanePeak": 1,
       "candidatePeak": 51,
       "candidateMean": 10.060650887573965,
-      "hostNodeMeanTracedSimulationMs": 0.0645778313609473,
+      "hostNodeMeanTracedSimulationMs": 0.0934535857988095,
       "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
       "inputSHA256": "a7554551c441d1cba24dbe4d527abf3315c9b8f132b77be6cfe60b87a516240f",
-      "finalStateSHA256": "7e1380db50b283a0194e498fba513a9dc0dcca1c0d904673d2d8264517a997e7"
+      "finalStateSHA256": "32d824af96c444ed85ab3fc3e57a23073d0f31025d21edf4c379bea10cd78dff"
     },
     {
       "course": "switchyard",
@@ -2153,6 +2653,10 @@
       "mode": "standard",
       "legacy": false,
       "controller": "authored-branch-air-strafe",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": [
         0,
         1,
@@ -2225,15 +2729,25 @@
           "tick": 602
         }
       ],
+      "mechanismContacts": [],
+      "mechanismEvents": [
+        {
+          "type": "boost",
+          "tick": 499,
+          "id": "stage:5:booster:0",
+          "label": "stage:5:booster:0"
+        }
+      ],
       "traceOmitted": 0,
-      "peakSpeed": 1288.8405371888316,
-      "contacts": 370,
+      "peakSpeed": 1288.8405371888318,
+      "contacts": 368,
+      "contactPlanePeak": 1,
       "candidatePeak": 51,
       "candidateMean": 9.454833597464342,
-      "hostNodeMeanTracedSimulationMs": 0.07242564183835264,
+      "hostNodeMeanTracedSimulationMs": 0.07630739302694074,
       "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
       "inputSHA256": "a9a31d5ff0930083a231c3c17826457203e333665232b909067eb589206ebbc5",
-      "finalStateSHA256": "5bbdc1333a6f554cbc0c091bab4b6607894df99d333a94a1a2357099926561ce"
+      "finalStateSHA256": "90ec063bca9b87751a0af5ad94943a69a85dc2d38db740eebd38e9ec3f259d67"
     },
     {
       "course": "switchyard",
@@ -2242,6 +2756,10 @@
       "mode": "standard",
       "legacy": false,
       "controller": "authored-branch-air-strafe",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": [
         0,
         2,
@@ -2314,15 +2832,25 @@
           "tick": 543
         }
       ],
+      "mechanismContacts": [],
+      "mechanismEvents": [
+        {
+          "type": "boost",
+          "tick": 233,
+          "id": "stage:2:booster:0",
+          "label": "stage:2:booster:0"
+        }
+      ],
       "traceOmitted": 0,
       "peakSpeed": 1435.5056205617896,
       "contacts": 309,
+      "contactPlanePeak": 1,
       "candidatePeak": 16,
       "candidateMean": 5,
-      "hostNodeMeanTracedSimulationMs": 0.10055112784588371,
+      "hostNodeMeanTracedSimulationMs": 0.06731154816112798,
       "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
       "inputSHA256": "416dcfa9b1331d294a405da662005e5647d82514df745e5113db5791489a8807",
-      "finalStateSHA256": "b704b34aac1630867eaf64bc614c2fdc990ded9444d5b43db2978a3397f752d9"
+      "finalStateSHA256": "840b3e7016a737287692312ca6f0fc4471b0ccbdac85f2343c5aee8cc889ea03"
     },
     {
       "course": "switchyard",
@@ -2331,6 +2859,10 @@
       "mode": "standard",
       "legacy": false,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 927,
@@ -2397,15 +2929,31 @@
           "tick": 877
         }
       ],
+      "mechanismContacts": [],
+      "mechanismEvents": [
+        {
+          "type": "boost",
+          "tick": 351,
+          "id": "stage:2:booster:0",
+          "label": "stage:2:booster:0"
+        },
+        {
+          "type": "boost",
+          "tick": 705,
+          "id": "stage:5:booster:0",
+          "label": "stage:5:booster:0"
+        }
+      ],
       "traceOmitted": 0,
       "peakSpeed": 1171.5429093247774,
       "contacts": 577,
+      "contactPlanePeak": 1,
       "candidatePeak": 16,
       "candidateMean": 4.738942826321467,
-      "hostNodeMeanTracedSimulationMs": 0.06021919309600477,
+      "hostNodeMeanTracedSimulationMs": 0.056936857605178776,
       "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
       "inputSHA256": "a8d8ef3e0fa318c72b164059280e3df0e087aa4f1af9598578833f48490bde57",
-      "finalStateSHA256": "6ce25d4aa3b7bd79eb2a6a51bbb3c0838d7d85405593cec893ea3d4d770acb53"
+      "finalStateSHA256": "af74c2945d8b0de2f8e97141ef6305b5748c0fea4fa2fb190c58e6f945fa1be0"
     },
     {
       "course": "switchyard",
@@ -2414,6 +2962,10 @@
       "mode": "standard",
       "legacy": false,
       "controller": "authored-branch-air-strafe",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": [
         0,
         1,
@@ -2422,8 +2974,8 @@
         6
       ],
       "finish": true,
-      "ticks": 994,
-      "seconds": 9.94,
+      "ticks": 995,
+      "seconds": 9.950000000000001,
       "falls": 0,
       "assisted": false,
       "invalid": false,
@@ -2449,12 +3001,12 @@
         {
           "from": 3,
           "to": 4,
-          "tick": 648
+          "tick": 649
         },
         {
           "from": 4,
           "to": 6,
-          "tick": 836
+          "tick": 837
         }
       ],
       "physicalStages": [
@@ -2475,7 +3027,7 @@
         },
         {
           "id": "stage:3:split",
-          "tick": 561
+          "tick": 562
         },
         {
           "id": "stage:4:split",
@@ -2483,18 +3035,21 @@
         },
         {
           "id": "stage:6:split",
-          "tick": 945
+          "tick": 946
         }
       ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
-      "peakSpeed": 1202.0831714939295,
-      "contacts": 539,
+      "peakSpeed": 1204.540846470925,
+      "contacts": 546,
+      "contactPlanePeak": 2,
       "candidatePeak": 51,
-      "candidateMean": 9.268611670020121,
-      "hostNodeMeanTracedSimulationMs": 0.06737444164990408,
+      "candidateMean": 9.326633165829145,
+      "hostNodeMeanTracedSimulationMs": 0.06392663015075317,
       "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
-      "inputSHA256": "f5397dcdb7118356cb6f674b6449653a3b64836bfd400b86d1a257959335ebb7",
-      "finalStateSHA256": "c936db1e71a44921a9cfc38bbb0a01b6b40050344e516e641c907463f8142978"
+      "inputSHA256": "ffd2019bc58f5309c42cf0a89d0c908819fa65e37c9b917caea66557aad76a77",
+      "finalStateSHA256": "96bfd184519fdb4b2af551e694e2e7b4ead6a901311c2996b0b9734ef3da8ca7"
     },
     {
       "course": "switchyard",
@@ -2503,6 +3058,10 @@
       "mode": "standard",
       "legacy": false,
       "controller": "authored-branch-air-strafe",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": [
         0,
         1,
@@ -2511,8 +3070,8 @@
         6
       ],
       "finish": true,
-      "ticks": 941,
-      "seconds": 9.41,
+      "ticks": 942,
+      "seconds": 9.42,
       "falls": 0,
       "assisted": false,
       "invalid": false,
@@ -2538,12 +3097,12 @@
         {
           "from": 3,
           "to": 5,
-          "tick": 710
+          "tick": 711
         },
         {
           "from": 5,
           "to": 6,
-          "tick": 804
+          "tick": 805
         }
       ],
       "physicalStages": [
@@ -2568,22 +3127,32 @@
         },
         {
           "id": "stage:5:split",
-          "tick": 762
+          "tick": 763
         },
         {
           "id": "stage:6:split",
           "tick": 899
         }
       ],
+      "mechanismContacts": [],
+      "mechanismEvents": [
+        {
+          "type": "boost",
+          "tick": 751,
+          "id": "stage:5:booster:0",
+          "label": "stage:5:booster:0"
+        }
+      ],
       "traceOmitted": 0,
-      "peakSpeed": 1352.1591453841759,
-      "contacts": 463,
+      "peakSpeed": 1355.4012797987966,
+      "contacts": 461,
+      "contactPlanePeak": 2,
       "candidatePeak": 51,
-      "candidateMean": 8.705632306057385,
-      "hostNodeMeanTracedSimulationMs": 0.05069005419766013,
+      "candidateMean": 8.67303609341826,
+      "hostNodeMeanTracedSimulationMs": 0.059398087048834904,
       "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
-      "inputSHA256": "d37d4749716f043b66d76bea2661d57ab6fd56551273a59812dc84fcd33666a6",
-      "finalStateSHA256": "4f995e029cd37ff1aa629e3851caf6307a1a472b2bdd589d41422d9e62625849"
+      "inputSHA256": "2fa24314e9bba5912e6863029bd5430190908c0bb18bab9d956edcb9b57bea6b",
+      "finalStateSHA256": "f292869547146bf3e9eecc9e46c5175b920df1d6bc180143424650d939e41ffb"
     },
     {
       "course": "switchyard",
@@ -2592,6 +3161,10 @@
       "mode": "standard",
       "legacy": false,
       "controller": "authored-branch-air-strafe",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": [
         0,
         2,
@@ -2664,15 +3237,25 @@
           "tick": 854
         }
       ],
+      "mechanismContacts": [],
+      "mechanismEvents": [
+        {
+          "type": "boost",
+          "tick": 354,
+          "id": "stage:2:booster:0",
+          "label": "stage:2:booster:0"
+        }
+      ],
       "traceOmitted": 0,
-      "peakSpeed": 1355.7045327641329,
-      "contacts": 391,
+      "peakSpeed": 1355.7103940874995,
+      "contacts": 390,
+      "contactPlanePeak": 1,
       "candidatePeak": 14,
-      "candidateMean": 4.7157190635451505,
-      "hostNodeMeanTracedSimulationMs": 0.04701603790411998,
+      "candidateMean": 4.722408026755853,
+      "hostNodeMeanTracedSimulationMs": 0.05110038127090744,
       "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
-      "inputSHA256": "2be095a9e5fbbabda1d4b8c5134bc2fdc72564e8e94b157345f6be91a61f524b",
-      "finalStateSHA256": "4821f04f4209bde0d3eab5262ffb09cc15de18eb3761da5e9e5afbd3bfa1812c"
+      "inputSHA256": "d4057e91e33cc97ae19ecbc8f64057aa779f15fefe23e5747ba69f4019b7fe3c",
+      "finalStateSHA256": "20ff9e8f8e746f359b510e8214d2f260c9c76b134d14c1dd48fa56d40bb77abe"
     },
     {
       "course": "momentum-garden",
@@ -2681,6 +3264,10 @@
       "mode": "standard",
       "legacy": false,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 832,
@@ -2731,15 +3318,25 @@
           "tick": 770
         }
       ],
+      "mechanismContacts": [],
+      "mechanismEvents": [
+        {
+          "type": "boost",
+          "tick": 260,
+          "id": "object:high-way-impulse",
+          "label": "booster"
+        }
+      ],
       "traceOmitted": 0,
-      "peakSpeed": 1006.2161581039604,
+      "peakSpeed": 1006.2631581690797,
       "contacts": 593,
+      "contactPlanePeak": 2,
       "candidatePeak": 27,
-      "candidateMean": 6.278846153846154,
-      "hostNodeMeanTracedSimulationMs": 0.04975244230769276,
+      "candidateMean": 6.290865384615385,
+      "hostNodeMeanTracedSimulationMs": 0.05668544230769147,
       "courseSHA256": "af631e835a31e9096445208625e883da53ef635b754d5abea338973a92bb5096",
-      "inputSHA256": "f154844d787a58f6f243e2f2ae58c655661a35bbf7562010f87878d3a4a3fc54",
-      "finalStateSHA256": "590fc6a05ab89a70ed0933f0ae7fe8d795e259313baf867db0df064aae08c9a7"
+      "inputSHA256": "f1bfff5d0888c8d53ca7e2e9be2c8bbfe93f5317ed7c1d2f14dfba1ad27166f3",
+      "finalStateSHA256": "140744002d0ee054de1cb9f8a74905afdc6a7c54d5b1764d6c79b836427ab76c"
     },
     {
       "course": "momentum-garden",
@@ -2748,6 +3345,10 @@
       "mode": "standard",
       "legacy": false,
       "controller": "authored-branch-air-strafe",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": [
         0,
         1,
@@ -2803,15 +3404,18 @@
           "tick": 681
         }
       ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 1150.361069646768,
       "contacts": 427,
+      "contactPlanePeak": 1,
       "candidatePeak": 24,
       "candidateMean": 5.064120054570259,
-      "hostNodeMeanTracedSimulationMs": 0.042102079126874116,
+      "hostNodeMeanTracedSimulationMs": 0.048797103683491425,
       "courseSHA256": "af631e835a31e9096445208625e883da53ef635b754d5abea338973a92bb5096",
       "inputSHA256": "86bfe9e126459c6fe01fb23952a12d35dfe5c066cc873696c2e2cf7acb3645b8",
-      "finalStateSHA256": "9402167ee96e4d16aac12aa1b4456796e1d00986f6b6b644ff272fb9ededd2e9"
+      "finalStateSHA256": "16c30db2c5680fbe0b42fc97cabda298a5c328c84a01cc188e45b69b4b8956c0"
     },
     {
       "course": "momentum-garden",
@@ -2820,6 +3424,10 @@
       "mode": "standard",
       "legacy": false,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 1271,
@@ -2870,15 +3478,25 @@
           "tick": 1176
         }
       ],
+      "mechanismContacts": [],
+      "mechanismEvents": [
+        {
+          "type": "boost",
+          "tick": 395,
+          "id": "object:high-way-impulse",
+          "label": "booster"
+        }
+      ],
       "traceOmitted": 0,
-      "peakSpeed": 1028.3345061501013,
+      "peakSpeed": 1027.840770788964,
       "contacts": 806,
+      "contactPlanePeak": 1,
       "candidatePeak": 27,
-      "candidateMean": 5.599527930763179,
-      "hostNodeMeanTracedSimulationMs": 0.06034184500393515,
+      "candidateMean": 5.605035405192762,
+      "hostNodeMeanTracedSimulationMs": 0.05811271990558722,
       "courseSHA256": "af631e835a31e9096445208625e883da53ef635b754d5abea338973a92bb5096",
-      "inputSHA256": "319eee3e7bf3c19c9adf949ecb2c58a430a48223c02ee0213cc828ef58576f21",
-      "finalStateSHA256": "d1e4c68b3d0e10b7055a09d36bc0f3b3d711e54890311d8fc866f0794e0ce0aa"
+      "inputSHA256": "bcfe7a8d2f8470ba2fdec63f455d267a06b98becd6209fc8386615c27fa65a76",
+      "finalStateSHA256": "ec776fe90a879c6c9a7d9dd5370d779b85d7f4b9fd92aa516ebad0c16a2bb08c"
     },
     {
       "course": "momentum-garden",
@@ -2887,6 +3505,10 @@
       "mode": "standard",
       "legacy": false,
       "controller": "authored-branch-air-strafe",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": [
         0,
         1,
@@ -2942,15 +3564,18 @@
           "tick": 1004
         }
       ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
-      "peakSpeed": 1169.0890458109586,
+      "peakSpeed": 1169.0675263146693,
       "contacts": 502,
+      "contactPlanePeak": 2,
       "candidatePeak": 21,
-      "candidateMean": 4.464879852125693,
-      "hostNodeMeanTracedSimulationMs": 0.03858580683918737,
+      "candidateMean": 4.463031423290204,
+      "hostNodeMeanTracedSimulationMs": 0.041875606284660215,
       "courseSHA256": "af631e835a31e9096445208625e883da53ef635b754d5abea338973a92bb5096",
-      "inputSHA256": "fc60f7049cd08152686d74606e1a68c0ae884068f28f383f9f334754cead31cf",
-      "finalStateSHA256": "3d0243eaadae46d0639fcb1f1725af5cc5d482929cb056ebcab13182eafe007b"
+      "inputSHA256": "138dfbc1c653e0cfb1820612e1307cd74a62e28b37b9fe4f7cf29f57e3fe3147",
+      "finalStateSHA256": "0f3ba2a52a288f8b36c6d513e6334bd1d23e7d46e16fe9e5a195e5e7979cc3c3"
     },
     {
       "course": "helix",
@@ -2959,6 +3584,10 @@
       "mode": "standard",
       "legacy": false,
       "controller": "tangent-lookahead",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 747,
@@ -3014,15 +3643,18 @@
           "tick": 688
         }
       ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 2212.352537040334,
       "contacts": 221,
+      "contactPlanePeak": 1,
       "candidatePeak": 21,
       "candidateMean": 6.005354752342704,
-      "hostNodeMeanTracedSimulationMs": 0.037877987951808266,
+      "hostNodeMeanTracedSimulationMs": 0.03873402008031547,
       "courseSHA256": "68a0d7ce9eddbf37f5ae0e7d0edc70fd276c2ccb3ad08ee56929179fc0f6d0c9",
       "inputSHA256": "2484b4dde4b16d7c7a6513353911b13931afae87e87eb6cc4876f177dd3b6bb3",
-      "finalStateSHA256": "9e50b16270f2b62cf1420792987ec1c53e1a27e79a1d44ec82d7e9be3f0c5657"
+      "finalStateSHA256": "cc43abcca6a9cecb586b9bd85cbff8535ae7dab154e7daa2ed2c43994df70599"
     },
     {
       "course": "helix",
@@ -3031,6 +3663,10 @@
       "mode": "standard",
       "legacy": false,
       "controller": "tangent-lookahead",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 1110,
@@ -3086,15 +3722,18 @@
           "tick": 1022
         }
       ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
-      "peakSpeed": 2267.2819814384816,
+      "peakSpeed": 2267.2819824792496,
       "contacts": 285,
+      "contactPlanePeak": 2,
       "candidatePeak": 21,
       "candidateMean": 5.716216216216216,
-      "hostNodeMeanTracedSimulationMs": 0.030171813513513026,
+      "hostNodeMeanTracedSimulationMs": 0.037067690090081776,
       "courseSHA256": "68a0d7ce9eddbf37f5ae0e7d0edc70fd276c2ccb3ad08ee56929179fc0f6d0c9",
-      "inputSHA256": "a14c3a5c5393dd5292945e120715f139276490f2fea19ea254a7936592c87ae6",
-      "finalStateSHA256": "6545b16a7fa88b1431b167e9bb96098f07f9718fba839c7487743dae702ec498"
+      "inputSHA256": "34669b90226536f6fbc66b83a1896a9a52257d8e3602acd642d7a22a1e46eef3",
+      "finalStateSHA256": "af17ee63984513d2a112acb04f8babfbba473744d5b700095274abdeb7168efc"
     },
     {
       "course": "needle",
@@ -3103,6 +3742,10 @@
       "mode": "standard",
       "legacy": false,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 957,
@@ -3169,15 +3812,18 @@
           "tick": 836
         }
       ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 594.5449848665362,
       "contacts": 658,
+      "contactPlanePeak": 2,
       "candidatePeak": 24,
       "candidateMean": 8.7324973876698,
-      "hostNodeMeanTracedSimulationMs": 0.041558111807730135,
+      "hostNodeMeanTracedSimulationMs": 0.0463432424242407,
       "courseSHA256": "4d6880f7a417fde563b9b82b3697e13ae1750f187428331fd92131e3a2565354",
       "inputSHA256": "cb828d9d5fbdf9215218adae0ea780e2b964638eef0dc48dbdc2800dd99f5b7c",
-      "finalStateSHA256": "dbc517b6aaa350fb48e57d0745b356f6224865ebf7b71934a123b459fd9024a9"
+      "finalStateSHA256": "37f357b20d55ed58261d0fddf5f1d6c673e6e32eaeb7239478860fffb0a1649b"
     },
     {
       "course": "needle",
@@ -3186,6 +3832,10 @@
       "mode": "standard",
       "legacy": false,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 1466,
@@ -3252,15 +3902,18 @@
           "tick": 1279
         }
       ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 595.9760697260842,
       "contacts": 902,
+      "contactPlanePeak": 1,
       "candidatePeak": 26,
       "candidateMean": 8.01568894952251,
-      "hostNodeMeanTracedSimulationMs": 0.036542108458396866,
+      "hostNodeMeanTracedSimulationMs": 0.04041547885402209,
       "courseSHA256": "4d6880f7a417fde563b9b82b3697e13ae1750f187428331fd92131e3a2565354",
       "inputSHA256": "97947c18eebd11e1f99d8928cf771c0b6e26266e681cb2ae911d800f74615e21",
-      "finalStateSHA256": "9e2cc9c943acccf5fc8470590be85fb6cbec15e756e0ce2b619c48c94a24c4f3"
+      "finalStateSHA256": "190809c797f7159d75c4a2c0088c550b284c011bede5d36d4cab4d085e1433d5"
     },
     {
       "course": "foundry-ii",
@@ -3269,10 +3922,14 @@
       "mode": "standard",
       "legacy": false,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
-      "ticks": 916,
-      "seconds": 13.878787878787879,
+      "ticks": 915,
+      "seconds": 13.863636363636363,
       "falls": 0,
       "assisted": false,
       "invalid": false,
@@ -3321,18 +3978,21 @@
         },
         {
           "id": "stage:3:split",
-          "tick": 834
+          "tick": 833
         }
       ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 746.1437395660656,
-      "contacts": 739,
+      "contacts": 738,
+      "contactPlanePeak": 2,
       "candidatePeak": 48,
-      "candidateMean": 16.277292576419214,
-      "hostNodeMeanTracedSimulationMs": 0.07741967248908696,
+      "candidateMean": 16.30710382513661,
+      "hostNodeMeanTracedSimulationMs": 0.08565370819672581,
       "courseSHA256": "d5a2c8f0fd4f6784ab7dff5312bf0df11e5fcae8e3a988a97523b45968801683",
-      "inputSHA256": "cf3ff9ee82a2d3aaabfc379f8de55c00f1a38393bfff2fdd9e981c8a0f1dd9d9",
-      "finalStateSHA256": "7f6a45ebbdd0f1340a71f35bf518390e9252ab23c95074d40b312a479a161583"
+      "inputSHA256": "5f4e33a4324905f315ee66a75ae8d5fca3e06b17b114c16acd729f3b1013b64b",
+      "finalStateSHA256": "607b332cecd18056384cea6741e83fa2772f82e2a43fba0360b75f12470dcff1"
     },
     {
       "course": "foundry-ii",
@@ -3341,6 +4001,10 @@
       "mode": "standard",
       "legacy": false,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 1404,
@@ -3396,15 +4060,18 @@
           "tick": 1277
         }
       ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 750.4160079224885,
-      "contacts": 1019,
+      "contacts": 1017,
+      "contactPlanePeak": 2,
       "candidatePeak": 48,
-      "candidateMean": 15.12037037037037,
-      "hostNodeMeanTracedSimulationMs": 0.06834916452991743,
+      "candidateMean": 15.13888888888889,
+      "hostNodeMeanTracedSimulationMs": 0.08099549715100232,
       "courseSHA256": "d5a2c8f0fd4f6784ab7dff5312bf0df11e5fcae8e3a988a97523b45968801683",
-      "inputSHA256": "a73c04ebc019044e2832e59813d17997d8f30b2950ac3cfc33537b664307c650",
-      "finalStateSHA256": "c0f45cfbea8ea6d8733e4be53ec4bc664c7a99a54562d91df12befd3a46fa761"
+      "inputSHA256": "fe993e0e71ccf4e63bce963b2f5024f9e1a73c0cf730e07a2e29d29b3edc823f",
+      "finalStateSHA256": "62fcf2f2b9d05c3eb0c5a8735e6966cb0650e338a6ff8362268dfee7e1d9a366"
     },
     {
       "course": "tidal-bowl",
@@ -3413,10 +4080,14 @@
       "mode": "lab",
       "legacy": false,
       "controller": "channel-forward",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
-      "ticks": 2064,
-      "seconds": 31.272727272727273,
+      "ticks": 2063,
+      "seconds": 31.257575757575758,
       "falls": 0,
       "assisted": false,
       "invalid": false,
@@ -3430,12 +4101,12 @@
         {
           "from": 0,
           "to": 1,
-          "tick": 696
+          "tick": 695
         },
         {
           "from": 1,
           "to": 2,
-          "tick": 1370
+          "tick": 1369
         }
       ],
       "physicalStages": [
@@ -3450,22 +4121,25 @@
         },
         {
           "id": "stage:1:split",
-          "tick": 1041
+          "tick": 1040
         },
         {
           "id": "stage:2:split",
-          "tick": 1808
+          "tick": 1807
         }
       ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 596.3176279478205,
-      "contacts": 2117,
-      "candidatePeak": 32,
-      "candidateMean": 8.999515503875969,
-      "hostNodeMeanTracedSimulationMs": 0.08421312596899438,
+      "contacts": 2099,
+      "contactPlanePeak": 2,
+      "candidatePeak": 24,
+      "candidateMean": 8.931652932622395,
+      "hostNodeMeanTracedSimulationMs": 0.07834679253513487,
       "courseSHA256": "1ab9552a12fb2a041e24473f754943282496ce18494008fe969fe3b7d6619f58",
-      "inputSHA256": "70de05edabfd0ee8a38a3156d8f66bc79450824b0e729bbfba0c255f8d77a1e7",
-      "finalStateSHA256": "4afb8355b171167dfb1a1138939c9cae3ae0d4bb6eaa3ef9442b1485265b7477"
+      "inputSHA256": "1a36334b8450b3a3ecc02be88e117468242af0f2fc425aef5e7d8bff2c66f3a2",
+      "finalStateSHA256": "1f9bc38207637cdb9894619c6ee882fd58b060a6278e6832dd1af04a863942c9"
     },
     {
       "course": "tidal-bowl",
@@ -3474,10 +4148,14 @@
       "mode": "lab",
       "legacy": false,
       "controller": "channel-forward",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
-      "ticks": 3131,
-      "seconds": 31.310000000000002,
+      "ticks": 3130,
+      "seconds": 31.3,
       "falls": 0,
       "assisted": false,
       "invalid": false,
@@ -3518,15 +4196,18 @@
           "tick": 2742
         }
       ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 596.278587328768,
-      "contacts": 3164,
+      "contacts": 3137,
+      "contactPlanePeak": 2,
       "candidatePeak": 24,
-      "candidateMean": 8.807090386458,
-      "hostNodeMeanTracedSimulationMs": 0.04651574480996691,
+      "candidateMean": 8.770607028753993,
+      "hostNodeMeanTracedSimulationMs": 0.049399870926517264,
       "courseSHA256": "1ab9552a12fb2a041e24473f754943282496ce18494008fe969fe3b7d6619f58",
-      "inputSHA256": "ae5a328b31b521ee6fcc0eb60debba57813ae345615177ef977698151f24bc4d",
-      "finalStateSHA256": "c59aa52b8166fceb25a0c2fe969315766032d2ce41ae19189d47581cf8911aa2"
+      "inputSHA256": "65b19fdd61c9262cf0a43bcbe72309fe643d6025595e6d5cf0f01cea03d3b0bd",
+      "finalStateSHA256": "d37740400488c4fa70534662984d81627144923850b4a898b32984e7d765354f"
     },
     {
       "course": "pendulum",
@@ -3535,6 +4216,10 @@
       "mode": "lab",
       "legacy": false,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 788,
@@ -3579,15 +4264,18 @@
           "tick": 688
         }
       ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
       "peakSpeed": 801.3159666674505,
-      "contacts": 539,
+      "contacts": 538,
+      "contactPlanePeak": 2,
       "candidatePeak": 288,
-      "candidateMean": 119.91751269035532,
-      "hostNodeMeanTracedSimulationMs": 0.23332767005076951,
+      "candidateMean": 119.80329949238579,
+      "hostNodeMeanTracedSimulationMs": 0.307262751269047,
       "courseSHA256": "9cc27f0f020a46545883fa558ea216900c54a058f0ef8279d24797fe35fba726",
-      "inputSHA256": "5f488ae408cced167e0635fa017397362faf0424353bf8534b7083e3ade30582",
-      "finalStateSHA256": "aec3d8cc05f4f74d31472c333415164f99255489b5494183000f5cd3c68d85b0"
+      "inputSHA256": "cf73b77ddd8d73d16728d7eed7d85a55e3a8b78017adad78d4d8dcfca67d8e5e",
+      "finalStateSHA256": "fb0a52848b1ac82202f396355e15366971780ac20aee37ea54387e3ead474969"
     },
     {
       "course": "pendulum",
@@ -3596,6 +4284,10 @@
       "mode": "lab",
       "legacy": false,
       "controller": "contact-normal-feedback",
+      "controllerParameters": {
+        "lookahead": 300,
+        "faceFraction": 0.25
+      },
       "requestedRoute": null,
       "finish": true,
       "ticks": 1213,
@@ -3640,19 +4332,924 @@
           "tick": 1056
         }
       ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
       "traceOmitted": 0,
-      "peakSpeed": 805.2051830980656,
-      "contacts": 738,
+      "peakSpeed": 805.3096639539417,
+      "contacts": 734,
+      "contactPlanePeak": 1,
       "candidatePeak": 288,
-      "candidateMean": 114.41055234954658,
-      "hostNodeMeanTracedSimulationMs": 0.2255389150865645,
+      "candidateMean": 114.1805441055235,
+      "hostNodeMeanTracedSimulationMs": 0.28917978483099716,
       "courseSHA256": "9cc27f0f020a46545883fa558ea216900c54a058f0ef8279d24797fe35fba726",
-      "inputSHA256": "8c54e3b2301329ace464527c0acf5321d65871c521dec16c5b6f5b07b90175cb",
-      "finalStateSHA256": "c82a6b80029af8a74395e89d5b2414d330343dd81e3cf2d28f2833719332ea44"
+      "inputSHA256": "90d67a06881c08e74c78daa47f554abfc69b5c6e49a39b1f09144d0df649b6ea",
+      "finalStateSHA256": "0be681f2fd39540c6f4e1db4203be361c1b5a4e0f824c15cf447464bed9a5984"
+    },
+    {
+      "course": "loom",
+      "name": "Loom",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 300,
+        "lookaheadTime": 0,
+        "faceFraction": 0.25,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 574,
+      "seconds": 8.696969696969697,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 96
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 241
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 350
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 445
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 535
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
+      "traceOmitted": 0,
+      "peakSpeed": 1948.7761674862481,
+      "contacts": 257,
+      "contactPlanePeak": 2,
+      "candidatePeak": 24,
+      "candidateMean": 6.270034843205575,
+      "hostNodeMeanTracedSimulationMs": 0.032545076655031105,
+      "courseSHA256": "2b1fca21a8a9b3f0c6a11edfa971b5b00406c0072beb92b83bf9c99d146c69cc",
+      "inputSHA256": "e127ef8f589141eacb2d024c3939e32e1569c66d63073868753c486e5c236273",
+      "finalStateSHA256": "7f84921ac14fe36b3ee23023a0b74e36fcaa3f0888a2abd7816a0ae75d36e7cb"
+    },
+    {
+      "course": "loom",
+      "name": "Loom",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 300,
+        "lookaheadTime": 0,
+        "faceFraction": 0.25,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 847,
+      "seconds": 8.47,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 144
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 357
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 518
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 658
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 790
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
+      "traceOmitted": 0,
+      "peakSpeed": 2009.6352804838389,
+      "contacts": 256,
+      "contactPlanePeak": 2,
+      "candidatePeak": 24,
+      "candidateMean": 5.446280991735537,
+      "hostNodeMeanTracedSimulationMs": 0.028657034238490413,
+      "courseSHA256": "2b1fca21a8a9b3f0c6a11edfa971b5b00406c0072beb92b83bf9c99d146c69cc",
+      "inputSHA256": "abdccc9c7d19506b4adace209ee392d2539d077e8e7505d91c3b5b4be0c17348",
+      "finalStateSHA256": "c4e9a45044d2e695234bbc4ef7a1b3f401cf2adb06eed46bed52263a93af8887"
+    },
+    {
+      "course": "spiral-atrium",
+      "name": "Spiral Atrium",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 800,
+        "lookaheadTime": 0,
+        "faceFraction": 0.25,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 672,
+      "seconds": 10.181818181818182,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 130
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 305
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 438
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 553
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 642
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
+      "traceOmitted": 0,
+      "peakSpeed": 2100.1871117448836,
+      "contacts": 315,
+      "contactPlanePeak": 1,
+      "candidatePeak": 21,
+      "candidateMean": 5.995535714285714,
+      "hostNodeMeanTracedSimulationMs": 0.03776777083333202,
+      "courseSHA256": "bfd82fb187da7ff356711557e6da4415d46ff6193c2de540b4bb5aaf1243cbbe",
+      "inputSHA256": "075babb74750df5822d0b813a18972f6ab0bd5829115f9730c4fd9ffb3a8db9c",
+      "finalStateSHA256": "f3cfb72269f1c3012078f4d0da6ebae2de1654eb8951fa64dfbb3d465b4bb798"
+    },
+    {
+      "course": "spiral-atrium",
+      "name": "Spiral Atrium",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 800,
+        "lookaheadTime": 0,
+        "faceFraction": 0.25,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 985,
+      "seconds": 9.85,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 194
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 449
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 643
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 810
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 944
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
+      "traceOmitted": 0,
+      "peakSpeed": 2184.8449391710196,
+      "contacts": 342,
+      "contactPlanePeak": 1,
+      "candidatePeak": 21,
+      "candidateMean": 5.285279187817259,
+      "hostNodeMeanTracedSimulationMs": 0.03361409949239174,
+      "courseSHA256": "bfd82fb187da7ff356711557e6da4415d46ff6193c2de540b4bb5aaf1243cbbe",
+      "inputSHA256": "b5f0c26eeadef9a54f05f7010884c94c2790fe9475cd01162e0ae9923d33fc79",
+      "finalStateSHA256": "a5b32f046801e7cc96502e01f3cdd7c7fe66af12e933da8e5da52673074d4376"
+    },
+    {
+      "course": "braid-junction",
+      "name": "Braid Junction",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 800,
+        "lookaheadTime": 0,
+        "faceFraction": 0.1,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 493,
+      "seconds": 7.46969696969697,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 89
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 272
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 382
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 458
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
+      "traceOmitted": 0,
+      "peakSpeed": 1980.611778063292,
+      "contacts": 239,
+      "contactPlanePeak": 1,
+      "candidatePeak": 21,
+      "candidateMean": 4.9614604462474645,
+      "hostNodeMeanTracedSimulationMs": 0.03491901419877965,
+      "courseSHA256": "546a6e7e2c3a84266f282bfad2ad1f0909d93efa3bdcd48337a990f254efd7e6",
+      "inputSHA256": "8b132a8ad15e6088bb1db64e58ac4ae6fccbe382fad17d1324091fef00dae0ac",
+      "finalStateSHA256": "12ff71f6369e50b97ed4e151aad70ff878289f330e87f88d24f8309659ee89dc"
+    },
+    {
+      "course": "braid-junction",
+      "name": "Braid Junction",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 600,
+        "lookaheadTime": 0,
+        "faceFraction": 0.5,
+        "side": -1,
+        "samples": 64
+      },
+      "requestedRoute": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "finish": true,
+      "ticks": 496,
+      "seconds": 7.515151515151516,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 143
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 299
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 413
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 473
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [
+        {
+          "type": "boost",
+          "tick": 315,
+          "id": "object:braid-express-boost",
+          "label": "Express momentum"
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 2421.582775663787,
+      "contacts": 307,
+      "contactPlanePeak": 1,
+      "candidatePeak": 34,
+      "candidateMean": 5.669354838709677,
+      "hostNodeMeanTracedSimulationMs": 0.0435554616935567,
+      "courseSHA256": "546a6e7e2c3a84266f282bfad2ad1f0909d93efa3bdcd48337a990f254efd7e6",
+      "inputSHA256": "e28f50e5d004a5e88bd1027885d5678b80f4c79eb62bdb2b5524fc770a822e97",
+      "finalStateSHA256": "4f784bbe1b547bb1b2c67da118baa7044e0e2b12354699498f8e2cfe3de99c3d"
+    },
+    {
+      "course": "braid-junction",
+      "name": "Braid Junction",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 800,
+        "lookaheadTime": 0,
+        "faceFraction": 0.1,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 738,
+      "seconds": 7.38,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 134
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 402
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 584
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 693
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
+      "traceOmitted": 0,
+      "peakSpeed": 2128.71011905637,
+      "contacts": 277,
+      "contactPlanePeak": 2,
+      "candidatePeak": 21,
+      "candidateMean": 4.047425474254743,
+      "hostNodeMeanTracedSimulationMs": 0.035283375338776186,
+      "courseSHA256": "546a6e7e2c3a84266f282bfad2ad1f0909d93efa3bdcd48337a990f254efd7e6",
+      "inputSHA256": "438f55b5c18943467f0fdd0a37614116cb660b722b46d4108bde5c53975c0cc5",
+      "finalStateSHA256": "0e93192747c301184d79d364e421e597ab7d8ccb2602da050adc3c9eccd691f0"
+    },
+    {
+      "course": "braid-junction",
+      "name": "Braid Junction",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 600,
+        "lookaheadTime": 0,
+        "faceFraction": 0.5,
+        "side": -1,
+        "samples": 64
+      },
+      "requestedRoute": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "finish": true,
+      "ticks": 742,
+      "seconds": 7.42,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 231
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 448
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 619
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 708
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [
+        {
+          "type": "boost",
+          "tick": 472,
+          "id": "object:braid-express-boost",
+          "label": "Express momentum"
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 2444.1468280815748,
+      "contacts": 308,
+      "contactPlanePeak": 2,
+      "candidatePeak": 24,
+      "candidateMean": 4.653638814016173,
+      "hostNodeMeanTracedSimulationMs": 0.03496360781669886,
+      "courseSHA256": "546a6e7e2c3a84266f282bfad2ad1f0909d93efa3bdcd48337a990f254efd7e6",
+      "inputSHA256": "00e6b9d025d14ee8959d875f8ff2e679f3800a3bf44d08599dd4d24379751f4f",
+      "finalStateSHA256": "a829da039c20ad4af259ada632fcb50e7d17a02428091fd359902b923e9fd44f"
+    },
+    {
+      "course": "counterweight",
+      "name": "Counterweight",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 300,
+        "lookaheadTime": 0,
+        "faceFraction": 0.25,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 631,
+      "seconds": 9.56060606060606,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 73
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 207
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 318
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 396
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 578
+        }
+      ],
+      "mechanismContacts": [
+        "object:counterweight-flywheel"
+      ],
+      "mechanismEvents": [
+        {
+          "type": "boost",
+          "tick": 562,
+          "id": "object:counterweight-pulse",
+          "label": "Outflow pulse"
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 1748.5102538102042,
+      "contacts": 500,
+      "contactPlanePeak": 2,
+      "candidatePeak": 621,
+      "candidateMean": 129.28209191759112,
+      "hostNodeMeanTracedSimulationMs": 0.3620457242472352,
+      "courseSHA256": "04c0257b2f025daa08b8fe2eb68214ef190bff404063c50e9cfe2a5d16cc96e7",
+      "inputSHA256": "ffba8ab7c5bf72eb7064efa1a24e448725531c1a9c7218baa2daa4ab555e58eb",
+      "finalStateSHA256": "1a044eac8f77e3cf405c7f9abddb9e6fd13942ef4fe067fa81d21bf785202d34"
+    },
+    {
+      "course": "counterweight",
+      "name": "Counterweight",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 300,
+        "lookaheadTime": 0,
+        "faceFraction": 0.25,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 952,
+      "seconds": 9.52,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 110
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 308
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 472
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 588
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 874
+        }
+      ],
+      "mechanismContacts": [
+        "object:counterweight-flywheel"
+      ],
+      "mechanismEvents": [
+        {
+          "type": "boost",
+          "tick": 850,
+          "id": "object:counterweight-pulse",
+          "label": "Outflow pulse"
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 1794.6969521837823,
+      "contacts": 478,
+      "contactPlanePeak": 2,
+      "candidatePeak": 490,
+      "candidateMean": 108.36869747899159,
+      "hostNodeMeanTracedSimulationMs": 0.46278592331932744,
+      "courseSHA256": "04c0257b2f025daa08b8fe2eb68214ef190bff404063c50e9cfe2a5d16cc96e7",
+      "inputSHA256": "7ebee2926dcd2e0d71cfe38670b1f6216cc9c0282cf6f23a8fb21597dce88d97",
+      "finalStateSHA256": "705f40692d80589478a40d91d4ba87fd75d5c8b820d58a6a08d00d7aa4283bac"
+    },
+    {
+      "course": "springwell",
+      "name": "Springwell · LAB",
+      "hz": 66,
+      "mode": "lab",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 600,
+        "lookaheadTime": 0,
+        "faceFraction": 0.25,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 559,
+      "seconds": 8.46969696969697,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 94
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 373
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 468
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 536
+        }
+      ],
+      "mechanismContacts": [
+        "object:springwell-bounce"
+      ],
+      "mechanismEvents": [
+        {
+          "type": "boost",
+          "tick": 103,
+          "id": "object:springwell-approach",
+          "label": "Approach pulse"
+        },
+        {
+          "type": "bounce",
+          "tick": 235,
+          "id": "object:springwell-bounce",
+          "label": "Bounce receiver",
+          "speed": 1309.3167690186235
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 2173.23538319193,
+      "contacts": 164,
+      "contactPlanePeak": 1,
+      "candidatePeak": 36,
+      "candidateMean": 4.803220035778176,
+      "hostNodeMeanTracedSimulationMs": 0.03491739355992742,
+      "courseSHA256": "7b98a18e7fd4f07c5492d759b79c7df297ced1a2556de2c01a2ecf2ec45ee1cc",
+      "inputSHA256": "5482a3deb5c93c1692c4abaf66004e9077f5915978ef158e12ee0a728cef299b",
+      "finalStateSHA256": "0d5c56263130941a84a94591b21cf3e6e89c50ed91412b9560fc2131ab786126"
+    },
+    {
+      "course": "springwell",
+      "name": "Springwell · LAB",
+      "hz": 100,
+      "mode": "lab",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 600,
+        "lookaheadTime": 0,
+        "faceFraction": 0.25,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 836,
+      "seconds": 8.36,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 141
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 555
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 695
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 799
+        }
+      ],
+      "mechanismContacts": [
+        "object:springwell-bounce"
+      ],
+      "mechanismEvents": [
+        {
+          "type": "boost",
+          "tick": 153,
+          "id": "object:springwell-approach",
+          "label": "Approach pulse"
+        },
+        {
+          "type": "bounce",
+          "tick": 350,
+          "id": "object:springwell-bounce",
+          "label": "Bounce receiver",
+          "speed": 1307.615849055996
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 2142.895341583816,
+      "contacts": 161,
+      "contactPlanePeak": 1,
+      "candidatePeak": 30,
+      "candidateMean": 3.909090909090909,
+      "hostNodeMeanTracedSimulationMs": 0.030975232057446636,
+      "courseSHA256": "7b98a18e7fd4f07c5492d759b79c7df297ced1a2556de2c01a2ecf2ec45ee1cc",
+      "inputSHA256": "8417eca4c5e41b08722f3c356ed84521124551173e34fb9fc3ddce4ea0ed5be8",
+      "finalStateSHA256": "e3fe4160b9c0247d82ec027659705a8f4e18ff6f00b77f02f88426d063fe2110"
     }
   ],
-  "courseCount": 18,
-  "routeCount": 25,
-  "witnessCount": 50,
+  "courseCount": 23,
+  "routeCount": 31,
+  "witnessCount": 62,
   "status": "PASS"
 }

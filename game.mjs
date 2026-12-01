@@ -12,6 +12,7 @@ import {openCourseCollection} from './course-collection.mjs';
 import {coursePayloadFromLocation, decodeCoursePayload, makeCourseLink} from './course-sharing.mjs';
 import {makeStagePractice, cleanRunsAllowed} from './stage-practice.mjs';
 import {createMovementFeedback} from './movement-feedback.mjs';
+import {openAttemptLibrary, captureAttempt} from './attempt-library.mjs';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -20,6 +21,8 @@ let settings = loaded.settings;
 const world = createWorldRenderer({container: $('world'), pixelRatio: settings.pixelRatio});
 const audio = createAudioFeedback(settings);
 const store = createRunStore();
+const attemptLibrary = openAttemptLibrary();
+let attemptMessage = 0, inspectingAttempt = false, pendingAttempt = Promise.resolve(null);
 const pressed = new Set();
 let documentMap, compiled, sim, run, identity, simOptions, ghostTrack = null;
 let previousReplay = null, importedReplay = null, currentIndex = 0, customMap = null, customSource = 'Workshop';
@@ -33,6 +36,30 @@ let captureReady = false;
 const presentation = createPresentationBuffer();
 const isPlaying = () => captureReady && document.pointerLockElement === world.canvas && !document.hidden;
 const notice = text => { $('notice').textContent = text || ''; };
+
+function attemptStatus(text) {
+  for (const id of ['attempt-status', 'result-attempt-status']) $(id).textContent = text;
+}
+
+// Snapshot synchronously at a run boundary; persistence never reads a later
+// simulation or holds the fixed-tick loop while IndexedDB finishes its write.
+function keepAttempt({label = 'Latest attempt', replay = null} = {}) {
+  if (!run?.ticks) return Promise.resolve(null);
+  const token = ++attemptMessage;
+  let captured;
+  try {
+    captured = captureAttempt({course: documentMap, replay: replay || JSON.parse(run.exportReplay()), run: run.snapshot(), label: documentMap.name + ' / ' + label});
+  } catch (error) {
+    attemptStatus('Attempt could not be kept: ' + error.message);
+    return Promise.resolve({ok: false, warning: error.message});
+  }
+  attemptStatus('Keeping this attempt…');
+  pendingAttempt = attemptLibrary.then(library => library.put(captured)).catch(error => ({ok: false, warning: 'Attempt storage failed: ' + error.message})).then(saved => {
+    if (token === attemptMessage) attemptStatus(saved.warning || (saved.recordingStored ? 'Recent attempt kept. Open Replay Theatre to revisit the line.' : 'Attempt summary kept; export the current inputs to retain its recording.'));
+    return saved;
+  });
+  return pendingAttempt;
+}
 
 function download(name, contents, type = 'application/json') {
   const url = URL.createObjectURL(new Blob([contents], {type}));
@@ -116,6 +143,7 @@ function prepareRun() {
 }
 
 function selectCourse(index, {practice = false} = {}) {
+  keepAttempt({label: 'Previous line'});
   pressed.clear();
   if (!practice) practiceBase = null;
   currentIndex = index === 'custom' ? 'custom' : Number.isInteger(index) ? index : Number(index);
@@ -137,6 +165,7 @@ function reset() {
   if (run.ticks) {
     try { previousReplay = JSON.parse(run.exportReplay()); }
     catch { previousReplay = null; }
+    keepAttempt({label: 'Before restart', replay: previousReplay});
   }
   sim.reset(); run.reset(sim.state);
   movementFeedback.reset(sim.state);
@@ -178,6 +207,7 @@ function pause(reason = 'Paused during the run') {
 function showResults() {
   if (resultShown || !run.result) return;
   resultShown = true; const r = run.result;
+  keepAttempt({label: 'Finished line'});
   if (document.pointerLockElement === world.canvas) document.exitPointerLock();
   audio.event(r.newBest ? 'pb' : 'finish'); audio.pause();
   $('results').hidden = false; $('menu').hidden = true;
@@ -246,7 +276,7 @@ function updateHUD() {
   $('time').textContent = formatTime(r.time);
   $('run-state').textContent = r.status === 'running' ? 'CLEAN RUN' : r.status.toUpperCase();
   $('run-state').className = 'status-badge ' + r.status;
-  $('inspect-attempt').disabled = !run.ticks;
+  $('inspect-attempt').disabled = !run.ticks || inspectingAttempt;
   $('pb').textContent = r.best ? 'PB ' + formatTime(r.best.ticks / identity.hz) + ' / ' + identity.hz + ' Hz' : 'Personal best — / ' + identity.hz + ' Hz';
   $('speed').textContent = Math.round(speed); $('speed-fill').style.width = Math.min(100, speed / 28) + '%';
   $('speed-gain').textContent = isPlaying() && feedback.trend !== 'steady' ? (feedback.delta > 0 ? '+' : '−') + Math.abs(feedback.delta).toFixed(0) : '';
@@ -353,6 +383,8 @@ document.addEventListener('pointerlockchange', () => {
 document.addEventListener('pointerlockerror', () => { captureReady = false; notice('Mouse capture was not granted. Click Ride the line to retry.'); });
 window.addEventListener('blur', () => pause('Window lost focus'));
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause('Tab hidden during the run'); });
+window.addEventListener('pagehide', () => { attemptLibrary.then(library => library.close()); });
+window.addEventListener('pageshow', event => { if (event.persisted) attemptLibrary.then(library => library.reopen()); });
 window.addEventListener('resize', () => { world.resize(); if (! $('results').hidden && run?.result) drawSpeedChart(run.result.speedTrace); });
 world.canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); pause('WebGL context lost'); notice('The graphics context was lost. Reload this page to restore rendering.'); });
 $('play').onclick = play;
@@ -361,6 +393,7 @@ $('retry').onclick = () => { reset(); play(); };
 $('close-results').onclick = () => { $('results').hidden = true; $('menu').hidden = false; $('play').textContent = 'Ride again ↗'; };
 $('course').onchange = () => selectCourse($('course').value);
 $('rate').onchange = () => {
+  keepAttempt({label: 'Before rate change'});
   previousReplay = null; importedReplay = null;
   $('ghost').querySelector('option[value="imported"]')?.remove();
   $('ghost').value = settings.ghost;
@@ -405,17 +438,25 @@ $('share-course').onclick = async () => {
 $('export-records').onclick = () => download('websurf-personal-bests.json', store.export());
 $('clear-pb').onclick = () => { run.clearPB(); chooseGhost(); updateHUD(); notice('PB reset for this course, physics version and tick rate.'); };
 $('export-replay').onclick = () => { try { download('websurf-' + (documentMap.id || 'workshop') + '-' + identity.hz + 'hz-replay.json', run.exportReplay()); } catch (error) { notice(error.message); } };
-function inspectAttempt() {
+async function inspectAttempt() {
+  if (inspectingAttempt) return;
+  inspectingAttempt = true;
+  $('analyse-run').disabled = true; $('inspect-attempt').disabled = true;
   try {
     if (!run.ticks) throw Error('Ride a few ticks before inspecting an attempt.');
     if (!sim.state.done) pause('Attempt opened in Replay Theatre');
-    const transfer = stageTheatreReplay({replay: JSON.parse(run.exportReplay()), course: documentMap, context: {label: documentMap.name + ' / latest attempt', source: 'Game result', status: run.result?.status || run.status, reason: run.result?.reason || ''}});
-    if (!transfer.ok) throw Error(transfer.reason);
-    location.href = transfer.href;
+    const replay = JSON.parse(run.exportReplay());
+    const transfer = stageTheatreReplay({replay, course: documentMap, context: {label: documentMap.name + ' / latest attempt', source: 'Game result', status: run.result?.status || run.status, reason: run.result?.reason || ''}});
+    const saved = await keepAttempt({label: 'Inspected line', replay});
+    if (transfer.ok) location.href = transfer.href;
+    else if (saved?.ok && saved.durable && saved.recordingStored) location.href = 'replay-theatre.html?attempt=' + encodeURIComponent(saved.id);
+    else throw Error(transfer.reason + ' Export the run and course to inspect it from a file.');
   } catch (error) { notice(error.message); if (!$('results').hidden) $('result-description').textContent = error.message; }
+  finally { inspectingAttempt = false; $('analyse-run').disabled = false; $('inspect-attempt').disabled = !run.ticks; }
 }
 $('analyse-run').onclick = inspectAttempt;
 $('inspect-attempt').onclick = inspectAttempt;
+$('recent-attempts').onclick = async event => { event.preventDefault(); await pendingAttempt; location.href = 'replay-theatre.html'; };
 $('export-bundle').onclick = () => {
   try { download('websurf-' + (documentMap.id || 'workshop') + '-run-and-course.json', JSON.stringify(makeReplayBundle({replay: JSON.parse(run.exportReplay()), course: documentMap, result: run.result}), null, 2)); }
   catch (error) { $('result-description').textContent = error.message; }

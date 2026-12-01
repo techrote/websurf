@@ -64,6 +64,7 @@
       <div id="keymap" aria-label="Key bindings"></div>
       <p class="fine-print">Click a binding, then press a key. Presentation settings leave physics unchanged. Pausing an active run marks it assisted.</p>
       <div class="data-actions"><button id="inspect-attempt" disabled>Inspect this attempt</button><button id="watch-pb" disabled>Watch PB</button><button id="export-records">Export PBs</button><button id="clear-pb">Reset this PB</button><label class="file-button" for="replay-import">Import ghost<input id="replay-import" type="file" accept=".json,application/json"></label></div>
+      <p class="fine-print"><a id="recent-attempts" href="replay-theatre.html">Recent attempts &amp; replays ↗</a> <span id="attempt-status" role="status" aria-live="polite">Finished and restarted lines stay in this browser, within a bounded recent history.</span></p>
       <div class="data-actions course-save-actions"><button id="keep-course">Keep this course</button><button id="share-course">Share course link</button><a href="classic.html">Design lineage</a></div>
       <label id="game-share" hidden>Course link<input id="game-share-url" readonly aria-label="Shareable course link"></label>
     </details>
@@ -76,6 +77,7 @@
     <canvas id="speed-chart" aria-label="Horizontal speed over the run"></canvas><div id="split-list"></div><p id="loss-summary"></p>
     <div class="primary-actions"><button id="retry">Ride again ↗</button><button id="analyse-run">Replay &amp; analyse</button><button id="close-results">Courses</button></div>
     <div class="data-actions"><button id="export-replay">Export inputs</button><button id="export-bundle">Export run + course</button></div>
+    <p id="result-attempt-status" class="fine-print" role="status" aria-live="polite"></p>
   </section>
   <noscript>WebSurf requires JavaScript and a desktop browser with WebGL. All game assets are included locally.</noscript>
   <script type="module">

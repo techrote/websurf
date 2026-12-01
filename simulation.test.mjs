@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {createSimulation, sampleMotion, transformPoint, PHYSICS_VERSION,CONTACT_TRACE_LIMITS} from './simulation.mjs';
+import {createSimulation, sampleMotion, transformPoint, PHYSICS_VERSION,CONTACT_TRACE_LIMITS,SIMULATION_LIMITS} from './simulation.mjs';
 import {rampTriangles} from './scene-objects.mjs';
 import {compileScene} from './scene-compiler.mjs';
 import {layouts} from './layouts.mjs';
@@ -150,5 +150,38 @@ test('opt-in contact traces observe the exact solver without changing movement',
 });
 test('contact inspection has explicit caps even with coincident candidate geometry',()=>{
   const repeated={...triangle,triangles:Array.from({length:160},()=>triangle.triangles).flat()},sim=createSimulation(scene([repeated],[0,30,0]),{trace:true,gravity:0,launch:0});sim.setState({velocity:[0,-3500,0]});sim.step();assert.equal(sim.state.trace.contacts.length,CONTACT_TRACE_LIMITS.contacts);assert.equal(sim.state.trace.omitted.contacts,sim.state.metrics.contacts-CONTACT_TRACE_LIMITS.contacts);assert.ok(sim.state.trace.omitted.contacts>0);assert.equal(sim.state.invalid,false);
+});
+test('duplicate coplanar triangles cannot accumulate a separation launch',()=>{
+  const positions=[];for(const copies of [1,10,1000]) {const repeated={...triangle,triangles:Array.from({length:copies},()=>triangle.triangles).flat()},sim=createSimulation(scene([repeated],[0,30,0]),{gravity:0,launch:0});sim.setState({velocity:[0,-3500,0]});sim.step();positions.push(sim.state.position);assert.equal(sim.state.invalid,false);assert.deepEqual(sim.state.velocity,[0,0,0]);}
+  assert.deepEqual(positions[1],positions[0]);assert.deepEqual(positions[2],positions[0]);close(positions[0][1],16.001,1e-7);
+});
+test('a resting second wall remains a constraint after the first impact clips toward it',()=>{
+  for(const hz of [66,100])for(const degrees of [10,1,.1,.01,.001]) {
+    const angle=degrees*Math.PI/180,half=21,objects=[box('wall',[-half,100,0],[10,500,2000],{id:'left'}),box('wall',[half*Math.cos(angle),100,-half*Math.sin(angle)],[10,500,2000],{id:'right',yaw:degrees})],sim=createSimulation(scene(objects,[0,100,0]),{hz,gravity:0,launch:0});sim.setState({velocity:[1000,-100,-1000]});
+    for(let tick=0;tick<5;tick++){sim.step();assert.equal(sim.state.invalid,false,'resting corner '+degrees);assert.equal(sim.state.falls,0);assert.ok(sim.state.position[0]>=-1e-7);assert.ok(-Math.cos(angle)*sim.state.position[0]+Math.sin(angle)*sim.state.position[2]>=-1e-7);close(sim.state.velocity[0],0,1e-5);close(sim.state.velocity[2],0,1e-4);close(sim.state.velocity[1],-100);}
+  }
+});
+test('finite convex box corner preserves the v2 diagonal escape after an oblique wall impact',()=>{
+  for(const hz of [66,100]) {
+    const angle=-Math.PI/6,half=21,objects=[box('wall',[-66,100,-66],[100,500,100],{id:'finite-corner'}),box('wall',[half*Math.cos(angle),100,-half*Math.sin(angle)],[10,500,2000],{id:'oblique-deflector',yaw:-30})],sim=createSimulation(scene(objects),{hz,gravity:0,launch:0});sim.setState({velocity:[100,-100,100]});
+    for(let tick=0;tick<5;tick++) {sim.step();close(sim.state.velocity[0],-18.301270189221952,1e-8);close(sim.state.velocity[1],-100);close(sim.state.velocity[2],31.698729810778076,1e-8);assert.ok(sim.state.position[2]>0,'escape remains outside the finite corner');assert.equal(sim.state.invalid,false);assert.equal(sim.state.falls,0);}
+  }
+});
+test('a convex box edge graze keeps the diagonal velocity and releases contact',()=>{
+  for(const hz of [66,100]) {
+    const sim=createSimulation(scene([box('wall',[-66,100,-66],[100,500,100])]),{hz,gravity:0,launch:0});sim.setState({velocity:[100,-100,-100]});sim.step();assert.deepEqual(sim.state.velocity,[100,-100,-100]);assert.equal(sim.state.contact,'AIR');assert.ok(sim.state.position[0]>0&&sim.state.position[2]<0);assert.equal(sim.state.invalid,false);
+  }
+});
+test('finite convex ramp ridges release while a concave seam still clips toward support',()=>{
+  for(const hz of [66,100])for(const convex of [true,false])for(const direction of [-1,1]) {
+    const triangles=[];for(const side of [-1,1]) {const outer=side*100,height=(convex?-1:1)*150;triangles.push([[0,0,-1000],[0,0,1000],[outer,height,1000]],[[0,0,-1000],[outer,height,1000],[outer,height,-1000]]);}
+    const sim=createSimulation(scene([{kind:'ramp',id:convex?'convex-ridge':'concave-seam',triangles}],[0,16,0]),{hz,gravity:0,launch:0});sim.setState({velocity:[direction*100,0,-500]});sim.step();assert.equal(sim.state.invalid,false);assert.equal(sim.state.falls,0);
+    if(convex){assert.deepEqual(sim.state.velocity,[direction*100,0,-500]);assert.equal(sim.state.contact,'AIR');}
+    else {close(sim.state.velocity[0],direction*100/3.25);close(sim.state.velocity[1],150/3.25);close(sim.state.velocity[2],-500);assert.equal(sim.state.contact,'SURF');}
+  }
+});
+test('pathological simultaneous plane counts expose a finite manifold work budget',()=>{
+  const triangles=[];for(let i=0;i<SIMULATION_LIMITS.maxContactPlanes+1;i++) {const angle=i*Math.PI*2/(SIMULATION_LIMITS.maxContactPlanes+1),height=(x,z)=>Math.cos(angle)*x+Math.sin(angle)*z;for(const t of triangle.triangles)triangles.push(t.map(([x,,z])=>[x,height(x,z),z]));}
+  const sim=createSimulation(scene([{kind:'ramp',id:'crowded-intersection',triangles}],[0,30,0]),{gravity:0,launch:0});sim.setState({velocity:[0,-3500,0]});sim.step();assert.equal(sim.state.invalid,'contact-manifold-budget');assert.equal(sim.state.assisted,true);assert.ok(sim.state.events.some(e=>e.type==='collision-budget'&&e.reason==='contact-manifold-budget'));assert.ok(sim.state.position.every(Number.isFinite));
 });
 console.log(`Simulation checks passed (${checks} adversarial groups)`);

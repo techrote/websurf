@@ -17,7 +17,7 @@ try{
   page.on('pageerror',e=>{errors.push(e.message);console.log('Workshop page error:',e.message);});page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   await page.goto('http://127.0.0.1:4185/workshop.html?test=1');await page.waitForFunction(()=>!!window.workshopTest);
   console.log('Workshop initialized');
-  assert.equal(await page.locator('#template option').count(),courses.length);
+  assert.equal(await page.locator('#template option:not([value=""])').count(),courses.length);assert.equal(await page.locator('#template').inputValue(),'','template command never mislabels the restored draft');
   for(let i=0;i<courses.length;i++){await page.selectOption('#template',String(i));const check=await page.evaluate(()=>workshopTest.validate());assert.ok(check.valid,'template '+i+' validates');}console.log(courses.length+' templates validated');
   await page.selectOption('#template','0');await page.click('#save');assert.deepEqual(await page.evaluate(()=>workshopTest.document().spawn),[-180,465,-40],'saving untouched reference preserves spawn');
   await page.fill('#f1','1800');await page.fill('#f4','1600');await page.fill('#p-drop','360');
@@ -101,9 +101,10 @@ try{
   await page.setViewportSize({width:980,height:720});await page.waitForTimeout(100);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'compact viewport has no horizontal overflow');
   await page.screenshot({path:'artifacts/workshop-compact.png',fullPage:true});
   await page.setViewportSize({width:1280,height:800});await page.selectOption('#template','3');await page.selectOption('#stage','2');
-  const returnX=await page.evaluate(()=>workshopTest.document().stages[2][0]);await page.fill('#f0',String(returnX+120));await page.click('#apply');await page.selectOption('#cameraMode','Top');await page.click('#frameSelected');
+  const returnX=await page.evaluate(()=>workshopTest.document().stages[2][0]);await page.fill('#f0',String(returnX+120));await page.keyboard.press('Control+s');assert.match(await page.locator('#status').textContent(),/Saved locally/,'save shortcut works while a numeric field has focus');await page.selectOption('#cameraMode','Top');await page.click('#frameSelected');
   await page.click('#save');await page.click('#play');await page.waitForURL('**/index.html?workshop=1');await page.waitForFunction(()=>window.__websurfRendered?.calls>0&&window.__websurfRendered?.triangles>0);assert.equal(await page.locator('#course').inputValue(),'custom','playtest selects saved custom course');await page.click('#workshop-link');await page.waitForURL('**/workshop.html');await page.waitForFunction(()=>document.querySelector('#stage')?.options.length>0);
   assert.match(await page.locator('#status').textContent(),/Saved draft restored/,'game returns to saved Workshop draft');assert.equal(await page.locator('#stage').inputValue(),'2','playtest returns to the active stage');assert.equal(await page.locator('#cameraMode').inputValue(),'Top','playtest returns to the authoring view');assert.equal(Number(await page.locator('#f0').inputValue()),returnX+120);
   await page.click('#undo');assert.equal(Number(await page.locator('#f0').inputValue()),returnX,'undo history remains usable after playing and returning');
+  assert.equal(await page.locator('#template').inputValue(),'');await page.selectOption('#template','3');await page.fill('#f0','900');await page.click('#apply');await page.selectOption('#template','3');assert.equal(Number(await page.locator('#f0').inputValue()),0,'same template can be loaded again after editing it');
   assert.deepEqual(errors,[],'no browser errors');await evidence(true);console.log('Workshop browser PASS: catalog templates, transitions, physical joining, group transforms/clipboard, persisted drafts and history, collection/share, responsive layout, play-return');
 }catch(error){await evidence(false,error);throw error;}finally{await browser?.close();server.kill();}

@@ -51,8 +51,18 @@ Malformed entries are handled individually while valid neighbors remain availabl
 
 `close()` suspends a native connection and retains its in-page cache. `reopen()` or the next library operation opens a fresh connection. The theatre can therefore survive a restored back/forward-cache page without using a closed IndexedDB handle. An unavailable-storage fallback remains in memory for that page and continues to report its limited durability.
 
+## Theatre workflow
+
+The theatre's Local recordings picker groups recent attempts and personal bests. Attempt entries show their source status, elapsed time and local capture date. An unfinished but complete input prefix is available for verified playback; an exhausted or structurally incomplete recording can still be exported. Entries whose recording has been pruned remain visible as summaries. Removing an attempt does not remove a PB or discard an already loaded, detached playback.
+
+`replay-theatre.html?attempt=<id>` loads a retained durable recording without sessionStorage. The game awaits the Inspect write before using this fallback. The normal session handoff remains useful when the attempt store is memory-only. A personal-best link can recover its original course from a recent attempt of exactly the same identity, so an edited Workshop draft does not silently replace the geometry used to verify an older PB.
+
+Use local PB opens a comparison only when the course, physics, tick rate and runtime/settings identity match. Both recordings pass the ordinary strict verifier. A source-assisted label remains visible after successful verification because pauses or other assistance can exist outside the movement input stream. Selection, playback, import, comparison, export and attempt removal never promote a recording to the PB store.
+
 ## Qualification
 
 Seven pure tests cover snapshot detachment, status precedence, conservative deduplication, identity integrity, malformed captures, chronological pruning, payload budgeting, queued operations and absent/unresponsive storage. The real IndexedDB browser gate passes in [Chromium141](../evidence/attempt-library/qualification.json) and [Firefox142](../evidence/attempt-library-firefox/qualification.json), both with WebGL disabled. It covers persistence after reload, concurrent connections, connection reopening, atomic rollback, corrupt payload salvage, invalid neighbors, quota fallback, pruning/removal/clear and byte-identical PB localStorage.
 
-Failure-path browser tests deliberately inject `DataCloneError` and `QuotaExceededError` at the native object-store write boundary; they do not claim to exhaust a physical device's quota. The operations still run through real browser transactions, including rollback and the retry that saves summaries. Theatre selection/comparison integration is qualified separately. These are functional cloud checks, not owner acceptance or proof that a captured run was clean.
+Failure-path browser tests deliberately inject `DataCloneError` and `QuotaExceededError` at the native object-store write boundary; they do not claim to exhaust a physical device's quota. The operations still run through real browser transactions, including rollback and the retry that saves summaries.
+
+The [theatre attempt gate](../evidence/replay-attempts/qualification.json) exercises the grouped picker, unfinished and source-assisted playback, compatible local PB comparison, durable attempt links, original-course recovery, export, removal and return through browser history. It also retains the theatre's camera, contact-inspection, tamper rejection and 390 px overflow checks. The desktop attempt screenshot was visually inspected. Returning through history is tested; that observation does not assert that the browser used its back/forward cache. PB localStorage remains byte-identical throughout. These are functional cloud checks, not owner acceptance or proof that a captured run was clean.

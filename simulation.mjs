@@ -1,11 +1,11 @@
 import {accelerate, clip, groundFriction, projectContactVelocity} from './physics.mjs';
-import {dot, sub, add, scale, normalize, rotateY, sweepBox, triangleRecord, sweepTriangle, createBroadphase, segmentBounds} from './collision.mjs';
+import {dot, sub, add, scale, normalize, rotateY, sweepBox, triangleRecord, pointInTriangle, triangleEdgeExit, sweepTriangle, createBroadphase, segmentBounds} from './collision.mjs';
 
 // Movement, collision, trigger ordering and motion sampling share this identity.
 // Personal bests and replays must also include the selected tick rate.
-export const PHYSICS_VERSION = 'websurf-surf-renaissance-2';
+export const PHYSICS_VERSION = 'websurf-surf-renaissance-3';
 export const PLAYER_CLEARANCE = 16;
-export const SIMULATION_LIMITS = Object.freeze({maxSpeed:3500,maxContacts:12,maxMotionSlices:8,rotationSliceDegrees:2,maxMotionChordError:.25,maxReplayTicks:100*60*30});
+export const SIMULATION_LIMITS = Object.freeze({maxSpeed:3500,maxContacts:12,maxContactPlanes:12,maxMotionSlices:8,rotationSliceDegrees:2,maxMotionChordError:.25,maxReplayTicks:100*60*30});
 export const CONTACT_TRACE_LIMITS = Object.freeze({contacts:256,segments:128,triggers:256});
 const freshTrace=()=>({contacts:[],segments:[],triggers:[],discontinuities:[],omitted:{contacts:0,segments:0,triggers:0}});
 const RAD=Math.PI/180,TAU=Math.PI*2,EPS=.001;
@@ -75,7 +75,7 @@ export function createSimulation(compiled,options={}) {
   function freshPosition() {state.position=[...compiled.spawn];state.velocity=rotateY([0,0,-launch],spawnYaw);state.yaw=spawnYaw;state.pitch=0;state.contact='AIR';state.normal=[0,0,0];state.surface='surf';groundBody=null;}
   function reset() {
     checkpoint=null;cooldown=0;touched=new Set();activeVolumes=new Set();groundBody=null;lastSurface='surf';
-    Object.assign(state,{tick:0,time:0,hz,dt,falls:0,teleports:0,assisted:false,done:false,invalid:false,events:[],normal:[0,0,0],surface:'surf',checkpoint:null,metrics:{triangles:world.triangles,solids:world.records.length,candidates:0,contacts:0,motionSlices:1,budgetHits:0},gravityScale:1});if(tracing)state.trace=freshTrace();freshPosition();return state;
+    Object.assign(state,{tick:0,time:0,hz,dt,falls:0,teleports:0,assisted:false,done:false,invalid:false,events:[],normal:[0,0,0],surface:'surf',checkpoint:null,metrics:{triangles:world.triangles,solids:world.records.length,candidates:0,contacts:0,contactPlanes:0,motionSlices:1,budgetHits:0},gravityScale:1});if(tracing)state.trace=freshTrace();freshPosition();return state;
   }
   function recover(reason='fall') {
     movementRecovered=true;state.falls++;state.assisted=true;event('fall',{id:reason},{reason});
@@ -92,7 +92,11 @@ export function createSimulation(compiled,options={}) {
       const pose=sampleMotion(o,t0+(t1-t0)*hit.enter),n=rotateY(hit.n,pose.yaw),point=lerp(start,end,hit.enter);
       return {...hit,n,object:o,velocity:pointVelocity(point,pose),record,time:t0+(t1-t0)*hit.enter,position:point};
     }
-    const hit=volumeSweep(o,start,end,t0,t1,PLAYER_CLEARANCE);if(!hit||hit.axis<0)return null;
+    const localStart=boxLocal(start,o,t0),localEnd=boxLocal(end,o,t1),half=o.size.map(v=>v/2+PLAYER_CLEARANCE),hit=sweepBox(localStart,localEnd,half);if(!hit||hit.axis<0)return null;
+    const localPoint=lerp(localStart,localEnd,hit.enter),direction=sub(localEnd,localStart);
+    // At a convex box edge, entering one face while leaving or following another
+    // only grazes the solid. Keep trigger-volume sweep semantics independent.
+    if(localPoint.some((value,i)=>Math.abs(Math.abs(value)-half[i])<=1e-8&&Math.sign(value)*direction[i]>=-1e-9))return null;
     const pose=sampleMotion(o,t0+(t1-t0)*hit.enter),localNormal=[0,0,0];localNormal[hit.axis]=hit.sign;
     const n=rotateY(localNormal,(o.yaw||0)*RAD+pose.yaw),point=lerp(start,end,hit.enter);
     return {...hit,n,object:o,velocity:pointVelocity(point,pose),record,time:t0+(t1-t0)*hit.enter,position:point};
@@ -105,6 +109,40 @@ export function createSimulation(compiled,options={}) {
     state.trace.contacts.push({tick:state.tick,time:hit.time,id:hit.object.id,kind:hit.object.kind,surface:hit.object.surface||'surf',position:[...hit.position],normal:[...hit.n],incoming,outgoing:[...state.velocity],bodyVelocity:[...hit.velocity],response,separating:dot(sub(state.velocity,hit.velocity),hit.n)>1e-7});
   }
   function candidates(a,b) {return [...world.broadphase.query(segmentBounds(a,b,PLAYER_CLEARANCE+.1)),...world.dynamicRecords];}
+  // Include finite faces that are touching at this impact even if the incoming
+  // velocity was leaving them. Clipping against another face can turn it inward.
+  // Rebuild at each impact so a departed edge never becomes an infinite wall.
+  function contactManifold(pool,hits,time) {
+    const planes=[],alternatives=[],tolerance=2*EPS;let preview=[...state.velocity];
+    for(const hit of hits)preview=add(clip(sub(preview,hit.velocity),hit.n),hit.velocity);
+    const unique=()=>{const result=[];for(const p of [...planes,...alternatives.flat()])if(!result.some(c=>Math.hypot(...sub(c.normal,p.normal))<=1e-10&&Math.abs(c.minimum-p.minimum)<=1e-10))result.push(p);return result;};
+    const result=()=>({planes,alternatives,unique:unique()});
+    function include(normal,velocity) {
+      const minimum=dot(normal,velocity),prior=planes.find(p=>Math.hypot(...sub(p.normal,normal))<=1e-10);
+      if(prior)prior.minimum=Math.max(prior.minimum,minimum);else planes.push({normal,minimum});
+      return unique().length<=SIMULATION_LIMITS.maxContactPlanes;
+    }
+    for(const hit of hits)if(!include(hit.n,hit.velocity))return result();
+    for(const record of pool) {
+      const object=record.object,pose=sampleMotion(object,time),velocity=pointVelocity(state.position,pose);
+      if(record.type==='triangle') {
+        const local=object.motion?inversePoint(state.position,pose):state.position,foot=[local[0],local[1]-PLAYER_CLEARANCE,local[2]],triangle=record.triangle;
+        const direction=rotateY(sub(preview,velocity),-pose.yaw);
+        if(Math.abs(dot(sub(foot,triangle.a),triangle.n))<=tolerance&&pointInTriangle(foot,triangle)&&!triangleEdgeExit(foot,direction,triangle)&&!include(rotateY(triangle.n,pose.yaw),velocity))return result();
+      } else {
+        const local=boxLocal(state.position,object,time),half=object.size.map(v=>v/2+PLAYER_CLEARANCE);
+        if(!local.every((v,i)=>Math.abs(v)<=half[i]+tolerance))continue;
+        const faces=[];
+        for(let axis=0;axis<3;axis++)if(Math.abs(Math.abs(local[axis])-half[axis])<=tolerance) {
+          const normal=[0,0,0];normal[axis]=local[axis]<0?-1:1;
+          const worldNormal=rotateY(normal,(object.yaw||0)*RAD+pose.yaw);faces.push({normal:worldNormal,minimum:dot(worldNormal,velocity)});
+        }
+        if(faces.length===1) {if(!include(faces[0].normal,velocity))return result();}
+        else if(faces.length>1) {alternatives.push(faces);if(unique().length>SIMULATION_LIMITS.maxContactPlanes)return result();}
+      }
+    }
+    return result();
+  }
   function resolveOverlaps(time) {
     for(let pass=0;pass<4;pass++) {
       let deepest=null;
@@ -124,7 +162,7 @@ export function createSimulation(compiled,options={}) {
     }
   }
   function slice(startTime,sliceDt,segments) {
-    let remaining=sliceDt,elapsed=0;const manifold=[];
+    let remaining=sliceDt,elapsed=0;
     for(let iteration=0;iteration<SIMULATION_LIMITS.maxContacts&&remaining>1e-8;iteration++) {
       const start=[...state.position],target=add(start,scale(state.velocity,remaining));let first=1,hits=[];
       const pool=candidates(start,target);state.metrics.candidates+=pool.length;
@@ -135,14 +173,15 @@ export function createSimulation(compiled,options={}) {
       }
       if(!hits.length) {state.position=target;segments.push({a:start,b:[...target],t0:startTime+elapsed,t1:startTime+elapsed+remaining});return;}
       const travelled=remaining*first;state.position=lerp(start,target,first);segments.push({a:start,b:[...state.position],t0:startTime+elapsed,t1:startTime+elapsed+travelled});elapsed+=travelled;remaining-=travelled;
+      const manifold=contactManifold(pool,hits,startTime+elapsed);state.metrics.contactPlanes=Math.max(state.metrics.contactPlanes,manifold.unique.length);
+      if(manifold.unique.length>SIMULATION_LIMITS.maxContactPlanes) {state.metrics.budgetHits++;state.invalid=state.invalid||'contact-manifold-budget';event('collision-budget',{}, {reason:'contact-manifold-budget',planes:manifold.unique.length,remaining});recover('contact-manifold-budget');return;}
       for(const hit of hits) {
         state.metrics.contacts++;const surface=hit.object.surface||'surf',incoming=tracing&&state.trace.contacts.length<CONTACT_TRACE_LIMITS.contacts?[...state.velocity]:null;let response='clip';
         if(surface==='void') {traceContact(hit,incoming,'void');recover('void-surface');return;}
-        state.position=add(state.position,scale(hit.n,EPS));const relative=sub(state.velocity,hit.velocity),inward=dot(relative,hit.n);
+        const relative=sub(state.velocity,hit.velocity),inward=dot(relative,hit.n);
         if(surface==='bounce'&&inward<-10) {const impulse=Math.min(1400,Math.max(220,-inward*.85));state.velocity=add(add(clip(relative,hit.n),scale(hit.n,impulse)),hit.velocity);response='bounce';event('bounce',hit.object,{speed:impulse});}
         else state.velocity=add(clip(relative,hit.n),hit.velocity);
-        const minimum=dot(hit.velocity,hit.n),prior=manifold.find(c=>dot(c.normal,hit.n)>.9999);if(prior)prior.minimum=Math.max(prior.minimum,minimum);else manifold.push({normal:hit.n,minimum});
-        const constrained=projectContactVelocity(state.velocity,manifold);if(constrained.crushed){traceContact(hit,incoming,'crush');event('crush',hit.object);recover('crushed');return;}state.velocity=constrained.velocity;
+        const constrained=projectContactVelocity(state.velocity,manifold.planes,manifold.alternatives);if(constrained.crushed){traceContact(hit,incoming,'crush');event('crush',hit.object);recover('crushed');return;}state.velocity=constrained.velocity;
         if(hit.object.motion&&state.velocity.some(v=>Math.abs(v)>SIMULATION_LIMITS.maxSpeed+1e-6)){traceContact(hit,incoming,'kinematic-overrun');state.invalid=state.invalid||'kinematic-speed-limit';event('invalid',hit.object,{reason:'kinematic-speed-limit'});recover('kinematic-overrun');return;}
         traceContact(hit,incoming,response);
         // Contact reports support, rather than a plane we are already leaving.
@@ -153,6 +192,12 @@ export function createSimulation(compiled,options={}) {
           if(contact==='GROUND')groundBody=hit.object.motion?hit.object:null;
         }
       }
+      // One feasible correction per manifold. Duplicate triangles cannot launch
+      // the player, and a correction away from one wall cannot enter another.
+      // Keep the projected magnitude: normalizing again could amplify a nearly
+      // opposed corner into a large or infeasible separation displacement.
+      const zero=p=>({normal:p.normal,minimum:0}),separation=projectContactVelocity(normalize(manifold.unique.reduce((sum,p)=>add(sum,p.normal),[0,0,0])),manifold.planes.map(zero),manifold.alternatives.map(group=>group.map(zero)));
+      state.position=add(state.position,scale(separation.velocity,EPS));
       state.velocity=state.velocity.map(v=>clamp(v,-SIMULATION_LIMITS.maxSpeed,SIMULATION_LIMITS.maxSpeed));
       if(iteration===SIMULATION_LIMITS.maxContacts-1&&remaining>1e-8) {state.metrics.budgetHits++;state.invalid=state.invalid||'collision-budget';event('collision-budget',{}, {remaining});}
     }
@@ -194,7 +239,7 @@ export function createSimulation(compiled,options={}) {
   }
   function step(input={}) {
     if(state.done)return state;
-    movementRecovered=false;state.events=[];if(tracing)state.trace=freshTrace();state.tick++;state.time=state.tick*dt;state.metrics={...state.metrics,candidates:0,contacts:0,motionSlices:1};
+    movementRecovered=false;state.events=[];if(tracing)state.trace=freshTrace();state.tick++;state.time=state.tick*dt;state.metrics={...state.metrics,candidates:0,contacts:0,contactPlanes:0,motionSlices:1};
     if(Number.isFinite(input.yaw))state.yaw=input.yaw;if(Number.isFinite(input.pitch))state.pitch=clamp(input.pitch,-1.5,1.5);
     const forward=clamp(Number(input.forward)||0,-1,1),strafe=clamp(Number(input.strafe)||0,-1,1),wish=normalize(add(scale([-Math.sin(state.yaw),0,-Math.cos(state.yaw)],forward),scale([Math.cos(state.yaw),0,-Math.sin(state.yaw)],strafe)));
     const grounded=state.contact==='GROUND',startTime=(state.tick-1)*dt;resolveOverlaps(startTime);let carrierVelocity=null;

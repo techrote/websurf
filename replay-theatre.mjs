@@ -2,31 +2,31 @@ import {courses,getCourse,compileCourse} from './courses.mjs';
 import {normalizeDocument} from './map-schema.mjs';
 import {createSimulation,PHYSICS_VERSION} from './simulation.mjs';
 import {createWorldRenderer} from './render-world.mjs';
-import {RunStore,makeRunIdentity,formatTime,formatDelta} from './run-system.mjs';
+import {makeRunIdentity,formatTime,formatDelta} from './run-system.mjs';
 import {hashData,validateReplay} from './replay.mjs';
 import {inspectReplay,compareAnalyses,ReplayTransport} from './replay-analysis.mjs';
 import {parseReplayBundle,makeReplayBundle,readTheatreReplay,THEATRE_BUNDLE_LIMIT} from './replay-session.mjs';
 import {loadSettings} from './settings.mjs';
 import {createReplayChart} from './replay-chart.mjs';
 import {createReplayContactPanel} from './replay-contact-panel.mjs';
+import {createRecordingLibrary} from './replay-recording-library.mjs';
 
 const $=id=>document.getElementById(id),query=new URLSearchParams(location.search),settings=loadSettings().settings;
-let library=new RunStore(),primary=null,reference=null,comparison=null,transport=null,view=null,verificationController=null,loadToken=0;
+let primary=null,reference=null,comparison=null,transport=null,view=null,verificationController=null,loadToken=0;
 let cameraMode='orbit',orbit={yaw:0,pitch:.5,distance:500},free={position:[0,0,0],yaw:0,pitch:0},drag=null,last=performance.now(),renderDirty=true,contactOverlay=null;
-const keys=new Set(),controls=['camera-mode','jump-start','step-back','play-replay','step-next','playback-rate','loop','scrub','comparison-import','export-bundle','export-csv','export-analysis'];
+const keys=new Set(),controls=['camera-mode','jump-start','step-back','play-replay','step-next','playback-rate','loop','scrub','comparison-import','compare-pb','export-bundle','export-csv','export-analysis'];
 const chart=createReplayChart($('speed-timeline'),tick=>{if(transport){transport.pause();transport.seekTick(tick);renderDirty=true;updatePlayback();}});
 const contactPanel=createReplayContactPanel({container:$('contact-panel'),onSeek:seek,onPause(){transport?.pause();keys.clear();updatePlayback();},onOverlay(row){contactOverlay=row;renderDirty=true;}});
+const recordingLibrary=createRecordingLibrary({select:$('library'),openButton:$('open-local'),refreshButton:$('refresh-library'),removeButton:$('remove-attempt'),exportButton:$('export-attempt'),note:$('library-note'),onOpen:loadRecording,onNotice:notice,onChange:updatePBReference});
 function notice(text,kind=''){ $('notice').textContent=text;$('notice').className=kind; }
 function badge(text,kind=''){ $('verification-badge').textContent=text;$('verification-badge').className='badge '+kind; }
 function download(name,text,type='application/json'){
   const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-function refreshLibrary(){
-  library=new RunStore();$('library').replaceChildren(new Option('Choose a local PB…',''));
-  const records=library.list().sort((a,b)=>String(b.achievedAt||'').localeCompare(String(a.achievedAt||'')));
-  for(const record of records){const course=courses.find(c=>c.id===record.identity.courseId),label=(course?.name||record.identity.courseId)+' · '+record.identity.hz+' Hz · '+formatTime(record.time)+' s'+(!record.replay?' · no saved replay':'');const option=new Option(label,record.identity.key);option.disabled=!record.replay;$('library').append(option);}
-  if(!records.length)$('library').options[0].textContent='No local recordings yet';
-  $('open-local').disabled=true;if(library.warning)notice(library.warning);
+function updatePBReference(){
+  const available=primary&&recordingLibrary.personalBest(primary.analysis.identity);
+  $('compare-pb').disabled=!available||Boolean(verificationController);
+  $('compare-pb').title=available?'Compare this recording with the stored PB of the same identity.':'No compatible local PB recording is available for this course, physics, tick rate and runtime.';
 }
 function resolveRecording(bundle){
   const replay=validateReplay(bundle.replay),id=replay.identity;let course=bundle.course;
@@ -40,7 +40,7 @@ function resolveRecording(bundle){
   if(expected.key!==id.key)throw Error('Browser/runtime or simulation settings differ from this recording. Exact replay compatibility is required; the input recording has not been promoted or ranked.');
   return {course,compiled,expected,options};
 }
-async function loadRecording(value,{asReference=false,source='Imported recording'}={}){
+async function loadRecording(value,{asReference=false,source='Imported recording',attemptId=null}={}){
   contactPanel.setDisabled(true);
   verificationController?.abort();const token=++loadToken,controller=new AbortController();verificationController=controller;
   transport?.pause();keys.clear();renderDirty=true;updatePlayback();controls.forEach(id=>$(id).disabled=true);badge('VERIFYING INPUTS','checking');$('verification-progress').hidden=false;$('progress').value=0;document.body.dataset.replayStatus='validating';
@@ -51,7 +51,7 @@ async function loadRecording(value,{asReference=false,source='Imported recording
     const resolved=resolveRecording(bundle),labels=Object.fromEntries(resolved.compiled.objects.map(o=>[o.id,o.label||o.id]));
     const checked=await inspectReplay(bundle.replay,()=>createSimulation(resolved.compiled,resolved.options),resolved.expected,{signal:controller.signal,labels,onProgress(progress){if(token!==loadToken)return;$('progress').value=progress.fraction;$('progress-label').textContent=Math.round(progress.fraction*100)+'% · '+progress.tick.toLocaleString()+' / '+progress.total.toLocaleString()+' ticks';}});
     if(token!==loadToken)return;if(!checked.ok)throw Error(checked.verification.reason+(checked.verification.tick?' at tick '+checked.verification.tick:'.'));
-    const item={...resolved,bundle,analysis:checked.analysis,verification:checked.verification,source};
+    const item={...resolved,bundle,analysis:checked.analysis,verification:checked.verification,source,attemptId};
     if(asReference){reference=item;comparison=compareAnalyses(primary.analysis,reference.analysis);}
     else{
       primary=item;reference=null;comparison=null;transport=new ReplayTransport(item.analysis);transport.setRate(Number($('playback-rate').value));transport.loop=$('loop').checked;
@@ -64,13 +64,13 @@ async function loadRecording(value,{asReference=false,source='Imported recording
     updateSummary();drawSplits();chart.setAnalyses(primary.analysis,reference?.analysis);updatePlayback();renderDirty=true;
     badge('INPUT REPLAY VERIFIED','verified');notice(asReference?'Reference verified. Compare elapsed speed and common authored gates.':'Every recorded input matched its integrity checks. Playback controls only the spectator cursor.','success');
     document.body.dataset.replayStatus='ready';
-  }catch(error){if(token!==loadToken)return;notice('Import rejected. '+error.message+(primary?' The previous verified recording remains open.':''),'error');badge(primary?'INPUT REPLAY VERIFIED':'REPLAY REJECTED',primary?'verified':'rejected');document.body.dataset.replayStatus=primary?'ready':'rejected';}
-  finally{if(token===loadToken){$('verification-progress').hidden=true;verificationController=null;controls.forEach(id=>$(id).disabled=!primary);contactPanel.setDisabled(!primary);}}
+  }catch(error){if(token!==loadToken)return;notice('Import rejected. '+error.message+(primary?' · The previous verified recording remains open.':''),'error');badge(primary?'INPUT REPLAY VERIFIED':'REPLAY REJECTED',primary?'verified':'rejected');document.body.dataset.replayStatus=primary?'ready':'rejected';}
+  finally{if(token===loadToken){$('verification-progress').hidden=true;verificationController=null;controls.forEach(id=>$(id).disabled=!primary);contactPanel.setDisabled(!primary);updatePBReference();}}
 }
 function updateSummary(){
   if(!primary)return;const a=primary.analysis;
   $('course-name').textContent=primary.course.name||a.identity.courseId;$('run-name').textContent=primary.bundle.context.label||primary.source;
-  const sourceNote=primary.bundle.context.status==='assisted'?' · source marked this attempt assisted':'';
+  const statusNote={assisted:'source marked this attempt assisted',invalid:'source marked this attempt invalid',incomplete:'unfinished attempt'}[primary.bundle.context.status],sourceNote=statusNote?' · '+statusNote:'';
   $('run-context').textContent=(a.assisted||a.falls?'Practice movement · falls or recovery recorded':primary.source==='Local personal best'?'Stored local PB · input playback verified':'Input playback verified · competitive eligibility not inferred')+sourceNote;
   $('duration').textContent=formatTime(a.duration)+' s';$('peak-speed').textContent=Math.round(a.maxSpeed)+' u/s';$('mean-speed').textContent=Math.round(a.meanSpeed)+' u/s';
   $('air-time').textContent=(100*(a.contactSeconds.AIR||0)/a.duration).toFixed(1)+'%';$('counts').textContent=a.falls+' / '+a.teleports;$('run-hz').textContent=a.hz+' Hz';
@@ -135,9 +135,7 @@ async function importFile(input,asReference=false){
   try{if(file.size>THEATRE_BUNDLE_LIMIT)throw Error('Replay file exceeds the portable size limit.');await loadRecording(await file.text(),{asReference,source:'Imported recording'});}
   catch(error){notice(error.message,'error');}finally{input.value='';}
 }
-$('library').onchange=()=>{$('open-local').disabled=!$('library').value;};
-$('open-local').onclick=()=>{const record=library.get($('library').value);if(record?.replay)loadRecording(record.replay,{source:'Local personal best'});};
-$('refresh-library').onclick=refreshLibrary;
+$('compare-pb').onclick=()=>{if(!primary)return;const record=recordingLibrary.personalBest(primary.analysis.identity);if(record?.replay)loadRecording(record.replay,{asReference:true,source:'Local PB reference'});};
 $('replay-import').onchange=event=>importFile(event.target);
 $('comparison-import').onchange=event=>importFile(event.target,true);
 $('cancel-verify').onclick=()=>verificationController?.abort();
@@ -177,9 +175,10 @@ document.addEventListener('keyup',event=>keys.delete(event.code));
 function suspend(){transport?.pause();keys.clear();drag=null;renderDirty=true;updatePlayback();}
 window.addEventListener('blur',suspend);document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();});
 const observer=new ResizeObserver(()=>{view?.resize();chart.resize();renderDirty=true;});observer.observe($('viewport'));observer.observe($('speed-timeline'));
-window.addEventListener('pagehide',event=>{suspend();verificationController?.abort();contactPanel.cancel();if(!event.persisted){observer.disconnect();contactPanel.dispose();view?.dispose();chart.dispose();}});
-window.addEventListener('pageshow',()=>{last=performance.now();renderDirty=true;});
-refreshLibrary();chart.resize();document.body.dataset.replayStatus='empty';requestAnimationFrame(frame);
+window.addEventListener('pagehide',event=>{suspend();verificationController?.abort();contactPanel.cancel();recordingLibrary.suspend();if(!event.persisted){observer.disconnect();recordingLibrary.dispose();contactPanel.dispose();view?.dispose();chart.dispose();}});
+window.addEventListener('pageshow',event=>{last=performance.now();renderDirty=true;if(event.persisted)recordingLibrary.resume().catch(error=>notice(error.message,'error'));});
+recordingLibrary.refresh();chart.resize();document.body.dataset.replayStatus='empty';requestAnimationFrame(frame);
 if(query.has('session')){const staged=readTheatreReplay();if(staged.ok)loadRecording(staged.bundle,{source:'Recording from game'});else notice(staged.reason,'error');}
-else if(query.has('pb')){const record=library.get(query.get('pb'));if(record?.replay){$('library').value=record.identity.key;loadRecording(record.replay,{source:'Local personal best'});}else notice('This local PB recording is unavailable. Choose another entry or import an exported replay.','error');}
-if(query.has('test'))window.websurfTheatreTest={snapshot:()=>({status:document.body.dataset.replayStatus,verified:primary?.verification.ok||false,identity:primary?.analysis.identity||null,tick:transport?.tick||0,playing:transport?.playing||false,cameraMode,reference:Boolean(reference),state:transport?.state()||null,renderer:view?.stats()||null,summary:primary?.analysis.summary()||null,contactInspection:contactPanel.snapshot()})};
+else if(query.has('attempt'))recordingLibrary.openAttempt(query.get('attempt'));
+else if(query.has('pb'))recordingLibrary.openPersonalBest(query.get('pb'));
+if(query.has('test'))window.websurfTheatreTest={snapshot:()=>({status:document.body.dataset.replayStatus,verified:primary?.verification.ok||false,identity:primary?.analysis.identity||null,tick:transport?.tick||0,playing:transport?.playing||false,cameraMode,reference:Boolean(reference),state:transport?.state()||null,renderer:view?.stats()||null,summary:primary?.analysis.summary()||null,contactInspection:contactPanel.snapshot(),library:recordingLibrary.snapshot(),attemptId:primary?.attemptId||null})};

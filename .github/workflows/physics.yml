@@ -26,6 +26,8 @@ jobs:
       - run: npm test
       - run: npm run test:modules
       - run: npm run test:witnesses
+      - run: node tools/movement-regression.mjs
+      - run: node tools/lab-relay-witness.mjs
       - run: node tools/movement-stress.mjs
       - uses: actions/upload-artifact@v4
         if: ${{ always() && steps.evidence.outcome == 'success' }}
@@ -35,6 +37,8 @@ jobs:
             artifacts/movement-context.json
             docs/evidence/course-movement-witnesses.json
             docs/evidence/movement-stress.json
+            docs/evidence/movement-v2-v3-comparison.json
+            docs/evidence/springwell-relay.json
   chromium-application:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -63,6 +67,7 @@ jobs:
         env:
           WEBSURF_PRODUCT_EVIDENCE: artifacts/product-runtime
       - run: npm run test:workshop
+      - run: node tests/connected-courses-browser.mjs
       - run: node replay-theatre-browser.test.mjs
         env:
           WEBSURF_THEATRE_EVIDENCE: docs/evidence/replay-theatre

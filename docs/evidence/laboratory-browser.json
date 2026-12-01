@@ -1,6 +1,6 @@
 {
-  "physicsVersion": "websurf-surf-renaissance-2",
-  "started": "2026-12-01T02:54:39.065Z",
+  "physicsVersion": "websurf-surf-renaissance-3",
+  "started": "2026-12-01T04:07:41.817Z",
   "scope": "Cloud browser UI + Canvas2D Laboratory inspection, JSON/scenario links and CSV. No WebGL, physical movement feel, owner-device latency or Firefox GPU acceptance.",
   "browsers": [
     {
@@ -21,8 +21,31 @@
       "runPause": "PASS",
       "consoleErrors": [],
       "status": "PASS"
+    },
+    {
+      "engine": "firefox",
+      "version": "142.0.1",
+      "modes": 18,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "renderer": "Canvas2D; Chromium GPU disabled",
+      "steps": "Every mode; both supported rates exercised",
+      "scrub": "Contact/event selection, independent past snapshot, continued latest state",
+      "space": "Side/isometric selection, wheel zoom, pointer pan, fit and focus",
+      "comparison": "Selected policy; exact shared tick samples; no history mutation",
+      "csv": "Trajectory and per-impact downloads parsed",
+      "scenario": "Exact fractional parameter JSON roundtrip, invalid input preserves recording, share URL reproduced in a second page",
+      "runPause": "PASS",
+      "consoleErrors": [],
+      "status": "PASS"
     }
   ],
+  "requestedBrowsers": [
+    "chromium",
+    "firefox"
+  ],
   "status": "PASS",
-  "completed": "2026-12-01T02:54:42.710Z"
+  "completed": "2026-12-01T04:07:50.915Z"
 }

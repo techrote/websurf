@@ -9,6 +9,10 @@ The owner requested a further five-to-six-hour implementation session with the s
 | `5513088` | Carrier-relative control; airborne bounce release; checkpoint crossing and terminal-path boost corrections; physics identity v2; pointer-capture acknowledgement; fixed-tick presentation interpolation; pure verified replay analysis. All four CI jobs passed for PR run `46563043560`. |
 | `901d2db` | Replay theatre with input reconstruction, five spectator cameras, scrubbing, compatible comparison, export and game-result handoff. Local Chromium theatre gate passed; full CI runs separately. |
 | `c077a6c` | Matched taper/bank/grade transitions, spatial Workshop groups and play-return persistence, local course collection and compressed sharing, 18-mode trajectory/contact Laboratory, bounded visual atmosphere and clear ramp reverse faces. Fifty clean input-only completions cover all 18 courses and 25 finite routes at both rates. |
+| `b0ede8b` | Assisted stage practice, return to the full course with its original comparison identity, and inspection of unfinished attempts. Both CI runs passed. |
+| `eebf2ac` | Peak-preserving speed traces, readable movement feedback, independent audio mixes and bounded projected labels. Both CI runs passed. |
+| `bbac63d` | Exact replay-contact inspector with optional bounded 3D observations, and an independent bounded recent-attempt store. |
+| `5e20e14` | Physically connected generation, matched profile mutation, entry/exit face handles and four normal-schema course drafts. Both CI runs passed; PR run `46573481481`. |
 
 ## Current engineering direction
 
@@ -23,3 +27,13 @@ Practice starts are represented as ordinary course variants with explicit spawn,
 Each browser report describes its actual runtime and scope. Real Chromium WebGL qualification, Canvas2D/DOM-only coverage, renderer stubs, Node witnesses, and Firefox numerical/API results remain distinct. Software-renderer timings are execution-environment observations. They do not establish owner-device throughput, frame pacing, mouse feel or real Firefox GPU behavior.
 
 The three specialist lanes continue after each coherent checkpoint. Root owns integration, cross-lane contracts, qualification and branch publication. Source changes are committed and published throughout the session rather than held for one final diff.
+
+## Physics v3 and the connected portfolio
+
+The next coherent wave appends Loom, Spiral Atrium, Braid Junction, Counterweight and Springwell (LAB), bringing the catalog to 23 while keeping the original 18 indices and collision triangle fixtures unchanged. Sixty-two ordinary-input witnesses cover all 31 finite routes at both rates. Springwell's exact-input control keeps its geometry and settings fixed while changing the bounce receiver to grip; the control remains below the raised return within the witnessed duration. This is evidence for that mechanism and input sequence, not a global impossibility proof.
+
+Physics v3 repairs near-opposing simultaneous contacts, duplicate-face separation, finite box-corner grazing and ramp-edge release. Principal review found and rejected an intermediate conjunction of every convex-box face: that formulation erased a valid diagonal escape. The final solver distinguishes alternative faces of one convex box from independent walls, under the same bounded plane enumeration. Frozen v2 inputs retain their finish ticks in the five reference specimens, but some intermediate positions change by several units. These are explicit semantic changes with a new comparison identity.
+
+The finite-face manifold has a measured cost. In the recorded cloud Node workload, sparse-world p95 rose from about 0.37 to 0.48 ms at 66 Hz and the contact-heavy ribbon from about 0.12 to 0.22 ms. These observations include the stated workloads and alternating runs in `docs/evidence/movement-cost-v2-v3.json`; they are not a physical-browser or owner-device performance claim.
+
+Recent attempts now preserve an exact detached course/input snapshot before reset or replacement. Inspect waits for persistence and can use a durable attempt link when session storage is blocked. The theatre keeps source assistance visible, verifies every recording, compares only exact identities and never writes PBs. Native persistence and the game-loader path were checked in Chromium and Firefox with WebGL disabled; the full 23-course Chromium application gate separately checked rendered gameplay, a verified Glass River finish, practice, handoff and the blocked-session-storage fallback.

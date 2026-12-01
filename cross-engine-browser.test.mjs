@@ -19,11 +19,11 @@ for(const [id,hz] of [['helix',66],['foundry-ii',66],['tidal-bowl',100]]) {
   specimens.push({id,hz,document,identity,inputs,replay,node:{runtime:process.version,sameRuntime,final:captureState(sim.state),fingerprint:stateFingerprint(sim.state)}});
 }
 const port=4194,server=spawn(process.execPath,['tools/serve.mjs'],{env:{...process.env,PORT:String(port),HOST:'127.0.0.1'},stdio:['ignore','pipe','inherit']});
-const evidence={scope:'Exact input replay verification across selected cloud runtimes, without WebGL. Observations do not guarantee bit-identical trigonometry on all engines, architectures or future versions. Cross-runtime divergence is rejected, never accepted with tolerance.',physicsVersion:PHYSICS_VERSION,specimens:specimens.map(({id,hz,node})=>({id,hz,node,engines:[]}))};
+const evidence={generated:new Date().toISOString(),scope:'Exact input replay verification across selected cloud runtimes, without WebGL. Observations do not guarantee bit-identical trigonometry on all engines, architectures or future versions. Cross-runtime divergence is rejected, never accepted with tolerance.',physicsVersion:PHYSICS_VERSION,specimens:specimens.map(({id,hz,node})=>({id,hz,node,engines:[]}))};
 try {
   await Promise.race([once(server.stdout,'data'),new Promise((_,reject)=>setTimeout(()=>reject(Error('Module probe server unavailable')),10000))]);
   for(const engine of [chromium,firefox]) {
-    const browser=await engine.launch({headless:true});
+    const browser=await engine.launch(engine===chromium?{headless:true,args:['--disable-gpu','--disable-dev-shm-usage']}:{headless:true,firefoxUserPrefs:{'layers.acceleration.disabled':true,'gfx.webrender.force-disabled':true}});
     try {
       const page=await browser.newPage();await page.goto(`http://127.0.0.1:${port}/lab.html`);await page.waitForSelector('#stats');
       for(const [i,specimen] of specimens.entries()) {
@@ -35,6 +35,7 @@ try {
           return {sameRuntime:verifyReplay(replay,factory,specimen.identity),nodeReplay:verifyReplay(specimen.replay,factory,specimen.identity),final:captureState(sim.state),fingerprint:stateFingerprint(sim.state)};
         },specimen);
         assert.equal(result.sameRuntime.ok,true,`${engine.name()} ${specimen.id} within-runtime replay`);
+        assert.equal(result.final.done,true,`${engine.name()} ${specimen.id} finished`);assert.equal(result.final.falls,0);assert.equal(result.final.assisted,false);assert.equal(result.final.invalid,false);
         const exact=result.fingerprint===specimen.node.fingerprint,positionDelta=Math.hypot(...result.final.position.map((v,j)=>v-specimen.node.final.position[j])),velocityDelta=Math.hypot(...result.final.velocity.map((v,j)=>v-specimen.node.final.velocity[j]));
         if(!exact)assert.equal(result.nodeReplay.ok,false,'Cross-engine state divergence must be rejected');
         evidence.specimens[i].engines.push({engine:engine.name(),version:browser.version(),...result,exactNodeFinalState:exact,finalPositionDelta:positionDelta,finalVelocityDelta:velocityDelta,finishTickMatches:result.final.tick===specimen.node.final.tick&&result.final.done===specimen.node.final.done,crossRuntimeDisposition:result.nodeReplay.ok?'EXACT_VERIFIED':'REJECTED_INCOMPATIBLE'});

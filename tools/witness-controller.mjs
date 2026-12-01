@@ -3,6 +3,7 @@
 import {rampPoint} from '../scene-objects.mjs';
 import {stageGeometry} from '../scene-compiler.mjs';
 import {rotateY} from '../collision.mjs';
+import {createRoutePursuit} from './route-pursuit.mjs';
 
 /** Bounded enumeration of authored start-to-finish paths. Cycles are reported,
  * never expanded forever; this is a topology inventory, not a playability proof. */
@@ -22,10 +23,14 @@ export function createWitnessController(document,options={}) {
   const requested=options.route??null,lookahead=options.lookahead??300,faceFraction=options.faceFraction??.25;
   if(requested&&(!Array.isArray(requested)||requested[0]!==0||requested.some((stage,i)=>!Number.isInteger(stage)||!document.stages[stage]||(i>0&&!document.stages[requested[i-1]][7].includes(stage)))))throw Error('Witness route must follow authored stage links from stage 0');
   if(!Number.isFinite(lookahead)||lookahead<50||lookahead>1500||!Number.isFinite(faceFraction)||faceFraction<.05||faceFraction>.75)throw Error('Witness steering parameters are outside their bounded research range');
+  const physicalRoute=requested??document.design?.routes?.[0]?.stages;
+  const profile=document.id==='spiral-atrium'?{lookahead:800}:document.id==='braid-junction'?(physicalRoute?.[1]===2?{lookahead:600,faceFraction:.5,side:-1}:{lookahead:800,faceFraction:.1,side:1}):document.id==='springwell'?{lookahead:600}:{lookahead:300};
+  const pursuit=document.design?.family==='connected'||document.id==='springwell'||options.pursuit?createRoutePursuit(document,physicalRoute??enumerateCourseRoutes(document).routes[0],{...profile,...options.pursuit,...(options.lookahead===undefined?{}:{lookahead}),...(options.faceFraction===undefined?{}:{faceFraction})}):null;
   let stage=0;const visited=[0];
   function enter(next) {if(Number.isInteger(next)&&next!==stage&&document.stages[stage][7].includes(next)){stage=next;visited.push(next);}}
   return {
     input(state) {
+      if(pursuit)return pursuit.input(state);
       const source=document.stages[stage],links=source[7];
       if(requested&&links.length>1) {
         const target=requested[requested.indexOf(stage)+1],side=links.indexOf(target)===0?1:-1,geometry=stageGeometry(source,document.theme,document.stageProperties?.[stage]);
@@ -58,6 +63,8 @@ export function createWitnessController(document,options={}) {
       for(const event of state.events) {if(event.type==='teleport'&&Number.isInteger(event.targetStage))enter(event.targetStage);else if(event.type==='split'&&Number.isInteger(event.stage))enter(event.stage);}
     },
     get stage(){return stage;},
-    get route(){return [...visited];}
+    get route(){return [...visited];},
+    policy:pursuit?'physical-route-air-strafe':requested?'authored-branch-air-strafe':document.id==='helix'?'tangent-lookahead':document.id==='tidal-bowl'?'channel-forward':'contact-normal-feedback',
+    parameters:pursuit?.settings??Object.freeze({lookahead,faceFraction})
   };
 }

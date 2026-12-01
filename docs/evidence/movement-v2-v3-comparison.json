@@ -1,0 +1,1722 @@
+{
+  "generated": "2026-12-01T04:01:36.438Z",
+  "referencePhysicsVersion": "websurf-surf-renaissance-2",
+  "physicsVersion": "websurf-surf-renaissance-3",
+  "scope": "Exactly the preserved v2 ordinary inputs applied to the current authoritative simulation, with the unchanged authored course. This compares an intentional movement-version change; it does not declare old PBs or replays compatible.",
+  "referenceSourceSHA256": {
+    "physics.mjs": "72cd321decd6a3c371d7163faadb3d6c0434a1005548fbb7652dcc2b42af8d25",
+    "collision.mjs": "121e3b6f00ab66e59c2242c207fbf100f5a08e3e2f4ddec1ceef7ab6ad24862a",
+    "simulation.mjs": "cfdd0ada83e128bbf2fa6825098c87cb3a2335533e8c892ac4cd3ba28b41ad2c"
+  },
+  "sourceSHA256": {
+    "physics.mjs": "c86d8744ee63dcaebcbd47db2e03bff38d369a3f55599aca6497eda1522d942d",
+    "collision.mjs": "ac2436af7cc7520f9dcaf6d91f570ec72cf0f1ffd958cab7f11b54c5f345b76d",
+    "simulation.mjs": "5e4ead0f4d1328c049a13bc0a8e1101d184bf7cbc6d2f44398f7da6b746fa5de"
+  },
+  "results": [
+    {
+      "course": "training-ridge",
+      "hz": 66,
+      "referenceTicks": 699,
+      "ticks": 699,
+      "finishTickDelta": 0,
+      "finishTimeDelta": 0,
+      "clean": true,
+      "referenceCheckpoints": 22,
+      "comparedCheckpoints": 22,
+      "peakCheckpointPositionDistance": 0,
+      "peakCheckpointVelocityDistance": 0,
+      "contactChangeSamples": [],
+      "finalPositionDistance": 0,
+      "courseSHA256": "62e68baaf40543c036009942e686c4aaaa9535a58181dfd00815a2b747f511e9",
+      "inputSHA256": "c4b8a0ab40bfb3cd87a4db9ba51ca4efe9ff83ac64b78f37a78edc0894210bdd",
+      "referenceEvents": [
+        {
+          "type": "finish",
+          "tick": 699,
+          "id": "finish",
+          "label": "Finish",
+          "speed": 450.28651219754965
+        }
+      ],
+      "events": [
+        {
+          "type": "finish",
+          "tick": 699,
+          "id": "finish",
+          "label": "Finish",
+          "speed": 450.28651219754965
+        }
+      ],
+      "observations": [
+        {
+          "tick": 33,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 66,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 99,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 132,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 165,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 198,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 231,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 264,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 297,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 330,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 363,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 396,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 429,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 462,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 495,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 528,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 561,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 594,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 627,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 660,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 693,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 699,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        }
+      ]
+    },
+    {
+      "course": "canyon",
+      "hz": 100,
+      "referenceTicks": 1717,
+      "ticks": 1717,
+      "finishTickDelta": 0,
+      "finishTimeDelta": 0,
+      "clean": true,
+      "referenceCheckpoints": 35,
+      "comparedCheckpoints": 35,
+      "peakCheckpointPositionDistance": 0,
+      "peakCheckpointVelocityDistance": 0,
+      "contactChangeSamples": [],
+      "finalPositionDistance": 0,
+      "courseSHA256": "9b49debc20f048908b1b5689e649f3c3e7294c8e38d208d1a9d459fd8d9e52f6",
+      "inputSHA256": "0bc31b1d05e1e041623232fa3c0e48e1f4a9ac5fd0713b98122e361ecd6f0a9c",
+      "referenceEvents": [
+        {
+          "type": "finish",
+          "tick": 1717,
+          "id": "finish",
+          "label": "Finish",
+          "speed": 650.2491830060227
+        }
+      ],
+      "events": [
+        {
+          "type": "finish",
+          "tick": 1717,
+          "id": "finish",
+          "label": "Finish",
+          "speed": 650.2491830060227
+        }
+      ],
+      "observations": [
+        {
+          "tick": 50,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 100,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 150,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 200,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 250,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 300,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 350,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 400,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 450,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 500,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 550,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 600,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 650,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 700,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 750,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 800,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 850,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 900,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 950,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1000,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1050,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1100,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1150,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1200,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1250,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1300,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1350,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1400,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1450,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1500,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1550,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1600,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1650,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1700,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1717,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        }
+      ]
+    },
+    {
+      "course": "helix",
+      "hz": 66,
+      "referenceTicks": 747,
+      "ticks": 747,
+      "finishTickDelta": 0,
+      "finishTimeDelta": 0,
+      "clean": true,
+      "referenceCheckpoints": 23,
+      "comparedCheckpoints": 23,
+      "peakCheckpointPositionDistance": 0,
+      "peakCheckpointVelocityDistance": 0,
+      "contactChangeSamples": [],
+      "finalPositionDistance": 0,
+      "courseSHA256": "68a0d7ce9eddbf37f5ae0e7d0edc70fd276c2ccb3ad08ee56929179fc0f6d0c9",
+      "inputSHA256": "3fe231bd7056cbc964018bae017f5efc0e70aa25af2c0faf569e47c52a51fb66",
+      "referenceEvents": [
+        {
+          "type": "split",
+          "tick": 166,
+          "id": "stage:0:split",
+          "label": "First orbit",
+          "speed": 1187.3300945036883,
+          "stage": 0
+        },
+        {
+          "type": "teleport",
+          "tick": 290,
+          "id": "stage:0:teleport:1",
+          "label": "To stage 2",
+          "policy": "align",
+          "stage": 0,
+          "targetStage": 1,
+          "position": [
+            -2481.6457220780244,
+            1396.2774224174223,
+            -2949.1428252933474
+          ]
+        },
+        {
+          "type": "checkpoint",
+          "tick": 290,
+          "id": "stage:0:teleport:1",
+          "label": "To stage 2"
+        },
+        {
+          "type": "checkpoint",
+          "tick": 319,
+          "id": "stage:1:checkpoint",
+          "label": "Stage 2 recovery"
+        },
+        {
+          "type": "split",
+          "tick": 374,
+          "id": "stage:1:split",
+          "label": "Counterturn",
+          "speed": 1652.6088152762086,
+          "stage": 1
+        },
+        {
+          "type": "teleport",
+          "tick": 452,
+          "id": "stage:1:teleport:2",
+          "label": "To stage 3",
+          "policy": "align",
+          "stage": 1,
+          "targetStage": 2,
+          "position": [
+            2171.298491622174,
+            93.80287721891582,
+            -5900.480709938392
+          ]
+        },
+        {
+          "type": "checkpoint",
+          "tick": 452,
+          "id": "stage:1:teleport:2",
+          "label": "To stage 3"
+        },
+        {
+          "type": "checkpoint",
+          "tick": 482,
+          "id": "stage:2:checkpoint",
+          "label": "Stage 3 recovery"
+        },
+        {
+          "type": "split",
+          "tick": 541,
+          "id": "stage:2:split",
+          "label": "The long arc",
+          "speed": 1894.4169866112704,
+          "stage": 2
+        },
+        {
+          "type": "teleport",
+          "tick": 624,
+          "id": "stage:2:teleport:2",
+          "label": "To stage 4",
+          "policy": "align",
+          "stage": 2,
+          "targetStage": 3,
+          "position": [
+            -104.41336428189804,
+            -1512.9225775825776,
+            -8537.717498718821
+          ]
+        },
+        {
+          "type": "checkpoint",
+          "tick": 624,
+          "id": "stage:2:teleport:2",
+          "label": "To stage 4"
+        },
+        {
+          "type": "checkpoint",
+          "tick": 645,
+          "id": "stage:3:checkpoint",
+          "label": "Stage 4 recovery"
+        },
+        {
+          "type": "split",
+          "tick": 688,
+          "id": "stage:3:split",
+          "label": "Release",
+          "speed": 2153.758762553623,
+          "stage": 3
+        },
+        {
+          "type": "finish",
+          "tick": 747,
+          "id": "finish",
+          "label": "Finish",
+          "speed": 2212.352537040334
+        }
+      ],
+      "events": [
+        {
+          "type": "split",
+          "tick": 166,
+          "id": "stage:0:split",
+          "label": "First orbit",
+          "speed": 1187.3300945036883,
+          "stage": 0
+        },
+        {
+          "type": "teleport",
+          "tick": 290,
+          "id": "stage:0:teleport:1",
+          "label": "To stage 2",
+          "policy": "align",
+          "stage": 0,
+          "targetStage": 1,
+          "position": [
+            -2481.6457220780244,
+            1396.2774224174223,
+            -2949.1428252933474
+          ]
+        },
+        {
+          "type": "checkpoint",
+          "tick": 290,
+          "id": "stage:0:teleport:1",
+          "label": "To stage 2"
+        },
+        {
+          "type": "checkpoint",
+          "tick": 319,
+          "id": "stage:1:checkpoint",
+          "label": "Stage 2 recovery"
+        },
+        {
+          "type": "split",
+          "tick": 374,
+          "id": "stage:1:split",
+          "label": "Counterturn",
+          "speed": 1652.6088152762086,
+          "stage": 1
+        },
+        {
+          "type": "teleport",
+          "tick": 452,
+          "id": "stage:1:teleport:2",
+          "label": "To stage 3",
+          "policy": "align",
+          "stage": 1,
+          "targetStage": 2,
+          "position": [
+            2171.298491622174,
+            93.80287721891582,
+            -5900.480709938392
+          ]
+        },
+        {
+          "type": "checkpoint",
+          "tick": 452,
+          "id": "stage:1:teleport:2",
+          "label": "To stage 3"
+        },
+        {
+          "type": "checkpoint",
+          "tick": 482,
+          "id": "stage:2:checkpoint",
+          "label": "Stage 3 recovery"
+        },
+        {
+          "type": "split",
+          "tick": 541,
+          "id": "stage:2:split",
+          "label": "The long arc",
+          "speed": 1894.4169866112704,
+          "stage": 2
+        },
+        {
+          "type": "teleport",
+          "tick": 624,
+          "id": "stage:2:teleport:2",
+          "label": "To stage 4",
+          "policy": "align",
+          "stage": 2,
+          "targetStage": 3,
+          "position": [
+            -104.41336428189804,
+            -1512.9225775825776,
+            -8537.717498718821
+          ]
+        },
+        {
+          "type": "checkpoint",
+          "tick": 624,
+          "id": "stage:2:teleport:2",
+          "label": "To stage 4"
+        },
+        {
+          "type": "checkpoint",
+          "tick": 645,
+          "id": "stage:3:checkpoint",
+          "label": "Stage 4 recovery"
+        },
+        {
+          "type": "split",
+          "tick": 688,
+          "id": "stage:3:split",
+          "label": "Release",
+          "speed": 2153.758762553623,
+          "stage": 3
+        },
+        {
+          "type": "finish",
+          "tick": 747,
+          "id": "finish",
+          "label": "Finish",
+          "speed": 2212.352537040334
+        }
+      ],
+      "observations": [
+        {
+          "tick": 33,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 66,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 99,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 132,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 165,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 198,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 231,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 264,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 297,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 330,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 363,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 396,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 429,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 462,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 495,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 528,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 561,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 594,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 627,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 660,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 693,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 726,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 747,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        }
+      ]
+    },
+    {
+      "course": "foundry-ii",
+      "hz": 66,
+      "referenceTicks": 916,
+      "ticks": 916,
+      "finishTickDelta": 0,
+      "finishTimeDelta": 0,
+      "clean": true,
+      "referenceCheckpoints": 28,
+      "comparedCheckpoints": 28,
+      "peakCheckpointPositionDistance": 6.386057143042388,
+      "peakCheckpointVelocityDistance": 11.631984347084455,
+      "contactChangeSamples": [],
+      "finalPositionDistance": 0.000004761110076468444,
+      "courseSHA256": "d5a2c8f0fd4f6784ab7dff5312bf0df11e5fcae8e3a988a97523b45968801683",
+      "inputSHA256": "3cdb6b8462cd2eaa2a9beef1a6a3197c735e275091e64649bbcb588115ffa7f8",
+      "referenceEvents": [
+        {
+          "type": "split",
+          "tick": 113,
+          "id": "stage:0:split",
+          "label": "Feed",
+          "speed": 717.6718406029934,
+          "stage": 0
+        },
+        {
+          "type": "teleport",
+          "tick": 220,
+          "id": "stage:0:teleport:7",
+          "label": "To stage 2",
+          "policy": "align",
+          "stage": 0,
+          "targetStage": 1,
+          "position": [
+            -2507.003815217793,
+            1073.2,
+            -3084.4093400148604
+          ]
+        },
+        {
+          "type": "checkpoint",
+          "tick": 220,
+          "id": "stage:0:teleport:7",
+          "label": "To stage 2"
+        },
+        {
+          "type": "checkpoint",
+          "tick": 255,
+          "id": "stage:1:checkpoint",
+          "label": "Stage 2 recovery"
+        },
+        {
+          "type": "split",
+          "tick": 334,
+          "id": "stage:1:split",
+          "label": "Press",
+          "speed": 679.9977116974916,
+          "stage": 1
+        },
+        {
+          "type": "teleport",
+          "tick": 441,
+          "id": "stage:1:teleport:8",
+          "label": "To stage 3",
+          "policy": "align",
+          "stage": 1,
+          "targetStage": 2,
+          "position": [
+            2313.4972378186676,
+            -32.644444444444474,
+            -6096.130414566209
+          ]
+        },
+        {
+          "type": "checkpoint",
+          "tick": 441,
+          "id": "stage:1:teleport:8",
+          "label": "To stage 3"
+        },
+        {
+          "type": "checkpoint",
+          "tick": 480,
+          "id": "stage:2:checkpoint",
+          "label": "Stage 3 recovery"
+        },
+        {
+          "type": "split",
+          "tick": 566,
+          "id": "stage:2:split",
+          "label": "Rotor",
+          "speed": 675.3282864966053,
+          "stage": 2
+        },
+        {
+          "type": "teleport",
+          "tick": 686,
+          "id": "stage:2:teleport:8",
+          "label": "To stage 4",
+          "policy": "align",
+          "stage": 2,
+          "targetStage": 3,
+          "position": [
+            -123.71865194062005,
+            -1246,
+            -9040
+          ]
+        },
+        {
+          "type": "checkpoint",
+          "tick": 686,
+          "id": "stage:2:teleport:8",
+          "label": "To stage 4"
+        },
+        {
+          "type": "checkpoint",
+          "tick": 733,
+          "id": "stage:3:checkpoint",
+          "label": "Stage 4 recovery"
+        },
+        {
+          "type": "split",
+          "tick": 834,
+          "id": "stage:3:split",
+          "label": "Outflow",
+          "speed": 638.4668473996503,
+          "stage": 3
+        },
+        {
+          "type": "finish",
+          "tick": 916,
+          "id": "finish",
+          "label": "Finish",
+          "speed": 636.3434327839235
+        }
+      ],
+      "events": [
+        {
+          "type": "split",
+          "tick": 113,
+          "id": "stage:0:split",
+          "label": "Feed",
+          "speed": 717.6718406029934,
+          "stage": 0
+        },
+        {
+          "type": "teleport",
+          "tick": 220,
+          "id": "stage:0:teleport:7",
+          "label": "To stage 2",
+          "policy": "align",
+          "stage": 0,
+          "targetStage": 1,
+          "position": [
+            -2507.003815217793,
+            1073.2,
+            -3084.4093400148604
+          ]
+        },
+        {
+          "type": "checkpoint",
+          "tick": 220,
+          "id": "stage:0:teleport:7",
+          "label": "To stage 2"
+        },
+        {
+          "type": "checkpoint",
+          "tick": 255,
+          "id": "stage:1:checkpoint",
+          "label": "Stage 2 recovery"
+        },
+        {
+          "type": "split",
+          "tick": 334,
+          "id": "stage:1:split",
+          "label": "Press",
+          "speed": 679.9977116974916,
+          "stage": 1
+        },
+        {
+          "type": "teleport",
+          "tick": 441,
+          "id": "stage:1:teleport:8",
+          "label": "To stage 3",
+          "policy": "align",
+          "stage": 1,
+          "targetStage": 2,
+          "position": [
+            2313.4972378186676,
+            -32.644444444444474,
+            -6096.130414566209
+          ]
+        },
+        {
+          "type": "checkpoint",
+          "tick": 441,
+          "id": "stage:1:teleport:8",
+          "label": "To stage 3"
+        },
+        {
+          "type": "checkpoint",
+          "tick": 480,
+          "id": "stage:2:checkpoint",
+          "label": "Stage 3 recovery"
+        },
+        {
+          "type": "split",
+          "tick": 566,
+          "id": "stage:2:split",
+          "label": "Rotor",
+          "speed": 675.3282864966053,
+          "stage": 2
+        },
+        {
+          "type": "teleport",
+          "tick": 686,
+          "id": "stage:2:teleport:8",
+          "label": "To stage 4",
+          "policy": "align",
+          "stage": 2,
+          "targetStage": 3,
+          "position": [
+            -123.71865194062005,
+            -1246,
+            -9040
+          ]
+        },
+        {
+          "type": "checkpoint",
+          "tick": 686,
+          "id": "stage:2:teleport:8",
+          "label": "To stage 4"
+        },
+        {
+          "type": "checkpoint",
+          "tick": 733,
+          "id": "stage:3:checkpoint",
+          "label": "Stage 4 recovery"
+        },
+        {
+          "type": "split",
+          "tick": 834,
+          "id": "stage:3:split",
+          "label": "Outflow",
+          "speed": 638.4668460332,
+          "stage": 3
+        },
+        {
+          "type": "finish",
+          "tick": 916,
+          "id": "finish",
+          "label": "Finish",
+          "speed": 636.3434314186612
+        }
+      ],
+      "observations": [
+        {
+          "tick": 33,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 66,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 99,
+          "positionDistance": 0.000012291639578699292,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 132,
+          "positionDistance": 0.000012290349364913788,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 165,
+          "positionDistance": 0.000012274410512945344,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 198,
+          "positionDistance": 0.000012273610901811601,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 231,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 264,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 297,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 330,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 363,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 396,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 429,
+          "positionDistance": 0.000004865115637019838,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 462,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 495,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 528,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 561,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 594,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 627,
+          "positionDistance": 2.130292461324068,
+          "velocityDistance": 11.631984347084455,
+          "contactChanged": false
+        },
+        {
+          "tick": 660,
+          "positionDistance": 6.386057143042388,
+          "velocityDistance": 2.168633208787261,
+          "contactChanged": false
+        },
+        {
+          "tick": 693,
+          "positionDistance": 1.483385858591646e-7,
+          "velocityDistance": 0.0000013986399380883086,
+          "contactChanged": false
+        },
+        {
+          "tick": 726,
+          "positionDistance": 8.342041033240575e-7,
+          "velocityDistance": 0.0000013680413868662441,
+          "contactChanged": false
+        },
+        {
+          "tick": 759,
+          "positionDistance": 0.0000015159835525468974,
+          "velocityDistance": 0.0000013677271966838036,
+          "contactChanged": false
+        },
+        {
+          "tick": 792,
+          "positionDistance": 0.000002199010286882129,
+          "velocityDistance": 0.0000013673302666688137,
+          "contactChanged": false
+        },
+        {
+          "tick": 825,
+          "positionDistance": 0.0000028820167487746517,
+          "velocityDistance": 0.0000013668907807611544,
+          "contactChanged": false
+        },
+        {
+          "tick": 858,
+          "positionDistance": 0.000003564060594027158,
+          "velocityDistance": 0.0000013663047753718022,
+          "contactChanged": false
+        },
+        {
+          "tick": 891,
+          "positionDistance": 0.000004245479700805996,
+          "velocityDistance": 0.0000013658337739179062,
+          "contactChanged": false
+        },
+        {
+          "tick": 916,
+          "positionDistance": 0.000004761110076468444,
+          "velocityDistance": 0.0000013655668082367546,
+          "contactChanged": false
+        }
+      ]
+    },
+    {
+      "course": "glass-river",
+      "hz": 100,
+      "referenceTicks": 2734,
+      "ticks": 2734,
+      "finishTickDelta": 0,
+      "finishTimeDelta": 0,
+      "clean": true,
+      "referenceCheckpoints": 55,
+      "comparedCheckpoints": 55,
+      "peakCheckpointPositionDistance": 3.3091993728230653,
+      "peakCheckpointVelocityDistance": 16.00065426791527,
+      "contactChangeSamples": [],
+      "finalPositionDistance": 3.3091993728230653,
+      "courseSHA256": "f946ce34bef2f5e59fc513b8b175e216d03002bc9dc4fd31bf576dc81a7ff3cb",
+      "inputSHA256": "9f19b59572a6d3cb2ca1ff755f589b8f7629a619c7fc9eac5fcda56ead41a4b0",
+      "referenceEvents": [
+        {
+          "type": "split",
+          "tick": 229,
+          "id": "stage:0:split",
+          "label": "The source",
+          "speed": 625.2680377332567,
+          "stage": 0
+        },
+        {
+          "type": "checkpoint",
+          "tick": 647,
+          "id": "stage:1:checkpoint",
+          "label": "Stage 2 recovery"
+        },
+        {
+          "type": "split",
+          "tick": 820,
+          "id": "stage:1:split",
+          "label": "Meander",
+          "speed": 551.3606448569662,
+          "stage": 1
+        },
+        {
+          "type": "checkpoint",
+          "tick": 1309,
+          "id": "stage:2:checkpoint",
+          "label": "Stage 3 recovery"
+        },
+        {
+          "type": "split",
+          "tick": 1512,
+          "id": "stage:2:split",
+          "label": "Whitewater",
+          "speed": 477.5513198823136,
+          "stage": 2
+        },
+        {
+          "type": "checkpoint",
+          "tick": 2094,
+          "id": "stage:3:checkpoint",
+          "label": "Stage 4 recovery"
+        },
+        {
+          "type": "split",
+          "tick": 2341,
+          "id": "stage:3:split",
+          "label": "Estuary",
+          "speed": 377.27958319257584,
+          "stage": 3
+        },
+        {
+          "type": "finish",
+          "tick": 2734,
+          "id": "finish",
+          "label": "Finish",
+          "speed": 318.09188903447546
+        }
+      ],
+      "events": [
+        {
+          "type": "split",
+          "tick": 229,
+          "id": "stage:0:split",
+          "label": "The source",
+          "speed": 625.2680377332567,
+          "stage": 0
+        },
+        {
+          "type": "checkpoint",
+          "tick": 647,
+          "id": "stage:1:checkpoint",
+          "label": "Stage 2 recovery"
+        },
+        {
+          "type": "split",
+          "tick": 820,
+          "id": "stage:1:split",
+          "label": "Meander",
+          "speed": 551.3606448569662,
+          "stage": 1
+        },
+        {
+          "type": "checkpoint",
+          "tick": 1309,
+          "id": "stage:2:checkpoint",
+          "label": "Stage 3 recovery"
+        },
+        {
+          "type": "split",
+          "tick": 1512,
+          "id": "stage:2:split",
+          "label": "Whitewater",
+          "speed": 477.5513198823136,
+          "stage": 2
+        },
+        {
+          "type": "checkpoint",
+          "tick": 2094,
+          "id": "stage:3:checkpoint",
+          "label": "Stage 4 recovery"
+        },
+        {
+          "type": "split",
+          "tick": 2341,
+          "id": "stage:3:split",
+          "label": "Estuary",
+          "speed": 377.27958319257584,
+          "stage": 3
+        },
+        {
+          "type": "finish",
+          "tick": 2734,
+          "id": "finish",
+          "label": "Finish",
+          "speed": 318.1058589682995
+        }
+      ],
+      "observations": [
+        {
+          "tick": 50,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 100,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 150,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 200,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 250,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 300,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 350,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 400,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 450,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 500,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 550,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 600,
+          "positionDistance": 0,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 650,
+          "positionDistance": 0.000017617562705457202,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 700,
+          "positionDistance": 0.00001761076494324679,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 750,
+          "positionDistance": 0.000017603113083181678,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 800,
+          "positionDistance": 0.00001756103710053351,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 850,
+          "positionDistance": 0.0008789838102094992,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 900,
+          "positionDistance": 0.0008789838102094992,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 950,
+          "positionDistance": 0.00020604497343839126,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1000,
+          "positionDistance": 0.00020594952201550664,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1050,
+          "positionDistance": 0.00020581615531433325,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1100,
+          "positionDistance": 0.00020575168918818794,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1150,
+          "positionDistance": 0.00011657390232665394,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1200,
+          "positionDistance": 0.00011657390234130891,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1250,
+          "positionDistance": 0.00011657390234130891,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1300,
+          "positionDistance": 0.00011627421136204618,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1350,
+          "positionDistance": 0.00011626093797907728,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1400,
+          "positionDistance": 0.00010749179138369629,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1450,
+          "positionDistance": 0.00010744551581602212,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1500,
+          "positionDistance": 0.00010744551582124242,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1550,
+          "positionDistance": 0.0001044549914582589,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1600,
+          "positionDistance": 0.00010438389273328624,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1650,
+          "positionDistance": 0.00010433078409019399,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1700,
+          "positionDistance": 0.00010391796936049576,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1750,
+          "positionDistance": 0.00010391150567886883,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1800,
+          "positionDistance": 0.00010362073064133053,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1850,
+          "positionDistance": 0.00010332066028997402,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1900,
+          "positionDistance": 0.0001031697673308561,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 1950,
+          "positionDistance": 0.00010316976730894812,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 2000,
+          "positionDistance": 0.00010316976730894812,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 2050,
+          "positionDistance": 0.00010283791833637307,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 2100,
+          "positionDistance": 0.000102582175614851,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 2150,
+          "positionDistance": 0.00010239478130517976,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 2200,
+          "positionDistance": 0.00010227446316219847,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 2250,
+          "positionDistance": 0.00010224142135574088,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 2300,
+          "positionDistance": 0.00010222325687388714,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 2350,
+          "positionDistance": 0.00010121244211117763,
+          "velocityDistance": 0,
+          "contactChanged": false
+        },
+        {
+          "tick": 2400,
+          "positionDistance": 0.002869240521088917,
+          "velocityDistance": 0.013488611686894653,
+          "contactChanged": false
+        },
+        {
+          "tick": 2450,
+          "positionDistance": 0.009362793663855593,
+          "velocityDistance": 0.012917152203257933,
+          "contactChanged": false
+        },
+        {
+          "tick": 2500,
+          "positionDistance": 0.01572070629768115,
+          "velocityDistance": 0.012895853915196692,
+          "contactChanged": false
+        },
+        {
+          "tick": 2550,
+          "positionDistance": 0.022042070318804508,
+          "velocityDistance": 0.012546683177338844,
+          "contactChanged": false
+        },
+        {
+          "tick": 2600,
+          "positionDistance": 0.02824822595298701,
+          "velocityDistance": 0.012545005728107322,
+          "contactChanged": false
+        },
+        {
+          "tick": 2650,
+          "positionDistance": 1.3985427798260608,
+          "velocityDistance": 0.050264671461844775,
+          "contactChanged": false
+        },
+        {
+          "tick": 2700,
+          "positionDistance": 1.3999509405642203,
+          "velocityDistance": 0.01403247868388817,
+          "contactChanged": false
+        },
+        {
+          "tick": 2734,
+          "positionDistance": 3.3091993728230653,
+          "velocityDistance": 16.00065426791527,
+          "contactChanged": false
+        }
+      ]
+    }
+  ],
+  "status": "PASS"
+}

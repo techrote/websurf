@@ -39,12 +39,13 @@ function numericFields(id,keys,prefix){for(const key of keys){const label=docume
 function formState(ids){return JSON.stringify(ids.map(id=>$(id).type==='checkbox'?$(id).checked:$(id).value));}
 const stageFormIds=[...stageFields.map((_,i)=>'f'+i),...profileKeys.map(key=>'p-'+key),...transitionFields.map(key=>'p-'+key),'links','stageShape','stageSurface','linkMode','stagePolicy','splitName','stageCheckpoint','stageScenery','transitionEase'];
 const objectFormIds=[...objectKeys.map(key=>'o-'+key),...transitionFields.map(key=>'o-'+key),...motionKeys.map(key=>'m-'+key),'kind','material','surface','objectLabel','velocityPolicy','motionType','objectTransitionEase'];
-fillOptions('template',courses.map(c=>[c.name,String(c.index)]));fillOptions('kind',kinds);fillOptions('material',Object.keys(materials));fillOptions('surface',surfaces);fillOptions('stageSurface',surfaces);fillOptions('stageShape',rampKinds);
+fillOptions('template',[['Load a template…',''],...courses.map(c=>[c.name,String(c.index)])]);fillOptions('kind',kinds);fillOptions('material',Object.keys(materials));fillOptions('surface',surfaces);fillOptions('stageSurface',surfaces);fillOptions('stageShape',rampKinds);
 numericFields('fields',stageFields.map((_,i)=>i),'f');stageFields.forEach((name,i)=>$('f'+i).parentElement.firstChild.textContent=name);
 numericFields('profileFields',profileKeys,'p-');numericFields('objectFields',objectKeys,'o-');numericFields('motionFields',motionKeys,'m-');
 numericFields('transitionFields',transitionFields,'p-');numericFields('objectTransitionFields',transitionFields,'o-');
 function syncInspector(){
   const d=current();stageIndex=Math.max(0,Math.min(stageIndex,d.stages.length-1));objectIndex=Math.max(0,Math.min(objectIndex,d.objects.length-1));selection=new Set([...selection].filter(i=>i<d.objects.length));stageSelection=new Set([...stageSelection].filter(i=>i<d.stages.length));
+  $('template').value='';
   if($('target').value==='stage'&&!stageSelection.size)stageSelection.add(stageIndex);
   $('courseName').value=d.name||'Workshop course';$('courseMode').value=d.mode||'standard';$('theme').value=d.theme;
   $('stage').replaceChildren(...d.stages.map((s,i)=>new Option('Stage '+(i+1)+(s[7].length?'':' · finish'),i)));$('stage').value=stageIndex;
@@ -188,7 +189,7 @@ $('extendStage').onclick=safe(()=>{const source=stageIndex;stageIndex=model.exte
 for(const id of ['connectTarget','connectGap','connectHeight','connectLateral','connectProfile','connectGrade'])$(id).onchange=safe(()=>{if(connectionPreview)previewJoin();});
 $('undo').onclick=()=>{if(model.undo()){preview=null;markDirty();refresh();status('Undid edit');}};$('redo').onclick=()=>{if(model.redo()){preview=null;markDirty();refresh();status('Redid edit');}};
 function replaceCourse(d,message){model.replace(normalizeDocument(d));stageIndex=objectIndex=0;selection.clear();stageSelection=new Set([0]);markDirty();refresh({frame:true});status(message);}
-$('template').onchange=safe(()=>replaceCourse(getCourse(Number($('template').value)),'Template loaded. Previous work is available through Undo.'));
+$('template').onchange=safe(()=>{if($('template').value!=='')replaceCourse(getCourse(Number($('template').value)),'Template loaded. Previous work is available through Undo.');});
 for(const id of ['courseName','courseMode','theme'])$(id).onchange=safe(()=>{applyCourseMeta();refresh();});
 $('generate').onclick=safe(()=>replaceCourse(generateCourse($('seed').value,{count:Number($('generateCount').value),technical:$('technical').checked,branch:$('generateBranch').checked}),'Connected seeded line generated. Inspect joins and any crest skip, then playtest.'));
 $('stress').onclick=safe(()=>replaceCourse(generateStressCourse($('seed').value),'LAB stress specimen: 64 stages, 128 objects. Profile cost in gameplay.'));
@@ -298,10 +299,10 @@ canvas.onwheel=e=>{e.preventDefault();radius=clamp(radius*Math.exp(e.deltaY*.001
 window.addEventListener('keydown',e=>{
   if(e.code==='Escape'&&drag){endDrag({pointerId:drag.pointerId},true);e.preventDefault();return;}
   if(e.code==='Escape'&&connectionPreview){connectionPreview=null;draw();e.preventDefault();return;}
+  if((e.ctrlKey||e.metaKey)&&e.code==='KeyS'){e.preventDefault();$('save').click();return;}
   if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();$(e.shiftKey?'redo':'undo').click();return;}
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyY'){e.preventDefault();$('redo').click();return;}
-  if((e.ctrlKey||e.metaKey)&&e.code==='KeyS'){e.preventDefault();$('save').click();return;}
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyC'){e.preventDefault();safe(copySelected)();return;}
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyV'){e.preventDefault();safe(pasteSelected)();return;}
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyA'){e.preventDefault();selectAll();return;}
@@ -322,7 +323,7 @@ function frame(now){
   if($('animate').checked){motionTime+=Math.min(.1,(now-lastTime)/1000);for(const {mesh,o}of dynamic)setPose(mesh,o,motionTime);}else if(motionTime!==0){motionTime=0;for(const {mesh,o}of dynamic)setPose(mesh,o,0);}
   lastTime=now;renderer.render(scene,camera);$('viewBadge').firstChild.textContent=mode.toUpperCase()+' ';
 }
-$('template').value='3';
+$('template').value='';
 try{const saved=localStorage.getItem('websurf-workshop');if(saved){if(saved.length>LIMITS.bytes)throw Error('Saved draft exceeds the course size limit');loadDocument(JSON.parse(saved),'Saved draft restored.',{incomplete:true});try{restoreEditorState();}catch(error){status('Saved draft restored. Editor history unavailable: '+error.message);}}else loadDocument(getCourse(3),'Choose a template, then shape the line.');}catch(e){loadDocument(getCourse(3),'Saved draft unavailable: '+e.message);}
 if(new URLSearchParams(location.search).has('test'))window.workshopTest={
   document:()=>structuredClone(model.document),validate:()=>diagnoseCourse(model.document),

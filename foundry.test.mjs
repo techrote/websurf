@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {courses,getCourse,compileCourse} from './courses.mjs';
 import {validate,validateDocument,normalizeDocument,diagnoseCourse,LIMITS} from './map-schema.mjs';
 import {newObject,rampPoint,rampTriangles,validateObjects} from './scene-objects.mjs';
 import {generateCourse,mutateCourse,generateStressCourse} from './course-generator.mjs';
 import {createWorkshopModel} from './workshop-model.mjs';
 
-assert.equal(courses.length,18);
+const baseline=JSON.parse(readFileSync(new URL('./tests/fixtures/renaissance-geometry.json',import.meta.url),'utf8'));
+assert.ok(courses.length>=23);
+assert.deepEqual(courses.slice(0,18).map(course=>course.id),baseline.courses.map(course=>course.id),'original 18 catalog indices');
+assert.deepEqual(courses.slice(18,23).map(course=>course.id),['loom','spiral-atrium','braid-junction','counterweight','springwell']);
 assert.deepEqual(courses.slice(0,3).map(c=>c.id),['training-ridge','canyon','velocity']);
 for(const c of courses){
   const d=getCourse(c.id);validateDocument(d);const compiled=compileCourse(d),check=diagnoseCourse(d);
@@ -46,4 +50,4 @@ model.deleteObjects(copies);assert.deepEqual(model.document,initial);
 const stageModel=createWorkshopModel(v1),duplicate=stageModel.duplicateStage(0);assert.equal(duplicate,4);assert.equal(stageModel.document.stageProperties.length,5);assert.equal(diagnoseCourse(stageModel.document).valid,false);
 stageModel.undo();stageModel.removeStage(1);for(const s of stageModel.document.stages)assert.ok(s[7].every(i=>i<3));stageModel.undo();assert.equal(stageModel.document.stages.length,4);
 const linkModel=createWorkshopModel(getCourse(0));linkModel.duplicateStage(0);linkModel.linkStages(0,1);assert.ok(diagnoseCourse(linkModel.document).valid);assert.throws(()=>linkModel.linkStages(0,0),/different/);
-console.log('Foundry PASS: 18 courses, geometry/schema limits, 100 seeds, atomic editor history and link repair');
+console.log('Foundry PASS: '+courses.length+' courses, geometry/schema limits, 100 seeds, atomic editor history and link repair');

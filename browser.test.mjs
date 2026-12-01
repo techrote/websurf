@@ -89,6 +89,8 @@ try {
   await page.waitForFunction(() => !document.querySelector('#play-replay').disabled);
   assert.match(await page.locator('#course-name').textContent(), /Glass River/);
   assert.equal(await page.evaluate(() => localStorage.getItem('websurf-runs-v2')), pbBeforeSpectating);
+  const savedFinish = await page.evaluate(async () => {const {openAttemptLibrary} = await import('./attempt-library.mjs'); const library = await openAttemptLibrary(); const entries = await library.list(); library.close(); return entries.find(entry => entry.identity.courseId === 'glass-river' && entry.finished);});
+  assert.equal(savedFinish.status, 'finished'); assert.equal(savedFinish.recordingAvailable, true); assert.equal(savedFinish.ticks, evidence.glassRiverWitness.ticks);
   await page.screenshot({path: 'artifacts/game-replay-handoff.png'});
   await page.goto('http://127.0.0.1:' + port + '/index.html?course=glass-river&test=1'); await page.waitForFunction(() => Boolean(window.websurfTest));
   assert.match(await page.locator('#ghost-status').textContent(), /PB ghost/);
@@ -103,10 +105,13 @@ try {
   assert.equal(restored.identity.key, fullIdentity); assert.equal(restored.run.status, 'ready'); assert.equal(restored.tick, 0);
   assert.equal(await page.evaluate(() => localStorage.getItem('websurf-runs-v2')), pbBeforeSpectating);
   await page.selectOption('#practice-stage', '1'); await page.click('#start-practice'); await page.waitForFunction(() => document.pointerLockElement && websurfTest.state().tick >= 10); await page.keyboard.press('Escape'); await page.waitForFunction(() => !document.pointerLockElement);
-  await page.locator('#options summary').click(); await page.click('#inspect-attempt'); await page.waitForURL('**/replay-theatre.html?session=1');
+  await page.evaluate(() => {const original = Storage.prototype.setItem; Storage.prototype.setItem = function(key, value) {if (this === sessionStorage && key === 'websurf-theatre-transfer-v1') throw new DOMException('Qualification: blocked session storage', 'QuotaExceededError'); return original.call(this, key, value);};});
+  await page.locator('#options summary').click(); await page.click('#inspect-attempt'); await page.waitForURL('**/replay-theatre.html?attempt=*');
   await page.waitForFunction(() => !document.querySelector('#play-replay').disabled); assert.match(await page.locator('#run-context').textContent(), /assisted/);
   assert.equal(await page.evaluate(() => localStorage.getItem('websurf-runs-v2')), pbBeforeSpectating);
-  evidence.replayHandoff = {finished: true, partialPractice: true, sourceAssistanceVisible: true, PBUnchanged: true};
+  const savedPractice = await page.evaluate(async () => {const {openAttemptLibrary} = await import('./attempt-library.mjs'); const library = await openAttemptLibrary(); const id = new URLSearchParams(location.search).get('attempt'), entry = await library.get(id); library.close(); return {status: entry.status, finished: entry.finished, ticks: entry.ticks};});
+  assert.equal(savedPractice.status, 'assisted'); assert.equal(savedPractice.finished, false); assert.ok(savedPractice.ticks >= 10);
+  evidence.replayHandoff = {finished: true, partialPractice: true, sourceAssistanceVisible: true, PBUnchanged: true, finishPersisted: true, blockedSessionStorageDurableFallback: true, savedPractice};
   evidence.sectionPractice = {separateIdentity: true, assisted: true, fullCourseRestored: true, PBUnchanged: true};
   await page.goto('http://127.0.0.1:' + port + '/index.html?course=glass-river&test=1'); await page.waitForFunction(() => Boolean(window.websurfTest));
   await page.setViewportSize({width: 980, height: 720});

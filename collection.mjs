@@ -5,15 +5,32 @@ import {renderCoursePreview} from './course-preview.mjs';
 import {createRunStore, makeRunIdentity, formatTime} from './run-system.mjs';
 import {PHYSICS_VERSION} from './simulation.mjs';
 import {cleanRunsAllowed} from './stage-practice.mjs';
+import {hashData} from './replay.mjs';
 
 const $ = id => document.getElementById(id), themes = ['Alpine', 'Canyon', 'River', 'Foundry', 'Glass', 'Garden'];
-let collection, saved = [], removed = null, shared = null, busy = false, dragDepth = 0;
-const store = createRunStore(), builtin = courses.map(course => ({key: 'builtin-' + course.id, course: getCourse(course.index), index: course.index, local: false})).sort((a, b) => (a.course.mode === 'lab' ? 2 : a.course.legacy ? 1 : 0) - (b.course.mode === 'lab' ? 2 : b.course.legacy ? 1 : 0));
+let collection, saved = [], removed = null, shared = null, busy = false, dragDepth = 0, suspended = false, reopening = null;
+let store, runIndex = new Map(), candidateCourses = new Set();
+const pbCache = new Map(), previewCache = new Map();
+const builtin = courses.map(course => ({key: 'builtin-' + course.id, course: getCourse(course.index), index: course.index, local: false})).sort((a, b) => (a.course.mode === 'lab' ? 2 : a.course.legacy ? 1 : 0) - (b.course.mode === 'lab' ? 2 : b.course.legacy ? 1 : 0));
 const message = (text, error = false) => { $('collection-message').textContent = text; $('collection-message').style.color = error ? 'var(--amber)' : 'var(--mint)'; };
 const element = (tag, className, text) => { const node = document.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = text; return node; };
+const previewObserver = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries => {
+  for (const entry of entries) if (entry.isIntersecting && entry.target.isConnected && entry.target.courseItem) { mountPreview(entry.target, entry.target.courseItem); previewObserver.unobserve(entry.target); }
+}, {rootMargin: '180px'}) : null;
+function mountPreview(container, item) {
+  let svg = previewCache.get(item.key);
+  if (!svg) { svg = renderCoursePreview(item.course); previewCache.set(item.key, svg); if (previewCache.size > 32) previewCache.delete(previewCache.keys().next().value); }
+  container.querySelector('.preview-placeholder')?.remove(); container.prepend(svg.cloneNode(true)); delete container.courseItem;
+}
+function refreshRunRecords() {
+  store = createRunStore(); pbCache.clear();
+  const records = store.list().map(record => ({identity: record.identity, time: record.time, ticks: record.ticks, replay: Boolean(record.replay)}));
+  runIndex = new Map(records.map(record => [record.identity.key, record]));
+  candidateCourses = new Set(records.filter(record => record.identity.physicsVersion === PHYSICS_VERSION).map(record => record.identity.courseHash + '/' + record.identity.hz));
+}
 function download(name, text) { const url = URL.createObjectURL(new Blob([text], {type: 'application/json'})), anchor = element('a'); anchor.href = url; anchor.download = name; anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
 function action(label, handler, className) { const button = element('button', className, label); button.onclick = () => runAction(handler); return button; }
-async function runAction(handler) { if (busy) return; busy = true; try { await handler(); } catch (error) { message(error.message, true); } finally { busy = false; } }
+async function runAction(handler) { if (busy) return; busy = true; try { if (reopening) await reopening; else if (suspended) await reopenCollection(); await handler(); } catch (error) { message(error.message, true); } finally { busy = false; } }
 async function refresh() {
   saved = (await collection.list()).map(record => ({...record, local: true}));
   $('collection-count').textContent = courses.length + ' authored / ' + saved.length + ' saved';
@@ -21,14 +38,21 @@ async function refresh() {
   $('storage-warning').textContent = collection.warning;
   $('export-collection').disabled = !saved.length; render();
 }
-function bestFor(course) {
+function bestFor(course, key) {
+  const cacheKey = key + '/' + $('rate').value;
+  if (pbCache.has(cacheKey)) return pbCache.get(cacheKey);
+  // Most cards have no record. Avoid compiling their collision worlds merely
+  // to display an empty PB label; search and rate changes reuse cached results.
+  if (!candidateCourses.has(hashData(course) + '/' + $('rate').value)) { pbCache.set(cacheKey, null); return null; }
   const compiled = compileCourse(course), hz = Number($('rate').value);
   const options = {hz, launch: compiled.launch, gravity: 800, killY: compiled.killY};
-  return store.get(makeRunIdentity({course, courseId: course.id || 'workshop', physicsVersion: PHYSICS_VERSION, hz, settings: {...options, numericRuntime: navigator.userAgent}}));
+  const identity = makeRunIdentity({course, courseId: course.id || 'workshop', physicsVersion: PHYSICS_VERSION, hz, settings: {...options, numericRuntime: navigator.userAgent}});
+  const result = runIndex.get(identity.key) || null; pbCache.set(cacheKey, result); return result;
 }
 function card(item, number) {
   const course = item.course, card = element('article', 'course-card'); card.dataset.courseId = course.id || item.key;
-  const image = element('div', 'course-image'); image.append(renderCoursePreview(course), element('span', 'course-number', String(number + 1).padStart(2, '0') + ' / ' + themes[course.theme].toUpperCase()));
+  const image = element('div', 'course-image'); image.append(element('span', 'preview-placeholder', 'Geometry preview'), element('span', 'course-number', String(number + 1).padStart(2, '0') + ' / ' + themes[course.theme].toUpperCase()));
+  image.courseItem = item; if (previewObserver) previewObserver.observe(image); else mountPreview(image, item);
   image.append(element('span', 'course-mode' + (course.mode === 'lab' ? ' lab' : ''), course.mode === 'lab' ? 'EXPERIMENTAL LAB' : item.local ? 'SAVED COURSE' : course.legacy ? 'ORIGINAL REFERENCE' : 'SURF RENAISSANCE'));
   const body = element('div', 'course-body'), heading = element('div', 'course-heading'); heading.append(element('h2', '', course.name));
   if (item.local) { const favorite = action(item.favorite ? '★' : '☆', async () => { await collection.favorite(item.key, !item.favorite); await refresh(); }, 'favorite'); favorite.setAttribute('aria-label', (item.favorite ? 'Unfavorite ' : 'Favorite ') + course.name); favorite.setAttribute('aria-pressed', String(item.favorite)); heading.append(favorite); }
@@ -36,7 +60,7 @@ function card(item, number) {
   const tags = element('div', 'course-tags');
   for (const tag of [course.difficulty?.label || 'Custom', course.stages.length + ' stages', course.stages.reduce((n, stage) => n + (stage[7].length > 1 ? 1 : 0), 0) + ' branches']) tags.append(element('span', '', tag));
   body.append(tags);
-  const best = cleanRunsAllowed(course) ? bestFor(course) : null, pb = element('div', 'course-pb' + (best ? '' : ' empty'));
+  const best = cleanRunsAllowed(course) ? bestFor(course, item.key) : null, pb = element('div', 'course-pb' + (best ? '' : ' empty'));
   pb.append(element('span', '', course.runPolicy === 'practice' ? 'Section practice / assisted' : course.mode === 'lab' ? 'LAB / assisted experiments' : best ? 'Clean PB · ' + formatTime(best.time) + ' s' : 'Fresh line · no compatible PB'));
   if (best?.replay) { const watch = element('a', '', 'Watch ↗'); watch.href = 'replay-theatre.html?pb=' + encodeURIComponent(best.identity.key); pb.append(watch); }
   body.append(pb);
@@ -56,6 +80,7 @@ function card(item, number) {
   body.append(actions); card.append(image, body); return card;
 }
 function render() {
+  previewObserver?.disconnect();
   const search = $('search').value.trim().toLocaleLowerCase(), category = $('category').value;
   const rows = [...builtin, ...saved].filter(item => {
     const course = item.course;
@@ -88,6 +113,13 @@ document.addEventListener('dragenter', event => { if ([...event.dataTransfer?.ty
 document.addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; $('drop-overlay').hidden = true; } });
 document.addEventListener('dragover', event => { if ([...event.dataTransfer?.types || []].includes('Files')) event.preventDefault(); });
 document.addEventListener('drop', event => { if (!event.dataTransfer?.files.length) return; event.preventDefault(); dragDepth = 0; $('drop-overlay').hidden = true; const files = [...event.dataTransfer.files]; runAction(() => importFiles(files)); });
-window.addEventListener('pagehide', () => collection?.close());
-try { collection = await openCourseCollection(); await refresh(); if (store.warning) message(store.warning, true); }
+async function reopenCollection() {
+  if (reopening) return reopening;
+  reopening = (async () => { collection?.close(); collection = await openCourseCollection(); suspended = false; refreshRunRecords(); await refresh(); })();
+  try { await reopening; } catch (error) { message('Collection could not resume: ' + error.message, true); } finally { reopening = null; }
+}
+window.addEventListener('pagehide', () => { suspended = true; collection?.close(); previewObserver?.disconnect(); });
+window.addEventListener('pageshow', event => { if (event.persisted || suspended) reopenCollection(); });
+window.addEventListener('storage', event => { if (event.key === 'websurf-runs-v2' && !suspended) { refreshRunRecords(); render(); } });
+try { refreshRunRecords(); collection = await openCourseCollection(); await refresh(); if (store.warning) message(store.warning, true); }
 catch (error) { message('Course collection could not open: ' + error.message, true); }

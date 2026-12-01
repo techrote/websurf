@@ -9,6 +9,8 @@ const generatedOutputs = {
   movement: [
     'docs/evidence/course-movement-witnesses.json',
     'docs/evidence/movement-stress.json',
+    'docs/evidence/movement-v2-v3-comparison.json',
+    'docs/evidence/springwell-relay.json',
   ],
   chromium: [
     'docs/evidence/attempt-library/qualification.json',
@@ -42,6 +44,9 @@ const generatedOutputs = {
     'artifacts/workshop-foundry.png',
     'artifacts/workshop-compact.png',
     'artifacts/workshop-profile-handles.png',
+    'artifacts/connected-courses-browser.json',
+    ...['loom', 'spiral-atrium', 'braid-junction', 'counterweight', 'springwell'].flatMap(id =>
+      ['overview', 'line', 'workshop'].map(view => `artifacts/connected-courses/${id}-${view}.png`)),
     'artifacts/evaluator.png',
     'artifacts/product-runtime/product-runtime.json',
     'artifacts/product-runtime/product-runtime-failure.png',

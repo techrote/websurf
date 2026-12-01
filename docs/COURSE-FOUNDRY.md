@@ -22,9 +22,9 @@ Teleport arrivals also save recovery state by default. Merely crossing a checkpo
 
 These are authored difficulty intentions, not measured human skill ratings. Speed, precision, transfer complexity, route complexity and recovery generosity are stored as five-point authoring dimensions. A cloud input controller can establish a completion witness; it cannot establish human feel, readability at owner-device latency or subjective difficulty. All content remains Draft/HOLD pending physical browser assessment.
 
-### Connected line candidates
+### Connected line portfolio
 
-The second construction wave develops four original spaces using physical joins and transfers throughout. Their documents live in `connected-courses.mjs`; catalog promotion follows clean input witnesses at both tick rates. The original 18 indices remain fixed.
+The second construction wave adds four original spaces using physical joins and transfers throughout, followed by one mechanism-focused LAB course. Their documents live in `connected-courses.mjs` and `experimental-courses.mjs`, at catalog indices 18–22. All six authored routes have input-only completion witnesses at both tick rates through the real browser application; the original 18 indices remain fixed.
 
 | Course | Intended movement | Physical route / recovery |
 | --- | --- | --- |
@@ -32,8 +32,11 @@ The second construction wave develops four original spaces using physical joins 
 | Spiral Atrium | Sustained technical turning in shared vertical space | A continuous 440-degree coil and release, four matched seams; inner/outer gallery ledges |
 | Braid Junction | A visible risk/reward fork and convergence | Broad outer ribbon versus narrow boosted express thread; shared receiver, outer terrace and low recovery deck |
 | Counterweight | Readable machinery across a connected surf line | Sliding weight, recovery lift, moving transfer face, flywheel and moving booster; one open gap and three matched seams |
+| Springwell · LAB | A deep descent becomes a raised return through one consequential bounce | Four stages, one broad bounce receiver, two matched release seams and low settling rims; LAB runs remain assisted |
 
-These course descriptions state design intent. They do not substitute for the route-specific movement witnesses or owner assessment. A static main line in Counterweight is deliberate: the transfer face offers a timed option while the open flight remains visible.
+These course descriptions state design intent. They do not substitute for owner assessment. A static main line in Counterweight is deliberate: the transfer face offers a timed option while the open flight remains visible. Braid's broad route uses a restrained bend and a lower common receiver; the express route trades width for a booster and longer open flight.
+
+Springwell has a separate mechanism control: replaying the exact witness inputs with identical geometry/settings and changing only the receiver from bounce to grip leaves the player in the well. The normal witness crosses the raised entry more than 40 units above its actual surface and physically contacts all four stages. This establishes the mechanism for those bounded input sequences; it does not prove that every imaginable input without the bounce is impossible. The course stays LAB, so simulation completion does not create a clean PB.
 
 ## Editing loop
 
@@ -161,6 +164,8 @@ The offline [Design lineage page](../classic.html) relates original WebSurf desi
 - `node workshop-operations.test.mjs` checks coherent group transforms, physical extension and previews, internal-link clipboard handling, atomic rejection, persisted history and incomplete-draft restoration.
 - `node course-construction.test.mjs` checks the four connected candidate documents, 288 deterministic generation combinations, seam-preserving mutation, exact zero-strength geometry/spawn, shared-space turns and tight-radius bounds.
 - `node workshop-handles.test.mjs` checks actual face positions/derivatives, projected parameter movement, shared-seam propagation, opposite-end preservation, no-op drags and atomic undo.
+- `node lab-relay.test.mjs` checks Springwell's above-surface entry, single bounce, complete physical route, deterministic input replay and identical-geometry grip control at 66/100 Hz. `node tools/lab-relay-witness.mjs` writes its explicit-scope evidence report.
 - `node tests/workshop-browser.mjs` runs actual Chromium interactions for every catalog template while protecting the first 18 indices. It covers transition editing, physical joins, actual face-handle dragging, mirrored bank direction, seam propagation/cancel, pointer-selected stage groups, clipboard, persisted drafts/history, local collection and sharing, objects and motion, malformed import, viewport drag/cancel, responsive layout and playtest return. Screenshots are written under `artifacts/`.
+- `node tests/connected-courses-browser.mjs` drives every route in the five new worlds through the actual application at both rates, checks run eligibility, and captures game/Workshop views with no off-host requests. The report detects source files changed during the gate. Cloud frame figures visible in screenshots are not owner-device performance measurements.
 
 Cloud rendering and automated input witnesses are engineering evidence. Firefox on the owner's GPU, physical mouse response and subjective surf feel remain separate owner acceptance gates.
