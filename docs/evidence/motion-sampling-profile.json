@@ -1,0 +1,274 @@
+{
+  "generated": "2026-12-01T07:02:34.530Z",
+  "physicsVersion": "websurf-surf-renaissance-4",
+  "sourceSHA256": {
+    "physics.mjs": "c86d8744ee63dcaebcbd47db2e03bff38d369a3f55599aca6497eda1522d942d",
+    "collision.mjs": "ac2436af7cc7520f9dcaf6d91f570ec72cf0f1ffd958cab7f11b54c5f345b76d",
+    "simulation.mjs": "ba8773229c70718e74237d4f89e9f57e7c03ac8e9671e6ea58527dc842814e5b"
+  },
+  "instrumentedSHA256": {
+    "physics.mjs": "c86d8744ee63dcaebcbd47db2e03bff38d369a3f55599aca6497eda1522d942d",
+    "collision.mjs": "ac2436af7cc7520f9dcaf6d91f570ec72cf0f1ffd958cab7f11b54c5f345b76d",
+    "simulation.mjs": "ac9a5e5db620a8d2ee728ae891f69ff65df22ea3407e1725175d9b44dce8f1e9"
+  },
+  "scope": "Count repeated analytic motion samples per fixed tick. Instrumented and ordinary simulation are exact at every tick; instrumentation is not used for timing.",
+  "rows": [
+    {
+      "name": "spillway",
+      "hz": 66,
+      "ticks": 473,
+      "done": true,
+      "falls": 0,
+      "invalid": false,
+      "triangles": 4224,
+      "dynamicRecords": 0,
+      "exact": true,
+      "totals": {
+        "calls": 24528,
+        "staticCalls": 24528,
+        "dynamicCalls": 0,
+        "unusedStaticTriangleCalls": 6976,
+        "uniqueStaticObjects": 5200,
+        "uniqueDynamicTimes": 0,
+        "repeatedStatic": 19328,
+        "repeatedDynamic": 0
+      },
+      "peaks": {
+        "calls": 130,
+        "staticCalls": 130,
+        "dynamicCalls": 0,
+        "unusedStaticTriangleCalls": 48,
+        "uniqueStaticObjects": 12,
+        "uniqueDynamicTimes": 0,
+        "repeatedStatic": 119,
+        "repeatedDynamic": 0
+      },
+      "finalStateSHA256": "90bd299956d7f557f3e47161240296187e7207d3f1a18aca6562c747e84c2c95"
+    },
+    {
+      "name": "spillway",
+      "hz": 100,
+      "ticks": 697,
+      "done": true,
+      "falls": 0,
+      "invalid": false,
+      "triangles": 4224,
+      "dynamicRecords": 0,
+      "exact": true,
+      "totals": {
+        "calls": 30292,
+        "staticCalls": 30292,
+        "dynamicCalls": 0,
+        "unusedStaticTriangleCalls": 8110,
+        "uniqueStaticObjects": 7656,
+        "uniqueDynamicTimes": 0,
+        "repeatedStatic": 22636,
+        "repeatedDynamic": 0
+      },
+      "peaks": {
+        "calls": 130,
+        "staticCalls": 130,
+        "dynamicCalls": 0,
+        "unusedStaticTriangleCalls": 48,
+        "uniqueStaticObjects": 12,
+        "uniqueDynamicTimes": 0,
+        "repeatedStatic": 119,
+        "repeatedDynamic": 0
+      },
+      "finalStateSHA256": "b247432581b3dc3142208e984c4534505d370b9285b9c50b0d432c283751e135"
+    },
+    {
+      "name": "pendulum",
+      "hz": 66,
+      "ticks": 788,
+      "done": true,
+      "falls": 0,
+      "invalid": false,
+      "triangles": 450,
+      "dynamicRecords": 66,
+      "exact": true,
+      "totals": {
+        "calls": 252204,
+        "staticCalls": 41664,
+        "dynamicCalls": 210540,
+        "unusedStaticTriangleCalls": 13778,
+        "uniqueStaticObjects": 7152,
+        "uniqueDynamicTimes": 4478,
+        "repeatedStatic": 34512,
+        "repeatedDynamic": 206062
+      },
+      "peaks": {
+        "calls": 877,
+        "staticCalls": 151,
+        "dynamicCalls": 726,
+        "unusedStaticTriangleCalls": 54,
+        "uniqueStaticObjects": 10,
+        "uniqueDynamicTimes": 12,
+        "repeatedStatic": 141,
+        "repeatedDynamic": 714
+      },
+      "finalStateSHA256": "8fe39e244ae54e47e2eeb4e55f05327759b659ad59b57a56d230782e076b9584"
+    },
+    {
+      "name": "pendulum",
+      "hz": 100,
+      "ticks": 1213,
+      "done": true,
+      "falls": 0,
+      "invalid": false,
+      "triangles": 450,
+      "dynamicRecords": 66,
+      "exact": true,
+      "totals": {
+        "calls": 365711,
+        "staticCalls": 60263,
+        "dynamicCalls": 305448,
+        "unusedStaticTriangleCalls": 19998,
+        "uniqueStaticObjects": 10992,
+        "uniqueDynamicTimes": 6564,
+        "repeatedStatic": 49271,
+        "repeatedDynamic": 298884
+      },
+      "peaks": {
+        "calls": 877,
+        "staticCalls": 151,
+        "dynamicCalls": 726,
+        "unusedStaticTriangleCalls": 54,
+        "uniqueStaticObjects": 10,
+        "uniqueDynamicTimes": 12,
+        "repeatedStatic": 141,
+        "repeatedDynamic": 716
+      },
+      "finalStateSHA256": "dd68dbd395f323bd13bd0577b586266e3f63de69d62e1e7cedc953c41e5be264"
+    },
+    {
+      "name": "foundry-ii",
+      "hz": 66,
+      "ticks": 915,
+      "done": true,
+      "falls": 0,
+      "invalid": false,
+      "triangles": 512,
+      "dynamicRecords": 4,
+      "exact": true,
+      "totals": {
+        "calls": 89414,
+        "staticCalls": 63338,
+        "dynamicCalls": 26076,
+        "unusedStaticTriangleCalls": 16626,
+        "uniqueStaticObjects": 11264,
+        "uniqueDynamicTimes": 13670,
+        "repeatedStatic": 52074,
+        "repeatedDynamic": 12406
+      },
+      "peaks": {
+        "calls": 230,
+        "staticCalls": 180,
+        "dynamicCalls": 50,
+        "unusedStaticTriangleCalls": 72,
+        "uniqueStaticObjects": 13,
+        "uniqueDynamicTimes": 25,
+        "repeatedStatic": 168,
+        "repeatedDynamic": 30
+      },
+      "finalStateSHA256": "7453b2c2bf9171a8cef8f6cf97cefa9fca561f1eb22d1bcd3b10accbdcca487f"
+    },
+    {
+      "name": "foundry-ii",
+      "hz": 100,
+      "ticks": 1404,
+      "done": true,
+      "falls": 0,
+      "invalid": false,
+      "triangles": 512,
+      "dynamicRecords": 4,
+      "exact": true,
+      "totals": {
+        "calls": 128477,
+        "staticCalls": 90515,
+        "dynamicCalls": 37962,
+        "unusedStaticTriangleCalls": 23142,
+        "uniqueStaticObjects": 17258,
+        "uniqueDynamicTimes": 19865,
+        "repeatedStatic": 73257,
+        "repeatedDynamic": 18097
+      },
+      "peaks": {
+        "calls": 230,
+        "staticCalls": 180,
+        "dynamicCalls": 50,
+        "unusedStaticTriangleCalls": 72,
+        "uniqueStaticObjects": 13,
+        "uniqueDynamicTimes": 25,
+        "repeatedStatic": 168,
+        "repeatedDynamic": 30
+      },
+      "finalStateSHA256": "14d35f7aa8e22ed9d4745398bd73493aa3b1cf9f1ff02a6a9f6bf0b845838110"
+    },
+    {
+      "name": "stress",
+      "hz": 66,
+      "ticks": 1000,
+      "done": false,
+      "falls": 0,
+      "invalid": false,
+      "triangles": 4096,
+      "dynamicRecords": 16,
+      "exact": true,
+      "totals": {
+        "calls": 353962,
+        "staticCalls": 257898,
+        "dynamicCalls": 96064,
+        "unusedStaticTriangleCalls": 11304,
+        "uniqueStaticObjects": 72528,
+        "uniqueDynamicTimes": 47040,
+        "repeatedStatic": 185370,
+        "repeatedDynamic": 49024
+      },
+      "peaks": {
+        "calls": 972,
+        "staticCalls": 796,
+        "dynamicCalls": 176,
+        "unusedStaticTriangleCalls": 48,
+        "uniqueStaticObjects": 128,
+        "uniqueDynamicTimes": 80,
+        "repeatedStatic": 668,
+        "repeatedDynamic": 112
+      },
+      "finalStateSHA256": "8cc7d173dcf2f25bf4a5cf3b29c08c586082c5264c70dfcf419cdeec4d90d051"
+    },
+    {
+      "name": "stress",
+      "hz": 100,
+      "ticks": 1000,
+      "done": false,
+      "falls": 0,
+      "invalid": false,
+      "triangles": 4096,
+      "dynamicRecords": 16,
+      "exact": true,
+      "totals": {
+        "calls": 326431,
+        "staticCalls": 238175,
+        "dynamicCalls": 88256,
+        "unusedStaticTriangleCalls": 9976,
+        "uniqueStaticObjects": 71734,
+        "uniqueDynamicTimes": 44320,
+        "repeatedStatic": 166441,
+        "repeatedDynamic": 43936
+      },
+      "peaks": {
+        "calls": 972,
+        "staticCalls": 796,
+        "dynamicCalls": 240,
+        "unusedStaticTriangleCalls": 48,
+        "uniqueStaticObjects": 128,
+        "uniqueDynamicTimes": 80,
+        "repeatedStatic": 668,
+        "repeatedDynamic": 160
+      },
+      "finalStateSHA256": "dfffedee9ab11bd131333e952ad249539692485fc92ac0937feb76d5b76f9c54"
+    }
+  ],
+  "status": "OBSERVED"
+}

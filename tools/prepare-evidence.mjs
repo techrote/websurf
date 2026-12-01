@@ -7,6 +7,9 @@ import { fileURLToPath } from 'node:url';
 // Never remove an evidence directory: it also contains authored documentation.
 const generatedOutputs = {
   movement: [
+    'docs/evidence/kinematic-matrix-v4.json',
+    'docs/evidence/kinematic-matrix-v4.csv',
+    'docs/evidence/kinematic-budget-reproduction-v4.json',
     'docs/evidence/locale-identity-audit.json',
     'docs/evidence/terminal-broadphase-differential.json',
     'docs/evidence/course-movement-witnesses.json',

@@ -27,6 +27,8 @@ jobs:
       - run: npm run test:modules
       - run: npm run test:witnesses
       - run: node tools/locale-trigger-audit.mjs
+      - run: node tools/kinematic-matrix.mjs
+      - run: node tools/kinematic-budget-reproduction.mjs
       - run: node tools/terminal-broadphase-differential.mjs
       - run: node tools/movement-regression.mjs
       - run: node tools/movement-v3-v4.mjs
@@ -43,6 +45,9 @@ jobs:
             artifacts/movement-context.json
             docs/evidence/course-movement-witnesses.json
             docs/evidence/locale-identity-audit.json
+            docs/evidence/kinematic-matrix-v4.json
+            docs/evidence/kinematic-matrix-v4.csv
+            docs/evidence/kinematic-budget-reproduction-v4.json
             docs/evidence/terminal-broadphase-differential.json
             docs/evidence/movement-stress.json
             docs/evidence/movement-v2-v4-comparison.json
