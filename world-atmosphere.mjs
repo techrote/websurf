@@ -26,12 +26,12 @@ export function createWorldAtmosphere(scene){
   const scenery=new T.Group();scenery.userData.decorative=true;scene.add(scenery);
   const sceneryMaterial=new T.MeshLambertMaterial({color:0x3e5364,fog:true});
   let sceneryGeometry=null,triangleCount=0,landmarkCount=0,themeName='',legacyCourse=false,enabled=true;
-  function load(bounds,themeIndex,{legacy=false}={}){
+  function load(bounds,themeIndex,{legacy=false,environment}={}){
     scenery.clear();sceneryGeometry?.dispose();sceneryGeometry=null;triangleCount=0;landmarkCount=0;
-    const theme=getWorldTheme(themeIndex);themeName=theme.name;
+    const theme=getWorldTheme(themeIndex,environment);themeName=theme.name;
     for(const key of ['zenith','horizon','nadir','sun'])uniforms[key].value.setHex(theme[key]);
     legacyCourse=legacy;setEnabled(enabled);sceneryMaterial.color.setHex(theme.landmark).multiplyScalar(.23);
-    const descriptors=makeDistantLandmarks(bounds,themeIndex,{legacy}),positions=[];
+    const descriptors=makeDistantLandmarks(bounds,themeIndex,{legacy,environment}),positions=[];
     for(const item of descriptors){
       let source;
       if(item.shape==='ring')source=new T.TorusGeometry(item.size[0],item.size[2],3,24,item.arc||Math.PI*2);

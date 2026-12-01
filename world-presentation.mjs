@@ -7,17 +7,29 @@ export const WORLD_THEMES=Object.freeze([
   {name:'Helix / orbital',zenith:0x16172f,horizon:0x615670,nadir:0x201d30,sun:0xe7c8ed,landmark:0x675c77,style:'orbits'},
   {name:'Pendulum / spires',zenith:0x172030,horizon:0x6b6165,nadir:0x25242c,sun:0xf2d5b1,landmark:0x756772,style:'spires'},
 ].map(theme=>Object.freeze(theme)));
-export const getWorldTheme=value=>WORLD_THEMES[Number.isInteger(value)&&value>=0&&value<WORLD_THEMES.length?value:0];
+export const CANYON_ENVIRONMENTS=Object.freeze({
+  'redstone-canyon':Object.freeze({name:'Redstone / sandstone canyon',zenith:0x233b50,horizon:0xbc8b65,nadir:0x4b2d26,sun:0xffce8d,landmark:0xa66d48,background:0x624d42,style:'mesas'}),
+  'verdant-canyon':Object.freeze({name:'Verdant / river canyon',zenith:0x1e4050,horizon:0x85a991,nadir:0x263c35,sun:0xf1e5bc,landmark:0x637c66,background:0x40564c,style:'mesas'}),
+  'twilight-canyon':Object.freeze({name:'Twilight / basalt rift',zenith:0x151d38,horizon:0x766e98,nadir:0x29263b,sun:0xe0bedb,landmark:0x62617a,background:0x38364b,style:'mesas'})
+});
+export const getWorldTheme=(value,environment)=>typeof environment==='string'&&Object.hasOwn(CANYON_ENVIRONMENTS,environment)?CANYON_ENVIRONMENTS[environment]:WORLD_THEMES[Number.isInteger(value)&&value>=0&&value<WORLD_THEMES.length?value:0];
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-export function makeDistantLandmarks(bounds,theme=0,{legacy=false}={}){
+export function makeDistantLandmarks(bounds,theme=0,{legacy=false,environment}={}){
   if(legacy)return [];
   if(!bounds||!Array.isArray(bounds.min)||!Array.isArray(bounds.max)||bounds.min.length!==3||bounds.max.length!==3||![...bounds.min,...bounds.max].every(Number.isFinite))throw Error('Finite scenery bounds are required');
-  const style=getWorldTheme(theme).style,c=bounds.min.map((n,i)=>(n+bounds.max[i])/2),span=bounds.min.map((n,i)=>Math.max(1,bounds.max[i]-n));
+  const style=getWorldTheme(theme,environment).style,c=bounds.min.map((n,i)=>(n+bounds.max[i])/2),span=bounds.min.map((n,i)=>Math.max(1,bounds.max[i]-n));
   const margin=clamp(span[0]*.35,1200,4200),xspan=span[0]/2+margin,height=clamp(span[1]*.4+span[2]*.07,700,2600),base=bounds.min[1]-height*.35;
   const landmarks=[],add=(shape,position,size,yaw=0,extra={})=>landmarks.push({shape,position,size,yaw,...extra});
   for(const side of [-1,1])for(let i=0;i<3;i++){
     const x=c[0]+side*xspan,z=c[2]+(i-1)*Math.max(1700,span[2]*.36),h=height*(.72+i*.18),width=clamp(height*.075,55,170);
-    if(style==='arches'||style==='gantries'){
+    if(style==='mesas'){
+      // Layered faceted silhouettes stay outside the physical course envelope.
+      // The nearby authored strata are the actual collision geometry.
+      for(let n=0;n<3;n++){
+        const w=Math.min(margin*.65,1500)*(1-n*.22),layerHeight=h*(.65-n*.12),layerY=base+h*.32+n*h*.43;
+        add('pillar',[x+side*n*100,layerY,z+(i%2?200:-200)],[w,layerHeight,w],i*.37,{sides:5+i,taper:.76});
+      }
+    }else if(style==='arches'||style==='gantries'){
       const opening=clamp(span[2]*.06,650,1600),top=base+h;
       add('box',[x,base+h/2,z-opening/2],[width,h,width]);add('box',[x,base+h/2,z+opening/2],[width,h,width]);
       add('box',[x,top,z],[width,style==='arches'?width:width*.55,opening+width]);
