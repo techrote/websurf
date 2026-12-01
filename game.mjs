@@ -6,6 +6,7 @@ import {createRunTracker, createRunStore, makeRunIdentity, formatTime, formatDel
 import {GhostTrack, validateReplay, verifyReplay} from './replay.mjs';
 import {loadSettings, saveSettings, bindKey, movementInput, keyLabel} from './settings.mjs';
 import {createAudioFeedback} from './audio.mjs';
+import {createPresentationBuffer} from './presentation.mjs';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -22,7 +23,9 @@ let accumulator = 0, last = performance.now(), frameAverage = 16.67, tickAverage
 let latestSplit = '', splitUntil = 0, resultShown = false, previousSpeed = 0, deltaSpeed = 0;
 let frameCount = 0, renderStats = {}, frameSamples = [], simulationSamples = [];
 let startupWarning = '';
-const isPlaying = () => document.pointerLockElement === world.canvas && !document.hidden;
+let captureReady = false;
+const presentation = createPresentationBuffer();
+const isPlaying = () => captureReady && document.pointerLockElement === world.canvas && !document.hidden;
 const notice = text => { $('notice').textContent = text || ''; };
 
 function download(name, contents, type = 'application/json') {
@@ -86,6 +89,7 @@ function prepareRun() {
   identity = makeRunIdentity({course: documentMap, courseId: documentMap.id || 'workshop', physicsVersion: PHYSICS_VERSION, hz: simOptions.hz, settings: {...simOptions, numericRuntime: navigator.userAgent}});
   run = createRunTracker({identity, store, simulationFactory: () => createSimulation(compiled, simOptions), ranked: compiled.mode !== 'lab'});
   run.reset(sim.state);
+  presentation.reset(sim.state);
   lookYaw = sim.state.yaw; lookPitch = sim.state.pitch;
   accumulator = 0; latestSplit = ''; resultShown = false; previousSpeed = Math.hypot(sim.state.velocity[0], sim.state.velocity[2]); deltaSpeed = 0;
   $('results').hidden = true; $('menu').hidden = false;
@@ -118,6 +122,7 @@ function reset() {
     catch { previousReplay = null; }
   }
   sim.reset(); run.reset(sim.state);
+  presentation.reset(sim.state);
   lookYaw = sim.state.yaw; lookPitch = sim.state.pitch;
   accumulator = 0; resultShown = false; latestSplit = ''; overview = false;
   $('results').hidden = true; $('menu').hidden = false;
@@ -129,15 +134,18 @@ function reset() {
 async function play() {
   if (sim.state.done) reset();
   overview = false; $('overview').textContent = 'Course overview';
+  captureReady = false;
   try {
     await audio.unlock();
     await world.canvas.requestPointerLock();
   } catch (error) {
+    captureReady = false;
     notice('Mouse capture was not granted. Click Ride the line again, or check this browser’s pointer-lock permission.');
   }
 }
 
 function pause(reason = 'Paused during the run') {
+  captureReady = false;
   pressed.clear(); accumulator = 0; run?.pause(reason); audio.pause();
   if (document.pointerLockElement === world.canvas) document.exitPointerLock();
   document.body.classList.remove('riding');
@@ -194,6 +202,7 @@ function tick(explicitInput) {
   if (sim.state.done) return;
   const input = explicitInput || movementInput(pressed, settings, lookYaw, lookPitch);
   const started = performance.now(); sim.step(input);
+  presentation.advance(sim.state);
   const elapsed = performance.now() - started;
   tickAverage = tickAverage * .94 + elapsed * .06;
   simulationSamples.push(elapsed); if (simulationSamples.length > 1200) simulationSamples.shift();
@@ -231,9 +240,9 @@ function updateHUD() {
   if (performance.now() > splitUntil) $('split-toast').classList.remove('visible');
 }
 
-function renderOptions() {
+function renderOptions(renderTick = sim.state.tick) {
   return {yaw: lookYaw, pitch: lookPitch, fov: settings.fov, effects: settings.effects, reducedMotion: settings.reducedMotion,
-    ghost: ghostTrack?.atTick(sim.state.tick), routes: $('routes').checked, overview};
+    ghost: ghostTrack?.atTick(renderTick), routes: $('routes').checked, overview};
 }
 
 function frame(now) {
@@ -248,7 +257,8 @@ function frame(now) {
     if (accumulator >= dt) { run.pause('Simulation catch-up budget exhausted'); accumulator = 0; }
   } else accumulator = 0;
   audio.update(sim.state, isPlaying() && !sim.state.done);
-  world.render(sim.state, renderOptions()); renderStats = world.stats();
+  const view = presentation.sample(accumulator * identity.hz, settings.interpolateMovement !== false && isPlaying() && !sim.state.done);
+  world.render(view, renderOptions(view.fractionalTick)); renderStats = world.stats();
   window.__websurfRendered = {...renderStats, camera: world.camera.position.toArray()};
   if (++frameCount % 3 === 0) updateHUD();
 }
@@ -266,7 +276,7 @@ function displayPreferences() {
     $(key).value = settings[key]; $(key + '-value').textContent = key === 'sensitivity' ? (settings[key] * 1000).toFixed(1) : settings[key];
     $(key).oninput = () => { settings[key] = Number($(key).value); $(key + '-value').textContent = key === 'sensitivity' ? (settings[key] * 1000).toFixed(1) : settings[key]; preferencesChanged(); };
   }
-  for (const key of ['audio', 'reducedMotion']) {
+  for (const key of ['audio', 'reducedMotion', 'interpolateMovement']) {
     $(key).checked = settings[key];
     $(key).onchange = async () => { settings[key] = $(key).checked; preferencesChanged(); if (key === 'audio' && settings.audio) await audio.unlock(); };
   }
@@ -309,12 +319,15 @@ document.addEventListener('mousemove', event => {
   lookPitch = Math.max(-1.5, Math.min(1.5, lookPitch - event.movementY * settings.sensitivity));
 });
 document.addEventListener('pointerlockchange', () => {
+  // A capture can queue a cursor-warp mousemove before this acknowledgement.
+  // Ignore only that transition; all acknowledged relative deltas remain raw.
+  captureReady = document.pointerLockElement === world.canvas && !document.hidden;
   pressed.clear(); accumulator = 0;
   document.body.classList.toggle('riding', isPlaying());
   if (!isPlaying()) pause('Mouse released during the run');
   else { notice(''); $('results').hidden = true; }
 });
-document.addEventListener('pointerlockerror', () => notice('Mouse capture was not granted. Click Ride the line to retry.'));
+document.addEventListener('pointerlockerror', () => { captureReady = false; notice('Mouse capture was not granted. Click Ride the line to retry.'); });
 window.addEventListener('blur', () => pause('Window lost focus'));
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause('Tab hidden during the run'); });
 window.addEventListener('resize', () => { world.resize(); if (! $('results').hidden && run?.result) drawSpeedChart(run.result.speedTrace); });
@@ -381,7 +394,7 @@ if (query.has('test')) {
       if (draw) { updateHUD(); world.render(sim.state, renderOptions()); }
       return structuredClone({...sim.state, triangles: sim.state.metrics.triangles, run: run.snapshot()});
     },
-    setState(value) { sim.setState(value); run.invalidate('Qualification state injection'); },
+    setState(value) { sim.setState(value); presentation.reset(sim.state); run.invalidate('Qualification state injection'); },
     pause,
     view(value) { overview = value === 'overview'; world.render(sim.state, renderOptions()); },
     renderState() { return {...world.stats(), camera: world.camera.position.toArray()}; },

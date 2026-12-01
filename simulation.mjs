@@ -3,7 +3,7 @@ import {dot, sub, add, scale, normalize, rotateY, sweepBox, triangleRecord, swee
 
 // Movement, collision, trigger ordering and motion sampling share this identity.
 // Personal bests and replays must also include the selected tick rate.
-export const PHYSICS_VERSION = 'websurf-surf-renaissance-1';
+export const PHYSICS_VERSION = 'websurf-surf-renaissance-2';
 export const PLAYER_CLEARANCE = 16;
 export const SIMULATION_LIMITS = Object.freeze({maxSpeed:3500,maxContacts:12,maxMotionSlices:8,rotationSliceDegrees:2,maxMotionChordError:.25,maxReplayTicks:100*60*30});
 const RAD=Math.PI/180,TAU=Math.PI*2,EPS=.001;
@@ -67,13 +67,13 @@ export function createSimulation(compiled,options={}) {
     const m=object.motion,period=Math.max(.5,m.period||4),angularPeak=Math.abs(m.rotation||0)/period*(m.type==='rotate'?1:TAU)*RAD,linearAcceleration=(m.amplitude||0)*(TAU/period)**2;
     requestedMotionSlices=Math.max(requestedMotionSlices,Math.ceil(angularPeak*dt/(SIMULATION_LIMITS.rotationSliceDegrees*RAD)),Math.ceil(Math.sqrt(linearAcceleration*dt*dt/(8*SIMULATION_LIMITS.maxMotionChordError))));
   }
-  const state={};let checkpoint=null,cooldown=0,touched=new Set(),activeVolumes=new Set(),groundBody=null,lastSurface='surf',movementRecovered=false;
+  const tracing=options.trace===true,state={};let checkpoint=null,cooldown=0,touched=new Set(),activeVolumes=new Set(),groundBody=null,lastSurface='surf',movementRecovered=false;
   const event=(type,object={},extra={})=>state.events.push({type,tick:state.tick,id:object.id??type,label:object.label??object.id??type,...extra});
   const spawnYaw=(compiled.yaw||0)*RAD;
   function freshPosition() {state.position=[...compiled.spawn];state.velocity=rotateY([0,0,-launch],spawnYaw);state.yaw=spawnYaw;state.pitch=0;state.contact='AIR';state.normal=[0,0,0];state.surface='surf';groundBody=null;}
   function reset() {
     checkpoint=null;cooldown=0;touched=new Set();activeVolumes=new Set();groundBody=null;lastSurface='surf';
-    Object.assign(state,{tick:0,time:0,hz,dt,falls:0,teleports:0,assisted:false,done:false,invalid:false,events:[],normal:[0,0,0],surface:'surf',checkpoint:null,metrics:{triangles:world.triangles,solids:world.records.length,candidates:0,contacts:0,motionSlices:1,budgetHits:0},gravityScale:1});freshPosition();return state;
+    Object.assign(state,{tick:0,time:0,hz,dt,falls:0,teleports:0,assisted:false,done:false,invalid:false,events:[],normal:[0,0,0],surface:'surf',checkpoint:null,metrics:{triangles:world.triangles,solids:world.records.length,candidates:0,contacts:0,motionSlices:1,budgetHits:0},gravityScale:1});if(tracing)state.trace={contacts:[],segments:[],triggers:[]};freshPosition();return state;
   }
   function recover(reason='fall') {
     movementRecovered=true;state.falls++;state.assisted=true;event('fall',{id:reason},{reason});
@@ -81,19 +81,25 @@ export function createSimulation(compiled,options={}) {
     else freshPosition();
     cooldown=.35;activeVolumes.clear();event('recover',{id:checkpoint?.id??'spawn'},{checkpoint:!!checkpoint});
   }
-  function saveCheckpoint(object) {checkpoint={position:[...state.position],velocity:[...state.velocity],yaw:state.yaw,pitch:state.pitch,id:object.id};state.checkpoint={id:object.id,position:[...state.position]};event('checkpoint',object);}
+  function saveCheckpoint(object,position=state.position,velocity=state.velocity) {checkpoint={position:[...position],velocity:[...velocity],yaw:state.yaw,pitch:state.pitch,id:object.id};state.checkpoint={id:object.id,position:[...position]};event('checkpoint',object);}
   function impact(record,start,end,t0,t1) {
     const o=record.object;
     if(record.type==='triangle') {
       const p0=sampleMotion(o,t0),p1=sampleMotion(o,t1),a=o.motion?inversePoint(start,p0):start,b=o.motion?inversePoint(end,p1):end;
       const hit=sweepTriangle(a,b,record.triangle,PLAYER_CLEARANCE);if(!hit)return null;
       const pose=sampleMotion(o,t0+(t1-t0)*hit.enter),n=rotateY(hit.n,pose.yaw),point=lerp(start,end,hit.enter);
-      return {...hit,n,object:o,velocity:pointVelocity(point,pose),record};
+      return {...hit,n,object:o,velocity:pointVelocity(point,pose),record,time:t0+(t1-t0)*hit.enter,position:point};
     }
     const hit=volumeSweep(o,start,end,t0,t1,PLAYER_CLEARANCE);if(!hit||hit.axis<0)return null;
     const pose=sampleMotion(o,t0+(t1-t0)*hit.enter),localNormal=[0,0,0];localNormal[hit.axis]=hit.sign;
     const n=rotateY(localNormal,(o.yaw||0)*RAD+pose.yaw),point=lerp(start,end,hit.enter);
-    return {...hit,n,object:o,velocity:pointVelocity(point,pose),record};
+    return {...hit,n,object:o,velocity:pointVelocity(point,pose),record,time:t0+(t1-t0)*hit.enter,position:point};
+  }
+  // Opt-in Laboratory observation. This does not feed collision or movement and
+  // allocates no contact history in ordinary gameplay or replay verification.
+  function traceContact(hit,incoming,response) {
+    if(!tracing)return;
+    state.trace.contacts.push({tick:state.tick,time:hit.time,id:hit.object.id,kind:hit.object.kind,surface:hit.object.surface||'surf',position:[...hit.position],normal:[...hit.n],incoming,outgoing:[...state.velocity],bodyVelocity:[...hit.velocity],response,separating:dot(sub(state.velocity,hit.velocity),hit.n)>1e-7});
   }
   function candidates(a,b) {return [...world.broadphase.query(segmentBounds(a,b,PLAYER_CLEARANCE+.1)),...world.dynamicRecords];}
   function resolveOverlaps(time) {
@@ -127,17 +133,22 @@ export function createSimulation(compiled,options={}) {
       if(!hits.length) {state.position=target;segments.push({a:start,b:[...target],t0:startTime+elapsed,t1:startTime+elapsed+remaining});return;}
       const travelled=remaining*first;state.position=lerp(start,target,first);segments.push({a:start,b:[...state.position],t0:startTime+elapsed,t1:startTime+elapsed+travelled});elapsed+=travelled;remaining-=travelled;
       for(const hit of hits) {
-        state.metrics.contacts++;const surface=hit.object.surface||'surf';
-        if(surface==='void') {recover('void-surface');return;}
+        state.metrics.contacts++;const surface=hit.object.surface||'surf',incoming=tracing?[...state.velocity]:null;let response='clip';
+        if(surface==='void') {traceContact(hit,incoming,'void');recover('void-surface');return;}
         state.position=add(state.position,scale(hit.n,EPS));const relative=sub(state.velocity,hit.velocity),inward=dot(relative,hit.n);
-        if(surface==='bounce'&&inward<-10) {const impulse=Math.min(1400,Math.max(220,-inward*.85));state.velocity=add(add(clip(relative,hit.n),scale(hit.n,impulse)),hit.velocity);event('bounce',hit.object,{speed:impulse});}
+        if(surface==='bounce'&&inward<-10) {const impulse=Math.min(1400,Math.max(220,-inward*.85));state.velocity=add(add(clip(relative,hit.n),scale(hit.n,impulse)),hit.velocity);response='bounce';event('bounce',hit.object,{speed:impulse});}
         else state.velocity=add(clip(relative,hit.n),hit.velocity);
         const minimum=dot(hit.velocity,hit.n),prior=manifold.find(c=>dot(c.normal,hit.n)>.9999);if(prior)prior.minimum=Math.max(prior.minimum,minimum);else manifold.push({normal:hit.n,minimum});
-        const constrained=projectContactVelocity(state.velocity,manifold);if(constrained.crushed){event('crush',hit.object);recover('crushed');return;}state.velocity=constrained.velocity;
-        if(hit.object.motion&&state.velocity.some(v=>Math.abs(v)>SIMULATION_LIMITS.maxSpeed+1e-6)){state.invalid=state.invalid||'kinematic-speed-limit';event('invalid',hit.object,{reason:'kinematic-speed-limit'});recover('kinematic-overrun');return;}
-        const contact=hit.n[1]>.7?'GROUND':hit.n[1]>.02?'SURF':'WALL';
-        if(state.contact!=='GROUND'||contact==='GROUND') {state.contact=contact;state.normal=[...hit.n];state.surface=surface;lastSurface=surface;}
-        if(contact==='GROUND')groundBody=hit.object.motion?hit.object:null;
+        const constrained=projectContactVelocity(state.velocity,manifold);if(constrained.crushed){traceContact(hit,incoming,'crush');event('crush',hit.object);recover('crushed');return;}state.velocity=constrained.velocity;
+        if(hit.object.motion&&state.velocity.some(v=>Math.abs(v)>SIMULATION_LIMITS.maxSpeed+1e-6)){traceContact(hit,incoming,'kinematic-overrun');state.invalid=state.invalid||'kinematic-speed-limit';event('invalid',hit.object,{reason:'kinematic-speed-limit'});recover('kinematic-overrun');return;}
+        traceContact(hit,incoming,response);
+        // Contact reports support, rather than a plane we are already leaving.
+        // In particular a bounce must not enable grounded friction or another jump.
+        if(dot(sub(state.velocity,hit.velocity),hit.n)<=1e-7) {
+          const contact=hit.n[1]>.7?'GROUND':hit.n[1]>.02?'SURF':'WALL';
+          if(state.contact!=='GROUND'||contact==='GROUND') {state.contact=contact;state.normal=[...hit.n];state.surface=surface;lastSurface=surface;}
+          if(contact==='GROUND')groundBody=hit.object.motion?hit.object:null;
+        }
       }
       state.velocity=state.velocity.map(v=>clamp(v,-SIMULATION_LIMITS.maxSpeed,SIMULATION_LIMITS.maxSpeed));
       if(iteration===SIMULATION_LIMITS.maxContacts-1&&remaining>1e-8) {state.metrics.budgetHits++;state.invalid=state.invalid||'collision-budget';event('collision-budget',{}, {remaining});}
@@ -146,16 +157,25 @@ export function createSimulation(compiled,options={}) {
   function triggerPath(segments) {
     const hits=[];
     for(const o of world.triggers) {
-      if(o.kind==='gravity')continue;let at=Infinity,inside=0;
-      for(const segment of segments) {const h=volumeSweep(o,segment.a,segment.b,segment.t0,segment.t1);if(h) {at=Math.min(at,segment.t0+(segment.t1-segment.t0)*h.enter);inside+=(segment.t1-segment.t0)*Math.max(0,h.exit-h.enter);}}
-      if(Number.isFinite(at))hits.push({object:o,at,inside});
+      if(o.kind==='gravity')continue;let at=Infinity,position=null,velocity=null;const intervals=[];
+      for(const segment of segments) {
+        const h=volumeSweep(o,segment.a,segment.b,segment.t0,segment.t1);if(!h)continue;
+        const duration=segment.t1-segment.t0,enter=segment.t0+duration*h.enter,exit=segment.t0+duration*h.exit;intervals.push([enter,exit]);
+        if(enter<at) {at=enter;position=lerp(segment.a,segment.b,h.enter);velocity=duration>1e-10?scale(sub(segment.b,segment.a),1/duration):[...state.velocity];}
+      }
+      if(Number.isFinite(at))hits.push({object:o,at,intervals,position,velocity});
     }
     hits.sort((a,b)=>a.at-b.at||a.object.id.localeCompare(b.object.id));const newActive=new Set();
-    for(const {object:o,inside} of hits) {
+    // Triggers are evaluated on the swept path after collision. A portal, finish or
+    // void terminates that path: later source-world occupancy must not add a boost.
+    const terminal=hits.find(({object:o})=>o.kind==='finish'||o.kind==='void'||(o.kind==='teleport'&&cooldown<=0&&finite3(o.dest))),cutoff=terminal?.at??state.time;
+    for(const {object:o,at,intervals,position,velocity} of hits) {
       newActive.add(o.id);
+      const inside=intervals.reduce((sum,[enter,exit])=>sum+Math.max(0,Math.min(exit,cutoff)-enter),0);
+      if(tracing)state.trace.triggers.push({tick:state.tick,time:at,id:o.id,kind:o.kind,position:[...position],velocity:[...velocity],occupancy:inside});
       if(o.kind==='booster') {const direction=finite3(o.direction)?normalize(o.direction):rotateY(normalize([0,.12,-1]),(o.yaw||0)*RAD+sampleMotion(o,state.time).yaw);state.velocity=add(state.velocity,scale(direction,(o.strength??900)*Math.min(dt,inside)));if(!activeVolumes.has(o.id))event('boost',o);}
       else if(o.kind==='split'&&!touched.has(o.id)) {touched.add(o.id);event('split',o,{speed:Math.hypot(state.velocity[0],state.velocity[2]),stage:o.stage});}
-      else if(o.kind==='checkpoint'&&!activeVolumes.has(o.id))saveCheckpoint(o);
+      else if(o.kind==='checkpoint'&&!activeVolumes.has(o.id))saveCheckpoint(o,position,velocity);
       else if(o.kind==='void') {recover(o.id);break;}
       else if(o.kind==='teleport'&&cooldown<=0) {
         if(!finite3(o.dest)) {state.invalid='invalid-teleport';event('invalid',o,{reason:state.invalid});continue;}
@@ -171,17 +191,22 @@ export function createSimulation(compiled,options={}) {
   }
   function step(input={}) {
     if(state.done)return state;
-    movementRecovered=false;state.events=[];state.tick++;state.time=state.tick*dt;state.metrics={...state.metrics,candidates:0,contacts:0,motionSlices:1};
+    movementRecovered=false;state.events=[];if(tracing)state.trace={contacts:[],segments:[],triggers:[]};state.tick++;state.time=state.tick*dt;state.metrics={...state.metrics,candidates:0,contacts:0,motionSlices:1};
     if(Number.isFinite(input.yaw))state.yaw=input.yaw;if(Number.isFinite(input.pitch))state.pitch=clamp(input.pitch,-1.5,1.5);
     const forward=clamp(Number(input.forward)||0,-1,1),strafe=clamp(Number(input.strafe)||0,-1,1),wish=normalize(add(scale([-Math.sin(state.yaw),0,-Math.cos(state.yaw)],forward),scale([Math.cos(state.yaw),0,-Math.sin(state.yaw)],strafe)));
-    const grounded=state.contact==='GROUND',startTime=(state.tick-1)*dt;resolveOverlaps(startTime);
-    if(grounded) {const pose=groundBody?sampleMotion(groundBody,startTime):null,bodyVelocity=pose?pointVelocity(state.position,pose):[0,0,0],relative=sub(state.velocity,bodyVelocity),friction=lastSurface==='ice'?.25:lastSurface==='grip'?8:4;state.velocity=add(groundFriction(relative,dt,friction),bodyVelocity);if(input.jump) {state.velocity[1]=270+bodyVelocity[1];state.contact='AIR';groundBody=null;event('jump');}}
-    if(dot(wish,wish)>0)state.velocity=accelerate(state.velocity,wish,grounded?250:30,(grounded?(lastSurface==='grip'?16:10):150)*250*dt);
+    const grounded=state.contact==='GROUND',startTime=(state.tick-1)*dt;resolveOverlaps(startTime);let carrierVelocity=null;
+    if(grounded) {const pose=groundBody?sampleMotion(groundBody,startTime):null,bodyVelocity=pose?pointVelocity(state.position,pose):[0,0,0],relative=sub(state.velocity,bodyVelocity),friction=lastSurface==='ice'?.25:lastSurface==='grip'?8:4;carrierVelocity=pose?bodyVelocity:null;state.velocity=add(groundFriction(relative,dt,friction),bodyVelocity);if(input.jump) {state.velocity[1]=270+bodyVelocity[1];state.contact='AIR';groundBody=null;event('jump');}}
+    if(dot(wish,wish)>0) {
+      // Ground friction and control share the carrier frame. World-space projection
+      // otherwise prevents walking along any platform already moving above 250 u/s.
+      const velocity=carrierVelocity?sub(state.velocity,carrierVelocity):state.velocity,result=accelerate(velocity,wish,grounded?250:30,(grounded?(lastSurface==='grip'?16:10):150)*250*dt);
+      state.velocity=carrierVelocity?add(result,carrierVelocity):result;
+    }
     let gravityScale=1;for(const o of world.triggers)if(compiled.mode==='lab'&&o.kind==='gravity'&&volumeSweep(o,state.position,state.position,startTime,startTime))gravityScale=clamp(o.gravityScale??o.gravity??1,-2,3);state.gravityScale=gravityScale;
     state.velocity[1]-=gravity*gravityScale*dt/2;state.velocity=state.velocity.map(v=>clamp(v,-SIMULATION_LIMITS.maxSpeed,SIMULATION_LIMITS.maxSpeed));state.contact='AIR';state.normal=[0,0,0];groundBody=null;
     let slices=requestedMotionSlices;
     if(slices>SIMULATION_LIMITS.maxMotionSlices) {state.invalid=state.invalid||'motion-budget';event('collision-budget',{}, {reason:'motion-budget',requestedSlices:slices});state.metrics.budgetHits++;}slices=Math.min(slices,SIMULATION_LIMITS.maxMotionSlices);state.metrics.motionSlices=slices;
-    const segments=[];for(let i=0;i<slices&&!movementRecovered;i++)slice(startTime+i*dt/slices,dt/slices,segments);
+    const segments=[];for(let i=0;i<slices&&!movementRecovered;i++)slice(startTime+i*dt/slices,dt/slices,segments);if(tracing)state.trace.segments=segments.map(s=>({a:[...s.a],b:[...s.b],t0:s.t0,t1:s.t1}));
     state.velocity[1]-=gravity*gravityScale*dt/2;cooldown=Math.max(0,cooldown-dt);if(!movementRecovered)triggerPath(segments);state.velocity=state.velocity.map(v=>clamp(v,-SIMULATION_LIMITS.maxSpeed,SIMULATION_LIMITS.maxSpeed));
     if(!finite3(state.position)||!finite3(state.velocity)) {state.invalid='non-finite-state';event('invalid',{}, {reason:state.invalid});recover('non-finite-state');}
     else if(state.position[1]<killY||state.position.some(v=>Math.abs(v)>50000))recover('out-of-bounds');return state;

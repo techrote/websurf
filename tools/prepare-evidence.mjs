@@ -11,6 +11,7 @@ const generatedOutputs = {
     'docs/evidence/movement-stress.json',
   ],
   chromium: [
+    'docs/evidence/input-capture-audit/after-capture.json',
     'artifacts/application-browser.json',
     'artifacts/game-training.png',
     'artifacts/game-glass-river.png',

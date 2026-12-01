@@ -4,11 +4,13 @@ Candidate: SURF-RENAISSANCE-001. Disposition: Draft/HOLD for owner desktop-brows
 
 ## Fixed-tick identity
 
-`simulation.mjs` exports `PHYSICS_VERSION = websurf-surf-renaissance-1`. The supported gameplay rates are 66 and 100 Hz. Simulation time derives from integer ticks, never the render clock. Course identity, movement version, tick rate and relevant settings must all participate in competitive/replay identity.
+`simulation.mjs` exports `PHYSICS_VERSION = websurf-surf-renaissance-2`. The supported gameplay rates are 66 and 100 Hz. Simulation time derives from integer ticks, never the render clock. Course identity, movement version, tick rate and relevant settings must all participate in competitive/replay identity. Version 2 corrects carrier-relative ground acceleration, separating bounce contact, checkpoint crossing snapshots and source-path boost truncation. Earlier personal bests and replays retain their earlier movement identity.
 
 `createSimulation(compiled, options)` consumes pure compiled course data. `step(input)` and `reset()` return the same state object. Inputs are forward/strafe axes, jump, yaw and pitch. The browser must place the camera directly at `state.position`; that is already the eye/clearance reference. Do not add another eye-height offset.
 
 Gravity uses half a tick before and after motion. Air acceleration adds only the remaining projected wish-speed budget; it does not clamp total horizontal speed to the air cap. Ground friction remains explicit. `ice` reduces that friction; `grip` increases friction and ground acceleration. Neither silently alters air strafing. `bounce` bounds its normal exit impulse to 1,400 u/s.
+
+Ground friction and ground acceleration both use the moving carrier's local velocity frame. A player travelling with a fast platform can therefore walk in either direction relative to it. Jumping retains the world horizontal velocity already acquired and adds the jump impulse to the carrier's vertical velocity. It does not add the carrier's horizontal velocity a second time. Once airborne, the player no longer follows changing platform velocity. A separating bounce is airborne immediately, so a following jump input cannot replace the bounce or apply grounded friction.
 
 ## Contact geometry and constraints
 
@@ -30,7 +32,9 @@ Renderers should sample at `state.time` to match collision exactly. Optional ren
 
 ## Swept interactions and run validity
 
-Boosts integrate actual swept occupancy time. Splits, checkpoints, finish and teleports inspect the travelled path, so thin triggers are not missed merely because the endpoint passes beyond them. Trigger hits are ordered in traversal time. Activating a teleport terminates processing of the remaining source path; a finish behind that portal cannot accidentally end the arrival run.
+Boosts integrate actual swept occupancy time, truncated at the first valid teleport, finish or void on the source path. Splits, checkpoints, finish and teleports inspect the travelled path, so thin triggers are not missed merely because the endpoint passes beyond them. Trigger hits are ordered in traversal time. Activating a teleport terminates processing of the remaining source path; a finish behind that portal cannot accidentally end the arrival run, and a boost extending beyond the portal cannot add abandoned source-path acceleration.
+
+A checkpoint volume snapshots the first crossing position and the swept segment velocity, together with the current yaw and pitch. It does not save the eventual endpoint of the tick, which may already be inside a later hazard. Portal checkpoints save the explicit arrival state. Recovery keeps the simulation clock and restores the recorded view; restart returns the original spawn view. A checkpoint near an unavoidable hazard still requires authored design and playtesting: this system does not infer a safer route or prove recoverability.
 
 Teleport velocity policies are explicit: align preserves horizontal magnitude and adopts the exit heading; preserve retains velocity and view; rotate applies the authored entry-to-exit yaw difference; reset uses the launch velocity. Legacy portals retain align. Authored portal recovery and checkpoint volumes produce checkpoint events. Falling/recovering increments falls and marks the run assisted without resetting elapsed ticks. Only an explicit restart clears those states.
 
@@ -47,6 +51,8 @@ The Laboratory retains the independent air-acceleration primitive and adds ten e
 Host Node simulation timing in that JSON excludes controller computation and rendering. It is observational evidence from this cloud host, not a frame-rate promise for a browser or the owner's hardware. Synthetic route reachability does not prove human difficulty, subjective surf feel, mouse precision, audiovisual quality or owner acceptance.
 
 ## Cross-engine replay observation
+
+The observations below were collected under movement version 1 and remain historical evidence for that exact source. Changes under version 2 require their own browser/replay qualification; the earlier measurements are not relabelled as results for new code.
 
 `node cross-engine-browser.test.mjs` records Helix at 66 Hz, Foundry II at 66 Hz and Tidal Bowl at 100 Hz in Node, then exercises the same recorded inputs in Chromium and Firefox without WebGL. All three runtimes verify their own recordings exactly. The tested browser runs reach the same finish tick as Node, with zero falls and no invalid flag.
 

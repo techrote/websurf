@@ -147,8 +147,9 @@ export function validateReplay(input, expectedIdentity) {
   return r;
 }
 
-/** Factory creates the original initial simulation with matching compiled scene and settings. */
-export function verifyReplay(replay, simulationFactory, expectedIdentity = replay?.identity) {
+/** A single verification engine serves game checks and yielding theatre analysis.
+ * Observation copies cannot mutate the authoritative simulation. */
+function* verificationSteps(replay, simulationFactory, expectedIdentity, onState) {
   try {
     const r = validateReplay(replay, expectedIdentity);
     if (!r.complete) return { ok: false, tick: 0, reason: r.reason || 'Replay recording is incomplete' };
@@ -158,7 +159,13 @@ export function verifyReplay(replay, simulationFactory, expectedIdentity = repla
     const samples = new Map(r.samples.map(sample => [sample[0], sample]));
     const events = [];
     const sampleMatches = (sample, state) => sample.slice(1, 4).every((value, i) => value === state.position[i]) && sample[4] === state.yaw && sample[5] === state.pitch && sample[6] === Math.hypot(state.velocity[0], state.velocity[2]);
+    const observe = (input, tick) => {
+      if (onState) onState({ ...captureState(sim.state), normal: [...(sim.state.normal || [0, 0, 0])],
+        surface: String(sim.state.surface || 'surf'), events: (sim.state.events || []).map(e => ({ ...e })),
+        hz: r.identity.hz, time: sim.state.tick / r.identity.hz }, input ? { ...input } : null, tick);
+    };
     if (samples.has(0) && !sampleMatches(samples.get(0), sim.state)) return { ok: false, tick: 0, reason: 'Initial ghost sample differs' };
+    observe(null, 0);
     let tick = 0;
     for (const frame of r.frames) {
       const input = unpackInput(frame);
@@ -167,12 +174,50 @@ export function verifyReplay(replay, simulationFactory, expectedIdentity = repla
         for (const event of sim.state.events || []) if (recordedTypes.has(event.type) && events.length < 2048) events.push(portableEvent(event, tick));
         if (samples.has(tick) && !sampleMatches(samples.get(tick), sim.state)) return { ok: false, tick, reason: 'Ghost sample differs from replayed simulation' };
         if (checkpoints.has(tick) && stateFingerprint(sim.state) !== checkpoints.get(tick)) return { ok: false, tick, reason: 'Simulation diverged at integrity checkpoint' };
+        observe(input, tick);
+        yield tick;
       }
     }
     if (hashData(events) !== hashData(r.events)) return { ok: false, tick, reason: 'Recorded event timeline differs from simulation' };
     if (stateFingerprint(sim.state) !== stateFingerprint(r.final)) return { ok: false, tick, reason: 'Final simulation state differs' };
     return { ok: true, ticks: tick, checkpoints: checkpoints.size, reason: 'Input replay matches every recorded integrity checkpoint' };
   } catch (error) { return { ok: false, tick: 0, reason: error.message }; }
+}
+
+/** Factory creates the original simulation with matching compiled scene/settings. */
+export function verifyReplay(replay, simulationFactory, expectedIdentity = replay?.identity, options = {}) {
+  const steps = verificationSteps(replay, simulationFactory, expectedIdentity, options.onState);
+  let next;
+  do { next = steps.next(); } while (!next.done);
+  return next.value;
+}
+
+/** Exact verification in cancellable slices. Spectating never relaxes integrity. */
+export async function verifyReplayAsync(replay, simulationFactory, expectedIdentity = replay?.identity, options = {}) {
+  let r;
+  try { r = structuredClone(validateReplay(replay, expectedIdentity)); }
+  catch (error) { return { ok: false, tick: 0, reason: error.message }; }
+  const steps = verificationSteps(r, simulationFactory, expectedIdentity, options.onState);
+  const chunk = Math.max(1, Math.min(10000, Math.floor(options.chunkTicks || 400)));
+  const milliseconds = Math.max(1, Math.min(40, Number(options.sliceMs) || 8));
+  const schedule = options.schedule || (() => new Promise(resolve => setTimeout(resolve, 0)));
+  const clock = () => globalThis.performance?.now?.() ?? Date.now();
+  let tick = 0;
+  try {
+    options.onProgress?.({ tick: 0, total: r.ticks, fraction: 0 });
+    while (true) {
+      if (options.signal?.aborted) { steps.return(); return { ok: false, cancelled: true, tick, reason: 'Replay inspection cancelled' }; }
+      const started = clock();
+      for (let i = 0; i < chunk; i++) {
+        const next = steps.next();
+        if (next.done) { options.onProgress?.({ tick, total: r.ticks, fraction: tick / r.ticks }); return next.value; }
+        tick = next.value;
+        if (i % 16 === 15 && clock() - started >= milliseconds) break;
+      }
+      options.onProgress?.({ tick, total: r.ticks, fraction: tick / r.ticks });
+      await schedule();
+    }
+  } catch (error) { steps.return(); return { ok: false, tick, reason: error.message }; }
 }
 
 /** Non-colliding interpolation of samples. Teleport intervals are never interpolated. */

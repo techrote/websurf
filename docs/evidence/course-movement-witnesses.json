@@ -1,5 +1,5 @@
 {
-  "physicsVersion": "websurf-surf-renaissance-1",
+  "physicsVersion": "websurf-surf-renaissance-2",
   "scope": "Synthetic input-only route reachability using the actual fixed-tick movement and collision. No state injection, finish injection or hidden teleports. This is not human play, subjective feel, latency, visual quality or owner acceptance.",
   "controllerNotes": "Normal-feedback strafing on seven courses; finite lookahead/tangent steering on Helix; forward channel steering in the true U-shaped Tidal Bowl. World teleports remain authored gameplay objects. Both tick rates have independent results.",
   "results": [
@@ -39,10 +39,10 @@
       "contacts": 1109,
       "candidatePeak": 24,
       "candidateMean": 4.799882629107981,
-      "hostNodeMeanSimulationMs": 0.07323266373239468,
+      "hostNodeMeanSimulationMs": 0.041951166079812446,
       "courseSHA256": "f946ce34bef2f5e59fc513b8b175e216d03002bc9dc4fd31bf576dc81a7ff3cb",
       "inputSHA256": "285a78ac7f24e1bf5844bded4dc169b19a58c91b5c3c926cc76b41391548a13f",
-      "finalStateSHA256": "9bdeaec07ee8bc5448d83d447de23da37fb81abc2a172fe02f8199c3e3e174d8"
+      "finalStateSHA256": "328e9ba032ec176732801b838c8d12c7812d9e85a777ee63ccbdd2ecb7229228"
     },
     {
       "course": "cathedral",
@@ -89,10 +89,10 @@
       "contacts": 807,
       "candidatePeak": 27,
       "candidateMean": 7.26039016115352,
-      "hostNodeMeanSimulationMs": 0.09625992875318157,
+      "hostNodeMeanSimulationMs": 0.058011049194232354,
       "courseSHA256": "9a6fb133e88de63e43683dd947bfd9f3e53745b04f3a9e09212ea2ad7431dee7",
       "inputSHA256": "5a053129b68d5333a3ade92423a4fc8a63fd3d1957a07ffe8d97845a7ceaab66",
-      "finalStateSHA256": "0ccfae5d95ad41d484746a3e897d094ee709c1af06c8c4fcd990399b4a6e3247"
+      "finalStateSHA256": "72b66bdb5c76686744f235139150aa1558d847b61120d9258873c884bacd0218"
     },
     {
       "course": "switchyard",
@@ -135,14 +135,14 @@
           "tick": 579
         }
       ],
-      "peakSpeed": 1172.4005490693783,
+      "peakSpeed": 1172.4005490693771,
       "contacts": 418,
       "candidatePeak": 16,
       "candidateMean": 5.063725490196078,
-      "hostNodeMeanSimulationMs": 0.12776447875817118,
+      "hostNodeMeanSimulationMs": 0.07489727450980378,
       "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
       "inputSHA256": "85477381128020c630d43467e2e370fc9f8b9c588d2fa40e8691f38c27cf1ab1",
-      "finalStateSHA256": "ec91975bae7ca1be66e89b0cf6fea14e4d8c14ea6bad12ce057a255764e9121c"
+      "finalStateSHA256": "a216a0fae5965051d3be922b21b6921b16203caef1e2c5af7fafc819f01ae247"
     },
     {
       "course": "momentum-garden",
@@ -179,14 +179,14 @@
           "tick": 770
         }
       ],
-      "peakSpeed": 1006.2161581039609,
+      "peakSpeed": 1006.2161581039604,
       "contacts": 593,
       "candidatePeak": 27,
       "candidateMean": 6.278846153846154,
-      "hostNodeMeanSimulationMs": 0.0867819723557696,
+      "hostNodeMeanSimulationMs": 0.04742049158653886,
       "courseSHA256": "af631e835a31e9096445208625e883da53ef635b754d5abea338973a92bb5096",
       "inputSHA256": "f154844d787a58f6f243e2f2ae58c655661a35bbf7562010f87878d3a4a3fc54",
-      "finalStateSHA256": "10628df6fab98869cc733b57e92960cffbebecfe42564baead85d5cdee4f1a3f"
+      "finalStateSHA256": "590fc6a05ab89a70ed0933f0ae7fe8d795e259313baf867db0df064aae08c9a7"
     },
     {
       "course": "helix",
@@ -228,10 +228,10 @@
       "contacts": 221,
       "candidatePeak": 21,
       "candidateMean": 6.005354752342704,
-      "hostNodeMeanSimulationMs": 0.20385902008032175,
+      "hostNodeMeanSimulationMs": 0.030220634538152158,
       "courseSHA256": "68a0d7ce9eddbf37f5ae0e7d0edc70fd276c2ccb3ad08ee56929179fc0f6d0c9",
       "inputSHA256": "2484b4dde4b16d7c7a6513353911b13931afae87e87eb6cc4876f177dd3b6bb3",
-      "finalStateSHA256": "ef2ea437d3315013c91d69e5fbd40c0c945b49d58fa7e214b03f713ebd15a3ae"
+      "finalStateSHA256": "9e50b16270f2b62cf1420792987ec1c53e1a27e79a1d44ec82d7e9be3f0c5657"
     },
     {
       "course": "needle",
@@ -278,7 +278,7 @@
       "contacts": 658,
       "candidatePeak": 24,
       "candidateMean": 8.7324973876698,
-      "hostNodeMeanSimulationMs": 0.1258318975966545,
+      "hostNodeMeanSimulationMs": 0.04274068338558004,
       "courseSHA256": "4d6880f7a417fde563b9b82b3697e13ae1750f187428331fd92131e3a2565354",
       "inputSHA256": "cb828d9d5fbdf9215218adae0ea780e2b964638eef0dc48dbdc2800dd99f5b7c",
       "finalStateSHA256": "dbc517b6aaa350fb48e57d0745b356f6224865ebf7b71934a123b459fd9024a9"
@@ -323,10 +323,10 @@
       "contacts": 739,
       "candidatePeak": 48,
       "candidateMean": 16.277292576419214,
-      "hostNodeMeanSimulationMs": 0.14333696179039448,
+      "hostNodeMeanSimulationMs": 0.06480644213973782,
       "courseSHA256": "d5a2c8f0fd4f6784ab7dff5312bf0df11e5fcae8e3a988a97523b45968801683",
       "inputSHA256": "cf3ff9ee82a2d3aaabfc379f8de55c00f1a38393bfff2fdd9e981c8a0f1dd9d9",
-      "finalStateSHA256": "e3cd06c056c1280acdb9d4fd7052bd418e117b135806245775472897fdc41700"
+      "finalStateSHA256": "7f6a45ebbdd0f1340a71f35bf518390e9252ab23c95074d40b312a479a161583"
     },
     {
       "course": "tidal-bowl",
@@ -363,10 +363,10 @@
       "contacts": 2117,
       "candidatePeak": 32,
       "candidateMean": 8.999515503875969,
-      "hostNodeMeanSimulationMs": 0.09272032267441528,
+      "hostNodeMeanSimulationMs": 0.03966359786821641,
       "courseSHA256": "1ab9552a12fb2a041e24473f754943282496ce18494008fe969fe3b7d6619f58",
       "inputSHA256": "70de05edabfd0ee8a38a3156d8f66bc79450824b0e729bbfba0c255f8d77a1e7",
-      "finalStateSHA256": "ed79fd44477921e30a3522b5394c112d355caeffb5537c533a8df6bb0594bf75"
+      "finalStateSHA256": "4afb8355b171167dfb1a1138939c9cae3ae0d4bb6eaa3ef9442b1485265b7477"
     },
     {
       "course": "pendulum",
@@ -403,10 +403,10 @@
       "contacts": 539,
       "candidatePeak": 288,
       "candidateMean": 119.91751269035532,
-      "hostNodeMeanSimulationMs": 0.20485611802030207,
+      "hostNodeMeanSimulationMs": 0.17748716370558343,
       "courseSHA256": "9cc27f0f020a46545883fa558ea216900c54a058f0ef8279d24797fe35fba726",
       "inputSHA256": "5f488ae408cced167e0635fa017397362faf0424353bf8534b7083e3ade30582",
-      "finalStateSHA256": "64039af0efb8378e671e7003ee973cc708bbd16842190647e2d0f6b04458bfd6"
+      "finalStateSHA256": "aec3d8cc05f4f74d31472c333415164f99255489b5494183000f5cd3c68d85b0"
     },
     {
       "course": "glass-river",
@@ -444,10 +444,10 @@
       "contacts": 1571,
       "candidatePeak": 21,
       "candidateMean": 4.503291880029261,
-      "hostNodeMeanSimulationMs": 0.034665527798102995,
+      "hostNodeMeanSimulationMs": 0.02947398756401092,
       "courseSHA256": "f946ce34bef2f5e59fc513b8b175e216d03002bc9dc4fd31bf576dc81a7ff3cb",
       "inputSHA256": "46bd1211a00c907691a6a306d8c6190120cd9cadbae33a54aa7bff6bc12e9097",
-      "finalStateSHA256": "119e058718e7cae64511bb78d741fff30d178fba2c5d3978ef69c68becf83e9d"
+      "finalStateSHA256": "42ab3db9f31e5d890f0be66a85746fac0e0cc5e1529f5ce94c64c504c9a36556"
     },
     {
       "course": "cathedral",
@@ -494,10 +494,10 @@
       "contacts": 1249,
       "candidatePeak": 27,
       "candidateMean": 6.8502645502645505,
-      "hostNodeMeanSimulationMs": 0.04677122592592777,
+      "hostNodeMeanSimulationMs": 0.03711097883597959,
       "courseSHA256": "9a6fb133e88de63e43683dd947bfd9f3e53745b04f3a9e09212ea2ad7431dee7",
       "inputSHA256": "2e4f890f606ab45d84ef0f155de3b22b01a098751d738509e4c74c030887f5ff",
-      "finalStateSHA256": "f55b96834a98459181a51d6b0e96ff634a816e6355332c8dc319b81f86ee1b46"
+      "finalStateSHA256": "9130dfc2d46d7ab188895c7545bedbdcbc7b9603303e5553ccc4421a29a3b268"
     },
     {
       "course": "switchyard",
@@ -540,14 +540,14 @@
           "tick": 877
         }
       ],
-      "peakSpeed": 1171.5429093247799,
+      "peakSpeed": 1171.5429093247774,
       "contacts": 577,
       "candidatePeak": 16,
       "candidateMean": 4.738942826321467,
-      "hostNodeMeanSimulationMs": 0.05994883603020267,
+      "hostNodeMeanSimulationMs": 0.05128950053937439,
       "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
       "inputSHA256": "a8d8ef3e0fa318c72b164059280e3df0e087aa4f1af9598578833f48490bde57",
-      "finalStateSHA256": "3166a8dcc1cdba122e5d13a71bece21b21c103ad021112135cea6fea5b5c9573"
+      "finalStateSHA256": "6ce25d4aa3b7bd79eb2a6a51bbb3c0838d7d85405593cec893ea3d4d770acb53"
     },
     {
       "course": "momentum-garden",
@@ -588,10 +588,10 @@
       "contacts": 806,
       "candidatePeak": 27,
       "candidateMean": 5.599527930763179,
-      "hostNodeMeanSimulationMs": 0.03941639417781126,
+      "hostNodeMeanSimulationMs": 0.03545328481510617,
       "courseSHA256": "af631e835a31e9096445208625e883da53ef635b754d5abea338973a92bb5096",
       "inputSHA256": "319eee3e7bf3c19c9adf949ecb2c58a430a48223c02ee0213cc828ef58576f21",
-      "finalStateSHA256": "ee3b8c6f8fb407963f244afa5efbcc02b902f9a4e2ca316c2fc4fa4a8b064ac0"
+      "finalStateSHA256": "d1e4c68b3d0e10b7055a09d36bc0f3b3d711e54890311d8fc866f0794e0ce0aa"
     },
     {
       "course": "helix",
@@ -633,10 +633,10 @@
       "contacts": 285,
       "candidatePeak": 21,
       "candidateMean": 5.716216216216216,
-      "hostNodeMeanSimulationMs": 0.023644344144151938,
+      "hostNodeMeanSimulationMs": 0.06550127837837867,
       "courseSHA256": "68a0d7ce9eddbf37f5ae0e7d0edc70fd276c2ccb3ad08ee56929179fc0f6d0c9",
       "inputSHA256": "a14c3a5c5393dd5292945e120715f139276490f2fea19ea254a7936592c87ae6",
-      "finalStateSHA256": "62a4c018d644f02ce8ef4d0863b1ec9e3fe87cd0e83eedc5dc5311bbe4b8d057"
+      "finalStateSHA256": "6545b16a7fa88b1431b167e9bb96098f07f9718fba839c7487743dae702ec498"
     },
     {
       "course": "needle",
@@ -683,7 +683,7 @@
       "contacts": 902,
       "candidatePeak": 26,
       "candidateMean": 8.01568894952251,
-      "hostNodeMeanSimulationMs": 0.03329539972714669,
+      "hostNodeMeanSimulationMs": 0.028665733969985875,
       "courseSHA256": "4d6880f7a417fde563b9b82b3697e13ae1750f187428331fd92131e3a2565354",
       "inputSHA256": "97947c18eebd11e1f99d8928cf771c0b6e26266e681cb2ae911d800f74615e21",
       "finalStateSHA256": "9e2cc9c943acccf5fc8470590be85fb6cbec15e756e0ce2b619c48c94a24c4f3"
@@ -728,10 +728,10 @@
       "contacts": 1019,
       "candidatePeak": 48,
       "candidateMean": 15.12037037037037,
-      "hostNodeMeanSimulationMs": 0.052368618945868604,
+      "hostNodeMeanSimulationMs": 0.04533292022792218,
       "courseSHA256": "d5a2c8f0fd4f6784ab7dff5312bf0df11e5fcae8e3a988a97523b45968801683",
       "inputSHA256": "a73c04ebc019044e2832e59813d17997d8f30b2950ac3cfc33537b664307c650",
-      "finalStateSHA256": "dfc0928e13a1bbea214783ec283cf7aff937cb3ddf7478a6d660ee173ed97e9a"
+      "finalStateSHA256": "c0f45cfbea8ea6d8733e4be53ec4bc664c7a99a54562d91df12befd3a46fa761"
     },
     {
       "course": "tidal-bowl",
@@ -768,10 +768,10 @@
       "contacts": 3164,
       "candidatePeak": 24,
       "candidateMean": 8.807090386458,
-      "hostNodeMeanSimulationMs": 0.03880159342063363,
+      "hostNodeMeanSimulationMs": 0.03184372181411688,
       "courseSHA256": "1ab9552a12fb2a041e24473f754943282496ce18494008fe969fe3b7d6619f58",
       "inputSHA256": "ae5a328b31b521ee6fcc0eb60debba57813ae345615177ef977698151f24bc4d",
-      "finalStateSHA256": "e805b0cb6aa2dbe5356a171deae31ac4b22bc05104e4e65d742b8b14a3f8a6ec"
+      "finalStateSHA256": "c59aa52b8166fceb25a0c2fe969315766032d2ce41ae19189d47581cf8911aa2"
     },
     {
       "course": "pendulum",
@@ -808,10 +808,10 @@
       "contacts": 738,
       "candidatePeak": 288,
       "candidateMean": 114.41055234954658,
-      "hostNodeMeanSimulationMs": 0.15767397691674404,
+      "hostNodeMeanSimulationMs": 0.13167613767518355,
       "courseSHA256": "9cc27f0f020a46545883fa558ea216900c54a058f0ef8279d24797fe35fba726",
       "inputSHA256": "8c54e3b2301329ace464527c0acf5321d65871c521dec16c5b6f5b07b90175cb",
-      "finalStateSHA256": "24e5fc0e5d86e7780e70154985ecabe64c061804502bde40c799b17270197f72"
+      "finalStateSHA256": "c82a6b80029af8a74395e89d5b2414d330343dd81e3cf2d28f2833719332ea44"
     }
   ]
 }

@@ -3,6 +3,7 @@ import {spawn} from 'node:child_process';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {once} from 'node:events';
 import {chromium,firefox} from 'playwright';
+import {PHYSICS_VERSION} from './simulation.mjs';
 
 const port=4193,server=spawn(process.execPath,['tools/serve.mjs'],{env:{...process.env,PORT:String(port),HOST:'127.0.0.1'},stdio:['ignore','pipe','inherit']});
 const evidence={scope:'Cloud browser UI + Canvas2D laboratory; not physical movement-feel or Firefox WebGL acceptance.',browsers:[]};
@@ -19,7 +20,7 @@ try {
       for(const mode of modes) {await page.selectOption('#mode',mode);await page.click('#step');assert.match(await page.locator('#stats').textContent(),/Tick 1/);assert.doesNotMatch(await page.locator('#stats').textContent(),/NaN|Infinity|INVALID/);}
       await page.selectOption('#mode','seam');await page.click('#step');await page.click('#step');await page.click('#step');
       await page.click('#compare');assert.equal(await page.locator('#comparison table tr').count(),3);const comparison=await page.locator('#comparison').innerText();assert.match(comparison,/66/);assert.match(comparison,/100/);
-      const downloadPromise=page.waitForEvent('download');await page.click('#export');const download=await downloadPromise,csv=await readFile(await download.path(),'utf8');assert.match(csv,/physics_version,hz,experiment,tick/);assert.match(csv,/websurf-surf-renaissance-1,66,seam/);assert.equal(csv.trim().split('\n').length,5);
+      const downloadPromise=page.waitForEvent('download');await page.click('#export');const download=await downloadPromise,csv=await readFile(await download.path(),'utf8');assert.match(csv,/physics_version,hz,experiment,tick/);assert.ok(csv.includes(PHYSICS_VERSION+',66,seam'));assert.equal(csv.trim().split('\n').length,5);
       await page.selectOption('#hz','100');await page.click('#step');assert.match(await page.locator('#stats').textContent(),/100 Hz/);
       await page.click('#run');await page.waitForFunction(()=>Number(document.querySelector('#stats').textContent.match(/Tick (\d+)/)[1])>=4);await page.click('#run');assert.equal(await page.locator('#run').textContent(),'Run');
       await page.selectOption('#mode','curve');assert.equal(await page.locator('#parameter-accel').isVisible(),false);assert.equal(await page.locator('#parameter-bend').isVisible(),true);for(let i=0;i<80;i++)await page.click('#step');await page.click('#compare');

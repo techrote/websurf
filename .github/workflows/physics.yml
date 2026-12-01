@@ -51,6 +51,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - run: node input-capture-browser.test.mjs
+        env:
+          WEBSURF_INPUT_EVIDENCE: docs/evidence/input-capture-audit
       - run: npm run test:browser
       - run: npm run test:product
         env:
@@ -73,6 +76,7 @@ jobs:
             docs/evidence/renderer-surf-renaissance-001/helix.png
             docs/evidence/renderer-surf-renaissance-001/foundry-ii.png
             docs/evidence/browser-performance/qualification.json
+            docs/evidence/input-capture-audit/after-capture.json
   firefox-and-laboratory:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

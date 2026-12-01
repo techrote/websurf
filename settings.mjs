@@ -1,7 +1,7 @@
 /** Presentation and input preferences. None of these alter simulation constants. */
 export const SETTINGS_KEY = 'websurf-settings-v2';
 export const DEFAULT_KEYS = Object.freeze({ forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', restart: 'KeyR' });
-export const DEFAULT_SETTINGS = Object.freeze({ version: 2, sensitivity: 0.002, fov: 90, reducedMotion: false,
+export const DEFAULT_SETTINGS = Object.freeze({ version: 2, sensitivity: 0.002, fov: 90, reducedMotion: false, interpolateMovement: true,
   effects: 0.55, hudScale: 1, audio: false, volume: 0.28, ghost: 'pb', pixelRatio: 1.5, keymap: DEFAULT_KEYS });
 const allowedCode = code => typeof code === 'string' && /^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Space|ShiftLeft|ShiftRight|ControlLeft|ControlRight)$/.test(code);
 const clamp = (value, low, high, fallback) => Number.isFinite(value) ? Math.max(low, Math.min(high, value)) : fallback;
@@ -21,6 +21,7 @@ export function normaliseSettings(value = {}) {
     sensitivity: clamp(s.sensitivity, 0.0002, 0.01, DEFAULT_SETTINGS.sensitivity),
     fov: clamp(s.fov, 65, 115, DEFAULT_SETTINGS.fov),
     reducedMotion: typeof s.reducedMotion === 'boolean' ? s.reducedMotion : DEFAULT_SETTINGS.reducedMotion,
+    interpolateMovement: typeof s.interpolateMovement === 'boolean' ? s.interpolateMovement : DEFAULT_SETTINGS.interpolateMovement,
     effects: clamp(s.effects, 0, 1, DEFAULT_SETTINGS.effects), hudScale: clamp(s.hudScale, 0.75, 1.6, DEFAULT_SETTINGS.hudScale),
     audio: typeof s.audio === 'boolean' ? s.audio : DEFAULT_SETTINGS.audio,
     volume: clamp(s.volume, 0, 1, DEFAULT_SETTINGS.volume), ghost: ['pb', 'previous', 'off'].includes(s.ghost) ? s.ghost : DEFAULT_SETTINGS.ghost,

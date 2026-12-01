@@ -1,0 +1,680 @@
+{
+  "browser": "141.0.7390.37",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "scope": "Hosted Chromium actual game input with a canvas-only renderer stub and GPU/WebGL disabled. No renderer, physical-mouse or owner-device acceptance claim.",
+  "trials": [
+    {
+      "method": "locator-click",
+      "button": {
+        "x": 834,
+        "y": 503.984375,
+        "width": 300.546875,
+        "height": 47
+      },
+      "initial": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "captured": {
+        "yaw": 0,
+        "pitch": 0,
+        "tick": 6,
+        "frames": [
+          [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "events": [
+          {
+            "type": "mousemove",
+            "at": 189.20000000018626,
+            "stamp": 188.3999999994412,
+            "trusted": true,
+            "x": 984,
+            "y": 527,
+            "screenX": 984,
+            "screenY": 527,
+            "dx": 984,
+            "dy": 527,
+            "locked": false,
+            "riding": false,
+            "target": "play"
+          },
+          {
+            "type": "mousedown",
+            "at": 189.5,
+            "stamp": 188.5,
+            "trusted": true,
+            "x": 984,
+            "y": 527,
+            "screenX": 984,
+            "screenY": 527,
+            "dx": 0,
+            "dy": 0,
+            "locked": false,
+            "riding": false,
+            "target": "play"
+          },
+          {
+            "type": "mouseup",
+            "at": 189.70000000018626,
+            "stamp": 188.59999999962747,
+            "trusted": true,
+            "x": 984,
+            "y": 527,
+            "screenX": 984,
+            "screenY": 527,
+            "dx": 0,
+            "dy": 0,
+            "locked": false,
+            "riding": false,
+            "target": "play"
+          },
+          {
+            "type": "click",
+            "at": 189.70000000018626,
+            "stamp": 188.59999999962747,
+            "trusted": true,
+            "x": 984,
+            "y": 527,
+            "screenX": 984,
+            "screenY": 527,
+            "dx": 0,
+            "dy": 0,
+            "locked": false,
+            "riding": false,
+            "target": "play"
+          },
+          {
+            "type": "mousemove",
+            "at": 201.09999999962747,
+            "stamp": 198.3999999994412,
+            "trusted": true,
+            "x": 984,
+            "y": 527,
+            "screenX": 984,
+            "screenY": 527,
+            "dx": -984,
+            "dy": -527,
+            "locked": true,
+            "riding": false,
+            "target": "surf-canvas"
+          },
+          {
+            "type": "pointerlockchange",
+            "at": 210.79999999981374,
+            "stamp": 191.09999999962747,
+            "trusted": true,
+            "locked": true,
+            "riding": false
+          },
+          {
+            "type": "mousemove",
+            "at": 217.59999999962747,
+            "stamp": 206.3999999994412,
+            "trusted": true,
+            "x": 984,
+            "y": 527,
+            "screenX": 984,
+            "screenY": 527,
+            "dx": 0,
+            "dy": 0,
+            "locked": true,
+            "riding": true,
+            "target": "surf-canvas"
+          },
+          {
+            "type": "mousemove",
+            "at": 234,
+            "stamp": 211.8999999994412,
+            "trusted": true,
+            "x": 984,
+            "y": 527,
+            "screenX": 984,
+            "screenY": 527,
+            "dx": 0,
+            "dy": 0,
+            "locked": true,
+            "riding": true,
+            "target": "surf-canvas"
+          },
+          {
+            "type": "mousemove",
+            "at": 254.5,
+            "stamp": 223.3999999994412,
+            "trusted": true,
+            "x": 984,
+            "y": 527,
+            "screenX": 984,
+            "screenY": 527,
+            "dx": 0,
+            "dy": 0,
+            "locked": true,
+            "riding": true,
+            "target": "surf-canvas"
+          },
+          {
+            "type": "mousemove",
+            "at": 272.3999999994412,
+            "stamp": 242.8999999994412,
+            "trusted": true,
+            "x": 984,
+            "y": 527,
+            "screenX": 984,
+            "screenY": 527,
+            "dx": 0,
+            "dy": 0,
+            "locked": true,
+            "riding": true,
+            "target": "surf-canvas"
+          },
+          {
+            "type": "mousemove",
+            "at": 321.5,
+            "stamp": 293,
+            "trusted": true,
+            "x": 984,
+            "y": 527,
+            "screenX": 984,
+            "screenY": 527,
+            "dx": 0,
+            "dy": 0,
+            "locked": true,
+            "riding": true,
+            "target": "surf-canvas"
+          }
+        ]
+      },
+      "moved": {
+        "yaw": -0.016,
+        "pitch": -0.008,
+        "events": [
+          {
+            "type": "mousemove",
+            "at": 418.79999999981374,
+            "stamp": 381.09999999962747,
+            "trusted": true,
+            "x": 984,
+            "y": 527,
+            "screenX": 984,
+            "screenY": 527,
+            "dx": 0,
+            "dy": 0,
+            "locked": true,
+            "riding": true,
+            "target": "surf-canvas"
+          },
+          {
+            "type": "mousemove",
+            "at": 424.5,
+            "stamp": 424.5,
+            "trusted": false,
+            "x": 0,
+            "y": 0,
+            "screenX": 0,
+            "screenY": 0,
+            "dx": 8,
+            "dy": 4,
+            "locked": true,
+            "riding": true
+          },
+          {
+            "type": "mousemove",
+            "at": 455,
+            "stamp": 433.20000000018626,
+            "trusted": true,
+            "x": 984,
+            "y": 527,
+            "screenX": 984,
+            "screenY": 527,
+            "dx": 0,
+            "dy": 0,
+            "locked": true,
+            "riding": true,
+            "target": "surf-canvas"
+          },
+          {
+            "type": "mousemove",
+            "at": 483.29999999981374,
+            "stamp": 481.70000000018626,
+            "trusted": true,
+            "x": 984,
+            "y": 527,
+            "screenX": 984,
+            "screenY": 527,
+            "dx": 0,
+            "dy": 0,
+            "locked": true,
+            "riding": true,
+            "target": "surf-canvas"
+          }
+        ]
+      }
+    },
+    {
+      "method": "keyboard-enter",
+      "button": {
+        "x": 834,
+        "y": 503.984375,
+        "width": 300.546875,
+        "height": 47
+      },
+      "initial": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "captured": {
+        "yaw": 0,
+        "pitch": 0,
+        "tick": 12,
+        "frames": [
+          [
+            12,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "events": [
+          {
+            "type": "click",
+            "at": 93.79999999981374,
+            "stamp": 93.40000000037253,
+            "trusted": true,
+            "x": 0,
+            "y": 0,
+            "screenX": 0,
+            "screenY": 0,
+            "dx": 0,
+            "dy": 0,
+            "locked": false,
+            "riding": false,
+            "target": "play"
+          },
+          {
+            "type": "mousemove",
+            "at": 94.40000000037253,
+            "stamp": 94.20000000018626,
+            "trusted": true,
+            "x": 0,
+            "y": 0,
+            "screenX": 0,
+            "screenY": 0,
+            "dx": 0,
+            "dy": 0,
+            "locked": true,
+            "riding": false,
+            "target": "surf-canvas"
+          },
+          {
+            "type": "mousemove",
+            "at": 112.59999999962747,
+            "stamp": 108.09999999962747,
+            "trusted": true,
+            "x": 0,
+            "y": 0,
+            "screenX": 0,
+            "screenY": 0,
+            "dx": 0,
+            "dy": 0,
+            "locked": true,
+            "riding": false,
+            "target": "surf-canvas"
+          },
+          {
+            "type": "pointerlockchange",
+            "at": 116.70000000018626,
+            "stamp": 94.09999999962747,
+            "trusted": true,
+            "locked": true,
+            "riding": false
+          },
+          {
+            "type": "mousemove",
+            "at": 129,
+            "stamp": 123.5,
+            "trusted": true,
+            "x": 0,
+            "y": 0,
+            "screenX": 0,
+            "screenY": 0,
+            "dx": 0,
+            "dy": 0,
+            "locked": true,
+            "riding": true,
+            "target": "surf-canvas"
+          },
+          {
+            "type": "mousemove",
+            "at": 149.59999999962747,
+            "stamp": 141.70000000018626,
+            "trusted": true,
+            "x": 0,
+            "y": 0,
+            "screenX": 0,
+            "screenY": 0,
+            "dx": 0,
+            "dy": 0,
+            "locked": true,
+            "riding": true,
+            "target": "surf-canvas"
+          },
+          {
+            "type": "mousemove",
+            "at": 187.59999999962747,
+            "stamp": 173.29999999981374,
+            "trusted": true,
+            "x": 0,
+            "y": 0,
+            "screenX": 0,
+            "screenY": 0,
+            "dx": 0,
+            "dy": 0,
+            "locked": true,
+            "riding": true,
+            "target": "surf-canvas"
+          },
+          {
+            "type": "mousemove",
+            "at": 272.29999999981374,
+            "stamp": 239.40000000037253,
+            "trusted": true,
+            "x": 0,
+            "y": 0,
+            "screenX": 0,
+            "screenY": 0,
+            "dx": 0,
+            "dy": 0,
+            "locked": true,
+            "riding": true,
+            "target": "surf-canvas"
+          },
+          {
+            "type": "mousemove",
+            "at": 303.09999999962747,
+            "stamp": 272.09999999962747,
+            "trusted": true,
+            "x": 0,
+            "y": 0,
+            "screenX": 0,
+            "screenY": 0,
+            "dx": 0,
+            "dy": 0,
+            "locked": true,
+            "riding": true,
+            "target": "surf-canvas"
+          }
+        ]
+      },
+      "moved": {
+        "yaw": -0.016,
+        "pitch": -0.008,
+        "events": [
+          {
+            "type": "mousemove",
+            "at": 315.70000000018626,
+            "stamp": 307.20000000018626,
+            "trusted": true,
+            "x": 0,
+            "y": 0,
+            "screenX": 0,
+            "screenY": 0,
+            "dx": 0,
+            "dy": 0,
+            "locked": true,
+            "riding": true,
+            "target": "surf-canvas"
+          },
+          {
+            "type": "mousemove",
+            "at": 325.70000000018626,
+            "stamp": 324.59999999962747,
+            "trusted": true,
+            "x": 0,
+            "y": 0,
+            "screenX": 0,
+            "screenY": 0,
+            "dx": 0,
+            "dy": 0,
+            "locked": true,
+            "riding": true,
+            "target": "surf-canvas"
+          },
+          {
+            "type": "mousemove",
+            "at": 330.20000000018626,
+            "stamp": 330.20000000018626,
+            "trusted": false,
+            "x": 0,
+            "y": 0,
+            "screenX": 0,
+            "screenY": 0,
+            "dx": 8,
+            "dy": 4,
+            "locked": true,
+            "riding": true
+          },
+          {
+            "type": "mousemove",
+            "at": 347.90000000037253,
+            "stamp": 341.40000000037253,
+            "trusted": true,
+            "x": 0,
+            "y": 0,
+            "screenX": 0,
+            "screenY": 0,
+            "dx": 0,
+            "dy": 0,
+            "locked": true,
+            "riding": true,
+            "target": "surf-canvas"
+          }
+        ]
+      }
+    },
+    {
+      "method": "prepositioned-click",
+      "button": {
+        "x": 834,
+        "y": 503.984375,
+        "width": 300.546875,
+        "height": 47
+      },
+      "initial": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "captured": {
+        "yaw": 0,
+        "pitch": 0,
+        "tick": 11,
+        "frames": [
+          [
+            11,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "events": [
+          {
+            "type": "mousedown",
+            "at": 194.29999999981374,
+            "stamp": 193.8999999994412,
+            "trusted": true,
+            "x": 984,
+            "y": 527,
+            "screenX": 984,
+            "screenY": 527,
+            "dx": 0,
+            "dy": 0,
+            "locked": false,
+            "riding": false,
+            "target": "play"
+          },
+          {
+            "type": "mouseup",
+            "at": 195.59999999962747,
+            "stamp": 195.5,
+            "trusted": true,
+            "x": 984,
+            "y": 527,
+            "screenX": 984,
+            "screenY": 527,
+            "dx": 0,
+            "dy": 0,
+            "locked": false,
+            "riding": false,
+            "target": "play"
+          },
+          {
+            "type": "click",
+            "at": 195.59999999962747,
+            "stamp": 195.5,
+            "trusted": true,
+            "x": 984,
+            "y": 527,
+            "screenX": 984,
+            "screenY": 527,
+            "dx": 0,
+            "dy": 0,
+            "locked": false,
+            "riding": false,
+            "target": "play"
+          },
+          {
+            "type": "mousemove",
+            "at": 209.09999999962747,
+            "stamp": 206.79999999981374,
+            "trusted": true,
+            "x": 984,
+            "y": 527,
+            "screenX": 984,
+            "screenY": 527,
+            "dx": -984,
+            "dy": -527,
+            "locked": true,
+            "riding": false,
+            "target": "surf-canvas"
+          },
+          {
+            "type": "pointerlockchange",
+            "at": 231.5,
+            "stamp": 196,
+            "trusted": true,
+            "locked": true,
+            "riding": false
+          },
+          {
+            "type": "mousemove",
+            "at": 235.20000000018626,
+            "stamp": 227.5,
+            "trusted": true,
+            "x": 984,
+            "y": 527,
+            "screenX": 984,
+            "screenY": 527,
+            "dx": 0,
+            "dy": 0,
+            "locked": true,
+            "riding": true,
+            "target": "surf-canvas"
+          },
+          {
+            "type": "mousemove",
+            "at": 269.70000000018626,
+            "stamp": 257.3999999994412,
+            "trusted": true,
+            "x": 984,
+            "y": 527,
+            "screenX": 984,
+            "screenY": 527,
+            "dx": 0,
+            "dy": 0,
+            "locked": true,
+            "riding": true,
+            "target": "surf-canvas"
+          },
+          {
+            "type": "mousemove",
+            "at": 338.29999999981374,
+            "stamp": 298.29999999981374,
+            "trusted": true,
+            "x": 984,
+            "y": 527,
+            "screenX": 984,
+            "screenY": 527,
+            "dx": 0,
+            "dy": 0,
+            "locked": true,
+            "riding": true,
+            "target": "surf-canvas"
+          },
+          {
+            "type": "mousemove",
+            "at": 406.09999999962747,
+            "stamp": 352.20000000018626,
+            "trusted": true,
+            "x": 984,
+            "y": 527,
+            "screenX": 984,
+            "screenY": 527,
+            "dx": 0,
+            "dy": 0,
+            "locked": true,
+            "riding": true,
+            "target": "surf-canvas"
+          }
+        ]
+      },
+      "moved": {
+        "yaw": -0.016,
+        "pitch": -0.008,
+        "events": [
+          {
+            "type": "mousemove",
+            "at": 419.20000000018626,
+            "stamp": 419.09999999962747,
+            "trusted": false,
+            "x": 0,
+            "y": 0,
+            "screenX": 0,
+            "screenY": 0,
+            "dx": 8,
+            "dy": 4,
+            "locked": true,
+            "riding": true
+          },
+          {
+            "type": "mousemove",
+            "at": 494.3999999994412,
+            "stamp": 463.20000000018626,
+            "trusted": true,
+            "x": 984,
+            "y": 527,
+            "screenX": 984,
+            "screenY": 527,
+            "dx": 0,
+            "dy": 0,
+            "locked": true,
+            "riding": true,
+            "target": "surf-canvas"
+          }
+        ]
+      }
+    }
+  ],
+  "errors": []
+}
