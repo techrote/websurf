@@ -71,7 +71,18 @@
       <button id="reset-camera" class="text-button" type="button">Reset camera defaults</button>
       <p class="fine-print">Eye height affects only the view; zero preserves the original camera. It does not change the collider.</p>
       <h2 class="settings-heading">Movement</h2>
-      <p class="fine-print">Tick rate is selected above in ride setup. Classic movement constants are unchanged in this first settings candidate.</p>
+      <p id="movement-active" class="fine-print" role="status"></p>
+      <p class="fine-print">Tick rate is selected above and remembered. Apply parameters to start a fresh attempt. Classic records are preserved; custom settings establish a separate PB/replay identity.</p>
+      <div class="settings-grid">
+        <label>Gravity / u/s²<input id="movement-gravity" type="number" min="100" max="2400" step="any" value="800"></label>
+        <label>Air acceleration<input id="movement-airAcceleration" type="number" min="0" max="500" step="any" value="150"></label>
+        <label>Air projected speed cap / u/s<input id="movement-airSpeedCap" type="number" min="0" max="300" step="any" value="30"></label>
+        <label>Ground acceleration<input id="movement-groundAcceleration" type="number" min="0" max="80" step="any" value="10"></label>
+        <label>Ground friction multiplier<input id="movement-groundFrictionScale" type="number" min="0" max="4" step="any" value="1"></label>
+        <label>Jump impulse / u/s<input id="movement-jumpImpulse" type="number" min="0" max="1000" step="any" value="270"></label>
+      </div>
+      <div class="data-actions"><button id="apply-movement" type="button">Apply &amp; restart</button><button id="reset-movement" type="button">Restore Classic</button></div>
+      <p class="fine-print">Air acceleration uses the actual kernel coefficient with a 250 u/s reference wish speed and a separate projected cap. It is not a Source-engine equivalence claim. The friction multiplier preserves the distinct ice, grip and ordinary ground coefficients.</p>
       <h2 class="settings-heading">Audio</h2>
       <div class="settings-grid">
         <label>Master volume <output id="volume-value"></output><input id="volume" type="range" min="0" max="1" step="0.05"></label>

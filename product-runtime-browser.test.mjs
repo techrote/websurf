@@ -68,6 +68,23 @@ try {
   assert.equal(await page.locator('#fpsLimit').inputValue(),'0');
   assert.equal(await page.locator('#frameScheduler').inputValue(),'refresh');
   assert.equal(await page.locator('#cameraHeightOffset').inputValue(),'0');
+  await page.locator('#movement-gravity').fill('600');
+  await page.locator('#movement-airAcceleration').fill('200');
+  assert.equal((await page.evaluate(()=>websurfTest.state())).identity.key,start.identity.key,'unapplied draft is inert');
+  await page.click('#apply-movement');
+  const custom=await page.evaluate(()=>websurfTest.state());
+  assert.equal(custom.tick,0); assert.notEqual(custom.identity.key,start.identity.key); assert.equal(custom.run.best,null);
+  assert.equal(custom.identity.movementProfile.gravity,600);
+  assert.equal(custom.identity.movementProfile.airAcceleration,200);
+  await page.evaluate(()=>websurfTest.step(8));
+  const customReplay=await page.evaluate(()=>websurfTest.replay());
+  assert.equal(customReplay.identity.movementProfile.gravity,600);
+  await page.click('#reset-movement');
+  assert.equal((await page.evaluate(()=>websurfTest.state())).identity.key,start.identity.key);
+  assert.equal((await page.evaluate(()=>websurfTest.state())).run.best.ticks,firstPB);
+  // Re-import the Classic ghost so the existing later incompatible-rate check is meaningful.
+  await page.locator('#replay-import').setInputFiles(replayFile);
+  await page.waitForFunction(()=>document.querySelector('#notice').textContent.includes('Imported ghost verified'));
   await page.locator('#keymap button').filter({ hasText: /^jump/ }).click(); await page.keyboard.press('j');
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('websurf-settings-v2')).keymap.jump), 'KeyJ');
   await page.locator('#keymap button').filter({ hasText: /^jump/ }).click(); await page.keyboard.press('w');

@@ -1,5 +1,6 @@
 import {compileCourse} from './courses.mjs';
 import {createSimulation,PHYSICS_VERSION} from './simulation.mjs';
+import {gameSimulationOptions} from './movement-profile.mjs';
 import {makeRunIdentity} from './run-system.mjs';
 import {GhostTrack,hashData,verifyReplayAsync} from './replay.mjs';
 import {parseReplayBundle,THEATRE_BUNDLE_LIMIT} from './replay-session.mjs';
@@ -94,7 +95,7 @@ export async function verifyRaceReplay(value,{numericRuntime=globalThis.navigato
   try{
     const handoff=parseRaceHandoff(value),{course,replay}=handoff.bundle;
     if(replay.identity.physicsVersion!==PHYSICS_VERSION)throw Error('This target uses '+replay.identity.physicsVersion+'; current physics is '+PHYSICS_VERSION+'.');
-    const compiled=compileCourse(course),options={hz:replay.identity.hz,launch:compiled.launch,gravity:800,killY:compiled.killY};
+    const compiled=compileCourse(course),options=gameSimulationOptions(compiled,replay.identity.hz,replay.identity.movementProfile);
     const identity=makeRunIdentity({course,courseId:course.id||'workshop',physicsVersion:PHYSICS_VERSION,hz:options.hz,settings:{...options,numericRuntime}});
     if(identity.key!==replay.identity.key)throw Error('Target course, tick rate or browser/runtime settings differ. A compatible exact recording is required.');
     const verification=await verifyReplayAsync(replay,()=>createSimulation(compiled,options),identity,{signal,onProgress,schedule,chunkTicks,sliceMs});

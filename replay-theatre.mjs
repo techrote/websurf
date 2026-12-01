@@ -1,6 +1,7 @@
 import {courses,getCourse,compileCourse} from './courses.mjs';
 import {normalizeDocument} from './map-schema.mjs';
 import {createSimulation,PHYSICS_VERSION} from './simulation.mjs';
+import {gameSimulationOptions} from './movement-profile.mjs';
 import {createWorldRenderer} from './render-world.mjs';
 import {makeRunIdentity,formatTime,formatDuration,formatDelta} from './run-system.mjs';
 import {hashData,validateReplay} from './replay.mjs';
@@ -42,7 +43,7 @@ function resolveRecording(bundle){
   if(!course)throw Error('The original course is unavailable. Import a Replay + course JSON bundle from the device where this run was recorded.');
   if(hashData(course)!==id.courseHash)throw Error('Course content has changed. Import a bundle containing the exact original course; current geometry cannot verify this recording.');
   if(id.physicsVersion!==PHYSICS_VERSION)throw Error('This recording uses '+id.physicsVersion+'. The current physics is '+PHYSICS_VERSION+'; it has a separate PB and replay identity.');
-  const compiled=compileCourse(course),options={hz:id.hz,launch:compiled.launch,gravity:800,killY:compiled.killY};
+  const compiled=compileCourse(course),options=gameSimulationOptions(compiled,id.hz,id.movementProfile);
   const expected=makeRunIdentity({course,courseId:course.id||'workshop',physicsVersion:PHYSICS_VERSION,hz:id.hz,settings:{...options,numericRuntime:navigator.userAgent}});
   if(expected.key!==id.key)throw Error('Browser/runtime or simulation settings differ from this recording. Exact replay compatibility is required; the input recording has not been promoted or ranked.');
   return {course,compiled,expected,options};

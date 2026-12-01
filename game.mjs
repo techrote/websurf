@@ -6,6 +6,7 @@ import {createRunTracker, createRunStore, makeRunIdentity, formatTime, formatDur
 import {GhostTrack, validateReplay, verifyReplayAsync, canonicalStringify} from './replay.mjs';
 import {DEFAULT_SETTINGS, loadSettings, saveSettings, bindKey, movementInput, keyLabel} from './settings.mjs';
 import {createRenderPacer, createFrameMeter, frameSource} from './frame-pacing.mjs';
+import {CLASSIC_MOVEMENT,PROFILE_BOUNDS,isClassicMovement,validateMovementProfile,gameSimulationOptions} from './movement-profile.mjs';
 import {createAudioFeedback} from './audio.mjs';
 import {createPresentationBuffer} from './presentation.mjs';
 import {stageTheatreReplay, makeReplayBundle} from './replay-session.mjs';
@@ -21,6 +22,8 @@ const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const loaded = loadSettings();
 let settings = loaded.settings;
+let activeMovement = validateMovementProfile(settings.movementProfile);
+$('rate').value = String(settings.tickRate);
 const startupAA = settings.antialias;
 const world = createWorldRenderer({container: $('world'), pixelRatio: settings.pixelRatio, antialias: startupAA});
 const audio = createAudioFeedback(settings);
@@ -126,7 +129,7 @@ function updateMetadata() {
 
 function updateExampleLink() {
   const link = $('watch-example');
-  link.hidden = currentIndex === 'custom' || !DEMONSTRATION_IDS.includes(documentMap.id);
+  link.hidden = !isClassicMovement(activeMovement) || currentIndex === 'custom' || !DEMONSTRATION_IDS.includes(documentMap.id);
   link.href = 'replay-theatre.html?example=' + encodeURIComponent(documentMap.id) + '&hz=' + $('rate').value;
 }
 
@@ -195,7 +198,7 @@ async function loadRaceTarget() {
 function prepareRun() {
   run?.cancelVerification('A new run was prepared');
   runEpoch++;
-  simOptions = {hz: Number($('rate').value), launch: compiled.launch, gravity: 800, killY: compiled.killY};
+  simOptions = gameSimulationOptions(compiled,Number($('rate').value),activeMovement);
   sim = createSimulation(compiled, simOptions);
   movementFeedback = createMovementFeedback({hz: simOptions.hz}); movementFeedback.reset(sim.state);
   // Conservative numeric-runtime partition. A browser identifier is not proof of
@@ -405,7 +408,7 @@ function updateHUD() {
   $('run-state').textContent = r.status === 'running' ? 'CLEAN RUN' : r.verifying ? 'CHECKING REPLAY' : r.status.toUpperCase();
   $('run-state').className = 'status-badge ' + r.status;
   $('inspect-attempt').disabled = !run.ticks || inspectingAttempt;
-  $('pb').textContent = r.best ? 'PB ' + formatTime(r.best.ticks / identity.hz) + ' / ' + identity.hz + ' Hz' : 'Personal best — / ' + identity.hz + ' Hz';
+  $('pb').textContent = (r.best ? 'PB ' + formatTime(r.best.ticks / identity.hz) + ' / ' + identity.hz + ' Hz' : 'Personal best — / ' + identity.hz + ' Hz') + (identity.movementProfile?' · Custom':'');
   $('speed').textContent = Math.round(speed); $('speed-fill').style.width = Math.min(100, speed / 28) + '%';
   $('speed-gain').textContent = isPlaying() && feedback.trend !== 'steady' ? (feedback.delta > 0 ? '+' : '−') + Math.abs(feedback.delta).toFixed(0) : '';
   $('speed-gain').className = feedback.trend;
@@ -472,7 +475,7 @@ function preferencesChanged() {
 }
 
 function updateContextStatus() {
-  const actual = world.renderer.getContext().getContextAttributes()?.antialias;
+  const actual = world.renderer?.getContext?.()?.getContextAttributes?.()?.antialias;
   $('context-status').textContent = 'Context antialiasing: ' + (actual == null ? 'unknown' : actual ? 'on' : 'off') +
     (settings.antialias !== startupAA ? ' · preference changed; reload to apply' : '');
 }
@@ -498,7 +501,6 @@ function displayPreferences() {
     $(key).checked = settings[key];
     $(key).onchange = async () => { settings[key] = $(key).checked; preferencesChanged(); if (key === 'audio' && settings.audio) await audio.unlock(); };
   }
-  $('ghost').value = settings.ghost;
   displayKeymap();
   document.documentElement.style.setProperty('--hud-scale', settings.hudScale);
   document.body.classList.toggle('reduced-motion', settings.reducedMotion);
@@ -572,15 +574,36 @@ $('cancel-ghost-import').onclick = () => cancelGhostImport('Cancelled by the pla
 $('course').onchange = () => selectCourse($('course').value);
 $('cancel-target').onclick = cancelRaceTarget;
 $('remove-target').onclick = () => { removeRaceTarget(); notice('Target ghost removed. Your course and current run are unchanged.'); };
-$('rate').onchange = () => {
-  run?.cancelVerification('Tick rate changed before verification completed');
-  cancelGhostImport('Tick rate changed');
-  keepAttempt({label: 'Before rate change'});
+function changeMovement(reason) {
+  run?.cancelVerification(reason+' before verification completed');
+  cancelGhostImport(reason);
+  keepAttempt({label:'Before '+reason.toLowerCase()});
   removeRaceTarget();
   previousReplay = null; importedReplay = null;
   $('ghost').querySelector('option[value="imported"]')?.remove();
   $('ghost').value = settings.ghost;
-  prepareRun(); updateExampleLink(); notice('Tick rate changed. This has a separate PB and replay identity.');
+  prepareRun(); updateExampleLink(); displayMovementPreferences();
+  notice(reason+'. Fresh attempt; PBs and replays are partitioned by effective physics.');
+}
+function displayMovementPreferences() {
+  for(const key of Object.keys(PROFILE_BOUNDS)) $('movement-'+key).value=String(activeMovement[key]);
+  $('movement-active').textContent=isClassicMovement(activeMovement)?'Classic · stock movement':'Custom · separate physics identity';
+}
+function applyMovement(profile) {
+  if(isPlaying()||raceLoadController){notice('Pause the ride or finish target loading before changing movement.');return;}
+  try {
+    const next=validateMovementProfile(profile);
+    const changed=Object.keys(PROFILE_BOUNDS).some(key=>activeMovement[key]!==next[key]);
+    activeMovement=next;settings.movementProfile={...next};preferencesChanged();
+    if(changed)changeMovement('Movement profile changed');
+    else displayMovementPreferences();
+  } catch(error) {notice(error.message);}
+}
+$('apply-movement').onclick=()=>applyMovement(Object.fromEntries(Object.keys(PROFILE_BOUNDS).map(key=>[key,$('movement-'+key).valueAsNumber])));
+$('reset-movement').onclick=()=>applyMovement(CLASSIC_MOVEMENT);
+$('rate').onchange = () => {
+  settings.tickRate=Number($('rate').value); preferencesChanged();
+  changeMovement('Tick rate changed');
 };
 $('ghost').onchange = () => { cancelGhostImport('Ghost selection changed'); if (!['imported', 'target'].includes($('ghost').value)) { settings.ghost = $('ghost').value; preferencesChanged(); } chooseGhost(); };
 $('overview').onclick = () => { overview = !overview; $('overview').textContent = overview ? 'Back to first person' : 'Course overview'; };
@@ -715,6 +738,7 @@ if (requestedRace) {
     if (builtin) currentIndex = builtin.index;
     else { customMap = structuredClone(target.course); customSource = 'Target line'; currentIndex = 'custom'; }
     $('rate').value = String(target.hz);
+    activeMovement=validateMovementProfile(target.identity.movementProfile??CLASSIC_MOVEMENT);
   }
 } else if (sharedCourse) {
   try { customMap = await decodeCoursePayload(sharedCourse); customSource = 'Shared'; currentIndex = 'custom'; }
@@ -751,7 +775,7 @@ if (!requestedRace && query.get('workshop') === '1' && customMap && customSource
   }
 }
 if (!requestedRace && ['66', '100'].includes(query.get('hz'))) $('rate').value = query.get('hz');
-populateCourses(); displayPreferences(); selectCourse(currentIndex, {practice:Boolean(practiceBase),exactDocument: raceTarget?.course, preserveTarget: requestedRace});
+populateCourses(); displayPreferences(); displayMovementPreferences(); selectCourse(currentIndex, {practice:Boolean(practiceBase),exactDocument: raceTarget?.course, preserveTarget: requestedRace});
 if (practiceBase) notice('Section practice is ready. Press Ride the line to start; this entry is assisted and your full Workshop draft is preserved.');
 if (raceTarget) {
   if (identity.key !== raceTarget.identity.key) { removeRaceTarget({hide:false}); $('target-label').textContent = 'Target unavailable'; $('target-description').textContent = 'The loaded course identity differs from this recording. Choose another target in the theatre.'; document.body.dataset.raceStatus = 'rejected'; }
@@ -766,6 +790,7 @@ if (query.has('test')) {
     select: selectCourse,
     reset,
     state() { return structuredClone({...sim.state, run: run.snapshot(), identity}); },
+    movement() { return {...activeMovement}; },
     async whenVerified() {
       const tracker = run, epoch = runEpoch;
       await tracker.whenVerified();
