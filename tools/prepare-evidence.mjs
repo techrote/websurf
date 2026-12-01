@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 // Never remove an evidence directory: it also contains authored documentation.
 const generatedOutputs = {
   movement: [
+    'docs/evidence/locale-identity-audit.json',
     'docs/evidence/terminal-broadphase-differential.json',
     'docs/evidence/course-movement-witnesses.json',
     'docs/evidence/movement-stress.json',
@@ -18,6 +19,7 @@ const generatedOutputs = {
     'docs/evidence/generated-course-witnesses.json',
   ],
   chromium: [
+    ...['qualification.json', 'locale-ghost-rejection.png', 'locale-theatre-rejection.png', 'legacy-identity-retained.png', 'incomplete.json', 'incomplete.png'].map(file => `docs/evidence/runtime-identity-browser/${file}`),
     ...['qualification.json', 'game-long-finish.png', 'theatre-long-replay.png', 'collection-long-pb.png', 'ghost-import-controls-compact.png', 'incomplete.json', 'incomplete.png'].map(file => `docs/evidence/duration-display/${file}`),
     ...['qualification.json', 'finish-verified.png', 'finish-cancelled.png', 'ghost-import-compact.png', 'incomplete.json', 'failure.png'].map(file => `docs/evidence/game-verification/${file}`),
     'docs/evidence/course-demonstrations/chromium.json',

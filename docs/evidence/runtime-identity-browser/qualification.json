@@ -1,0 +1,239 @@
+{
+  "browser": "141.0.7390.37",
+  "scope": "Sequential Chromium contexts with identical user agents and Playwright locale overrides en-US/da-DK. Actual ordinary-input clean Game finish and same-locale ghost/Theatre verification; foreign-locale PB, ghost, Theatre and Race isolation. The equal-time portal fixture also reproduces actual locale-dependent v4 destinations at66/100Hz. An explicitly generated migration fixture uses the former identity hash algorithm with a fresh strictly verified ordinary-input simulation; it is not a historical PB. No simulation state injection or cross-engine equivalence claim.",
+  "english": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36",
+    "collation": {
+      "locale": "en-US",
+      "usage": "sort",
+      "sensitivity": "variant",
+      "ignorePunctuation": false,
+      "collation": "default",
+      "numeric": false,
+      "caseFirst": "false"
+    },
+    "comparison": [
+      "a",
+      "A"
+    ],
+    "identity": {
+      "version": 2,
+      "courseId": "locale-comparison-specimen",
+      "courseHash": "89e5b068de15c634",
+      "physicsVersion": "websurf-surf-renaissance-4",
+      "hz": 66,
+      "settingsHash": "d4cd30eb664cede7",
+      "key": "surf2-3300f43bf61853ff"
+    },
+    "rows": [
+      {
+        "hz": 66,
+        "identity": {
+          "version": 2,
+          "courseId": "locale-portal-specimen",
+          "courseHash": "3c5d9b38d670dd14",
+          "physicsVersion": "websurf-surf-renaissance-4",
+          "hz": 66,
+          "settingsHash": "8b24efa5748f9781",
+          "key": "surf2-96e053a3d6d9b717"
+        },
+        "position": [
+          -1000,
+          100,
+          0
+        ],
+        "events": [
+          {
+            "type": "teleport",
+            "tick": 1,
+            "id": "object:a",
+            "label": "teleport",
+            "policy": "preserve",
+            "position": [
+              -1000,
+              100,
+              0
+            ]
+          },
+          {
+            "type": "checkpoint",
+            "tick": 1,
+            "id": "object:a",
+            "label": "teleport",
+            "speed": 2000
+          }
+        ]
+      },
+      {
+        "hz": 100,
+        "identity": {
+          "version": 2,
+          "courseId": "locale-portal-specimen",
+          "courseHash": "3c5d9b38d670dd14",
+          "physicsVersion": "websurf-surf-renaissance-4",
+          "hz": 100,
+          "settingsHash": "5bfff10a0575c976",
+          "key": "surf2-46e04b42b0a54266"
+        },
+        "position": [
+          -1000,
+          100,
+          0
+        ],
+        "events": [
+          {
+            "type": "teleport",
+            "tick": 1,
+            "id": "object:a",
+            "label": "teleport",
+            "policy": "preserve",
+            "position": [
+              -1000,
+              100,
+              0
+            ]
+          },
+          {
+            "type": "checkpoint",
+            "tick": 1,
+            "id": "object:a",
+            "label": "teleport",
+            "speed": 2000
+          }
+        ]
+      }
+    ]
+  },
+  "danish": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36",
+    "collation": {
+      "locale": "da-DK",
+      "usage": "sort",
+      "sensitivity": "variant",
+      "ignorePunctuation": false,
+      "collation": "default",
+      "numeric": false,
+      "caseFirst": "upper"
+    },
+    "comparison": [
+      "A",
+      "a"
+    ],
+    "identity": {
+      "version": 2,
+      "courseId": "locale-comparison-specimen",
+      "courseHash": "89e5b068de15c634",
+      "physicsVersion": "websurf-surf-renaissance-4",
+      "hz": 66,
+      "settingsHash": "6a00b4c337b84a8f",
+      "key": "surf2-9b4a63c41fc45258"
+    },
+    "rows": [
+      {
+        "hz": 66,
+        "identity": {
+          "version": 2,
+          "courseId": "locale-portal-specimen",
+          "courseHash": "3c5d9b38d670dd14",
+          "physicsVersion": "websurf-surf-renaissance-4",
+          "hz": 66,
+          "settingsHash": "40a83a6dcc5a9d89",
+          "key": "surf2-afbde0591933ebed"
+        },
+        "position": [
+          1000,
+          100,
+          0
+        ],
+        "events": [
+          {
+            "type": "teleport",
+            "tick": 1,
+            "id": "object:A",
+            "label": "teleport",
+            "policy": "preserve",
+            "position": [
+              1000,
+              100,
+              0
+            ]
+          },
+          {
+            "type": "checkpoint",
+            "tick": 1,
+            "id": "object:A",
+            "label": "teleport",
+            "speed": 2000
+          }
+        ]
+      },
+      {
+        "hz": 100,
+        "identity": {
+          "version": 2,
+          "courseId": "locale-portal-specimen",
+          "courseHash": "3c5d9b38d670dd14",
+          "physicsVersion": "websurf-surf-renaissance-4",
+          "hz": 100,
+          "settingsHash": "62a2c94e2a12e1ca",
+          "key": "surf2-d06368ad1b351809"
+        },
+        "position": [
+          1000,
+          100,
+          0
+        ],
+        "events": [
+          {
+            "type": "teleport",
+            "tick": 1,
+            "id": "object:A",
+            "label": "teleport",
+            "policy": "preserve",
+            "position": [
+              1000,
+              100,
+              0
+            ]
+          },
+          {
+            "type": "checkpoint",
+            "tick": 1,
+            "id": "object:A",
+            "label": "teleport",
+            "speed": 2000
+          }
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "cleanTicks": 199,
+    "sameLocaleGhostVerified": true,
+    "sameLocaleTheatreVerified": true,
+    "foreignPBNotCompared": true,
+    "foreignGhostRejectedBeforeSimulation": true,
+    "foreignTheatreRejected": true,
+    "foreignTargetRejected": true,
+    "oldPBBytesRetained": true,
+    "ghostMessage": "Ghost import rejected: Replay belongs to a different course, physics version, tick rate or settings",
+    "theatreMessage": "Import rejected. Browser/runtime or simulation settings differ from this recording. Exact replay compatibility is required; the input recording has not been promoted or ranked.",
+    "legacy": {
+      "key": "surf2-80c8a7eb2c06c4e7",
+      "storedUnchanged": true,
+      "exportedUnchanged": true,
+      "notCompared": true,
+      "importRejectedBeforeSimulation": true,
+      "message": "Ghost import rejected: Replay belongs to a different course, physics version, tick rate or settings"
+    }
+  },
+  "sourceHashes": {
+    "runtime-identity.mjs": "1455cfd807634024137c8f60612eca3fd7df185337113072a2e224769f806e26",
+    "run-system.mjs": "ca35c25fbf74a476c213d662c0ebc3d03ebce99d638549671c8d31d7d2fbe751",
+    "game.mjs": "629e15af69426a8ab33a2590d4cfaf6df335834afeea4913db618a894f13956c",
+    "replay-theatre.mjs": "f10bfdd36b8a554c30f5bf386830ae9978d487fa48c504dbceadbc1fb75f4c9b",
+    "replay-race.mjs": "4157242df089fca5568ce3a01852755a9764d035129e50f77594ca0dba3def72",
+    "simulation.mjs": "ba8773229c70718e74237d4f89e9f57e7c03ac8e9671e6ea58527dc842814e5b"
+  },
+  "errors": []
+}

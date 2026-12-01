@@ -26,6 +26,7 @@ jobs:
       - run: npm test
       - run: npm run test:modules
       - run: npm run test:witnesses
+      - run: node tools/locale-trigger-audit.mjs
       - run: node tools/terminal-broadphase-differential.mjs
       - run: node tools/movement-regression.mjs
       - run: node tools/movement-v3-v4.mjs
@@ -41,6 +42,7 @@ jobs:
           path: |
             artifacts/movement-context.json
             docs/evidence/course-movement-witnesses.json
+            docs/evidence/locale-identity-audit.json
             docs/evidence/terminal-broadphase-differential.json
             docs/evidence/movement-stress.json
             docs/evidence/movement-v2-v4-comparison.json
@@ -80,6 +82,9 @@ jobs:
       - run: node game-verification-browser.test.mjs
         env:
           WEBSURF_VERIFICATION_EVIDENCE: docs/evidence/game-verification
+      - run: node runtime-identity-browser.test.mjs
+        env:
+          WEBSURF_RUNTIME_IDENTITY_EVIDENCE: docs/evidence/runtime-identity-browser
       - run: node duration-display-browser.test.mjs
         env:
           WEBSURF_DURATION_EVIDENCE: docs/evidence/duration-display
@@ -125,6 +130,7 @@ jobs:
             docs/evidence/replay-race/
             docs/evidence/game-verification/
             docs/evidence/duration-display/
+            docs/evidence/runtime-identity-browser/
   firefox-and-laboratory:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
