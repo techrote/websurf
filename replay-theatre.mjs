@@ -10,6 +10,7 @@ import {loadSettings} from './settings.mjs';
 import {createReplayChart} from './replay-chart.mjs';
 import {createReplayContactPanel} from './replay-contact-panel.mjs';
 import {createRecordingLibrary} from './replay-recording-library.mjs';
+import {createReplayExamplePanel} from './replay-example-panel.mjs';
 
 const $=id=>document.getElementById(id),query=new URLSearchParams(location.search),settings=loadSettings().settings;
 let primary=null,reference=null,comparison=null,transport=null,view=null,verificationController=null,loadToken=0;
@@ -18,6 +19,11 @@ const keys=new Set(),controls=['camera-mode','jump-start','step-back','play-repl
 const chart=createReplayChart($('speed-timeline'),tick=>{if(transport){transport.pause();transport.seekTick(tick);renderDirty=true;updatePlayback();}});
 const contactPanel=createReplayContactPanel({container:$('contact-panel'),onSeek:seek,onPause(){transport?.pause();keys.clear();updatePlayback();},onOverlay(row){contactOverlay=row;renderDirty=true;}});
 const recordingLibrary=createRecordingLibrary({select:$('library'),openButton:$('open-local'),refreshButton:$('refresh-library'),removeButton:$('remove-attempt'),exportButton:$('export-attempt'),note:$('library-note'),onOpen:loadRecording,onNotice:notice,onChange:updatePBReference});
+const examplePanel=createReplayExamplePanel({container:$('examples'),onOpen:loadRecording,onCancel:()=>verificationController?.abort(),onStart(){
+  suspend();verificationController?.abort();verificationController=null;++loadToken;contactPanel.cancel();contactPanel.setDisabled(!primary);
+  $('verification-progress').hidden=true;controls.forEach(id=>$(id).disabled=!primary);updatePBReference();
+  badge(primary?'INPUT REPLAY VERIFIED':'NO RECORDING',primary?'verified':'');document.body.dataset.replayStatus=primary?'ready':'empty';
+}});
 function notice(text,kind=''){ $('notice').textContent=text;$('notice').className=kind; }
 function badge(text,kind=''){ $('verification-badge').textContent=text;$('verification-badge').className='badge '+kind; }
 function download(name,text,type='application/json'){
@@ -40,7 +46,8 @@ function resolveRecording(bundle){
   if(expected.key!==id.key)throw Error('Browser/runtime or simulation settings differ from this recording. Exact replay compatibility is required; the input recording has not been promoted or ranked.');
   return {course,compiled,expected,options};
 }
-async function loadRecording(value,{asReference=false,source='Imported recording',attemptId=null}={}){
+async function loadRecording(value,{asReference=false,source='Imported recording',attemptId=null,fromExample=false}={}){
+  if(!fromExample)examplePanel.cancel({silent:true});
   contactPanel.setDisabled(true);
   verificationController?.abort();const token=++loadToken,controller=new AbortController();verificationController=controller;
   transport?.pause();keys.clear();renderDirty=true;updatePlayback();controls.forEach(id=>$(id).disabled=true);badge('VERIFYING INPUTS','checking');$('verification-progress').hidden=false;$('progress').value=0;document.body.dataset.replayStatus='validating';
@@ -64,7 +71,8 @@ async function loadRecording(value,{asReference=false,source='Imported recording
     updateSummary();drawSplits();chart.setAnalyses(primary.analysis,reference?.analysis);updatePlayback();renderDirty=true;
     badge('INPUT REPLAY VERIFIED','verified');notice(asReference?'Reference verified. Compare elapsed speed and common authored gates.':'Every recorded input matched its integrity checks. Playback controls only the spectator cursor.','success');
     document.body.dataset.replayStatus='ready';
-  }catch(error){if(token!==loadToken)return;notice('Import rejected. '+error.message+(primary?' · The previous verified recording remains open.':''),'error');badge(primary?'INPUT REPLAY VERIFIED':'REPLAY REJECTED',primary?'verified':'rejected');document.body.dataset.replayStatus=primary?'ready':'rejected';}
+    return true;
+  }catch(error){if(token!==loadToken)return false;notice('Import rejected. '+error.message+(primary?' · The previous verified recording remains open.':''),'error');badge(primary?'INPUT REPLAY VERIFIED':'REPLAY REJECTED',primary?'verified':'rejected');document.body.dataset.replayStatus=primary?'ready':'rejected';return false;}
   finally{if(token===loadToken){$('verification-progress').hidden=true;verificationController=null;controls.forEach(id=>$(id).disabled=!primary);contactPanel.setDisabled(!primary);updatePBReference();}}
 }
 function updateSummary(){
@@ -72,6 +80,9 @@ function updateSummary(){
   $('course-name').textContent=primary.course.name||a.identity.courseId;$('run-name').textContent=primary.bundle.context.label||primary.source;
   const statusNote={assisted:'source marked this attempt assisted',invalid:'source marked this attempt invalid',incomplete:'unfinished attempt'}[primary.bundle.context.status],sourceNote=statusNote?' · '+statusNote:'';
   $('run-context').textContent=(a.assisted||a.falls?'Practice movement · falls or recovery recorded':primary.source==='Local personal best'?'Stored local PB · input playback verified':'Input playback verified · competitive eligibility not inferred')+sourceNote;
+  const example=primary.bundle.context.source==='Controller demonstration';
+  if(example)$('run-context').textContent='Controller demonstration · assisted learning reference · never submitted as a personal best';
+  $('view-source').textContent=example?'CONTROLLER DEMONSTRATION':'VERIFIED INPUT PLAYBACK';
   $('duration').textContent=formatTime(a.duration)+' s';$('peak-speed').textContent=Math.round(a.maxSpeed)+' u/s';$('mean-speed').textContent=Math.round(a.meanSpeed)+' u/s';
   $('air-time').textContent=(100*(a.contactSeconds.AIR||0)/a.duration).toFixed(1)+'%';$('counts').textContent=a.falls+' / '+a.teleports;$('run-hz').textContent=a.hz+' Hz';
   $('time-total').textContent=formatTime(a.duration)+' s';$('scrub').max=a.ticks;
@@ -138,7 +149,7 @@ async function importFile(input,asReference=false){
 $('compare-pb').onclick=()=>{if(!primary)return;const record=recordingLibrary.personalBest(primary.analysis.identity);if(record?.replay)loadRecording(record.replay,{asReference:true,source:'Local PB reference'});};
 $('replay-import').onchange=event=>importFile(event.target);
 $('comparison-import').onchange=event=>importFile(event.target,true);
-$('cancel-verify').onclick=()=>verificationController?.abort();
+$('cancel-verify').onclick=()=>{verificationController?.abort();examplePanel.cancel();};
 $('clear-comparison').onclick=()=>{reference=null;comparison=null;updateSummary();drawSplits();chart.setAnalyses(primary.analysis);renderDirty=true;};
 $('play-replay').onclick=()=>{if(!transport)return;transport.playing?transport.pause():transport.play();renderDirty=true;updatePlayback();};
 $('jump-start').onclick=()=>seek(0);$('step-back').onclick=()=>{transport?.step(-1);renderDirty=true;updatePlayback();};$('step-next').onclick=()=>{transport?.step(1);renderDirty=true;updatePlayback();};
@@ -162,7 +173,7 @@ $('viewport').addEventListener('pointermove',event=>{
 const releasePointer=()=>{drag=null;};$('viewport').addEventListener('pointerup',releasePointer);$('viewport').addEventListener('pointercancel',releasePointer);$('viewport').addEventListener('lostpointercapture',releasePointer);
 $('viewport').addEventListener('wheel',event=>{if(primary&&['chase','orbit'].includes(cameraMode)){event.preventDefault();orbit.distance=Math.max(35,Math.min(12000,orbit.distance*Math.exp(event.deltaY*.001)));renderDirty=true;}},{passive:false});
 document.addEventListener('keydown',event=>{
-  if(event.code==='Escape'){verificationController?.abort();contactPanel.cancel();transport?.pause();keys.clear();drag=null;renderDirty=true;return;}
+  if(event.code==='Escape'){verificationController?.abort();examplePanel.cancel();contactPanel.cancel();transport?.pause();keys.clear();drag=null;renderDirty=true;return;}
   if(!transport||event.ctrlKey||event.metaKey||event.altKey||event.target instanceof HTMLElement&&event.target.matches('input,select,button,textarea,a,summary'))return;
   if(cameraMode==='free'&&['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ShiftLeft','ShiftRight'].includes(event.code)){event.preventDefault();keys.add(event.code);return;}
   if(event.code==='Space'){event.preventDefault();transport.playing?transport.pause():transport.play();}
@@ -175,10 +186,11 @@ document.addEventListener('keyup',event=>keys.delete(event.code));
 function suspend(){transport?.pause();keys.clear();drag=null;renderDirty=true;updatePlayback();}
 window.addEventListener('blur',suspend);document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();});
 const observer=new ResizeObserver(()=>{view?.resize();chart.resize();renderDirty=true;});observer.observe($('viewport'));observer.observe($('speed-timeline'));
-window.addEventListener('pagehide',event=>{suspend();verificationController?.abort();contactPanel.cancel();recordingLibrary.suspend();if(!event.persisted){observer.disconnect();recordingLibrary.dispose();contactPanel.dispose();view?.dispose();chart.dispose();}});
+window.addEventListener('pagehide',event=>{suspend();verificationController?.abort();examplePanel.cancel({silent:true});contactPanel.cancel();recordingLibrary.suspend();if(!event.persisted){observer.disconnect();recordingLibrary.dispose();contactPanel.dispose();examplePanel.dispose();view?.dispose();chart.dispose();}});
 window.addEventListener('pageshow',event=>{last=performance.now();renderDirty=true;if(event.persisted)recordingLibrary.resume().catch(error=>notice(error.message,'error'));});
 recordingLibrary.refresh();chart.resize();document.body.dataset.replayStatus='empty';requestAnimationFrame(frame);
 if(query.has('session')){const staged=readTheatreReplay();if(staged.ok)loadRecording(staged.bundle,{source:'Recording from game'});else notice(staged.reason,'error');}
 else if(query.has('attempt'))recordingLibrary.openAttempt(query.get('attempt'));
 else if(query.has('pb'))recordingLibrary.openPersonalBest(query.get('pb'));
-if(query.has('test'))window.websurfTheatreTest={snapshot:()=>({status:document.body.dataset.replayStatus,verified:primary?.verification.ok||false,identity:primary?.analysis.identity||null,tick:transport?.tick||0,playing:transport?.playing||false,cameraMode,reference:Boolean(reference),state:transport?.state()||null,renderer:view?.stats()||null,summary:primary?.analysis.summary()||null,contactInspection:contactPanel.snapshot(),library:recordingLibrary.snapshot(),attemptId:primary?.attemptId||null})};
+else if(query.has('example'))examplePanel.openExample({courseId:query.get('example'),routeIndex:query.has('route')?Number(query.get('route')):0,hz:query.has('hz')?Number(query.get('hz')):66});
+if(query.has('test'))window.websurfTheatreTest={snapshot:()=>({status:document.body.dataset.replayStatus,verified:primary?.verification.ok||false,identity:primary?.analysis.identity||null,tick:transport?.tick||0,playing:transport?.playing||false,cameraMode,reference:Boolean(reference),state:transport?.state()||null,renderer:view?.stats()||null,summary:primary?.analysis.summary()||null,contactInspection:contactPanel.snapshot(),library:recordingLibrary.snapshot(),attemptId:primary?.attemptId||null,example:examplePanel.snapshot()})};

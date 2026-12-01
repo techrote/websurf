@@ -7,6 +7,20 @@
 <section class="intro"><div><p class="eyebrow">YOUR LINE, FRAME BY FRAME</p><h1>See where speed happens.</h1><p class="lede">Replay an attempt. Read the transfer. Find the momentum you left behind.</p></div><p class="boundary">Inputs are verified against the current course and physics before playback. Spectating and importing never change your personal bests.</p></section>
 <section class="source-bar" aria-label="Choose a recording"><label class="field library-field">LOCAL RECORDINGS<select id="library"><option value="">No local recordings yet</option></select></label><button id="open-local" class="primary" disabled>Open recording ↗</button><label class="file-button">Import replay<input id="replay-import" type="file" accept=".json,application/json"></label><button id="refresh-library" class="quiet" title="Refresh local recordings">↻ <span>Refresh</span></button><button id="export-attempt" class="quiet" hidden>Export attempt</button><button id="remove-attempt" class="quiet" hidden>Remove attempt</button></section>
 <p id="library-note" class="fine">Recent attempts are local. Personal bests remain a separate comparison record.</p>
+<details id="examples" class="example-panel">
+  <summary>Watch an example line <span>Learn the connected courses</span></summary>
+  <p class="fine">Choose an authored route and create a local controller demonstration. Every input is verified before playback. Examples are assisted learning references and never become personal bests.</p>
+  <div class="example-controls">
+    <label class="field">COURSE<select id="example-course"></select></label>
+    <label class="field">ROUTE<select id="example-route"></select></label>
+    <label class="field">TICK RATE<select id="example-hz"><option value="66">66 Hz</option><option value="100">100 Hz</option></select></label>
+    <button id="create-example" class="primary" type="button">Create example</button>
+    <button id="cancel-example" class="quiet" type="button" hidden>Cancel</button>
+    <a id="ride-example" class="example-ride" hidden>Try this course ↗</a>
+  </div>
+  <div id="example-progress-row" hidden><progress id="example-progress" max="1" value="0"></progress><span id="example-progress-label"></span></div>
+  <p id="example-status" class="fine" role="status" aria-live="polite">The controller follows ordinary movement inputs through the authored route.</p>
+</details>
 <p id="notice" role="status" aria-live="polite">Finish a clean run, open a recording from the game, or import a replay JSON.</p>
 <div class="theatre-grid">
 <section class="viewer-shell" aria-label="Replay viewer">

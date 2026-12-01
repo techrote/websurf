@@ -33,7 +33,7 @@ nav{display:flex;gap:25px;align-items:center;font-size:12px}nav a span{margin-le
 h1{font-size:35px;line-height:1.14;letter-spacing:-.045em;font-weight:450;margin:14px 0 8px}#menu-description{font-size:12px;color:var(--muted);margin:0 0 20px}
 .course-label{font-size:9px;letter-spacing:.15em;color:var(--muted)}#course{display:block;width:100%;font-size:16px;padding:11px 13px;margin:7px 0 11px;border-color:#78989766;background:#223946}
 #course-info{display:flex;flex-wrap:wrap;gap:5px}#course-info span{font-size:9px;letter-spacing:.05em;border:1px solid var(--line);padding:2px 6px;border-radius:3px;color:#c6d7dd}#course-info .lab-tag{color:var(--amber);border-color:#efb48366}
-#course-description{font-size:12px;color:var(--muted);line-height:1.65;min-height:39px;margin:10px 0}.course-actions{display:flex;gap:14px;font-size:11px;border-bottom:1px solid var(--line);padding-bottom:15px}
+#course-description{font-size:12px;color:var(--muted);line-height:1.65;min-height:39px;margin:10px 0}.course-actions{display:flex;flex-wrap:wrap;gap:14px;font-size:11px;border-bottom:1px solid var(--line);padding-bottom:15px}
 .ride-options{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0 12px;font-size:10px;color:var(--muted)}.ride-options label{display:flex;align-items:center;gap:6px}.ride-options select{font-size:10px;padding:4px 5px}
 .check{display:flex!important;align-items:center;gap:7px}.check input{margin:0}.primary-actions{display:flex;gap:8px;flex-wrap:wrap}
 #play,#retry{background:var(--mint);color:#102a30;border-color:var(--mint);font-size:14px;font-weight:650;flex:1;min-width:140px;padding:12px 16px;text-align:left}#play:hover,#retry:hover{background:#c4f5e8}#reset{background:transparent;font-size:12px}

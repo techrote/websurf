@@ -13,6 +13,8 @@ const generatedOutputs = {
     'docs/evidence/springwell-relay.json',
   ],
   chromium: [
+    'docs/evidence/course-demonstrations/chromium.json',
+    ...['qualification.json', 'example-desktop.png', 'example-compact.png', 'incomplete.json'].map(file => `docs/evidence/replay-examples/${file}`),
     'docs/evidence/attempt-library/qualification.json',
     'docs/evidence/course-collection/chromium.json',
     'docs/evidence/course-collection/chromium-desktop.png',
@@ -24,6 +26,7 @@ const generatedOutputs = {
     'docs/evidence/renderer-presentation/foundry-ii.png',
     'docs/evidence/renderer-presentation/cathedral.png',
     'docs/evidence/renderer-presentation/incomplete.json',
+    ...['loom-line', 'counterweight-line', 'spiral-atrium-line', 'spiral-atrium-overview'].map(name => `docs/evidence/renderer-presentation/${name}.png`),
     'docs/evidence/replay-theatre/qualification.json',
     'docs/evidence/replay-theatre/theatre-desktop.png',
     'docs/evidence/replay-theatre/theatre-compact.png',
@@ -58,6 +61,7 @@ const generatedOutputs = {
     'docs/evidence/browser-performance/qualification.json',
   ],
   numerical: [
+    'docs/evidence/course-demonstrations/firefox.json',
     'docs/evidence/attempt-library-firefox/qualification.json',
     'docs/evidence/course-collection/firefox.json',
     'docs/evidence/course-collection/firefox-desktop.png',

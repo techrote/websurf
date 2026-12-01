@@ -56,13 +56,33 @@ export function signalLabelPresentation({depth,ndcX=0,ndcY=0,viewportWidth,viewp
   return {visible:opacity>.015,opacity,width:pixelWidth/pixelsPerUnit,height:pixelHeight/pixelsPerUnit,pixelWidth,pixelHeight};
 }
 
-/** Signals use shape as well as color. Static glyphs join the existing line batch. */
+/** Short entrance-plane brackets suggest checkpoint/split extents without
+ * drawing a cage across the riding surface. The authored trigger is unchanged. */
+export function signalGateCorners(object,pivot=[0,0,0]){
+  if(!['checkpoint','split'].includes(object?.kind)||!object.pos||!object.size)return [];
+  const [width,height,depth]=object.size;
+  if(![...object.pos,width,height,depth,...pivot,object.yaw||0].every(Number.isFinite)||Math.min(width,height,depth)<=0)return [];
+  const x=width/2,y=height/2,z=depth/2+.7,armX=Math.min(width*.12,80),armY=Math.min(height*.12,80),segments=[];
+  const yaw=(object.yaw||0)*Math.PI/180,c=Math.cos(yaw),s=Math.sin(yaw);
+  const point=(px,py)=>[object.pos[0]+px*c+z*s-pivot[0],object.pos[1]+py-pivot[1],object.pos[2]-px*s+z*c-pivot[2]];
+  for(const sx of [-1,1])for(const sy of [-1,1]){
+    const corner=point(sx*x,sy*y);
+    segments.push(...corner,...point(sx*(x-armX),sy*y),...corner,...point(sx*x,sy*(y-armY)));
+  }
+  return segments;
+}
+
+/** Signals use shape as well as color. Static glyphs join the line batches. */
 export function signalGlyph(object,pivot=[0,0,0]){
   if(!object?.pos||!object?.size)return [];
   if(!['teleport','finish','checkpoint','split','booster','gravity','void'].includes(object.kind))return [];
-  const w=Math.min(object.size[0]*.35,210),h=Math.min(object.size[1]*.35,140),z=object.size[2]/2+.7,segments=[];
+  const lightGate=['checkpoint','split'].includes(object.kind);
+  const w=Math.min(object.size[0]*.35,lightGate?70:210),h=Math.min(object.size[1]*.35,lightGate?48:140),z=object.size[2]/2+.7,segments=[];
   const yaw=(object.yaw||0)*Math.PI/180,c=Math.cos(yaw),s=Math.sin(yaw);
-  const point=(x,y,depth=z)=>[object.pos[0]+x*c+depth*s-pivot[0],object.pos[1]+y-pivot[1],object.pos[2]-x*s+depth*c-pivot[2]];
+  // These wide authored volumes often intersect the ramp ridge. Keep their
+  // glyph just inside the upper boundary, where the surf mesh cannot bury it.
+  const lift=lightGate?Math.max(0,object.size[1]/2-h*.7):0;
+  const point=(x,y,depth=z)=>[object.pos[0]+x*c+depth*s-pivot[0],object.pos[1]+y+lift-pivot[1],object.pos[2]-x*s+depth*c-pivot[2]];
   const line=(a,b)=>segments.push(...point(...a),...point(...b));
   const chain=points=>{for(let i=1;i<points.length;i++)line(points[i-1],points[i]);};
   if(object.kind==='teleport'){

@@ -13,6 +13,7 @@ import {coursePayloadFromLocation, decodeCoursePayload, makeCourseLink} from './
 import {makeStagePractice, cleanRunsAllowed} from './stage-practice.mjs';
 import {createMovementFeedback} from './movement-feedback.mjs';
 import {openAttemptLibrary, captureAttempt} from './attempt-library.mjs';
+import {DEMONSTRATION_IDS} from './course-demonstration.mjs';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -108,6 +109,13 @@ function updateMetadata() {
   $('practice-speed').value = String(documentMap.practice?.speed ?? practiceSource.launch ?? 650);
   $('practice-face').value = String(documentMap.practice?.side ?? 1);
   $('return-course').hidden = !practiceBase;
+  updateExampleLink();
+}
+
+function updateExampleLink() {
+  const link = $('watch-example');
+  link.hidden = currentIndex === 'custom' || !DEMONSTRATION_IDS.includes(documentMap.id);
+  link.href = 'replay-theatre.html?example=' + encodeURIComponent(documentMap.id) + '&hz=' + $('rate').value;
 }
 
 function chooseGhost() {
@@ -397,7 +405,7 @@ $('rate').onchange = () => {
   previousReplay = null; importedReplay = null;
   $('ghost').querySelector('option[value="imported"]')?.remove();
   $('ghost').value = settings.ghost;
-  prepareRun(); notice('Tick rate changed. This has a separate PB and replay identity.');
+  prepareRun(); updateExampleLink(); notice('Tick rate changed. This has a separate PB and replay identity.');
 };
 $('ghost').onchange = () => { if ($('ghost').value !== 'imported') { settings.ghost = $('ghost').value; preferencesChanged(); } chooseGhost(); };
 $('overview').onclick = () => { overview = !overview; $('overview').textContent = overview ? 'Back to first person' : 'Course overview'; };
@@ -457,6 +465,7 @@ async function inspectAttempt() {
 $('analyse-run').onclick = inspectAttempt;
 $('inspect-attempt').onclick = inspectAttempt;
 $('recent-attempts').onclick = async event => { event.preventDefault(); await pendingAttempt; location.href = 'replay-theatre.html'; };
+$('watch-example').onclick = async event => { event.preventDefault(); const href = event.currentTarget.href; pause('Opened an example line'); await keepAttempt({label: 'Before example playback'}); location.href = href; };
 $('export-bundle').onclick = () => {
   try { download('websurf-' + (documentMap.id || 'workshop') + '-run-and-course.json', JSON.stringify(makeReplayBundle({replay: JSON.parse(run.exportReplay()), course: documentMap, result: run.result}), null, 2)); }
   catch (error) { $('result-description').textContent = error.message; }

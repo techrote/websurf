@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {WORLD_THEMES,getWorldTheme,makeDistantLandmarks,signalGlyph,signalLabelPresentation} from './world-presentation.mjs';
+import {WORLD_THEMES,getWorldTheme,makeDistantLandmarks,signalGlyph,signalGateCorners,signalLabelPresentation} from './world-presentation.mjs';
 const bounds={min:[-2000,-3200,-15000],max:[2400,4000,100]};
 test('theme scenery is deterministic, bounded, finite and outside the route bounds',()=>{
   assert.equal(WORLD_THEMES.length,6);assert.equal(getWorldTheme(99),WORLD_THEMES[0]);
@@ -37,4 +37,29 @@ test('signal glyphs use bounded distinct shapes and follow the rendered box yaw'
     const local=signalGlyph(object,object.pos);for(let i=0;i<local.length;i++)assert.ok(Math.abs(local[i]-(base[i]-object.pos[i%3]))<1e-9);
   }
   assert.equal(signatures.size,7);assert.deepEqual(signalGlyph({kind:'wall',pos:[0,0,0],size:[10,10,10]}),[]);
+});
+
+test('checkpoint and split cues preserve entrance bounds without full-height or depth lines',()=>{
+  for(const kind of ['checkpoint','split'])for(const yaw of [0,37,90,-135]){
+    const object={kind,pos:[140,280,-360],size:[1200,700,90],yaw},original=structuredClone(object),pivot=[30,60,-90];
+    const segments=signalGateCorners(object,pivot),angle=yaw*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle),local=[];
+    assert.equal(segments.length,48);assert.ok(segments.every(Number.isFinite));
+    for(let i=0;i<segments.length;i+=3){
+      const x=segments[i]+pivot[0]-object.pos[0],y=segments[i+1]+pivot[1]-object.pos[1],z=segments[i+2]+pivot[2]-object.pos[2];
+      local.push([x*c-z*s,y,x*s+z*c]);
+    }
+    let length=0;
+    for(let i=0;i<local.length;i+=2){
+      const a=local[i],b=local[i+1],span=Math.hypot(...a.map((n,j)=>n-b[j]));length+=span;
+      assert.ok(span>0&&span<=80.000001,'a nearby corner cannot form a tall screen-spanning cage edge');
+      for(const p of [a,b]){assert.ok(Math.abs(p[2]-45.7)<1e-9);assert.ok(Math.abs(p[0])<=600.000001);assert.ok(Math.abs(p[1])<=350.000001);}
+      assert.ok(Math.abs(Math.abs(a[0])-600)<1e-9);assert.ok(Math.abs(Math.abs(a[1])-350)<1e-9);
+    }
+    assert.ok(length<(1200+700+90)*4*.25,'the extent cue occupies a small fraction of the old cage');
+    const glyph=signalGlyph(object),glyphY=[];for(let i=1;i<glyph.length;i+=3){glyphY.push(glyph[i]);assert.ok(glyph[i]>object.pos[1]&&glyph[i]<object.pos[1]+350,'the shape remains above the buried center of a broad ramp gate');}
+    assert.ok(Math.max(...glyphY)-Math.min(...glyphY)<60,'a readable glyph remains small even on enormous envelopes');
+    assert.deepEqual(object,original,'presentation never changes authored trigger position, size or orientation');
+  }
+  assert.deepEqual(signalGateCorners({kind:'finish',pos:[0,0,0],size:[100,100,100]}),[],'finish retains its full distinct treatment');
+  assert.deepEqual(signalGateCorners({kind:'split',pos:[0,0,0],size:[100,-1,100]}),[]);
 });

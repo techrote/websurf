@@ -3,7 +3,7 @@
 import {rampPoint} from '../scene-objects.mjs';
 import {stageGeometry} from '../scene-compiler.mjs';
 import {rotateY} from '../collision.mjs';
-import {createRoutePursuit} from './route-pursuit.mjs';
+import {createRoutePursuit,courseGuidanceOptions} from './route-pursuit.mjs';
 
 /** Bounded enumeration of authored start-to-finish paths. Cycles are reported,
  * never expanded forever; this is a topology inventory, not a playability proof. */
@@ -24,7 +24,7 @@ export function createWitnessController(document,options={}) {
   if(requested&&(!Array.isArray(requested)||requested[0]!==0||requested.some((stage,i)=>!Number.isInteger(stage)||!document.stages[stage]||(i>0&&!document.stages[requested[i-1]][7].includes(stage)))))throw Error('Witness route must follow authored stage links from stage 0');
   if(!Number.isFinite(lookahead)||lookahead<50||lookahead>1500||!Number.isFinite(faceFraction)||faceFraction<.05||faceFraction>.75)throw Error('Witness steering parameters are outside their bounded research range');
   const physicalRoute=requested??document.design?.routes?.[0]?.stages;
-  const profile=document.id==='spiral-atrium'?{lookahead:800}:document.id==='braid-junction'?(physicalRoute?.[1]===2?{lookahead:600,faceFraction:.5,side:-1}:{lookahead:800,faceFraction:.1,side:1}):document.id==='springwell'?{lookahead:600}:{lookahead:300};
+  const profile=courseGuidanceOptions(document,physicalRoute);
   const pursuit=document.design?.family==='connected'||document.id==='springwell'||options.pursuit?createRoutePursuit(document,physicalRoute??enumerateCourseRoutes(document).routes[0],{...profile,...options.pursuit,...(options.lookahead===undefined?{}:{lookahead}),...(options.faceFraction===undefined?{}:{faceFraction})}):null;
   let stage=0;const visited=[0];
   function enter(next) {if(Number.isInteger(next)&&next!==stage&&document.stages[stage][7].includes(next)){stage=next;visited.push(next);}}

@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.js';
 import { sampleMotion, transformPoint } from './simulation.mjs';
-import { signalGlyph, signalLabelPresentation } from './world-presentation.mjs';
+import { signalGlyph, signalGateCorners, signalLabelPresentation } from './world-presentation.mjs';
 import { createWorldAtmosphere } from './world-atmosphere.mjs';
 import { contactOverlayLines, CONTACT_OVERLAY_LIMITS } from './contact-overlay.mjs';
 
@@ -30,7 +30,7 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
   const atmosphere = createWorldAtmosphere(scene);
   const materials = new Map(), textures = new Map();
   let ratio = clamp(pixelRatio, 0.75, 2), width = 0, height = 0, dynamic = [], routeDynamic = [], source = null;
-  let bounds = new T.Box3(), center = new T.Vector3(), overviewRadius = 5000, totalObjects = 0, totalTriangles = 0, loadMs = 0, labelCount = 0, attributeBytes = 0;
+  let bounds = new T.Box3(), center = new T.Vector3(), overviewRadius = 5000, totalObjects = 0, totalTriangles = 0, loadMs = 0, labelCount = 0, attributeBytes = 0, lightGateCount = 0;
   const allocated = new Set(), labelTextures = new Set(), signalLabels = [];
   const labelPosition = new T.Vector3(), labelViewPosition = new T.Vector3();
 
@@ -133,7 +133,7 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
   }
   function load(compiled, metadata = {}) {
     const started = performance.now();
-    clearWorld(); source = compiled; totalObjects = compiled.objects.length; totalTriangles = 0;
+    clearWorld(); source = compiled; totalObjects = compiled.objects.length; totalTriangles = 0; lightGateCount = 0;
     const batches = new Map(), edgeBatches = new Map(); let labels = 0;
     const priority = { finish: 0, split: 1, checkpoint: 2 };
     const labelCandidates = new Set(compiled.objects.filter(o => Object.hasOwn(priority, o.kind)).sort((a, b) => priority[a.kind] - priority[b.kind]).slice(0, 18));
@@ -143,11 +143,11 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
       const o = { ...original };
       if (o.kind !== 'ramp' && (!o.pos || !o.size)) continue;
       if (o.kind === 'ramp' && !o.triangles?.length) continue;
-      const trigger = TRIGGERS.has(o.kind), kind = trigger ? 'trigger' : o.kind === 'ramp' ? 'ramp' : 'solid';
+      const trigger = TRIGGERS.has(o.kind), lightGate = o.kind === 'split' || o.kind === 'checkpoint', kind = trigger ? 'trigger' : o.kind === 'ramp' ? 'ramp' : 'solid';
       const color = trigger ? SIGNALS[o.kind] : o.color ?? 0xaebfcb;
       const key = kind + ':' + color;
       const opacity = o.kind === 'finish' ? 0.055 : o.kind === 'void' ? 0.10 : 0.025;
-      const m = material(key, color, kind, opacity);
+      const m = lightGate ? null : material(key, color, kind, opacity);
       const edgeColor = trigger ? SIGNALS[o.kind] : SURFACES[o.surface] || (o.motion ? 0xf2bf78 : o.kind === 'ramp' ? 0xb3d2e0 : 0x8ca5b8);
       const edgeOpacity = trigger ? 0.78 : o.motion ? 0.7 : o.kind === 'ramp' ? 0.4 : 0.2;
       let target = world, pivot = [0, 0, 0];
@@ -156,10 +156,22 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
         if (!pivot) { const points = o.triangles.flat(); pivot = [0, 1, 2].map(i => points.reduce((sum, p) => sum + p[i], 0) / points.length); }
         o.pivot = [...pivot]; target = new T.Group(); target.userData.courseObjectId = o.id; world.add(target); dynamic.push({ object: o, group: target });
       }
-      const g = geometryFor(o, pivot);
-      totalTriangles += g.getAttribute('position').count / 3;
-      if (o.motion) { target.add(new T.Mesh(keep(g), m)); addEdges(target, g, edgeColor, edgeOpacity, null, signalGlyph(o, pivot)); }
-      else { append(getBatch(key, m), g); addEdges(world, g, edgeColor, edgeOpacity, getEdges(edgeColor, edgeOpacity), signalGlyph(o, pivot)); g.dispose(); }
+      if (lightGate) {
+        lightGateCount++;
+        // The simulation retains the full trigger volume. Short brackets and
+        // a separate shape cue leave the next riding face unobscured.
+        for (const [positions, alpha] of [[signalGateCorners(o, pivot), .28], [signalGlyph(o, pivot), .72]]) {
+          if (o.motion) {
+            const geometry = keep(new T.BufferGeometry()); geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
+            target.add(new T.LineSegments(geometry, material('edge-' + edgeColor + '-' + alpha, edgeColor, 'line', alpha)));
+          } else getEdges(edgeColor, alpha).push(...positions);
+        }
+      } else {
+        const g = geometryFor(o, pivot);
+        totalTriangles += g.getAttribute('position').count / 3;
+        if (o.motion) { target.add(new T.Mesh(keep(g), m)); addEdges(target, g, edgeColor, edgeOpacity, null, signalGlyph(o, pivot)); }
+        else { append(getBatch(key, m), g); addEdges(world, g, edgeColor, edgeOpacity, getEdges(edgeColor, edgeOpacity), signalGlyph(o, pivot)); g.dispose(); }
+      }
       if (trigger && labelCandidates.has(original)) {
         const sprite = label(o.kind === 'finish' ? 'Finish' : o.label || o.kind, color);
         sprite.position.set(o.pos[0] - pivot[0], o.pos[1] - pivot[1] + o.size[1] * 0.5 + 55, o.pos[2] - pivot[2]);
@@ -274,7 +286,7 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
   }
   function stats() {
     return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ...atmosphere.stats(), loadMs, labelCount, visibleLabels:signalLabels.filter(label=>label.visible).length, geometryAttributeBytes: attributeBytes, shaderPrograms: renderer.info.programs?.length || 0,
-      courseChildren: world.children.length, objects: totalObjects, geometryTriangles: totalTriangles,
+      courseChildren: world.children.length, objects: totalObjects, geometryTriangles: totalTriangles, lightGateCount,
       dynamicObjects: dynamic.length, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
       width, height, pixelRatio: renderer.getPixelRatio(), camera: camera.position.toArray(), inspection:{visible:contactOverlay.visible,...overlayCounts} };
   }
