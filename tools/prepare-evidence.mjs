@@ -18,6 +18,7 @@ const generatedOutputs = {
     'docs/evidence/generated-course-witnesses.json',
   ],
   chromium: [
+    ...['qualification.json', 'game-long-finish.png', 'theatre-long-replay.png', 'collection-long-pb.png', 'ghost-import-controls-compact.png', 'incomplete.json', 'incomplete.png'].map(file => `docs/evidence/duration-display/${file}`),
     ...['qualification.json', 'finish-verified.png', 'finish-cancelled.png', 'ghost-import-compact.png', 'incomplete.json', 'failure.png'].map(file => `docs/evidence/game-verification/${file}`),
     'docs/evidence/course-demonstrations/chromium.json',
     ...['qualification.json', 'example-desktop.png', 'example-compact.png', 'incomplete.json'].map(file => `docs/evidence/replay-examples/${file}`),

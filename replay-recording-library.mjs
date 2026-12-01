@@ -1,4 +1,4 @@
-import {RunStore,formatTime} from './run-system.mjs';
+import {RunStore,formatDuration} from './run-system.mjs';
 import {courses} from './courses.mjs';
 import {openAttemptLibrary} from './attempt-library.mjs';
 import {makeReplayBundle} from './replay-session.mjs';
@@ -20,9 +20,9 @@ export function createRecordingLibrary({select,openButton,refreshButton,removeBu
     const bestRows=bests.list().sort((a,b)=>String(b.achievedAt||'').localeCompare(String(a.achievedAt||'')));
     bestCount=bestRows.length;
     if(summaries.length){const group=document.createElement('optgroup');group.label='Recent attempts';
-      for(const row of summaries){const label=row.courseName+' · '+row.status+' · '+formatTime(row.time)+' s · '+timestamp(row.savedAt)+(row.recordingAvailable?'':' · summary only');group.append(new Option(label,'attempt:'+row.id));}select.append(group);}
+      for(const row of summaries){const label=row.courseName+' · '+row.status+' · '+formatDuration(row.time)+' · '+timestamp(row.savedAt)+(row.recordingAvailable?'':' · summary only');group.append(new Option(label,'attempt:'+row.id));}select.append(group);}
     if(bestRows.length){const group=document.createElement('optgroup');group.label='Personal bests';
-      for(const record of bestRows){const name=courses.find(course=>course.id===record.identity.courseId)?.name||record.identity.courseId,label=name+' · '+record.identity.hz+' Hz · '+formatTime(record.time)+' s'+(!record.replay?' · no saved replay':'');const option=new Option(label,record.identity.key);option.disabled=!record.replay;group.append(option);}select.append(group);}
+      for(const record of bestRows){const name=courses.find(course=>course.id===record.identity.courseId)?.name||record.identity.courseId,label=name+' · '+record.identity.hz+' Hz · '+formatDuration(record.time)+(!record.replay?' · no saved replay':'');const option=new Option(label,record.identity.key);option.disabled=!record.replay;group.append(option);}select.append(group);}
     if(!summaries.length&&!bestRows.length)select.options[0].textContent='No local recordings yet';
     if([...select.options].some(option=>option.value===previous&&!option.disabled))select.value=previous;
     selection();if(initialized)onChange({attempts:summaries.length,personalBests:bestRows.length});

@@ -95,8 +95,13 @@ export const createRunStore = storage => new RunStore(storage);
 
 export function formatTime(seconds, precision = 3) {
   if (!Number.isFinite(seconds)) return '—';
-  const value = Math.max(0, seconds), minutes = Math.floor(value / 60), remainder = value - minutes * 60;
-  return minutes ? minutes + ':' + remainder.toFixed(precision).padStart(precision + 3, '0') : remainder.toFixed(precision);
+  const value = Number(Math.max(0, seconds).toFixed(precision)), minutes = Math.floor(value / 60), remainder = value - minutes * 60;
+  return minutes ? minutes + ':' + remainder.toFixed(precision).padStart(precision ? precision + 3 : 2, '0') : remainder.toFixed(precision);
+}
+/** Label decimal seconds; a minute:second clock already carries its time units. */
+export function formatDuration(seconds, precision = 3) {
+  const value = formatTime(seconds, precision);
+  return value === '—' || value.includes(':') ? value : value + ' s';
 }
 export function formatDelta(seconds) { return Number.isFinite(seconds) ? (seconds > 0 ? '+' : seconds < 0 ? '−' : '±') + Math.abs(seconds).toFixed(3) : '—'; }
 

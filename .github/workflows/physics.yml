@@ -80,6 +80,9 @@ jobs:
       - run: node game-verification-browser.test.mjs
         env:
           WEBSURF_VERIFICATION_EVIDENCE: docs/evidence/game-verification
+      - run: node duration-display-browser.test.mjs
+        env:
+          WEBSURF_DURATION_EVIDENCE: docs/evidence/duration-display
       - run: npm run test:workshop
       - run: node tests/connected-courses-browser.mjs
       - run: node tests/spillway-browser.mjs
@@ -121,6 +124,7 @@ jobs:
             docs/evidence/replay-examples/
             docs/evidence/replay-race/
             docs/evidence/game-verification/
+            docs/evidence/duration-display/
   firefox-and-laboratory:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

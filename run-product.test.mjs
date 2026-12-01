@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createSimulation, PHYSICS_VERSION } from './simulation.mjs';
 import { ReplayRecorder, validateReplay, verifyReplay, GhostTrack, hashData, normaliseInput } from './replay.mjs';
-import { makeRunIdentity, createRunTracker, RunStore, RUN_STORAGE_KEY, formatTime, formatDelta } from './run-system.mjs';
+import { makeRunIdentity, createRunTracker, RunStore, RUN_STORAGE_KEY, formatTime, formatDuration, formatDelta } from './run-system.mjs';
 import { DEFAULT_SETTINGS, normaliseSettings, loadSettings, saveSettings, bindKey, movementInput } from './settings.mjs';
 import { createAudioFeedback } from './audio.mjs';
 
@@ -99,6 +99,8 @@ group('preferences are clamped, safely persisted and have conflict-aware remappi
 });
 group('time display and muted audio API have safe defaults', () => {
   assert.equal(formatTime(65.125), '1:05.125'); assert.equal(formatDelta(-0.125), '−0.125'); assert.equal(formatTime(NaN), '—');
+  assert.equal(formatTime(59.9996), '1:00.000'); assert.equal(formatTime(119.9996), '2:00.000'); assert.equal(formatTime(65.1, 0), '1:05');
+  assert.equal(formatDuration(5.125), '5.125 s'); assert.equal(formatDuration(65.125), '1:05.125'); assert.equal(formatDuration(59.9996), '1:00.000'); assert.equal(formatDuration(NaN), '—');
   const audio = createAudioFeedback(); assert.equal(audio.status.enabled, false); audio.update({ speed: 1500, contact: 'SURF' }); audio.event('finish'); audio.pause();
 });
 

@@ -2,7 +2,7 @@ import {courses,getCourse,compileCourse} from './courses.mjs';
 import {normalizeDocument} from './map-schema.mjs';
 import {createSimulation,PHYSICS_VERSION} from './simulation.mjs';
 import {createWorldRenderer} from './render-world.mjs';
-import {makeRunIdentity,formatTime,formatDelta} from './run-system.mjs';
+import {makeRunIdentity,formatTime,formatDuration,formatDelta} from './run-system.mjs';
 import {hashData,validateReplay} from './replay.mjs';
 import {inspectReplay,compareAnalyses,ReplayTransport} from './replay-analysis.mjs';
 import {parseReplayBundle,makeReplayBundle,readTheatreReplay,THEATRE_BUNDLE_LIMIT} from './replay-session.mjs';
@@ -106,9 +106,9 @@ function updateSummary(){
   const example=primary.bundle.context.source==='Controller demonstration';
   if(example)$('run-context').textContent='Controller demonstration · assisted learning reference · never submitted as a personal best';
   $('view-source').textContent=example?'CONTROLLER DEMONSTRATION':'VERIFIED INPUT PLAYBACK';
-  $('duration').textContent=formatTime(a.duration)+' s';$('peak-speed').textContent=Math.round(a.maxSpeed)+' u/s';$('mean-speed').textContent=Math.round(a.meanSpeed)+' u/s';
+  $('duration').textContent=formatDuration(a.duration);$('peak-speed').textContent=Math.round(a.maxSpeed)+' u/s';$('mean-speed').textContent=Math.round(a.meanSpeed)+' u/s';
   $('air-time').textContent=(100*(a.contactSeconds.AIR||0)/a.duration).toFixed(1)+'%';$('counts').textContent=a.falls+' / '+a.teleports;$('run-hz').textContent=a.hz+' Hz';
-  $('time-total').textContent=formatTime(a.duration)+' s';$('scrub').max=a.ticks;
+  $('time-total').textContent=formatDuration(a.duration);$('scrub').max=a.ticks;
   const target=raceTargetSummary({bundle:{...primary.bundle,course:primary.course},source:primary.source});
   $('race-line-note').textContent=target.description+' · '+a.hz+' Hz. Follow this target in a fresh run; start when you press Play.';
   $('identity').textContent=JSON.stringify(a.identity,null,2);
@@ -137,7 +137,7 @@ function drawSplits(){
   else{const label=document.createElement('span');label.className='muted';label.textContent='Portals';$('route').append(label);}
   for(const [i,id] of a.route.entries()){if(i){const arrow=document.createElement('i');arrow.textContent='→';$('route').append(arrow);}const chip=document.createElement('span');chip.textContent=String(a.events.find(e=>e.id===id)?.label||id);$('route').append(chip);}
   $('losses').replaceChildren();for(const loss of a.losses){const button=document.createElement('button');button.className='loss';button.type='button';button.onclick=()=>seek(Math.max(0,loss.tick-a.hz*.4));
-    const when=document.createElement('span');when.textContent=formatTime(loss.tick/a.hz)+' s · '+loss.contact.toLowerCase();const amount=document.createElement('b');amount.textContent='−'+Math.round(loss.loss)+' u/s';button.append(when,amount);$('losses').append(button);}
+    const when=document.createElement('span');when.textContent=formatDuration(loss.tick/a.hz)+' · '+loss.contact.toLowerCase();const amount=document.createElement('b');amount.textContent='−'+Math.round(loss.loss)+' u/s';button.append(when,amount);$('losses').append(button);}
   if(!a.losses.length){const note=document.createElement('p');note.className='empty';note.textContent='No major single-tick horizontal speed losses were recorded.';$('losses').append(note);}
 }
 function updatePlayback(){

@@ -2,7 +2,7 @@ import {courses, getCourse, compileCourse} from './courses.mjs';
 import {openCourseCollection, parseCoursePack, COLLECTION_FORMAT, COLLECTION_LIMITS} from './course-collection.mjs';
 import {makeCourseLink} from './course-sharing.mjs';
 import {renderCoursePreview} from './course-preview.mjs';
-import {createRunStore, makeRunIdentity, formatTime} from './run-system.mjs';
+import {createRunStore, makeRunIdentity, formatDuration} from './run-system.mjs';
 import {PHYSICS_VERSION} from './simulation.mjs';
 import {cleanRunsAllowed} from './stage-practice.mjs';
 import {hashData} from './replay.mjs';
@@ -61,7 +61,7 @@ function card(item, number) {
   for (const tag of [course.difficulty?.label || 'Custom', course.stages.length + ' stages', course.stages.reduce((n, stage) => n + (stage[7].length > 1 ? 1 : 0), 0) + ' branches']) tags.append(element('span', '', tag));
   body.append(tags);
   const best = cleanRunsAllowed(course) ? bestFor(course, item.key) : null, pb = element('div', 'course-pb' + (best ? '' : ' empty'));
-  pb.append(element('span', '', course.runPolicy === 'practice' ? 'Section practice / assisted' : course.mode === 'lab' ? 'LAB / assisted experiments' : best ? 'Clean PB · ' + formatTime(best.time) + ' s' : 'Fresh line · no compatible PB'));
+  pb.append(element('span', '', course.runPolicy === 'practice' ? 'Section practice / assisted' : course.mode === 'lab' ? 'LAB / assisted experiments' : best ? 'Clean PB · ' + formatDuration(best.time) : 'Fresh line · no compatible PB'));
   if (best?.replay) { const watch = element('a', '', 'Watch ↗'); watch.href = 'replay-theatre.html?pb=' + encodeURIComponent(best.identity.key); pb.append(watch); }
   body.append(pb);
   const actions = element('div', 'card-actions'), ride = element('a', 'button ride', 'Ride →'); ride.href = (item.local ? 'index.html?local=' + item.key : 'index.html?course=' + course.id) + '&hz=' + $('rate').value;

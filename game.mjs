@@ -2,7 +2,7 @@ import {courses, getCourse, compileCourse} from './courses.mjs';
 import {normalizeDocument} from './map-schema.mjs';
 import {createSimulation, PHYSICS_VERSION} from './simulation.mjs';
 import {createWorldRenderer} from './render-world.mjs';
-import {createRunTracker, createRunStore, makeRunIdentity, formatTime, formatDelta} from './run-system.mjs';
+import {createRunTracker, createRunStore, makeRunIdentity, formatTime, formatDuration, formatDelta} from './run-system.mjs';
 import {GhostTrack, validateReplay, verifyReplayAsync, canonicalStringify} from './replay.mjs';
 import {loadSettings, saveSettings, bindKey, movementInput, keyLabel} from './settings.mjs';
 import {createAudioFeedback} from './audio.mjs';
@@ -300,7 +300,7 @@ function finishRun() {
   $('results').hidden = false; $('menu').hidden = true;
   $('result-kind').textContent = 'FINISH / CHECKING INPUTS';
   $('result-title').textContent = 'Line complete.';
-  $('result-time').textContent = formatTime(tracker.ticks / identity.hz) + ' s';
+  $('result-time').textContent = formatDuration(tracker.ticks / identity.hz);
   $('result-description').textContent = 'Checking the recorded inputs before this finish can become a clean personal best. You can export the recording or cancel the check.';
   $('result-stats').replaceChildren(); $('split-list').replaceChildren(); $('loss-summary').textContent = '';
   $('result-attempt-status').textContent = 'Your complete input recording is available to export.';
@@ -337,7 +337,7 @@ function showResults() {
   $('results').hidden = finishPanelDismissed; $('menu').hidden = !finishPanelDismissed;
   $('result-kind').textContent = r.verification?.cancelled ? 'FINISH / VERIFICATION CANCELLED' : r.newBest ? 'PERSONAL BEST / VERIFIED' : r.clean ? 'CLEAN FINISH / VERIFIED' : r.status === 'invalid' ? 'INVALID RUN / PRACTICE' : 'ASSISTED FINISH / PRACTICE';
   $('result-title').textContent = r.newBest ? 'Your new line.' : 'Line complete.';
-  $('result-time').textContent = formatTime(r.time) + ' s';
+  $('result-time').textContent = formatDuration(r.time);
   $('result-description').textContent = r.clean ? 'Input replay matched the authoritative simulation. ' + (r.newBest ? 'This is your fastest compatible clean run.' : 'Keep your momentum and chase the next split.') : (r.reason || 'Practice runs are kept separate from clean personal bests.');
   if (!r.durable && r.clean) $('result-description').textContent += ' Browser storage is unavailable; export this replay to keep it.';
   $('result-stats').replaceChildren();
@@ -352,7 +352,7 @@ function showResults() {
     }
     $('split-list').append(row);
   }
-  $('loss-summary').textContent = r.losses.length ? r.losses.length + ' substantial speed losses recorded. First at ' + formatTime(r.losses[0].tick / identity.hz, 2) + ' s (' + r.losses[0].contact.toLowerCase() + ').' : 'A continuous line: no large single-tick horizontal speed losses.';
+  $('loss-summary').textContent = r.losses.length ? r.losses.length + ' substantial speed losses recorded. First at ' + formatDuration(r.losses[0].tick / identity.hz, 2) + ' (' + r.losses[0].contact.toLowerCase() + ').' : 'A continuous line: no large single-tick horizontal speed losses.';
   drawSpeedChart(r.speedTrace);
   previousReplay = run.replay;
 }
@@ -368,7 +368,7 @@ function drawSpeedChart(data = []) {
   for (let y = 30; y <= 90; y += 30) { context.beginPath(); context.moveTo(0, y); context.lineTo(w, y); context.stroke(); }
   context.beginPath(); data.forEach(([t, s], i) => { const x = t / duration * (w - 4), y = 93 - s / maxSpeed * 70; i ? context.lineTo(x, y) : context.moveTo(x, y); });
   context.strokeStyle = '#a8e4d8'; context.lineWidth = 1.8; context.stroke();
-  context.fillText(Math.round(maxSpeed) + ' peak', w - 70, 10); context.fillText(formatTime(duration, 2) + ' s', w - 55, 104);
+  context.fillText(Math.round(maxSpeed) + ' peak', w - 70, 10); context.fillText(formatDuration(duration, 2), w - 55, 104);
 }
 
 function tick(explicitInput) {
@@ -388,7 +388,7 @@ function tick(explicitInput) {
   const split = run.snapshot().lastSplit;
   if (split && split.id !== latestSplit) {
     latestSplit = split.id; splitUntil = performance.now() + 3200;
-    $('split-toast').textContent = split.label + ' / ' + formatTime(split.time) + ' s' + (split.delta !== null ? ' / ' + formatDelta(split.delta) : '');
+    $('split-toast').textContent = split.label + ' / ' + formatDuration(split.time) + (split.delta !== null ? ' / ' + formatDelta(split.delta) : '');
     $('split-toast').classList.add('visible');
   }
   if (sim.state.done) finishRun();
