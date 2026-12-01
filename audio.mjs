@@ -1,6 +1,17 @@
 /** Lightweight synthesized movement cues. Call unlock() only from a user gesture. */
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+const level = (value, fallback = 1) => Number.isFinite(value) ? clamp(value, 0, 1) : fallback;
+
+export function movementAudioTargets(state = {}, {active = true, windVolume = 1, contactVolume = 1} = {}) {
+  const measured = Number.isFinite(state.speed) ? state.speed : Math.hypot(state.velocity?.[0] || 0, state.velocity?.[2] || 0);
+  const strength = Number.isFinite(measured) ? clamp(measured / 2200, 0, 1) : 0;
+  const touching = active && ['SURF', 'GROUND'].includes(state.contact), ice = state.surface === 'ice', grip = state.surface === 'grip';
+  return {windGain: active ? .34 * strength * strength * level(windVolume) : 0, windHz: 220 + strength * 1800,
+    contactGain: touching ? (.06 + .10 * strength) * level(contactVolume) * (ice ? .45 : state.contact === 'GROUND' ? .8 : 1) : 0,
+    contactHz: (ice ? 1100 : grip ? 340 : state.contact === 'GROUND' ? 260 : 650) + strength * (ice ? 1000 : 800)};
+}
 const cues = Object.freeze({
+  land: [[135, 0, .04], [80, .025, .07]],
   checkpoint: [[660, 0, 0.10], [880, 0.08, 0.16]],
   split: [[520, 0, 0.09], [780, 0.06, 0.13]],
   teleport: [[220, 0, 0.08], [440, 0.055, 0.10], [880, 0.11, 0.14]],
@@ -12,7 +23,8 @@ const cues = Object.freeze({
 });
 export function createAudioFeedback(options = {}) {
   let context = null, master, windGain, contactGain, windFilter, contactFilter, noise;
-  let enabled = Boolean(options.enabled ?? options.audio ?? false), volume = clamp(options.volume ?? 0.28, 0, 1);
+  let enabled = Boolean(options.enabled ?? options.audio ?? false), volume = level(options.volume, 0.28);
+  let windVolume = level(options.windVolume), contactVolume = level(options.contactVolume), eventVolume = level(options.eventVolume), previousTick = null, previousContact = 'AIR';
   let active = false, voices = 0, destroyed = false, warning = '';
   const lastCue = new Map();
   const target = (param, value, seconds = 0.06) => { if (context) param.setTargetAtTime(value, context.currentTime, seconds); };
@@ -42,23 +54,24 @@ export function createAudioFeedback(options = {}) {
       catch { warning = 'Audio could not start. Enable it again after clicking Play.'; return false; }
     },
     setOptions(next = {}) {
-      enabled = Boolean(next.enabled ?? next.audio ?? enabled); volume = clamp(next.volume ?? volume, 0, 1);
+      enabled = Boolean(next.enabled ?? next.audio ?? enabled); volume = level(next.volume ?? volume, volume);
+      windVolume = level(next.windVolume ?? windVolume, windVolume); contactVolume = level(next.contactVolume ?? contactVolume, contactVolume); eventVolume = level(next.eventVolume ?? eventVolume, eventVolume);
       if (context) target(master.gain, enabled ? volume * 0.3 : 0);
       if (!enabled && context) { target(windGain.gain, 0); target(contactGain.gain, 0); }
     },
     update(state = {}, playing = true) {
       active = Boolean(state.active ?? playing);
       if (!context || !enabled || context.state !== 'running') return;
-      const speed = Number.isFinite(state.speed) ? state.speed : Math.hypot(state.velocity?.[0] || 0, state.velocity?.[2] || 0);
-      const strength = clamp(speed / 2200, 0, 1);
-      target(windGain.gain, active ? 0.34 * strength * strength : 0, 0.12);
-      target(windFilter.frequency, 220 + strength * 1800, 0.12);
-      const surface = active && ['SURF', 'GROUND'].includes(state.contact);
-      target(contactGain.gain, surface ? 0.06 + 0.10 * strength : 0, 0.04);
-      target(contactFilter.frequency, 500 + strength * 900, 0.08);
+      const targets = movementAudioTargets(state, {active, windVolume, contactVolume});
+      target(windGain.gain, targets.windGain, .12); target(windFilter.frequency, targets.windHz, .12);
+      target(contactGain.gain, targets.contactGain, .04); target(contactFilter.frequency, targets.contactHz, .08);
+      if (active && Number.isInteger(state.tick)) {
+        if (previousTick !== null && state.tick > previousTick && previousContact !== 'GROUND' && state.contact === 'GROUND') api.event('land');
+        if (state.tick !== previousTick) { previousTick = state.tick; previousContact = state.contact; }
+      } else { previousTick = null; previousContact = 'AIR'; }
     },
     event(type) {
-      if (!context || !enabled || context.state !== 'running' || !cues[type]) return;
+      if (!context || !enabled || context.state !== 'running' || !cues[type] || eventVolume === 0) return;
       const now = context.currentTime;
       if (now - (lastCue.get(type) ?? -100) < 0.12) return;
       lastCue.set(type, now);
@@ -68,16 +81,16 @@ export function createAudioFeedback(options = {}) {
         oscillator.type = type === 'boost' || type === 'teleport' ? 'triangle' : 'sine';
         oscillator.frequency.setValueAtTime(frequency, start);
         if (type === 'boost') oscillator.frequency.exponentialRampToValueAtTime(frequency * 1.6, start + duration);
-        gain.gain.setValueAtTime(0, start); gain.gain.linearRampToValueAtTime(0.22, start + 0.008);
-        gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+        gain.gain.setValueAtTime(0, start); gain.gain.linearRampToValueAtTime(0.22 * eventVolume * (type === 'land' ? .25 : 1), start + 0.008);
+        gain.gain.exponentialRampToValueAtTime(Math.max(0.00000001, 0.001 * eventVolume * (type === 'land' ? .25 : 1)), start + duration);
         oscillator.connect(gain); gain.connect(master); voices++;
         oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); voices--; };
         oscillator.start(start); oscillator.stop(start + duration + 0.02);
       }
     },
-    pause() { active = false; if (context) { target(windGain.gain, 0, 0.025); target(contactGain.gain, 0, 0.025); } },
-    async destroy() { destroyed = true; if (context) { noise?.stop(); await context.close(); } },
-    get status() { return { enabled, unlocked: context?.state === 'running', active, volume, warning }; },
+    pause() { active = false; previousTick = null; previousContact = 'AIR'; if (context) { target(windGain.gain, 0, 0.025); target(contactGain.gain, 0, 0.025); } },
+    async destroy() { if (destroyed) return; destroyed = true; if (context) { noise?.stop(); await context.close(); } },
+    get status() { return { enabled, unlocked: context?.state === 'running', active, volume, windVolume, contactVolume, eventVolume, voices, warning }; },
   };
   return api;
 }

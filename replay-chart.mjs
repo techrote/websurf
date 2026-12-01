@@ -21,9 +21,9 @@ export function createReplayChart(canvas, onSeek) {
     ink.textAlign='left';
     function trace(analysis,color){
       if(!analysis)return;ink.strokeStyle=color;ink.lineWidth=1.7;ink.beginPath();let first=true;
-      const stride=Math.max(1,Math.floor(analysis.samples.length/4000));
-      for(let i=0;i<analysis.samples.length;i+=stride){const s=analysis.samples[i],t=s.tick/analysis.hz;if(t>primary.duration)break;const px=x(t),py=y(s.speed);first?ink.moveTo(px,py):ink.lineTo(px,py);first=false;}
-      const final=analysis.samples.at(-1);if(final.tick/analysis.hz<=primary.duration)ink.lineTo(x(final.tick/analysis.hz),y(final.speed));ink.stroke();
+      const trace=analysis.speedTrace||analysis.samples.map(s=>[s.tick/analysis.hz,s.speed]);
+      for(const [t,speed] of trace){if(t>primary.duration)break;const px=x(t),py=y(speed);first?ink.moveTo(px,py):ink.lineTo(px,py);first=false;}
+      ink.stroke();
     }
     trace(reference,'#e0b480');trace(primary,'#b3e5d3');
     for(const contact of primary.contacts){const start=x(contact.from/primary.hz),end=x(Math.min(primary.ticks,contact.to)/primary.hz);ink.fillStyle=colors[contact.contact]||'#9689a4';ink.fillRect(start,height-bottom+10,Math.max(1,end-start),5);}

@@ -11,6 +11,7 @@ import {stageTheatreReplay, makeReplayBundle} from './replay-session.mjs';
 import {openCourseCollection} from './course-collection.mjs';
 import {coursePayloadFromLocation, decodeCoursePayload, makeCourseLink} from './course-sharing.mjs';
 import {makeStagePractice, cleanRunsAllowed} from './stage-practice.mjs';
+import {createMovementFeedback} from './movement-feedback.mjs';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -25,7 +26,7 @@ let previousReplay = null, importedReplay = null, currentIndex = 0, customMap = 
 let practiceBase = null;
 let lookYaw = 0, lookPitch = 0, overview = false, rebinding = null;
 let accumulator = 0, last = performance.now(), frameAverage = 16.67, tickAverage = 0;
-let latestSplit = '', splitUntil = 0, resultShown = false, previousSpeed = 0, deltaSpeed = 0;
+let latestSplit = '', splitUntil = 0, resultShown = false, movementFeedback;
 let frameCount = 0, renderStats = {}, frameSamples = [], simulationSamples = [];
 let startupWarning = '';
 let captureReady = false;
@@ -97,6 +98,7 @@ function chooseGhost() {
 function prepareRun() {
   simOptions = {hz: Number($('rate').value), launch: compiled.launch, gravity: 800, killY: compiled.killY};
   sim = createSimulation(compiled, simOptions);
+  movementFeedback = createMovementFeedback({hz: simOptions.hz}); movementFeedback.reset(sim.state);
   // Conservative numeric-runtime partition. A browser identifier is not proof of
   // equivalence; every clean finish and imported ghost still verifies its inputs.
   identity = makeRunIdentity({course: documentMap, courseId: documentMap.id || 'workshop', physicsVersion: PHYSICS_VERSION, hz: simOptions.hz, settings: {...simOptions, numericRuntime: navigator.userAgent}});
@@ -105,7 +107,7 @@ function prepareRun() {
   if (documentMap.runPolicy === 'practice') run.assist('Section practice start');
   presentation.reset(sim.state);
   lookYaw = sim.state.yaw; lookPitch = sim.state.pitch;
-  accumulator = 0; latestSplit = ''; resultShown = false; previousSpeed = Math.hypot(sim.state.velocity[0], sim.state.velocity[2]); deltaSpeed = 0;
+  accumulator = 0; latestSplit = ''; resultShown = false;
   $('results').hidden = true; $('menu').hidden = false;
   $('play').disabled = false; $('play').textContent = 'Ride the line ↗';
   $('split-toast').classList.remove('visible');
@@ -137,6 +139,7 @@ function reset() {
     catch { previousReplay = null; }
   }
   sim.reset(); run.reset(sim.state);
+  movementFeedback.reset(sim.state);
   if (documentMap.runPolicy === 'practice') run.assist('Section practice start');
   presentation.reset(sim.state);
   lookYaw = sim.state.yaw; lookPitch = sim.state.pitch;
@@ -219,13 +222,12 @@ function tick(explicitInput) {
   const input = explicitInput || movementInput(pressed, settings, lookYaw, lookPitch);
   const started = performance.now(); sim.step(input);
   presentation.advance(sim.state);
+  movementFeedback.update(sim.state);
   const elapsed = performance.now() - started;
   tickAverage = tickAverage * .94 + elapsed * .06;
   simulationSamples.push(elapsed); if (simulationSamples.length > 1200) simulationSamples.shift();
   run.update(input, sim.state);
   lookYaw = sim.state.yaw; lookPitch = sim.state.pitch;
-  const speed = Math.hypot(sim.state.velocity[0], sim.state.velocity[2]);
-  deltaSpeed = speed - previousSpeed; previousSpeed = speed;
   for (const event of sim.state.events) {
     if (['boost', 'teleport', 'checkpoint', 'split'].includes(event.type)) audio.event(event.type);
   }
@@ -240,15 +242,19 @@ function tick(explicitInput) {
 
 function updateHUD() {
   if (!run) return;
-  const r = run.snapshot(), state = sim.state, speed = Math.hypot(state.velocity[0], state.velocity[2]);
+  const r = run.snapshot(), state = sim.state, feedback = movementFeedback.snapshot(), speed = Math.hypot(state.velocity[0], state.velocity[2]);
   $('time').textContent = formatTime(r.time);
   $('run-state').textContent = r.status === 'running' ? 'CLEAN RUN' : r.status.toUpperCase();
   $('run-state').className = 'status-badge ' + r.status;
   $('inspect-attempt').disabled = !run.ticks;
   $('pb').textContent = r.best ? 'PB ' + formatTime(r.best.ticks / identity.hz) + ' / ' + identity.hz + ' Hz' : 'Personal best — / ' + identity.hz + ' Hz';
   $('speed').textContent = Math.round(speed); $('speed-fill').style.width = Math.min(100, speed / 28) + '%';
-  $('speed-gain').textContent = isPlaying() && Math.abs(deltaSpeed) >= .5 ? (deltaSpeed > 0 ? '+' : '') + deltaSpeed.toFixed(1) : '';
-  $('contact').textContent = state.contact; $('surface').textContent = state.surface && state.surface !== 'surf' ? state.surface.toUpperCase() : '';
+  $('speed-gain').textContent = isPlaying() && feedback.trend !== 'steady' ? (feedback.delta > 0 ? '+' : '−') + Math.abs(feedback.delta).toFixed(0) : '';
+  $('speed-gain').className = feedback.trend;
+  $('speed-gain').title = 'Horizontal speed change over ' + feedback.deltaSeconds.toFixed(2) + ' seconds';
+  $('contact').textContent = feedback.contactGlyph + ' ' + feedback.contactLabel; $('surface').textContent = feedback.surfaceLabel;
+  const eventLabel = feedback.event && !['split', 'checkpoint'].includes(feedback.event.type) ? feedback.event.label : '';
+  if ($('movement-event').textContent !== eventLabel) $('movement-event').textContent = eventLabel;
   $('route-progress').textContent = r.splits.length + ' splits' + (r.assists ? ' · assisted' : '');
   $('run-counts').textContent = state.falls + ' falls · ' + state.teleports + ' teleports';
   $('frame-metric').textContent = frameAverage.toFixed(1) + ' ms / frame';
@@ -289,7 +295,7 @@ function preferencesChanged() {
 }
 
 function displayPreferences() {
-  for (const key of ['sensitivity', 'fov', 'effects', 'hudScale', 'pixelRatio', 'volume']) {
+  for (const key of ['sensitivity', 'fov', 'effects', 'hudScale', 'pixelRatio', 'volume', 'windVolume', 'contactVolume', 'eventVolume']) {
     $(key).value = settings[key]; $(key + '-value').textContent = key === 'sensitivity' ? (settings[key] * 1000).toFixed(1) : settings[key];
     $(key).oninput = () => { settings[key] = Number($(key).value); $(key + '-value').textContent = key === 'sensitivity' ? (settings[key] * 1000).toFixed(1) : settings[key]; preferencesChanged(); };
   }
@@ -469,7 +475,8 @@ if (query.has('test')) {
       if (draw) { updateHUD(); world.render(sim.state, renderOptions()); }
       return structuredClone({...sim.state, triangles: sim.state.metrics.triangles, run: run.snapshot()});
     },
-    setState(value) { sim.setState(value); presentation.reset(sim.state); run.invalidate('Qualification state injection'); },
+    setState(value) { sim.setState(value); presentation.reset(sim.state); movementFeedback.reset(sim.state); run.invalidate('Qualification state injection'); },
+    feedback() { return movementFeedback.snapshot(); },
     pause,
     view(value) { overview = value === 'overview'; world.render(sim.state, renderOptions()); },
     renderState() { return {...world.stats(), camera: world.camera.position.toArray()}; },

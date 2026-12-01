@@ -1,4 +1,5 @@
 import {validateReplay, verifyReplayAsync} from './replay.mjs';
+import {SpeedTrace} from './speed-analysis.mjs';
 
 export const ANALYSIS_LIMITS = Object.freeze({samples: 30001, contacts: 4096, losses: 128});
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
@@ -56,7 +57,7 @@ export class ReplayAnalysis {
   }
   summary() {
     return {identity: {...this.identity}, ticks: this.ticks, duration: this.duration, finished: this.finished,
-      maxSpeed: this.maxSpeed, meanSpeed: this.meanSpeed, distance: this.distance,
+      maxSpeed: this.maxSpeed, peakTick: this.peakTick, meanSpeed: this.meanSpeed, distance: this.distance,
       falls: this.falls, teleports: this.teleports, assisted: this.assisted,
       contactSeconds: {...this.contactSeconds}, surfaceSeconds: {...this.surfaceSeconds},
       sampleCount: this.samples.length, sampleStrideTicks: this.sampleStride,
@@ -76,7 +77,7 @@ export async function inspectReplay(replay, simulationFactory, expectedIdentity,
   const sampleStride = Math.max(1, Math.ceil((r.ticks + 1) / Math.max(2, limit - Math.min(4096, limit / 4))));
   let samples = [], contacts = [], losses = [], discontinuities = [], previous = null;
   let contactTimelineTruncated = false, maxSpeed = 0, speedSum = 0, distance = 0, inputEnd = 0;
-  const contactSeconds = {}, surfaceSeconds = {}, splitSpeeds = new Map();
+  const contactSeconds = {}, surfaceSeconds = {}, splitSpeeds = new Map(), speedSampler = new SpeedTrace(r.identity.hz);
   const inputEnds = r.frames.map(f => ({end: inputEnd += f[0], input: {forward:f[1],strafe:f[2],jump:f[3]===1,yaw:f[4],pitch:f[5]}}));
   const append = (state, tick, jump = false) => {
     const point = {tick, position: [...state.position], velocity: [...state.velocity], yaw: state.yaw, pitch: state.pitch,
@@ -90,7 +91,7 @@ export async function inspectReplay(replay, simulationFactory, expectedIdentity,
   };
   const verification = await verifyReplayAsync(r, simulationFactory, expectedIdentity, {...options, onState(state, input, tick) {
     const speed = speedOf(state), jump = tick > 0 && state.events.some(event => jumps.has(event.type));
-    maxSpeed = Math.max(maxSpeed, speed);
+    maxSpeed = Math.max(maxSpeed, speed); speedSampler.add(tick, speed);
     if (tick > 0) {
       speedSum += speed;
       contactSeconds[state.contact] = (contactSeconds[state.contact] || 0) + 1 / r.identity.hz;
@@ -123,7 +124,7 @@ export async function inspectReplay(replay, simulationFactory, expectedIdentity,
   const analysis = new ReplayAnalysis({identity: structuredClone(r.identity), hz:r.identity.hz, startTick:r.startTick,
     ticks:r.ticks,duration:r.ticks/r.identity.hz,finished:Boolean(r.final.done),samples,contacts,losses,discontinuities,
     sampleStride,contactTimelineTruncated,events,splits,inputEnds,
-    route:events.filter(e=>e.type==='teleport').map(e=>e.id),maxSpeed,meanSpeed:speedSum/r.ticks,distance,
+    route:events.filter(e=>e.type==='teleport').map(e=>e.id),speedTrace:speedSampler.finish(),peakTick:speedSampler.peakTick,maxSpeed,meanSpeed:speedSum/r.ticks,distance,
     falls:r.final.falls,teleports:r.final.teleports,assisted:Boolean(r.final.assisted),contactSeconds,surfaceSeconds});
   return {ok:true,verification,analysis};
 }

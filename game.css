@@ -25,6 +25,7 @@ nav{display:flex;gap:25px;align-items:center;font-size:12px}nav a span{margin-le
 .speed-number{display:flex;align-items:baseline;gap:9px;margin-top:-2px}#speed{font:320 58px/1.2 ui-monospace,"Cascadia Code",Consolas,monospace;letter-spacing:-.065em}.speed-number small{font-size:11px;color:var(--muted)}#speed-gain{font:11px ui-monospace,monospace;color:var(--mint)}
 .speed-bar{height:3px;background:#b7e6e023;margin:4px 0 9px;overflow:hidden}.speed-bar i{display:block;height:100%;width:15%;background:var(--mint)}
 .speed-meta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:9px}
+#speed-gain.gaining{color:var(--mint)}#speed-gain.losing{color:var(--amber)}#movement-event{min-height:15px;margin-top:7px;font-size:10px;color:var(--mint);letter-spacing:.03em}
 #telemetry{position:fixed;bottom:29px;right:33px;text-align:right;display:grid;gap:2px;color:var(--muted);font:10px/1.5 ui-monospace,Consolas,monospace}
 #ride-help{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.08em;color:var(--muted);display:none}#ride-help span{padding:0 7px}
 #menu{position:fixed;right:32px;top:112px;width:440px;max-height:calc(100dvh - 220px);overflow:auto;z-index:5;padding:22px 25px 15px;background:var(--panel);border:1px solid var(--line);border-radius:9px;box-shadow:0 16px 70px #0003;scrollbar-width:thin;scrollbar-color:#47626b transparent}

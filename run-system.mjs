@@ -1,4 +1,5 @@
 import { hashData, ReplayRecorder, verifyReplay, validateReplay, captureState, validateRunIdentity } from './replay.mjs';
+import { SpeedTrace } from './speed-analysis.mjs';
 
 export const RUN_STORAGE_KEY = 'websurf-runs-v2';
 export const RUN_STORE_LIMITS = Object.freeze({ entries: 64, bytes: 4_000_000, replayBytes: 2_000_000 });
@@ -109,7 +110,7 @@ export class RunTracker {
     if (this.recorder?.ticks) { this.previousReplay = this.recorder.finish(this.lastState); this.resets++; }
      this.status = 'ready'; this.finished = false; this.invalidReason = ''; this.assistReasons = [];
     this.ticks = 0; this.maxSpeed = initialState ? Math.hypot(initialState.velocity[0], initialState.velocity[2]) : 0; this.falls = 0; this.assists = 0; this.route = []; this.splits = [];
-    this.splitIds = new Set(); this.routeIds = new Set(); this.speedTrace = []; this.losses = []; this.previousSpeed = null;
+    this.splitIds = new Set(); this.routeIds = new Set(); this.speedSampler = new SpeedTrace(this.identity.hz); this.speedSampler.add(0, this.maxSpeed); this.speedTrace = this.speedSampler.points; this.losses = []; this.previousSpeed = null;
     this.best = this.store.get(this.identity); this.bestBeforeFinishTicks = this.best?.ticks; this.replay = null; this.verification = null; this.result = null; this.lastState = initialState ? captureState(initialState) : null;
     this.recorder = new ReplayRecorder(this.identity, { initialState });
     this.storageWarning = this.store.warning;
@@ -120,6 +121,7 @@ export class RunTracker {
     if (initialState) { this.lastState = captureState(initialState); this.recorder.start(initialState); }
     if (!this.recorder.initial) throw new Error('Start the run with the initial simulation state');
     this.maxSpeed = Math.max(this.maxSpeed, Math.hypot(this.recorder.initial.velocity[0], this.recorder.initial.velocity[2]));
+    if (initialState) { this.speedSampler = new SpeedTrace(this.identity.hz); this.speedSampler.add(0, this.maxSpeed); this.speedTrace = this.speedSampler.points; }
     this.status = this.ranked ? 'running' : 'assisted';
     if (!this.ranked) this.assist('Experimental LAB / practice course');
   }
@@ -146,9 +148,7 @@ export class RunTracker {
       if (this.losses.length < 128) this.losses.push({ tick: this.ticks, from: this.previousSpeed, to: speed, contact: state.contact });
     }
     this.previousSpeed = speed;
-    if (this.ticks % Math.max(1, Math.floor(this.identity.hz / 10)) === 0 || state.done) {
-      if (this.speedTrace.length < 18001) this.speedTrace.push([this.ticks / this.identity.hz, speed]);
-    }
+    this.speedSampler.add(this.ticks, speed);
     for (const event of state.events || []) {
       const id = String(event.id ?? event.stage ?? event.type).slice(0, 100);
       if (event.type === 'invalid' || event.type === 'collision-budget') this.invalidate(event.reason || event.message || event.type);
@@ -169,6 +169,7 @@ export class RunTracker {
   finish() {
     if (this.finished) return this.snapshot();
     if (!this.lastState?.done) this.invalidate('A finish gate has not been reached');
+    this.speedSampler.finish();
     this.replay = this.recorder.finish(this.lastState);
     const clean = this.status === 'running' && this.assists === 0 && this.falls === 0 && !this.invalidReason && this.ranked;
     if (clean) {
@@ -187,7 +188,7 @@ export class RunTracker {
     if (verifiedClean) this.status = 'finished';
     this.result = { ...record, status: this.status, newBest: Boolean(stored.improved), durable: Boolean(stored.durable),
       ghostStored: Boolean(stored.ghostStored), verification: this.verification, reason: this.invalidReason || this.assistReasons.join(' · '),
-      falls: this.falls, assists: this.assists, resets: this.resets, speedTrace: clone(this.speedTrace), losses: clone(this.losses),
+      falls: this.falls, assists: this.assists, resets: this.resets, speedTrace: clone(this.speedTrace), peakTick: this.speedSampler.peakTick, speedTraceSampling: 'five-Hz buckets retain first/min/max/last ticks', losses: clone(this.losses),
       delta: this.bestBeforeFinishTicks === undefined ? null : (this.ticks - this.bestBeforeFinishTicks) / this.identity.hz };
     this.previousReplay = this.replay;
     return this.snapshot();

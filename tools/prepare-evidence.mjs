@@ -16,6 +16,7 @@ const generatedOutputs = {
     'docs/evidence/course-collection/chromium-compact.png',
     'docs/evidence/renderer-presentation/qualification.json',
     'docs/evidence/renderer-presentation/glass-river.png',
+    'docs/evidence/renderer-presentation/glass-river-practice.png',
     'docs/evidence/renderer-presentation/helix.png',
     'docs/evidence/renderer-presentation/foundry-ii.png',
     'docs/evidence/renderer-presentation/cathedral.png',

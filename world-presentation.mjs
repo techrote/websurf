@@ -1,7 +1,7 @@
 /** Bounded visual descriptors. Scenery never enters collision or replay state. */
 export const WORLD_THEMES=Object.freeze([
   {name:'Stone / vaulted',zenith:0x0b182a,horizon:0x40586a,nadir:0x101c28,sun:0xffdfb4,landmark:0x526576,style:'arches'},
-  {name:'Glass / tidal',zenith:0x0b2030,horizon:0x376775,nadir:0x0c2029,sun:0xc4ede8,landmark:0x3c6570,style:'shelves'},
+  {name:'Glass / tidal',zenith:0x0b2030,horizon:0x376775,nadir:0x0c2029,sun:0xc4ede8,landmark:0x3c6570,style:'crystals'},
   {name:'Garden / terraced',zenith:0x12212c,horizon:0x536b60,nadir:0x142824,sun:0xf0dfb2,landmark:0x566f65,style:'groves'},
   {name:'Foundry / gantries',zenith:0x101c2d,horizon:0x526674,nadir:0x17242e,sun:0xf4cc97,landmark:0x596676,style:'gantries'},
   {name:'Helix / orbital',zenith:0x16172f,horizon:0x615670,nadir:0x201d30,sun:0xe7c8ed,landmark:0x675c77,style:'orbits'},
@@ -22,8 +22,12 @@ export function makeDistantLandmarks(bounds,theme=0,{legacy=false}={}){
       add('box',[x,base+h/2,z-opening/2],[width,h,width]);add('box',[x,base+h/2,z+opening/2],[width,h,width]);
       add('box',[x,top,z],[width,style==='arches'?width:width*.55,opening+width]);
       if(style==='gantries')add('box',[x+side*width,top-h*.16,z],[width*.4,width*.4,opening+width]);
-    }else if(style==='shelves'){
-      for(let level=0;level<3;level++)add('box',[x+side*level*190,base+level*160,z],[700+level*150,80,1500-level*150]);
+    }else if(style==='crystals'){
+      // Pointed vertical silhouettes cannot be mistaken for recovery platforms.
+      for(let n=0;n<3;n++){
+        const crystalHeight=h*(.72+n*.22);
+        add('pillar',[x+side*n*200,base+crystalHeight/2,z+(n-1)*310],[105+n*18,crystalHeight,105+n*18],n*.24,{sides:5,taper:0});
+      }
     }else if(style==='groves'){
       for(let n=0;n<3;n++)add('pillar',[x+side*n*220,base+h*(.5+n*.06),z+(n-1)*270],[180-n*20,h*(1+n*.12),180-n*20],0,{sides:6,taper:.55});
     }else if(style==='orbits'){
@@ -36,6 +40,20 @@ export function makeDistantLandmarks(bounds,theme=0,{legacy=false}={}){
     }
   }
   return landmarks;
+}
+
+/** Gate names are bounded in CSS pixels, with near/edge fading. Their world
+ * anchors remain fixed; this never moves a trigger or reads browser HUD state. */
+export function signalLabelPresentation({depth,ndcX=0,ndcY=0,viewportWidth,viewportHeight,fov=90}={}){
+  const hidden={visible:false,opacity:0,width:0,height:0,pixelWidth:0,pixelHeight:0};
+  if(![depth,ndcX,ndcY,viewportWidth,viewportHeight,fov].every(Number.isFinite)||depth<=60||viewportWidth<1||viewportHeight<1)return hidden;
+  const pixelsPerUnit=viewportHeight/(2*Math.tan(clamp(fov,30,130)*Math.PI/360)*depth);
+  const pixelWidth=Math.min(300*pixelsPerUnit,220,viewportWidth*.24),pixelHeight=pixelWidth*56/300;
+  const x=(ndcX+1)*viewportWidth/2,y=(1-ndcY)*viewportHeight/2;
+  const marginY=Math.min(64,Math.max(12,viewportHeight*.07));
+  const clearance=Math.min(x-pixelWidth/2-8,viewportWidth-x-pixelWidth/2-8,y-pixelHeight/2-marginY,viewportHeight-y-pixelHeight/2-12);
+  const opacity=clamp((depth-60)/140,0,1)*clamp((pixelWidth-38)/24,0,1)*clamp(clearance/18,0,1);
+  return {visible:opacity>.015,opacity,width:pixelWidth/pixelsPerUnit,height:pixelHeight/pixelsPerUnit,pixelWidth,pixelHeight};
 }
 
 /** Signals use shape as well as color. Static glyphs join the existing line batch. */

@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.js';
 import { sampleMotion, transformPoint } from './simulation.mjs';
-import { signalGlyph } from './world-presentation.mjs';
+import { signalGlyph, signalLabelPresentation } from './world-presentation.mjs';
 import { createWorldAtmosphere } from './world-atmosphere.mjs';
 
 const RAD = Math.PI / 180;
@@ -30,7 +30,8 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
   const materials = new Map(), textures = new Map();
   let ratio = clamp(pixelRatio, 0.75, 2), width = 0, height = 0, dynamic = [], routeDynamic = [], source = null;
   let bounds = new T.Box3(), center = new T.Vector3(), overviewRadius = 5000, totalObjects = 0, totalTriangles = 0, loadMs = 0, labelCount = 0, attributeBytes = 0;
-  const allocated = new Set(), labelTextures = new Set();
+  const allocated = new Set(), labelTextures = new Set(), signalLabels = [];
+  const labelPosition = new T.Vector3(), labelViewPosition = new T.Vector3();
 
   function gridTexture(kind) {
     if (textures.has(kind)) return textures.get(kind);
@@ -70,6 +71,7 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
     world.clear(); routeGroup.clear();
     for (const g of allocated) g.dispose(); allocated.clear();
     for (const t of labelTextures) t.dispose(); labelTextures.clear();
+    signalLabels.length = 0;
     dynamic = []; routeDynamic = []; source = null;
   }
   function geometryFor(o, pivot = [0, 0, 0]) {
@@ -159,7 +161,7 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
       if (trigger && labelCandidates.has(original)) {
         const sprite = label(o.kind === 'finish' ? 'Finish' : o.label || o.kind, color);
         sprite.position.set(o.pos[0] - pivot[0], o.pos[1] - pivot[1] + o.size[1] * 0.5 + 55, o.pos[2] - pivot[2]);
-        sprite.userData.signalLabel = o.kind; target.add(sprite); labels++;
+        sprite.userData.signalLabel = o.kind; target.add(sprite); signalLabels.push(sprite); labels++;
       }
       if (o.kind === 'teleport') addRoute(o);
     }
@@ -241,10 +243,18 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
       camera.position.set(...state.position); camera.rotation.set(options.pitch ?? state.pitch ?? 0, options.yaw ?? state.yaw ?? 0, 0, 'YXZ');
       camera.far = 60000; scene.fog.density = 0.000075;
     }
-    camera.updateProjectionMatrix(); renderer.render(scene, camera);
+    camera.updateProjectionMatrix(); camera.updateMatrixWorld(); world.updateMatrixWorld();
+    for (const sprite of signalLabels) {
+      sprite.getWorldPosition(labelPosition); labelViewPosition.copy(labelPosition).applyMatrix4(camera.matrixWorldInverse);
+      labelPosition.project(camera);
+      const presentation = signalLabelPresentation({depth:-labelViewPosition.z,ndcX:labelPosition.x,ndcY:labelPosition.y,viewportWidth:width,viewportHeight:height,fov:camera.fov});
+      sprite.visible = presentation.visible; sprite.material.opacity = presentation.opacity;
+      sprite.scale.set(presentation.width,presentation.height,1); sprite.userData.projectedLabel = presentation;
+    }
+    renderer.render(scene, camera);
   }
   function stats() {
-    return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ...atmosphere.stats(), loadMs, labelCount, geometryAttributeBytes: attributeBytes, shaderPrograms: renderer.info.programs?.length || 0,
+    return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ...atmosphere.stats(), loadMs, labelCount, visibleLabels:signalLabels.filter(label=>label.visible).length, geometryAttributeBytes: attributeBytes, shaderPrograms: renderer.info.programs?.length || 0,
       courseChildren: world.children.length, objects: totalObjects, geometryTriangles: totalTriangles,
       dynamicObjects: dynamic.length, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
       width, height, pixelRatio: renderer.getPixelRatio(), camera: camera.position.toArray() };
