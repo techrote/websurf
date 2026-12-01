@@ -10,6 +10,7 @@ import {createPresentationBuffer} from './presentation.mjs';
 import {stageTheatreReplay, makeReplayBundle} from './replay-session.mjs';
 import {openCourseCollection} from './course-collection.mjs';
 import {coursePayloadFromLocation, decodeCoursePayload, makeCourseLink} from './course-sharing.mjs';
+import {makeStagePractice, cleanRunsAllowed} from './stage-practice.mjs';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -21,6 +22,7 @@ const store = createRunStore();
 const pressed = new Set();
 let documentMap, compiled, sim, run, identity, simOptions, ghostTrack = null;
 let previousReplay = null, importedReplay = null, currentIndex = 0, customMap = null, customSource = 'Workshop';
+let practiceBase = null;
 let lookYaw = 0, lookPitch = 0, overview = false, rebinding = null;
 let accumulator = 0, last = performance.now(), frameAverage = 16.67, tickAverage = 0;
 let latestSplit = '', splitUntil = 0, resultShown = false, previousSpeed = 0, deltaSpeed = 0;
@@ -55,13 +57,13 @@ function populateCourses() {
 function updateMetadata() {
   const metadata = currentIndex === 'custom' ? documentMap : courses[currentIndex];
   $('caption-name').textContent = metadata.name || 'Workshop course';
-  $('course-caption').querySelector('.eyebrow').textContent = compiled.mode === 'lab' ? 'EXPERIMENTAL LAB / ASSISTED' : currentIndex === 'custom' ? customSource.toUpperCase() + ' / CUSTOM COURSE' : metadata.legacy ? 'ORIGINAL / REFERENCE COURSE' : 'SURF RENAISSANCE / NEW LINE';
+  $('course-caption').querySelector('.eyebrow').textContent = documentMap.runPolicy === 'practice' ? 'SECTION PRACTICE / ASSISTED' : compiled.mode === 'lab' ? 'EXPERIMENTAL LAB / ASSISTED' : currentIndex === 'custom' ? customSource.toUpperCase() + ' / CUSTOM COURSE' : metadata.legacy ? 'ORIGINAL / REFERENCE COURSE' : 'SURF RENAISSANCE / NEW LINE';
   $('course-description').textContent = metadata.description || 'Your course, compiled from the same bounded geometry used in the Workshop.';
   $('course-info').replaceChildren();
   const difficulty = metadata.difficulty || {};
   const tags = [difficulty.label || 'Custom', documentMap.stages.length + ' stages',
     difficulty.precision ? 'Precision ' + difficulty.precision + '/5' : '',
-    compiled.mode === 'lab' ? 'LAB · no clean PB' : 'Local clean-run PB'];
+    documentMap.runPolicy === 'practice' ? 'Practice · no clean PB' : compiled.mode === 'lab' ? 'LAB · no clean PB' : 'Local clean-run PB'];
   for (const text of tags.filter(Boolean)) {
     const tag = document.createElement('span'); tag.textContent = text;
     tag.title = 'Difficulty is authored intent, not a proof of human skill requirement.';
@@ -71,6 +73,13 @@ function updateMetadata() {
   $('menu-title').textContent = 'Find your flow.';
   $('menu-description').textContent = metadata.challenge || 'Follow the face. Carry your momentum. Chase your own line.';
   $('course').value = String(currentIndex);
+  const practiceSource = practiceBase?.course || documentMap;
+  const selectedStage = documentMap.practice?.stage || 0;
+  $('practice-stage').replaceChildren(...practiceSource.stages.map((_, i) => new Option('Stage ' + (i + 1), String(i))));
+  $('practice-stage').value = String(Math.min(selectedStage, practiceSource.stages.length - 1));
+  $('practice-speed').value = String(documentMap.practice?.speed ?? practiceSource.launch ?? 650);
+  $('practice-face').value = String(documentMap.practice?.side ?? 1);
+  $('return-course').hidden = !practiceBase;
 }
 
 function chooseGhost() {
@@ -91,8 +100,9 @@ function prepareRun() {
   // Conservative numeric-runtime partition. A browser identifier is not proof of
   // equivalence; every clean finish and imported ghost still verifies its inputs.
   identity = makeRunIdentity({course: documentMap, courseId: documentMap.id || 'workshop', physicsVersion: PHYSICS_VERSION, hz: simOptions.hz, settings: {...simOptions, numericRuntime: navigator.userAgent}});
-  run = createRunTracker({identity, store, simulationFactory: () => createSimulation(compiled, simOptions), ranked: compiled.mode !== 'lab'});
+  run = createRunTracker({identity, store, simulationFactory: () => createSimulation(compiled, simOptions), ranked: cleanRunsAllowed(documentMap)});
   run.reset(sim.state);
+  if (documentMap.runPolicy === 'practice') run.assist('Section practice start');
   presentation.reset(sim.state);
   lookYaw = sim.state.yaw; lookPitch = sim.state.pitch;
   accumulator = 0; latestSplit = ''; resultShown = false; previousSpeed = Math.hypot(sim.state.velocity[0], sim.state.velocity[2]); deltaSpeed = 0;
@@ -103,8 +113,9 @@ function prepareRun() {
   updateHUD();
 }
 
-function selectCourse(index) {
+function selectCourse(index, {practice = false} = {}) {
   pressed.clear();
+  if (!practice) practiceBase = null;
   currentIndex = index === 'custom' ? 'custom' : Number.isInteger(index) ? index : Number(index);
   documentMap = currentIndex === 'custom' ? normalizeDocument(customMap) : getCourse(currentIndex);
   compiled = compileCourse(documentMap);
@@ -126,6 +137,7 @@ function reset() {
     catch { previousReplay = null; }
   }
   sim.reset(); run.reset(sim.state);
+  if (documentMap.runPolicy === 'practice') run.assist('Section practice start');
   presentation.reset(sim.state);
   lookYaw = sim.state.yaw; lookPitch = sim.state.pitch;
   accumulator = 0; resultShown = false; latestSplit = ''; overview = false;
@@ -232,6 +244,7 @@ function updateHUD() {
   $('time').textContent = formatTime(r.time);
   $('run-state').textContent = r.status === 'running' ? 'CLEAN RUN' : r.status.toUpperCase();
   $('run-state').className = 'status-badge ' + r.status;
+  $('inspect-attempt').disabled = !run.ticks;
   $('pb').textContent = r.best ? 'PB ' + formatTime(r.best.ticks / identity.hz) + ' / ' + identity.hz + ' Hz' : 'Personal best — / ' + identity.hz + ' Hz';
   $('speed').textContent = Math.round(speed); $('speed-fill').style.width = Math.min(100, speed / 28) + '%';
   $('speed-gain').textContent = isPlaying() && Math.abs(deltaSpeed) >= .5 ? (deltaSpeed > 0 ? '+' : '') + deltaSpeed.toFixed(1) : '';
@@ -349,6 +362,21 @@ $('rate').onchange = () => {
 };
 $('ghost').onchange = () => { if ($('ghost').value !== 'imported') { settings.ghost = $('ghost').value; preferencesChanged(); } chooseGhost(); };
 $('overview').onclick = () => { overview = !overview; $('overview').textContent = overview ? 'Back to first person' : 'Course overview'; };
+$('start-practice').onclick = () => {
+  try {
+    const source = practiceBase?.course || documentMap;
+    const variant = makeStagePractice(source, {stage: Number($('practice-stage').value), side: Number($('practice-face').value), speed: Number($('practice-speed').value)});
+    practiceBase ||= {course: structuredClone(documentMap), index: currentIndex, customMap: customMap && structuredClone(customMap), customSource};
+    customMap = variant; customSource = 'Section practice'; populateCourses(); selectCourse('custom', {practice: true});
+    notice('Section practice is assisted. Restarts repeat this entry; return to the full course for a clean attempt.');
+    play();
+  } catch (error) { notice(error.message); }
+};
+$('return-course').onclick = () => {
+  if (!practiceBase) return;
+  const base = practiceBase; practiceBase = null; customMap = base.customMap; customSource = base.customSource;
+  populateCourses(); selectCourse(base.index); notice(cleanRunsAllowed(documentMap) ? 'Full course restored. Your next attempt can be clean.' : 'Full course restored. This course remains assisted.');
+};
 $('fullscreen').onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); } catch { notice('Fullscreen is unavailable in this browser context.'); } };
 $('edit-course').onclick = () => {
   try { localStorage.setItem('websurf-workshop', JSON.stringify(documentMap)); location.href = 'workshop.html'; }
@@ -371,13 +399,17 @@ $('share-course').onclick = async () => {
 $('export-records').onclick = () => download('websurf-personal-bests.json', store.export());
 $('clear-pb').onclick = () => { run.clearPB(); chooseGhost(); updateHUD(); notice('PB reset for this course, physics version and tick rate.'); };
 $('export-replay').onclick = () => { try { download('websurf-' + (documentMap.id || 'workshop') + '-' + identity.hz + 'hz-replay.json', run.exportReplay()); } catch (error) { notice(error.message); } };
-$('analyse-run').onclick = () => {
+function inspectAttempt() {
   try {
+    if (!run.ticks) throw Error('Ride a few ticks before inspecting an attempt.');
+    if (!sim.state.done) pause('Attempt opened in Replay Theatre');
     const transfer = stageTheatreReplay({replay: JSON.parse(run.exportReplay()), course: documentMap, context: {label: documentMap.name + ' / latest attempt', source: 'Game result', status: run.result?.status || run.status, reason: run.result?.reason || ''}});
     if (!transfer.ok) throw Error(transfer.reason);
     location.href = transfer.href;
-  } catch (error) { $('result-description').textContent = error.message; }
-};
+  } catch (error) { notice(error.message); if (!$('results').hidden) $('result-description').textContent = error.message; }
+}
+$('analyse-run').onclick = inspectAttempt;
+$('inspect-attempt').onclick = inspectAttempt;
 $('export-bundle').onclick = () => {
   try { download('websurf-' + (documentMap.id || 'workshop') + '-run-and-course.json', JSON.stringify(makeReplayBundle({replay: JSON.parse(run.exportReplay()), course: documentMap, result: run.result}), null, 2)); }
   catch (error) { $('result-description').textContent = error.message; }

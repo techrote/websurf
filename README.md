@@ -34,6 +34,8 @@ Select **Training ridge** for the original reference, or **Glass River** for a b
 
 The timer advances on simulation ticks. An active run paused with Escape, focus loss or a large render backlog becomes assisted. Falls and checkpoint recovery also make it assisted. Restart for a clean attempt. This deliberately prevents an interrupted or recovered run from replacing a clean personal best.
 
+Open **Practice a section** to choose a stage, surf face and launch speed. Restarts repeat that entry; **Return to full course** restores the normal start. Practice is always assisted and has a separate content identity. From a paused attempt, **Inspect this attempt** opens its recorded inputs in the Replay Theatre even if you have not reached the finish.
+
 FOV, sensitivity, effect intensity, HUD scale, render density, reduced motion, procedural audio and key bindings live under **Comfort, audio & controls**. Presentation settings do not change movement physics. Audio is muted by default and unlocks after a user gesture. Fullscreen has a separate control.
 
 ## Eighteen courses

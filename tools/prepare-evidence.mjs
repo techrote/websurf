@@ -31,6 +31,8 @@ const generatedOutputs = {
     'artifacts/game-riding.png',
     'artifacts/game-compact.png',
     'artifacts/game-finish.png',
+    'artifacts/game-replay-handoff.png',
+    'artifacts/game-stage-practice.png',
     'artifacts/workshop-browser.json',
     'artifacts/workshop-foundry.png',
     'artifacts/workshop-compact.png',

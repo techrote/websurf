@@ -30,7 +30,8 @@ try {
   await page.goto('http://127.0.0.1:' + port + '/index.html?test=1');
   await page.waitForFunction(() => Boolean(window.websurfTest));
   const catalog = await page.evaluate(() => websurfTest.catalog);
-  assert.equal(catalog.length, 18);
+  assert.ok(catalog.length >= 18);
+  assert.deepEqual(catalog.slice(0, 18).map(c => c.id), ['training-ridge','canyon','velocity','tenfold-junction','river-terraces','garden-descent','machine-drop','fruit-chambers','vegetable-foundry','glass-river','cathedral','switchyard','momentum-garden','helix','needle','foundry-ii','tidal-bowl','pendulum']);
   console.log('Application initialized; capturing original reference');
   await page.screenshot({path: 'artifacts/game-training.png'});
   for (const c of catalog) {
@@ -42,7 +43,7 @@ try {
     assert.ok(render.calls > 0 && render.triangles > 0 && render.courseChildren > 0, c.name + ' visible render work');
     evidence.courses.push({id: c.id, triangles: state.triangles, calls: render.calls, visibleTriangles: render.triangles, dynamicObjects: render.dynamicObjects, position: state.position});
   }
-  console.log('All 18 courses compiled, stepped and rendered');
+  console.log('All ' + catalog.length + ' courses compiled, stepped and rendered');
   await page.selectOption('#course', '9'); await page.click('#overview');
   await page.screenshot({path: 'artifacts/game-glass-river.png'});
   await page.selectOption('#course', '15'); await page.click('#overview');
@@ -83,7 +84,31 @@ try {
   assert.equal(evidence.glassRiverWitness.result.clean, true, 'actual-game finish verifies before PB');
   console.log('Glass River actual-game finish verified:', evidence.glassRiverWitness.ticks, 'ticks');
   await page.screenshot({path: 'artifacts/game-finish.png'});
-  await page.click('#close-results');
+  const pbBeforeSpectating = await page.evaluate(() => localStorage.getItem('websurf-runs-v2'));
+  await page.click('#analyse-run'); await page.waitForURL('**/replay-theatre.html?session=1');
+  await page.waitForFunction(() => !document.querySelector('#play-replay').disabled);
+  assert.match(await page.locator('#course-name').textContent(), /Glass River/);
+  assert.equal(await page.evaluate(() => localStorage.getItem('websurf-runs-v2')), pbBeforeSpectating);
+  await page.screenshot({path: 'artifacts/game-replay-handoff.png'});
+  await page.goto('http://127.0.0.1:' + port + '/index.html?course=glass-river&test=1'); await page.waitForFunction(() => Boolean(window.websurfTest));
+  assert.match(await page.locator('#ghost-status').textContent(), /PB ghost/);
+  const fullIdentity = (await page.evaluate(() => websurfTest.state())).identity.key;
+  await page.locator('#practice-options summary').click(); await page.selectOption('#practice-stage', '1'); await page.selectOption('#practice-face', '-1'); await page.fill('#practice-speed', '800');
+  await page.click('#start-practice'); await page.waitForFunction(() => document.pointerLockElement && websurfTest.state().tick >= 12); await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.pointerLockElement);
+  const practice = await page.evaluate(() => websurfTest.state());
+  assert.equal(practice.run.status, 'assisted'); assert.match(practice.identity.courseId, /^practice-/); assert.notEqual(practice.identity.key, fullIdentity);
+  await page.screenshot({path: 'artifacts/game-stage-practice.png'});
+  await page.click('#return-course'); const restored = await page.evaluate(() => websurfTest.state());
+  assert.equal(restored.identity.key, fullIdentity); assert.equal(restored.run.status, 'ready'); assert.equal(restored.tick, 0);
+  assert.equal(await page.evaluate(() => localStorage.getItem('websurf-runs-v2')), pbBeforeSpectating);
+  await page.selectOption('#practice-stage', '1'); await page.click('#start-practice'); await page.waitForFunction(() => document.pointerLockElement && websurfTest.state().tick >= 10); await page.keyboard.press('Escape'); await page.waitForFunction(() => !document.pointerLockElement);
+  await page.locator('#options summary').click(); await page.click('#inspect-attempt'); await page.waitForURL('**/replay-theatre.html?session=1');
+  await page.waitForFunction(() => !document.querySelector('#play-replay').disabled); assert.match(await page.locator('#run-context').textContent(), /assisted/);
+  assert.equal(await page.evaluate(() => localStorage.getItem('websurf-runs-v2')), pbBeforeSpectating);
+  evidence.replayHandoff = {finished: true, partialPractice: true, sourceAssistanceVisible: true, PBUnchanged: true};
+  evidence.sectionPractice = {separateIdentity: true, assisted: true, fullCourseRestored: true, PBUnchanged: true};
+  await page.goto('http://127.0.0.1:' + port + '/index.html?course=glass-river&test=1'); await page.waitForFunction(() => Boolean(window.websurfTest));
   await page.setViewportSize({width: 980, height: 720});
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await page.screenshot({path: 'artifacts/game-compact.png'});
@@ -93,7 +118,7 @@ try {
   await page.click('#step'); assert.match(await page.locator('#stats').textContent(), /Tick 1/);
   await page.goto('http://127.0.0.1:' + port + '/workshop.html?test=1');
   await page.waitForFunction(() => Boolean(window.workshopTest));
-  for (let i = 0; i < 18; i++) {
+  for (let i = 0; i < catalog.length; i++) {
     await page.selectOption('#template', String(i));
     assert.equal(await page.evaluate(() => workshopTest.validate().valid), true);
   }
@@ -106,8 +131,9 @@ try {
   assert.deepEqual(evidence.requestsOutsideHost, []);
   evidence.status = 'PASS'; evidence.browser = browser.version();
   evidence.commit = execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim();
+  evidence.sourceDirty = Boolean(execFileSync('git', ['status', '--porcelain', '--untracked-files=normal'], {encoding: 'utf8'}).trim());
   evidence.keyboardPointerLock = 'PASS'; evidence.workshopPlaytest = 'PASS';
-  console.log('Chromium application PASS: 18 courses, visible WebGL, recorded keyboard/pointer input, full Glass River verified finish, pause/reset, Laboratory, 18 Workshop templates, save/playtest, no external runtime requests');
+  console.log('Chromium application PASS: ' + catalog.length + ' courses, visible WebGL, recorded keyboard/pointer input, full Glass River verified finish, replay handoff, partial practice inspection, pause/reset, Laboratory, all Workshop templates, save/playtest, no external runtime requests');
 } catch (error) {
   evidence.status = 'FAIL'; evidence.failure = {name: error.name, message: error.message};
   throw error;

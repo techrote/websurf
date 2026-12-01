@@ -44,6 +44,7 @@
     </div>
     <div class="primary-actions"><button id="play" disabled>Loading course…</button><button id="reset" title="Start a fresh run">↻ Restart</button></div>
     <div id="controls-help"><kbd>A</kbd><kbd>D</kbd> strafe into the face <span>·</span> mouse to steer <span>·</span> <kbd>SPACE</kbd> ground jump</div>
+    <details id="practice-options"><summary>Practice a section <span>+</span></summary><div class="practice-grid"><label>Entry<select id="practice-stage" aria-label="Practice stage"></select></label><label>Face<select id="practice-face"><option value="1">Left</option><option value="-1">Right</option></select></label><label>Speed / u/s<input id="practice-speed" type="number" min="0" max="2000" step="10" value="650"></label></div><div class="data-actions"><button id="start-practice">Practice section →</button><button id="return-course" hidden>Return to full course</button></div><p class="fine-print">Choose an entry and repeat a transfer. Section practice is assisted and cannot replace a clean PB.</p></details>
     <details id="options"><summary>Comfort, audio &amp; controls <span>+</span></summary>
       <div class="settings-grid">
         <label>Sensitivity <output id="sensitivity-value"></output><input id="sensitivity" type="range" min="0.0002" max="0.01" step="0.0001"></label>
@@ -58,7 +59,7 @@
       </div>
       <div id="keymap" aria-label="Key bindings"></div>
       <p class="fine-print">Click a binding, then press a key. Presentation settings leave physics unchanged. Pausing an active run marks it assisted.</p>
-      <div class="data-actions"><button id="watch-pb" disabled>Watch PB</button><button id="export-records">Export PBs</button><button id="clear-pb">Reset this PB</button><label class="file-button" for="replay-import">Import ghost<input id="replay-import" type="file" accept=".json,application/json"></label></div>
+      <div class="data-actions"><button id="inspect-attempt" disabled>Inspect this attempt</button><button id="watch-pb" disabled>Watch PB</button><button id="export-records">Export PBs</button><button id="clear-pb">Reset this PB</button><label class="file-button" for="replay-import">Import ghost<input id="replay-import" type="file" accept=".json,application/json"></label></div>
       <div class="data-actions course-save-actions"><button id="keep-course">Keep this course</button><button id="share-course">Share course link</button><a href="classic.html">Design lineage</a></div>
       <label id="game-share" hidden>Course link<input id="game-share-url" readonly aria-label="Shareable course link"></label>
     </details>

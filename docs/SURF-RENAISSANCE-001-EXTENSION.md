@@ -8,7 +8,7 @@ The owner requested a further five-to-six-hour implementation session with the s
 | --- | --- |
 | `5513088` | Carrier-relative control; airborne bounce release; checkpoint crossing and terminal-path boost corrections; physics identity v2; pointer-capture acknowledgement; fixed-tick presentation interpolation; pure verified replay analysis. All four CI jobs passed for PR run `46563043560`. |
 | `901d2db` | Replay theatre with input reconstruction, five spectator cameras, scrubbing, compatible comparison, export and game-result handoff. Local Chromium theatre gate passed; full CI runs separately. |
-| Next combined checkpoint | Matched taper/bank/grade transitions, spatial Workshop groups and play-return persistence, local course collection and compressed sharing, 18-mode trajectory/contact Laboratory, bounded visual atmosphere and clear ramp reverse faces. |
+| `c077a6c` | Matched taper/bank/grade transitions, spatial Workshop groups and play-return persistence, local course collection and compressed sharing, 18-mode trajectory/contact Laboratory, bounded visual atmosphere and clear ramp reverse faces. Fifty clean input-only completions cover all 18 courses and 25 finite routes at both rates. |
 
 ## Current engineering direction
 
@@ -16,7 +16,7 @@ The extension preserves the explicit fixed-tick controller and the original 18 c
 
 Presentation interpolation never feeds interpolated state back into physics, collision, timers or replay inputs. Mouse view uses the latest acknowledged raw relative input. Its added visual smoothing is optional, and physical latency/feel still needs owner evaluation.
 
-Practice starts are represented as ordinary course variants with explicit spawn, yaw and launch speed and a `runPolicy: practice` label. Their content identity is separate, their input replay can be reconstructed by the same simulation, and clean PB eligibility is disabled. The initial pure implementation and regression tests precede the game UI integration.
+Practice starts are represented as ordinary course variants with explicit spawn, yaw and launch speed and a `runPolicy: practice` label. Their content identity is separate, their input replay can be reconstructed by the same simulation, and clean PB eligibility is disabled. The game now exposes stage/face/speed controls and restores the full course with one action. Actual Chromium/WebGL qualification exercised full-course PB preservation and exact partial-practice theatre reconstruction.
 
 ## Evidence boundary
 
