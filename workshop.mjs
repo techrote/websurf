@@ -23,7 +23,7 @@ const motionKeys=['axisX','axisY','axisZ','amplitude','period','phase','rotation
 const worldPoseKeys=['x','y','z','yaw'];
 const anchorFormIds=['anchorStage','anchorT','anchorSide','anchorAcross','anchorHeight','anchorYaw'];
 let model=createWorkshopModel(getCourse(3)),stageIndex=0,objectIndex=0,selection=new Set(),stageSelection=new Set([0]),preview=null,connectionPreview=null,clipboard=null,drag=null,dirty=false,needsDraw=false;
-let saveTimer=null,collectionPromise=null;
+let saveTimer=null,collectionPromise=null,importGeneration=0;
 let stageSnapshot=null,objectSnapshot=null;
 let attachmentPick=null,attachmentPreview=null,attachmentGroup=null;
 let entryPreview=null;
@@ -185,7 +185,7 @@ function applySelected(){
 }
 function refresh({frame=false}={}){syncInspector();draw();designCheck();if(frame)frameAll();}
 function resetPracticeOptions(d){$('practiceFace').value='1';$('practiceSpeed').value=String(d.launch??650);$('stagePracticePanel').open=false;}
-function loadDocument(d,message='Course loaded',{incomplete=false}={}){cancelEditingGesture('Temporary drag cancelled for the loaded course.');clearTimeout(saveTimer);model.load(d,{topology:!incomplete});stageIndex=objectIndex=0;selection.clear();stageSelection=new Set([0]);preview=connectionPreview=null;motionTime=0;dirty=false;$('save').textContent='Save draft';resetPracticeOptions(model.document);selectTarget('stage');refresh({frame:true});status(message);}
+function loadDocument(d,message='Course loaded',{incomplete=false}={}){cancelEditingGesture('Temporary drag cancelled for the loaded course.');clearTimeout(saveTimer);model.load(d,{topology:!incomplete});importGeneration++;stageIndex=objectIndex=0;selection.clear();stageSelection=new Set([0]);preview=connectionPreview=null;motionTime=0;dirty=false;$('save').textContent='Save draft';resetPracticeOptions(model.document);selectTarget('stage');refresh({frame:true});status(message);}
 function designCheck(){
   const result=diagnoseCourse(current());$('diagnostics').replaceChildren(...[...result.errors,...result.warnings].map(message=>{const li=document.createElement('li');li.textContent=message;return li;}));
   const stats=result.stats||{stages:current().stages.length,objects:current().objects.length,triangles:0,moving:0};
@@ -311,7 +311,7 @@ $('cancelConnection').onclick=()=>{connectionPreview=null;draw();status('Connect
 $('extendStage').onclick=safe(()=>{const source=stageIndex;stageIndex=model.extendStage(source,connectionOptions());stageSelection=new Set([stageIndex]);markDirty();refresh();frameSelected();status('Extended stage '+(source+1)+' with an aligned physical successor. Shape the new exit in Transition profile.');});
 for(const id of ['connectTarget','connectGap','connectHeight','connectLateral','connectProfile','connectGrade'])$(id).onchange=safe(()=>{if(connectionPreview)previewJoin();});
 $('undo').onclick=()=>{if(model.undo()){preview=null;markDirty();refresh();status('Undid edit');}};$('redo').onclick=()=>{if(model.redo()){preview=null;markDirty();refresh();status('Redid edit');}};
-function replaceCourse(d,message){const next=normalizeDocument(d);cancelEditingGesture('Temporary drag cancelled for the new course.');model.replace(next);stageIndex=objectIndex=0;selection.clear();stageSelection=new Set([0]);resetPracticeOptions(model.document);selectTarget('stage');markDirty();refresh({frame:true});status(message);}
+function replaceCourse(d,message){const next=normalizeDocument(d);cancelEditingGesture('Temporary drag cancelled for the new course.');model.replace(next);importGeneration++;stageIndex=objectIndex=0;selection.clear();stageSelection=new Set([0]);resetPracticeOptions(model.document);selectTarget('stage');markDirty();refresh({frame:true});status(message);}
 $('template').onchange=safe(()=>{if($('template').value!=='')replaceCourse(getCourse(Number($('template').value)),'Template loaded. Previous work is available through Undo.');});
 for(const id of ['courseName','courseMode','theme'])$(id).onchange=safe(()=>{applyCourseMeta();refresh();});
 $('generate').onclick=safe(()=>{const course=generateCourse($('seed').value,{count:Number($('generateCount').value),technical:$('technical').checked,branch:$('generateBranch').checked});replaceCourse(course,course.mode==='lab'?'LAB research line generated. The crest-skip alternate is not qualified across supported rates; the main descent remains editable.':'Connected seeded line generated. Inspect its joins, then playtest.');});
@@ -372,7 +372,19 @@ $('validate').onclick=safe(()=>{applySelected();const check=designCheck();status
 $('export').onclick=safe(()=>{const d=pack(),url=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=(d.name||'websurf-course').replace(/[^a-zA-Z0-9_-]+/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status('JSON exported');});
 $('collectionSave').onclick=safe(async()=>{const course=pack();collectionPromise||=openCourseCollection();const collection=await collectionPromise,saved=await collection.save(course);status(collection.persistent?(saved.added?'Saved to local collection · ':'Already in local collection · ')+saved.course.name:collection.warning+' Export JSON to keep this course.');});
 $('share').onclick=safe(async()=>{const url=await makeCourseLink(pack(),location.href);$('shareURL').value=url;$('shareResult').hidden=false;let copied=false;try{await navigator.clipboard.writeText(url);copied=true;}catch{}$('shareURL').focus();$('shareURL').select();status(copied?'Course link copied. It opens a validated playable copy.':'Course link ready. Copy the selected address to share this course.');});
-async function importFile(file){try{if(!file)return;if(file.size>LIMITS.bytes)throw Error('File too large: maximum 750 KB');const d=normalizeDocument(JSON.parse(await file.text()));replaceCourse(d,'Imported course. Undo restores the previous map.');}catch(e){status('Import rejected: '+e.message);}}
+async function importFile(file){
+  if(!file)return;
+  const request=++importGeneration;
+  try{
+    if(file.size>LIMITS.bytes)throw Error('File too large: maximum 750 KB');
+    const source=await file.text();
+    // File reads may finish out of order. A newer import or explicit course
+    // replacement owns the editor even if an older read succeeds later.
+    if(request!==importGeneration)return;
+    const course=normalizeDocument(JSON.parse(source));
+    replaceCourse(course,'Imported course. Undo restores the previous map.');
+  }catch(error){if(request===importGeneration)status('Import rejected: '+error.message);}
+}
 $('import').onchange=e=>importFile(e.target.files[0]);$('view').ondragover=e=>{e.preventDefault();$('dropOverlay').hidden=false;};$('view').ondragleave=()=>{$('dropOverlay').hidden=true;};$('view').ondrop=e=>{e.preventDefault();$('dropOverlay').hidden=true;importFile(e.dataTransfer.files[0]);};
 for(const id of ['routes','classes','cut'])$(id).onchange=()=>{cancelAttachmentPick('Surface pick cancelled.');draw();};
 $('tool').onchange=()=>{cancelAttachmentPick('Surface pick cancelled.');drawGizmo();if(blocksWorldTransform())status(attachmentTransformHint);else if(profileTools.includes($('tool').value))status(handles.length?'Drag either highlighted surface handle along its arrow. Front / Side / Orbit views reveal vertical changes.':'This primitive has no effect for this handle. Helices use Arc angle; other ramps use Bend.');};

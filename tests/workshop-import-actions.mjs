@@ -42,3 +42,65 @@ export async function qualifyWorkshopImportRace(page,courses,getCourse) {
     await page.evaluate(()=>window.__restoreWorkshopFileText?.());
   }
 }
+
+/** The latest chosen document owns the editor regardless of read completion order. */
+export async function qualifyWorkshopImportOrdering(page,courses,getCourse) {
+  const courseA=getCourse(0),courseB=getCourse(1),cases=[];
+  const snapshot=()=>page.evaluate(()=>({document:workshopTest.document(),history:workshopTest.editorState().history,status:document.querySelector('#status').textContent}));
+  await page.evaluate(()=>{
+    const original=File.prototype.text,pending=new Map();
+    window.__restoreWorkshopReads=()=>{File.prototype.text=original;delete window.__releaseWorkshopRead;delete window.__hasWorkshopRead;delete window.__restoreWorkshopReads;};
+    window.__hasWorkshopRead=name=>pending.has(name);
+    window.__releaseWorkshopRead=(name,fail=false)=>{
+      const request=pending.get(name);if(!request)throw Error('No delayed file read: '+name);pending.delete(name);
+      if(fail){request.reject(Error('Controlled older file-read failure'));return Promise.resolve();}
+      return original.call(request.file).then(request.resolve,request.reject);
+    };
+    File.prototype.text=function(){
+      if(!this.name.startsWith('held-'))return original.call(this);
+      return new Promise((resolve,reject)=>pending.set(this.name,{file:this,resolve,reject}));
+    };
+  });
+  async function choose(name,document){
+    await page.setInputFiles('#import',{name,mimeType:'application/json',buffer:Buffer.from(typeof document==='string'?document:JSON.stringify(document))});
+    if(name.startsWith('held-'))await page.waitForFunction(name=>window.__hasWorkshopRead(name),name);
+    else if(typeof document!=='string')await page.waitForFunction(id=>workshopTest.document().id===id,document.id);
+  }
+  async function release(name,fail=false){
+    await page.evaluate(async({name,fail})=>{await window.__releaseWorkshopRead(name,fail);await new Promise(requestAnimationFrame);},{name,fail});
+  }
+  try{
+    await choose('held-older-success.json',courseA);await choose('newer-success.json',courseB);
+    let accepted=await snapshot();await release('held-older-success.json');
+    assert.deepEqual(await snapshot(),accepted,'a late older success cannot replace the newer course or add history');
+    cases.push('latest successful import wins');
+
+    await choose('held-older-error.json',courseB);await choose('newer-before-error.json',courseA);
+    accepted=await snapshot();await release('held-older-error.json',true);
+    assert.deepEqual(await snapshot(),accepted,'a superseded read error cannot replace the newer course status');
+    cases.push('superseded read error is ignored');
+
+    const beforeFailure=await snapshot();
+    await choose('held-before-latest-failure.json',courseB);await choose('latest-invalid.json','{"version":99}');
+    await page.waitForFunction(()=>document.querySelector('#status').textContent.startsWith('Import rejected:'));
+    const rejected=await snapshot();assert.deepEqual(rejected.document,beforeFailure.document);assert.deepEqual(rejected.history,beforeFailure.history);
+    await release('held-before-latest-failure.json');
+    assert.deepEqual(await snapshot(),rejected,'a failed latest import preserves the current course and still supersedes the older read');
+    cases.push('failed latest import preserves the current document');
+
+    await choose('held-before-template.json',courseA);await page.selectOption('#template',String(courses.find(course=>course.id==='loom').index));
+    accepted=await snapshot();await release('held-before-template.json');
+    assert.equal(accepted.document.id,'loom');assert.deepEqual(await snapshot(),accepted,'an explicit template replacement invalidates pending reads');
+    cases.push('template replacement invalidates pending reads');
+
+    await choose('held-before-generation.json',courseA);
+    const generator=page.locator('#generate').locator('xpath=ancestor::details[1]');
+    if(!await generator.evaluate(panel=>panel.open))await generator.locator('summary').click();
+    await page.fill('#seed','latest-import-replacement');await page.click('#generate');
+    accepted=await snapshot();assert.notEqual(accepted.document.id,courseA.id);await release('held-before-generation.json');
+    assert.deepEqual(await snapshot(),accepted,'a generated document invalidates pending reads');
+    cases.push('generated document invalidates pending reads');
+    console.log('Workshop import ordering:',cases.join('; '));
+    return {passed:true,cases,scope:'Real file selections; File.text() success/error completion is deliberately controlled to exercise both ordering directions.'};
+  }finally{await page.evaluate(()=>window.__restoreWorkshopReads?.());}
+}
