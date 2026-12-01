@@ -37,5 +37,7 @@ export function courseGuidanceOptions(document, route) {
   if(document.id==='springwell')return Object.freeze({lookahead:600});
   if(document.id==='meridian')return Object.freeze({lookahead:600,faceFraction:.1});
   if(document.id==='spillway')return Object.freeze({lookahead:600,faceFraction:.4,side:1});
+  if(document.id==='river-terraces-flow'||document.id==='cathedral-flow')return Object.freeze({lookahead:500,faceFraction:.25,side:1});
+  if(document.id==='needle-flow')return Object.freeze({lookahead:350,faceFraction:.25,side:1});
   return Object.freeze({lookahead:300});
 }

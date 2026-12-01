@@ -57,3 +57,7 @@ You can deliberately pause one attempt and finish it to check exclusion. Do not 
 ## Acceptance boundary
 
 The evaluator records observations and an explicit physical-desktop assessment; it does not change GitHub state. Keep Draft/HOLD until the owner has reviewed the movement, visuals, performance and Firefox GPU behavior. A later promotion or merge must be an explicit owner decision based on this candidate's identified build.
+
+## SURF-COURSE-FLOW-001 — first physical redesign wave
+
+The Portal archive retains the old 14 portal-dependent course documents, including their exact course IDs, geometry and replay keys. For direct comparison, ride River Terraces, Cathedral and Needle in the archive, then their new `· Flow` counterparts under Physical flow / recommended. Record whether each next face is readable at speed, the approach/landing is controllable, seams retain momentum and the overall course is enjoyable. A normal new route has zero teleports; recovery after a fall remains assisted. The new lines use independent course IDs so a new layout cannot replace or invalidate an older PB. This is a first-wave candidate, not closure of the full redesign programme.

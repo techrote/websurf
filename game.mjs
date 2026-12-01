@@ -1,4 +1,5 @@
 import {courses, getCourse, compileCourse} from './courses.mjs';
+import {courseFlowSummary} from './course-flow.mjs';
 import {normalizeDocument} from './map-schema.mjs';
 import {createSimulation, PHYSICS_VERSION} from './simulation.mjs';
 import {createWorldRenderer} from './render-world.mjs';
@@ -78,12 +79,13 @@ function download(name, contents, type = 'application/json') {
 function populateCourses() {
   $('course').replaceChildren();
   for (const [label, predicate] of [
-    ['Renaissance / new lines', c => !c.legacy && c.mode !== 'lab'],
-    ['Original courses / reference', c => c.legacy],
-    ['Experimental LAB / assisted', c => c.mode === 'lab']
+    ['Physical flow / recommended', c => !c.portalArchive && !c.legacy && c.mode !== 'lab'],
+    ['Original physical references', c => !c.portalArchive && c.legacy && c.mode !== 'lab'],
+    ['Experimental LAB / assisted', c => !c.portalArchive && c.mode === 'lab'],
+    ['Portal archive / historical layouts', c => c.portalArchive]
   ]) {
     const group = document.createElement('optgroup'); group.label = label;
-    for (const c of courses.filter(predicate)) group.append(new Option(c.name, String(c.index)));
+    for (const c of courses.filter(predicate)) group.append(new Option(c.name + (c.portalArchive ? ' · portals' : ''), String(c.index)));
     $('course').append(group);
   }
   if (customMap) $('course').append(new Option(customSource + ' / ' + (customMap.name || 'Custom course'), 'custom'));
@@ -93,11 +95,11 @@ function populateCourses() {
 function updateMetadata() {
   const metadata = currentIndex === 'custom' ? documentMap : courses[currentIndex];
   $('caption-name').textContent = metadata.name || 'Workshop course';
-  $('course-caption').querySelector('.eyebrow').textContent = documentMap.runPolicy === 'practice' ? 'SECTION PRACTICE / ASSISTED' : compiled.mode === 'lab' ? 'EXPERIMENTAL LAB / ASSISTED' : currentIndex === 'custom' ? customSource.toUpperCase() + ' / CUSTOM COURSE' : metadata.legacy ? 'ORIGINAL / REFERENCE COURSE' : 'SURF RENAISSANCE / NEW LINE';
+  $('course-caption').querySelector('.eyebrow').textContent = documentMap.runPolicy === 'practice' ? 'SECTION PRACTICE / ASSISTED' : compiled.mode === 'lab' ? 'EXPERIMENTAL LAB / ASSISTED' : currentIndex === 'custom' ? customSource.toUpperCase() + ' / CUSTOM COURSE' : metadata.portalArchive ? 'PORTAL ARCHIVE / HISTORICAL LINE' : metadata.legacy ? 'ORIGINAL / REFERENCE COURSE' : 'SURF RENAISSANCE / PHYSICAL LINE';
   $('course-description').textContent = metadata.description || 'Your course, compiled from the same bounded geometry used in the Workshop.';
   $('course-info').replaceChildren();
-  const difficulty = metadata.difficulty || {};
-  const tags = [difficulty.label || 'Custom', documentMap.stages.length + ' stages',
+  const difficulty = metadata.difficulty || {}, flow=courseFlowSummary(documentMap);
+  const tags = [difficulty.label || 'Custom', documentMap.stages.length + ' stages', flow.portalFree?'No portals':flow.portalLinks+' portal links'+(flow.freePortals?' + '+flow.freePortals+' standalone':''),
     difficulty.precision ? 'Precision ' + difficulty.precision + '/5' : '',
     documentMap.runPolicy === 'practice' ? 'Practice · no clean PB' : compiled.mode === 'lab' ? 'LAB · no clean PB' : 'Local clean-run PB'];
   for (const text of tags.filter(Boolean)) {

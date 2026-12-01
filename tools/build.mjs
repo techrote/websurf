@@ -19,7 +19,7 @@ files.push('tools/serve.mjs', 'tools/serve.py', 'start-websurf.cmd', 'start-webs
   'README.md', 'docs/OWNER-EVALUATOR.md', 'docs/COURSE-FOUNDRY.md',
   'docs/QUALIFICATION-RENAISSANCE-001.md', 'docs/evidence/movement-contract.md',
   'docs/surf-renaissance-001/RUNS-REPLAY-AND-FEEDBACK.md');
-files.push('docs/COURSE-COLLECTION.md', 'docs/laboratory-inspection.md');
+files.push('docs/COURSE-COLLECTION.md', 'docs/laboratory-inspection.md','docs/COURSE-FLOW-001.md');
 files.push('docs/surf-renaissance-001/ATTEMPT-LIBRARY.md');
 files.push('docs/movement-v4-boundaries.md', 'docs/generated-line-research.md',
   'docs/examples/generated-river-1.json', 'docs/examples/generated-glass-flow.json',

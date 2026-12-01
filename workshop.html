@@ -17,7 +17,7 @@
     <details><summary>Transition profile</summary><p class="hint">Blank values inherit the entry width, slope, or linear drop. Endpoint bank is a height offset in world units. Grades are vertical drop per horizontal unit.</p><div id="transitionFields" class="numeric-fields"></div><label>Interpolation<select id="transitionEase"><option value="">Default smooth</option><option value="smooth">Smooth endpoints</option><option value="linear">Linear taper</option></select></label></details>
     <label>Surface<select id="stageSurface"></select></label>
     <label>Links (1-based)<input id="links" placeholder="2,3"></label>
-    <label>Exit<select id="linkMode"><option value="teleport">Teleport link</option><option value="physical">Physical transfer</option></select></label>
+    <label>Exit<select id="linkMode"><option value="physical">Physical transfer (preferred)</option><option value="teleport">Teleport link (exception)</option></select></label>
     <label>Arrival momentum<select id="stagePolicy"><option value="align">Align to arrival</option><option value="preserve">Preserve world velocity</option><option value="rotate">Rotate velocity</option><option value="reset">Reset to launch</option></select></label>
     <label>Split label<input id="splitName" maxlength="80" placeholder="Empty = no split"></label>
     <label>Recovery checkpoint<input id="stageCheckpoint" type="checkbox"></label>
