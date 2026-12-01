@@ -1,14 +1,1709 @@
 {
   "physicsVersion": "websurf-surf-renaissance-2",
-  "scope": "Synthetic input-only route reachability using the actual fixed-tick movement and collision. No state injection, finish injection or hidden teleports. This is not human play, subjective feel, latency, visual quality or owner acceptance.",
-  "controllerNotes": "Normal-feedback strafing on seven courses; finite lookahead/tangent steering on Helix; forward channel steering in the true U-shaped Tidal Bowl. World teleports remain authored gameplay objects. Both tick rates have independent results.",
+  "generated": "2026-12-01T03:07:14.590Z",
+  "scope": "Synthetic input-only full-route reachability through the actual fixed-tick movement and collision. No state injection, finish injection or hidden teleports. This is not human play, subjective feel, latency, visual quality or owner acceptance.",
+  "controllerNotes": "Historical normal-feedback policies remain unchanged. Additional branch paths use bounded perpendicular air-strafe steering toward the authored portal face. Helix retains finite tangent lookahead; Tidal Bowl uses channel-forward input. Optional contact traces only observe physical stage transfer and never alter movement. Every finite authored start-to-finish path in this bounded catalog is checked independently at both rates.",
+  "timingNote": "Host Node timing includes opt-in contact trace capture, excludes controller computation and rendering, and is not a browser or owner-device frame-rate claim.",
+  "coverage": [
+    {
+      "course": "training-ridge",
+      "legacy": true,
+      "authoredRoutes": [
+        [
+          0
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "canyon",
+      "legacy": true,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "velocity",
+      "legacy": true,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "tenfold-junction",
+      "legacy": true,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          3
+        ],
+        [
+          0,
+          2,
+          3
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 2,
+          "totalRoutes": 2,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 2,
+          "totalRoutes": 2,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "river-terraces",
+      "legacy": true,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "garden-descent",
+      "legacy": true,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "machine-drop",
+      "legacy": true,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "fruit-chambers",
+      "legacy": true,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          3
+        ],
+        [
+          0,
+          2,
+          3
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 2,
+          "totalRoutes": 2,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 2,
+          "totalRoutes": 2,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "vegetable-foundry",
+      "legacy": true,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          2,
+          4
+        ],
+        [
+          0,
+          1,
+          3,
+          4
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 2,
+          "totalRoutes": 2,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 2,
+          "totalRoutes": 2,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "glass-river",
+      "legacy": false,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "cathedral",
+      "legacy": false,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "switchyard",
+      "legacy": false,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          3,
+          4,
+          6
+        ],
+        [
+          0,
+          1,
+          3,
+          5,
+          6
+        ],
+        [
+          0,
+          2,
+          3,
+          4,
+          6
+        ],
+        [
+          0,
+          2,
+          3,
+          5,
+          6
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 4,
+          "totalRoutes": 4,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 4,
+          "totalRoutes": 4,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "momentum-garden",
+      "legacy": false,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          3,
+          4
+        ],
+        [
+          0,
+          2,
+          3,
+          4
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 2,
+          "totalRoutes": 2,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 2,
+          "totalRoutes": 2,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "helix",
+      "legacy": false,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "needle",
+      "legacy": false,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "foundry-ii",
+      "legacy": false,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "tidal-bowl",
+      "legacy": false,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "pendulum",
+      "legacy": false,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        }
+      ]
+    }
+  ],
   "results": [
+    {
+      "course": "training-ridge",
+      "name": "Training ridge",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": true,
+      "controller": "contact-normal-feedback",
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 699,
+      "seconds": 10.590909090909092,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0
+      ],
+      "portals": [],
+      "physicalStages": [
+        0
+      ],
+      "splits": [],
+      "traceOmitted": 0,
+      "peakSpeed": 466.27741331733085,
+      "contacts": 677,
+      "candidatePeak": 8,
+      "candidateMean": 4.082975679542203,
+      "hostNodeMeanTracedSimulationMs": 0.04156558655221729,
+      "courseSHA256": "62e68baaf40543c036009942e686c4aaaa9535a58181dfd00815a2b747f511e9",
+      "inputSHA256": "011964c3ab9947457a9a426ac916a00d9cf91e2b0676bd7a38af535a7aa21dba",
+      "finalStateSHA256": "f20e5fa99d769ab9adc65907460f45912d38b600419cd9c2ba90e16f08442fa9"
+    },
+    {
+      "course": "training-ridge",
+      "name": "Training ridge",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": true,
+      "controller": "contact-normal-feedback",
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 1058,
+      "seconds": 10.58,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0
+      ],
+      "portals": [],
+      "physicalStages": [
+        0
+      ],
+      "splits": [],
+      "traceOmitted": 0,
+      "peakSpeed": 465.6698163796207,
+      "contacts": 959,
+      "candidatePeak": 8,
+      "candidateMean": 4.640831758034026,
+      "hostNodeMeanTracedSimulationMs": 0.01805218052930052,
+      "courseSHA256": "62e68baaf40543c036009942e686c4aaaa9535a58181dfd00815a2b747f511e9",
+      "inputSHA256": "1bf0843984d9065697e996c720f547f2cf8228aba3371b9beb3c6b010dd28ed7",
+      "finalStateSHA256": "f1e841d3ab8d052e3a4a7977ac82b07677676b9b2ed36668eb354d508440bb78"
+    },
+    {
+      "course": "canyon",
+      "name": "Canyon",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": true,
+      "controller": "contact-normal-feedback",
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 1134,
+      "seconds": 17.181818181818183,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "splits": [],
+      "traceOmitted": 0,
+      "peakSpeed": 722.0158653889422,
+      "contacts": 747,
+      "candidatePeak": 8,
+      "candidateMean": 3.617283950617284,
+      "hostNodeMeanTracedSimulationMs": 0.0197289700176367,
+      "courseSHA256": "9b49debc20f048908b1b5689e649f3c3e7294c8e38d208d1a9d459fd8d9e52f6",
+      "inputSHA256": "311489c8f4f5a062a35da716c5cb31aa9b2cf18b7a3328817d0e6a091ac3d8f7",
+      "finalStateSHA256": "8f7987aae9b62356203c8b088cf6c5d38f6c358c674b398f44cf2e6a13b94ca1"
+    },
+    {
+      "course": "canyon",
+      "name": "Canyon",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": true,
+      "controller": "contact-normal-feedback",
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 1717,
+      "seconds": 17.17,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "splits": [],
+      "traceOmitted": 0,
+      "peakSpeed": 723.6186841147761,
+      "contacts": 1097,
+      "candidatePeak": 8,
+      "candidateMean": 3.761211415259173,
+      "hostNodeMeanTracedSimulationMs": 0.018807473500291598,
+      "courseSHA256": "9b49debc20f048908b1b5689e649f3c3e7294c8e38d208d1a9d459fd8d9e52f6",
+      "inputSHA256": "814c739a957ccf0b9d9870918ea38b2fc5c1439a6c994ed9c067bd97679b72fd",
+      "finalStateSHA256": "9d26a5a50593087e897a0fb0642d320324889529b8c3a7f14ed77d28292c80a0"
+    },
+    {
+      "course": "velocity",
+      "name": "Velocity",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": true,
+      "controller": "contact-normal-feedback",
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 939,
+      "seconds": 14.227272727272728,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "splits": [],
+      "traceOmitted": 0,
+      "peakSpeed": 1012.5429985686866,
+      "contacts": 621,
+      "candidatePeak": 8,
+      "candidateMean": 3.1224707135250265,
+      "hostNodeMeanTracedSimulationMs": 0.012334047923322563,
+      "courseSHA256": "fb63ada9e3e65f91fe053c68cefdeacbfad9daa4f2a6d5645a739b48a3de02f5",
+      "inputSHA256": "ef83e2d76ea055f194f573da5d2d55822f5f22e1124043331dc809d5f04f664b",
+      "finalStateSHA256": "e7c5f08aba5326a97169fff90e0f0f2dfde24307a911ac1349e3334e985aa603"
+    },
+    {
+      "course": "velocity",
+      "name": "Velocity",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": true,
+      "controller": "contact-normal-feedback",
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 1423,
+      "seconds": 14.23,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "splits": [],
+      "traceOmitted": 0,
+      "peakSpeed": 1014.3832117514754,
+      "contacts": 913,
+      "candidatePeak": 8,
+      "candidateMean": 3.196064652143359,
+      "hostNodeMeanTracedSimulationMs": 0.012971638088544369,
+      "courseSHA256": "fb63ada9e3e65f91fe053c68cefdeacbfad9daa4f2a6d5645a739b48a3de02f5",
+      "inputSHA256": "c330984286e4c351ccfd1b2126331fc0980c2da8c1b3e3dfad416833a62a042a",
+      "finalStateSHA256": "6d35785bb80a867f4240fcfa0132e0dfcd662fdd49ac69c1a4ce05eff4b43b15"
+    },
+    {
+      "course": "tenfold-junction",
+      "name": "Tenfold Junction",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": true,
+      "controller": "contact-normal-feedback",
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 352,
+      "seconds": 5.333333333333334,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 2,
+      "route": [
+        0,
+        1,
+        3
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 115
+        },
+        {
+          "from": 1,
+          "to": 3,
+          "tick": 244
+        }
+      ],
+      "physicalStages": [
+        0,
+        1,
+        3
+      ],
+      "splits": [],
+      "traceOmitted": 0,
+      "peakSpeed": 652.9148004687956,
+      "contacts": 316,
+      "candidatePeak": 8,
+      "candidateMean": 4.877840909090909,
+      "hostNodeMeanTracedSimulationMs": 0.04663100284090905,
+      "courseSHA256": "d40681278f21a9ebb7745c828e42fea0dadbb14610bfd51ace7db58520d6b280",
+      "inputSHA256": "babd9f36f651b9dbe95dc52e7d726504a50c552ace4274c3948b551ad06e866e",
+      "finalStateSHA256": "53e73d16427df8e43a1d738e03bd67ead9d3a5f6f4d3297c67d1d193630afdde"
+    },
+    {
+      "course": "tenfold-junction",
+      "name": "Tenfold Junction",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": true,
+      "controller": "authored-branch-air-strafe",
+      "requestedRoute": [
+        0,
+        2,
+        3
+      ],
+      "finish": true,
+      "ticks": 317,
+      "seconds": 4.803030303030303,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 2,
+      "route": [
+        0,
+        2,
+        3
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 2,
+          "tick": 147
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "tick": 224
+        }
+      ],
+      "physicalStages": [
+        0,
+        2,
+        3
+      ],
+      "splits": [],
+      "traceOmitted": 0,
+      "peakSpeed": 754.7365120011086,
+      "contacts": 228,
+      "candidatePeak": 8,
+      "candidateMean": 3.9747634069400632,
+      "hostNodeMeanTracedSimulationMs": 0.0264176435331232,
+      "courseSHA256": "d40681278f21a9ebb7745c828e42fea0dadbb14610bfd51ace7db58520d6b280",
+      "inputSHA256": "99ae0a81a7453a288ef28378d205eb452ae66f988b14b034977190dd402f9633",
+      "finalStateSHA256": "f874129cb274af1eb95dda2bf7dd23a4e30f08f70ab552d8f44f75514c4438f0"
+    },
+    {
+      "course": "tenfold-junction",
+      "name": "Tenfold Junction",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": true,
+      "controller": "contact-normal-feedback",
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 533,
+      "seconds": 5.33,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 2,
+      "route": [
+        0,
+        1,
+        3
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 174
+        },
+        {
+          "from": 1,
+          "to": 3,
+          "tick": 370
+        }
+      ],
+      "physicalStages": [
+        0,
+        1,
+        3
+      ],
+      "splits": [],
+      "traceOmitted": 0,
+      "peakSpeed": 653.3824654376997,
+      "contacts": 476,
+      "candidatePeak": 8,
+      "candidateMean": 4.870544090056285,
+      "hostNodeMeanTracedSimulationMs": 0.03611015009380971,
+      "courseSHA256": "d40681278f21a9ebb7745c828e42fea0dadbb14610bfd51ace7db58520d6b280",
+      "inputSHA256": "491da7673033a9e49528779b1d3f03c6bf08b308f772ca58f93fa72830924bb1",
+      "finalStateSHA256": "7882da4e5a66e9181db8af976fb47db75f99986ae3eb350beef65495df1e054a"
+    },
+    {
+      "course": "tenfold-junction",
+      "name": "Tenfold Junction",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": true,
+      "controller": "authored-branch-air-strafe",
+      "requestedRoute": [
+        0,
+        2,
+        3
+      ],
+      "finish": true,
+      "ticks": 466,
+      "seconds": 4.66,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 2,
+      "route": [
+        0,
+        2,
+        3
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 2,
+          "tick": 216
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "tick": 329
+        }
+      ],
+      "physicalStages": [
+        0,
+        2,
+        3
+      ],
+      "splits": [],
+      "traceOmitted": 0,
+      "peakSpeed": 779.81642040825,
+      "contacts": 317,
+      "candidatePeak": 8,
+      "candidateMean": 3.8605150214592276,
+      "hostNodeMeanTracedSimulationMs": 0.025773349785406616,
+      "courseSHA256": "d40681278f21a9ebb7745c828e42fea0dadbb14610bfd51ace7db58520d6b280",
+      "inputSHA256": "34962dcb8bec531839362936f65f3dac578a551ef85b849cc3cfb0a58a3906cb",
+      "finalStateSHA256": "b88420d067d021d858ca8fa3ef72e18151637c90afe053444bf473f04cf06e38"
+    },
+    {
+      "course": "river-terraces",
+      "name": "River Terraces",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": true,
+      "controller": "contact-normal-feedback",
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 563,
+      "seconds": 8.530303030303031,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 2,
+      "route": [
+        0,
+        1,
+        2
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 179
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "tick": 402
+        }
+      ],
+      "physicalStages": [
+        0,
+        1,
+        2
+      ],
+      "splits": [],
+      "traceOmitted": 0,
+      "peakSpeed": 657.8471139087717,
+      "contacts": 448,
+      "candidatePeak": 24,
+      "candidateMean": 9.239786856127886,
+      "hostNodeMeanTracedSimulationMs": 0.025546449378332007,
+      "courseSHA256": "c843b15154c4d13bcca28b3dcd48b8c3042c9d0a0384271911bf3756c6e066ae",
+      "inputSHA256": "2f780344d596053fc53912828d9d3668688fa576eb348d83c37d321b03a72abb",
+      "finalStateSHA256": "9475fdbcf5f9201650d5b8dacfee05ebd8da580e42f864c62be16976d43f56c8"
+    },
+    {
+      "course": "river-terraces",
+      "name": "River Terraces",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": true,
+      "controller": "contact-normal-feedback",
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 861,
+      "seconds": 8.61,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 2,
+      "route": [
+        0,
+        1,
+        2
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 272
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "tick": 614
+        }
+      ],
+      "physicalStages": [
+        0,
+        1,
+        2
+      ],
+      "splits": [],
+      "traceOmitted": 0,
+      "peakSpeed": 656.3131803337723,
+      "contacts": 650,
+      "candidatePeak": 24,
+      "candidateMean": 8.957026713124273,
+      "hostNodeMeanTracedSimulationMs": 0.024816324041811437,
+      "courseSHA256": "c843b15154c4d13bcca28b3dcd48b8c3042c9d0a0384271911bf3756c6e066ae",
+      "inputSHA256": "a48708f860e216079d290414391a05d5c3ef465cb9e0687cd797abdb9c9b4ea2",
+      "finalStateSHA256": "8aad5c3cebf1ac0023c39d7f3d862da0e7f591a5131b69854c596e4176a0dbce"
+    },
+    {
+      "course": "garden-descent",
+      "name": "Garden Descent",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": true,
+      "controller": "contact-normal-feedback",
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 484,
+      "seconds": 7.333333333333334,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 3,
+      "route": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 112
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "tick": 244
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "tick": 398
+        }
+      ],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "splits": [],
+      "traceOmitted": 0,
+      "peakSpeed": 500.8991914547277,
+      "contacts": 429,
+      "candidatePeak": 10,
+      "candidateMean": 5.892561983471074,
+      "hostNodeMeanTracedSimulationMs": 0.026375132231404808,
+      "courseSHA256": "44279bc9aa90cc3f6b05579da72325d0e18f5edc2e760907378c97fbbfbbef4b",
+      "inputSHA256": "898ff9bd16468678f0390ff60c5b690cb37b65e0c4da6c7da754d63469dee66d",
+      "finalStateSHA256": "2a2791bc68400616ef0aed6c3077421950a66c81e282fb153803a1f166fb4546"
+    },
+    {
+      "course": "garden-descent",
+      "name": "Garden Descent",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": true,
+      "controller": "contact-normal-feedback",
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 731,
+      "seconds": 7.3100000000000005,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 3,
+      "route": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 169
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "tick": 369
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "tick": 601
+        }
+      ],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "splits": [],
+      "traceOmitted": 0,
+      "peakSpeed": 500.8991914547277,
+      "contacts": 572,
+      "candidatePeak": 10,
+      "candidateMean": 5.465116279069767,
+      "hostNodeMeanTracedSimulationMs": 0.025092555403556732,
+      "courseSHA256": "44279bc9aa90cc3f6b05579da72325d0e18f5edc2e760907378c97fbbfbbef4b",
+      "inputSHA256": "183707001457d021b97d4e798f96cbe898dd3c6bff5b1e2a905c47db7eefe9c6",
+      "finalStateSHA256": "a5a347bbffe9317be15b72fb0baabf9f554dd18a6aa782e534b27a121246fd43"
+    },
+    {
+      "course": "machine-drop",
+      "name": "Machine Drop",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": true,
+      "controller": "contact-normal-feedback",
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 256,
+      "seconds": 3.878787878787879,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 2,
+      "route": [
+        0,
+        1,
+        2
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 115
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "tick": 196
+        }
+      ],
+      "physicalStages": [
+        0,
+        1,
+        2
+      ],
+      "splits": [],
+      "traceOmitted": 0,
+      "peakSpeed": 1391.074151203118,
+      "contacts": 220,
+      "candidatePeak": 8,
+      "candidateMean": 4.29296875,
+      "hostNodeMeanTracedSimulationMs": 0.038216132812502135,
+      "courseSHA256": "7c80cdbf4055d7bf86b5915bd54d238b45f33e049b240ed644032cf7f381484a",
+      "inputSHA256": "2909076002aa91f92f9564b0d95f2817baff32a2d4ee9b27d9100283536e6931",
+      "finalStateSHA256": "2c8e2c3a545f194159f1f9a2c1a758767e967b0206239145961d49fd01eca632"
+    },
+    {
+      "course": "machine-drop",
+      "name": "Machine Drop",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": true,
+      "controller": "contact-normal-feedback",
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 387,
+      "seconds": 3.87,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 2,
+      "route": [
+        0,
+        1,
+        2
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 174
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "tick": 296
+        }
+      ],
+      "physicalStages": [
+        0,
+        1,
+        2
+      ],
+      "splits": [],
+      "traceOmitted": 0,
+      "peakSpeed": 1390.3113392290247,
+      "contacts": 330,
+      "candidatePeak": 8,
+      "candidateMean": 4.27906976744186,
+      "hostNodeMeanTracedSimulationMs": 0.032625899224804536,
+      "courseSHA256": "7c80cdbf4055d7bf86b5915bd54d238b45f33e049b240ed644032cf7f381484a",
+      "inputSHA256": "37c487663751f457c88378fe83ed0718175de2ca31e16290bf8089ea08f523b8",
+      "finalStateSHA256": "312121a1e2366dd0bdb85ba70fc0814dab3532bc525b3198ddc26d9148a9bba6"
+    },
+    {
+      "course": "fruit-chambers",
+      "name": "Fruit Chambers",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": true,
+      "controller": "contact-normal-feedback",
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 283,
+      "seconds": 4.287878787878788,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 2,
+      "route": [
+        0,
+        1,
+        3
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 97
+        },
+        {
+          "from": 1,
+          "to": 3,
+          "tick": 193
+        }
+      ],
+      "physicalStages": [
+        0,
+        1,
+        3
+      ],
+      "splits": [],
+      "traceOmitted": 0,
+      "peakSpeed": 604.0897915076177,
+      "contacts": 245,
+      "candidatePeak": 4,
+      "candidateMean": 3.7314487632508833,
+      "hostNodeMeanTracedSimulationMs": 0.02591275265017743,
+      "courseSHA256": "b1df41073f652112376dea8a0151e26293d6e79d7961130789146fdbe3e76ab5",
+      "inputSHA256": "1c0349a09917dbaeeaef39691c666b739e35bc10fb841258252d26c269dd6dac",
+      "finalStateSHA256": "1aeb4a633b7f4d9392369ed6b4cd10b7cdef8380b9a76084769285ca2bc7501c"
+    },
+    {
+      "course": "fruit-chambers",
+      "name": "Fruit Chambers",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": true,
+      "controller": "authored-branch-air-strafe",
+      "requestedRoute": [
+        0,
+        2,
+        3
+      ],
+      "finish": true,
+      "ticks": 299,
+      "seconds": 4.53030303030303,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 2,
+      "route": [
+        0,
+        2,
+        3
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 2,
+          "tick": 121
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "tick": 218
+        }
+      ],
+      "physicalStages": [
+        0,
+        2,
+        3
+      ],
+      "splits": [],
+      "traceOmitted": 0,
+      "peakSpeed": 669.964919373199,
+      "contacts": 216,
+      "candidatePeak": 8,
+      "candidateMean": 3.3645484949832776,
+      "hostNodeMeanTracedSimulationMs": 0.025088274247490133,
+      "courseSHA256": "b1df41073f652112376dea8a0151e26293d6e79d7961130789146fdbe3e76ab5",
+      "inputSHA256": "0dff942680cf20e62a5c5335c71e1a88aaea0be642d6244b1e06b3190a5df9bd",
+      "finalStateSHA256": "70da2f3da463e63908895d8b259eef9d1f01d5abb02f0e987e79bb6a11e97df5"
+    },
+    {
+      "course": "fruit-chambers",
+      "name": "Fruit Chambers",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": true,
+      "controller": "contact-normal-feedback",
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 427,
+      "seconds": 4.2700000000000005,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 2,
+      "route": [
+        0,
+        1,
+        3
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 147
+        },
+        {
+          "from": 1,
+          "to": 3,
+          "tick": 292
+        }
+      ],
+      "physicalStages": [
+        0,
+        1,
+        3
+      ],
+      "splits": [],
+      "traceOmitted": 0,
+      "peakSpeed": 604.4126893397365,
+      "contacts": 368,
+      "candidatePeak": 4,
+      "candidateMean": 3.7236533957845435,
+      "hostNodeMeanTracedSimulationMs": 0.02726952224824559,
+      "courseSHA256": "b1df41073f652112376dea8a0151e26293d6e79d7961130789146fdbe3e76ab5",
+      "inputSHA256": "31fadcf0affbf97f326f5d52005d07e94dacf0d891a29a9221fa9c28a68d0809",
+      "finalStateSHA256": "5908bf284b62f4af570609291a522d4db2d86491b9b8f7e984a3998d28a3c2a0"
+    },
+    {
+      "course": "fruit-chambers",
+      "name": "Fruit Chambers",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": true,
+      "controller": "authored-branch-air-strafe",
+      "requestedRoute": [
+        0,
+        2,
+        3
+      ],
+      "finish": true,
+      "ticks": 450,
+      "seconds": 4.5,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 2,
+      "route": [
+        0,
+        2,
+        3
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 2,
+          "tick": 179
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "tick": 327
+        }
+      ],
+      "physicalStages": [
+        0,
+        2,
+        3
+      ],
+      "splits": [],
+      "traceOmitted": 0,
+      "peakSpeed": 662.1192311504714,
+      "contacts": 301,
+      "candidatePeak": 8,
+      "candidateMean": 3.2488888888888887,
+      "hostNodeMeanTracedSimulationMs": 0.02081939333333177,
+      "courseSHA256": "b1df41073f652112376dea8a0151e26293d6e79d7961130789146fdbe3e76ab5",
+      "inputSHA256": "52a6fccd33965c42916a78f5c52e5e4fa10c51da6d69c6fa98e9e2f091fc2e36",
+      "finalStateSHA256": "591db3fb1c2c26a11d113829fa68541f6d0b52482582259e53c68a3600c42d79"
+    },
+    {
+      "course": "vegetable-foundry",
+      "name": "Vegetable Foundry",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": true,
+      "controller": "contact-normal-feedback",
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 262,
+      "seconds": 3.9696969696969697,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 3,
+      "route": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 85
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "tick": 151
+        },
+        {
+          "from": 2,
+          "to": 4,
+          "tick": 201
+        }
+      ],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "splits": [],
+      "traceOmitted": 0,
+      "peakSpeed": 1386.4776224875811,
+      "contacts": 74,
+      "candidatePeak": 12,
+      "candidateMean": 4.068702290076335,
+      "hostNodeMeanTracedSimulationMs": 0.03280637022900775,
+      "courseSHA256": "a2cd708e7e8067b4b1a0da598395650181d04cf0a6f8fb4138b4a4a19640e505",
+      "inputSHA256": "8fee7e1ffc11859651d4903f47d5f3925eb0d1a27b77b390e4ce638efa8a3bde",
+      "finalStateSHA256": "afe813c5b47bc40b0b252afcc0bb177212e43b6b5bf67a310ed57e8b64b08497"
+    },
+    {
+      "course": "vegetable-foundry",
+      "name": "Vegetable Foundry",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": true,
+      "controller": "authored-branch-air-strafe",
+      "requestedRoute": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "finish": true,
+      "ticks": 288,
+      "seconds": 4.363636363636363,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 3,
+      "route": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 85
+        },
+        {
+          "from": 1,
+          "to": 3,
+          "tick": 159
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "tick": 223
+        }
+      ],
+      "physicalStages": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "splits": [],
+      "traceOmitted": 0,
+      "peakSpeed": 1305.9723792482453,
+      "contacts": 123,
+      "candidatePeak": 16,
+      "candidateMean": 4.479166666666667,
+      "hostNodeMeanTracedSimulationMs": 0.033376840277776765,
+      "courseSHA256": "a2cd708e7e8067b4b1a0da598395650181d04cf0a6f8fb4138b4a4a19640e505",
+      "inputSHA256": "9c2a4b1c912596484189f1ce3063d6742830ed204ab9cb73d760e33eb0d91928",
+      "finalStateSHA256": "cbdac8918207720f665fcbf6385ab2631aec564221c4a0a3c12de58979467aad"
+    },
+    {
+      "course": "vegetable-foundry",
+      "name": "Vegetable Foundry",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": true,
+      "controller": "contact-normal-feedback",
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 398,
+      "seconds": 3.98,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 3,
+      "route": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 129
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "tick": 229
+        },
+        {
+          "from": 2,
+          "to": 4,
+          "tick": 305
+        }
+      ],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "splits": [],
+      "traceOmitted": 0,
+      "peakSpeed": 1379.0410648647144,
+      "contacts": 106,
+      "candidatePeak": 12,
+      "candidateMean": 3.809045226130653,
+      "hostNodeMeanTracedSimulationMs": 0.10006124623115571,
+      "courseSHA256": "a2cd708e7e8067b4b1a0da598395650181d04cf0a6f8fb4138b4a4a19640e505",
+      "inputSHA256": "94b2b5137af0f0a84d6321a3a40335588705cf1303a936acea7dd4920da29d79",
+      "finalStateSHA256": "1b58ddf516d0c4a5c150176a7123379412d14ed97da98553dcd94d859d18be47"
+    },
+    {
+      "course": "vegetable-foundry",
+      "name": "Vegetable Foundry",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": true,
+      "controller": "authored-branch-air-strafe",
+      "requestedRoute": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "finish": true,
+      "ticks": 441,
+      "seconds": 4.41,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 3,
+      "route": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 129
+        },
+        {
+          "from": 1,
+          "to": 3,
+          "tick": 249
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "tick": 343
+        }
+      ],
+      "physicalStages": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "splits": [],
+      "traceOmitted": 0,
+      "peakSpeed": 1312.7221674281193,
+      "contacts": 134,
+      "candidatePeak": 16,
+      "candidateMean": 3.6553287981859413,
+      "hostNodeMeanTracedSimulationMs": 0.03659469614511969,
+      "courseSHA256": "a2cd708e7e8067b4b1a0da598395650181d04cf0a6f8fb4138b4a4a19640e505",
+      "inputSHA256": "e4613f067ddc4a62f8e92e828127b7b80ac3921c109faf24d781e58370b60a81",
+      "finalStateSHA256": "a210ad5a0ee9f4e8ec758140fdf939264a0af1ed9ed2cc617d02ce816289a2da"
+    },
     {
       "course": "glass-river",
       "name": "Glass River",
       "hz": 66,
       "mode": "standard",
+      "legacy": false,
       "controller": "contact-normal-feedback",
+      "requestedRoute": null,
       "finish": true,
       "ticks": 1704,
       "seconds": 25.81818181818182,
@@ -16,7 +1711,19 @@
       "assisted": false,
       "invalid": false,
       "teleports": 0,
-      "route": [],
+      "route": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3
+      ],
       "splits": [
         {
           "id": "stage:0:split",
@@ -35,21 +1742,80 @@
           "tick": 1474
         }
       ],
+      "traceOmitted": 0,
       "peakSpeed": 781.0509439035837,
       "contacts": 1109,
       "candidatePeak": 24,
       "candidateMean": 4.799882629107981,
-      "hostNodeMeanSimulationMs": 0.041951166079812446,
+      "hostNodeMeanTracedSimulationMs": 0.032487499413147145,
       "courseSHA256": "f946ce34bef2f5e59fc513b8b175e216d03002bc9dc4fd31bf576dc81a7ff3cb",
       "inputSHA256": "285a78ac7f24e1bf5844bded4dc169b19a58c91b5c3c926cc76b41391548a13f",
       "finalStateSHA256": "328e9ba032ec176732801b838c8d12c7812d9e85a777ee63ccbdd2ecb7229228"
+    },
+    {
+      "course": "glass-river",
+      "name": "Glass River",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "contact-normal-feedback",
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 2734,
+      "seconds": 27.34,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 229
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 820
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 1512
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 2341
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 741.8634328130819,
+      "contacts": 1571,
+      "candidatePeak": 21,
+      "candidateMean": 4.503291880029261,
+      "hostNodeMeanTracedSimulationMs": 0.03301661155815506,
+      "courseSHA256": "f946ce34bef2f5e59fc513b8b175e216d03002bc9dc4fd31bf576dc81a7ff3cb",
+      "inputSHA256": "46bd1211a00c907691a6a306d8c6190120cd9cadbae33a54aa7bff6bc12e9097",
+      "finalStateSHA256": "42ab3db9f31e5d890f0be66a85746fac0e0cc5e1529f5ce94c64c504c9a36556"
     },
     {
       "course": "cathedral",
       "name": "Cathedral",
       "hz": 66,
       "mode": "standard",
+      "legacy": false,
       "controller": "contact-normal-feedback",
+      "requestedRoute": null,
       "finish": true,
       "ticks": 1179,
       "seconds": 17.863636363636363,
@@ -58,6 +1824,36 @@
       "invalid": false,
       "teleports": 4,
       "route": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 263
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "tick": 492
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "tick": 750
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "tick": 984
+        }
+      ],
+      "physicalStages": [
+        0,
         1,
         2,
         3,
@@ -85,376 +1881,24 @@
           "tick": 1122
         }
       ],
+      "traceOmitted": 0,
       "peakSpeed": 823.6031322798932,
       "contacts": 807,
       "candidatePeak": 27,
       "candidateMean": 7.26039016115352,
-      "hostNodeMeanSimulationMs": 0.058011049194232354,
+      "hostNodeMeanTracedSimulationMs": 0.04881303053435106,
       "courseSHA256": "9a6fb133e88de63e43683dd947bfd9f3e53745b04f3a9e09212ea2ad7431dee7",
       "inputSHA256": "5a053129b68d5333a3ade92423a4fc8a63fd3d1957a07ffe8d97845a7ceaab66",
       "finalStateSHA256": "72b66bdb5c76686744f235139150aa1558d847b61120d9258873c884bacd0218"
-    },
-    {
-      "course": "switchyard",
-      "name": "Switchyard",
-      "hz": 66,
-      "mode": "standard",
-      "controller": "contact-normal-feedback",
-      "finish": true,
-      "ticks": 612,
-      "seconds": 9.272727272727273,
-      "falls": 0,
-      "assisted": false,
-      "invalid": false,
-      "teleports": 4,
-      "route": [
-        2,
-        3,
-        5,
-        6
-      ],
-      "splits": [
-        {
-          "id": "stage:0:split",
-          "tick": 92
-        },
-        {
-          "id": "stage:2:split",
-          "tick": 244
-        },
-        {
-          "id": "stage:3:split",
-          "tick": 364
-        },
-        {
-          "id": "stage:5:split",
-          "tick": 475
-        },
-        {
-          "id": "stage:6:split",
-          "tick": 579
-        }
-      ],
-      "peakSpeed": 1172.4005490693771,
-      "contacts": 418,
-      "candidatePeak": 16,
-      "candidateMean": 5.063725490196078,
-      "hostNodeMeanSimulationMs": 0.07489727450980378,
-      "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
-      "inputSHA256": "85477381128020c630d43467e2e370fc9f8b9c588d2fa40e8691f38c27cf1ab1",
-      "finalStateSHA256": "a216a0fae5965051d3be922b21b6921b16203caef1e2c5af7fafc819f01ae247"
-    },
-    {
-      "course": "momentum-garden",
-      "name": "Momentum Garden",
-      "hz": 66,
-      "mode": "standard",
-      "controller": "contact-normal-feedback",
-      "finish": true,
-      "ticks": 832,
-      "seconds": 12.606060606060606,
-      "falls": 0,
-      "assisted": false,
-      "invalid": false,
-      "teleports": 2,
-      "route": [
-        2,
-        3
-      ],
-      "splits": [
-        {
-          "id": "stage:0:split",
-          "tick": 115
-        },
-        {
-          "id": "stage:2:split",
-          "tick": 301
-        },
-        {
-          "id": "stage:3:split",
-          "tick": 472
-        },
-        {
-          "id": "stage:4:split",
-          "tick": 770
-        }
-      ],
-      "peakSpeed": 1006.2161581039604,
-      "contacts": 593,
-      "candidatePeak": 27,
-      "candidateMean": 6.278846153846154,
-      "hostNodeMeanSimulationMs": 0.04742049158653886,
-      "courseSHA256": "af631e835a31e9096445208625e883da53ef635b754d5abea338973a92bb5096",
-      "inputSHA256": "f154844d787a58f6f243e2f2ae58c655661a35bbf7562010f87878d3a4a3fc54",
-      "finalStateSHA256": "590fc6a05ab89a70ed0933f0ae7fe8d795e259313baf867db0df064aae08c9a7"
-    },
-    {
-      "course": "helix",
-      "name": "Helix",
-      "hz": 66,
-      "mode": "standard",
-      "controller": "tangent-lookahead",
-      "finish": true,
-      "ticks": 747,
-      "seconds": 11.318181818181818,
-      "falls": 0,
-      "assisted": false,
-      "invalid": false,
-      "teleports": 3,
-      "route": [
-        1,
-        2,
-        3
-      ],
-      "splits": [
-        {
-          "id": "stage:0:split",
-          "tick": 166
-        },
-        {
-          "id": "stage:1:split",
-          "tick": 374
-        },
-        {
-          "id": "stage:2:split",
-          "tick": 541
-        },
-        {
-          "id": "stage:3:split",
-          "tick": 688
-        }
-      ],
-      "peakSpeed": 2212.352537040334,
-      "contacts": 221,
-      "candidatePeak": 21,
-      "candidateMean": 6.005354752342704,
-      "hostNodeMeanSimulationMs": 0.030220634538152158,
-      "courseSHA256": "68a0d7ce9eddbf37f5ae0e7d0edc70fd276c2ccb3ad08ee56929179fc0f6d0c9",
-      "inputSHA256": "2484b4dde4b16d7c7a6513353911b13931afae87e87eb6cc4876f177dd3b6bb3",
-      "finalStateSHA256": "9e50b16270f2b62cf1420792987ec1c53e1a27e79a1d44ec82d7e9be3f0c5657"
-    },
-    {
-      "course": "needle",
-      "name": "Needle",
-      "hz": 66,
-      "mode": "standard",
-      "controller": "contact-normal-feedback",
-      "finish": true,
-      "ticks": 957,
-      "seconds": 14.5,
-      "falls": 0,
-      "assisted": false,
-      "invalid": false,
-      "teleports": 4,
-      "route": [
-        1,
-        2,
-        3,
-        4
-      ],
-      "splits": [
-        {
-          "id": "stage:0:split",
-          "tick": 83
-        },
-        {
-          "id": "stage:1:split",
-          "tick": 252
-        },
-        {
-          "id": "stage:2:split",
-          "tick": 424
-        },
-        {
-          "id": "stage:3:split",
-          "tick": 611
-        },
-        {
-          "id": "stage:4:split",
-          "tick": 836
-        }
-      ],
-      "peakSpeed": 594.5449848665362,
-      "contacts": 658,
-      "candidatePeak": 24,
-      "candidateMean": 8.7324973876698,
-      "hostNodeMeanSimulationMs": 0.04274068338558004,
-      "courseSHA256": "4d6880f7a417fde563b9b82b3697e13ae1750f187428331fd92131e3a2565354",
-      "inputSHA256": "cb828d9d5fbdf9215218adae0ea780e2b964638eef0dc48dbdc2800dd99f5b7c",
-      "finalStateSHA256": "dbc517b6aaa350fb48e57d0745b356f6224865ebf7b71934a123b459fd9024a9"
-    },
-    {
-      "course": "foundry-ii",
-      "name": "Foundry II",
-      "hz": 66,
-      "mode": "standard",
-      "controller": "contact-normal-feedback",
-      "finish": true,
-      "ticks": 916,
-      "seconds": 13.878787878787879,
-      "falls": 0,
-      "assisted": false,
-      "invalid": false,
-      "teleports": 3,
-      "route": [
-        1,
-        2,
-        3
-      ],
-      "splits": [
-        {
-          "id": "stage:0:split",
-          "tick": 113
-        },
-        {
-          "id": "stage:1:split",
-          "tick": 334
-        },
-        {
-          "id": "stage:2:split",
-          "tick": 566
-        },
-        {
-          "id": "stage:3:split",
-          "tick": 834
-        }
-      ],
-      "peakSpeed": 746.1437395660656,
-      "contacts": 739,
-      "candidatePeak": 48,
-      "candidateMean": 16.277292576419214,
-      "hostNodeMeanSimulationMs": 0.06480644213973782,
-      "courseSHA256": "d5a2c8f0fd4f6784ab7dff5312bf0df11e5fcae8e3a988a97523b45968801683",
-      "inputSHA256": "cf3ff9ee82a2d3aaabfc379f8de55c00f1a38393bfff2fdd9e981c8a0f1dd9d9",
-      "finalStateSHA256": "7f6a45ebbdd0f1340a71f35bf518390e9252ab23c95074d40b312a479a161583"
-    },
-    {
-      "course": "tidal-bowl",
-      "name": "Tidal Bowl · LAB",
-      "hz": 66,
-      "mode": "lab",
-      "controller": "channel-forward",
-      "finish": true,
-      "ticks": 2064,
-      "seconds": 31.272727272727273,
-      "falls": 0,
-      "assisted": false,
-      "invalid": false,
-      "teleports": 2,
-      "route": [
-        1,
-        2
-      ],
-      "splits": [
-        {
-          "id": "stage:0:split",
-          "tick": 339
-        },
-        {
-          "id": "stage:1:split",
-          "tick": 1041
-        },
-        {
-          "id": "stage:2:split",
-          "tick": 1808
-        }
-      ],
-      "peakSpeed": 596.3176279478205,
-      "contacts": 2117,
-      "candidatePeak": 32,
-      "candidateMean": 8.999515503875969,
-      "hostNodeMeanSimulationMs": 0.03966359786821641,
-      "courseSHA256": "1ab9552a12fb2a041e24473f754943282496ce18494008fe969fe3b7d6619f58",
-      "inputSHA256": "70de05edabfd0ee8a38a3156d8f66bc79450824b0e729bbfba0c255f8d77a1e7",
-      "finalStateSHA256": "4afb8355b171167dfb1a1138939c9cae3ae0d4bb6eaa3ef9442b1485265b7477"
-    },
-    {
-      "course": "pendulum",
-      "name": "Pendulum · LAB",
-      "hz": 66,
-      "mode": "lab",
-      "controller": "contact-normal-feedback",
-      "finish": true,
-      "ticks": 788,
-      "seconds": 11.93939393939394,
-      "falls": 0,
-      "assisted": false,
-      "invalid": false,
-      "teleports": 2,
-      "route": [
-        1,
-        2
-      ],
-      "splits": [
-        {
-          "id": "stage:0:split",
-          "tick": 121
-        },
-        {
-          "id": "stage:1:split",
-          "tick": 379
-        },
-        {
-          "id": "stage:2:split",
-          "tick": 688
-        }
-      ],
-      "peakSpeed": 801.3159666674505,
-      "contacts": 539,
-      "candidatePeak": 288,
-      "candidateMean": 119.91751269035532,
-      "hostNodeMeanSimulationMs": 0.17748716370558343,
-      "courseSHA256": "9cc27f0f020a46545883fa558ea216900c54a058f0ef8279d24797fe35fba726",
-      "inputSHA256": "5f488ae408cced167e0635fa017397362faf0424353bf8534b7083e3ade30582",
-      "finalStateSHA256": "aec3d8cc05f4f74d31472c333415164f99255489b5494183000f5cd3c68d85b0"
-    },
-    {
-      "course": "glass-river",
-      "name": "Glass River",
-      "hz": 100,
-      "mode": "standard",
-      "controller": "contact-normal-feedback",
-      "finish": true,
-      "ticks": 2734,
-      "seconds": 27.34,
-      "falls": 0,
-      "assisted": false,
-      "invalid": false,
-      "teleports": 0,
-      "route": [],
-      "splits": [
-        {
-          "id": "stage:0:split",
-          "tick": 229
-        },
-        {
-          "id": "stage:1:split",
-          "tick": 820
-        },
-        {
-          "id": "stage:2:split",
-          "tick": 1512
-        },
-        {
-          "id": "stage:3:split",
-          "tick": 2341
-        }
-      ],
-      "peakSpeed": 741.8634328130819,
-      "contacts": 1571,
-      "candidatePeak": 21,
-      "candidateMean": 4.503291880029261,
-      "hostNodeMeanSimulationMs": 0.02947398756401092,
-      "courseSHA256": "f946ce34bef2f5e59fc513b8b175e216d03002bc9dc4fd31bf576dc81a7ff3cb",
-      "inputSHA256": "46bd1211a00c907691a6a306d8c6190120cd9cadbae33a54aa7bff6bc12e9097",
-      "finalStateSHA256": "42ab3db9f31e5d890f0be66a85746fac0e0cc5e1529f5ce94c64c504c9a36556"
     },
     {
       "course": "cathedral",
       "name": "Cathedral",
       "hz": 100,
       "mode": "standard",
+      "legacy": false,
       "controller": "contact-normal-feedback",
+      "requestedRoute": null,
       "finish": true,
       "ticks": 1890,
       "seconds": 18.900000000000002,
@@ -463,6 +1907,36 @@
       "invalid": false,
       "teleports": 4,
       "route": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 399
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "tick": 760
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "tick": 1167
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "tick": 1540
+        }
+      ],
+      "physicalStages": [
+        0,
         1,
         2,
         3,
@@ -490,11 +1964,12 @@
           "tick": 1788
         }
       ],
+      "traceOmitted": 0,
       "peakSpeed": 796.1705812393645,
       "contacts": 1249,
       "candidatePeak": 27,
       "candidateMean": 6.8502645502645505,
-      "hostNodeMeanSimulationMs": 0.03711097883597959,
+      "hostNodeMeanTracedSimulationMs": 0.044179463492062955,
       "courseSHA256": "9a6fb133e88de63e43683dd947bfd9f3e53745b04f3a9e09212ea2ad7431dee7",
       "inputSHA256": "2e4f890f606ab45d84ef0f155de3b22b01a098751d738509e4c74c030887f5ff",
       "finalStateSHA256": "9130dfc2d46d7ab188895c7545bedbdcbc7b9603303e5553ccc4421a29a3b268"
@@ -502,9 +1977,361 @@
     {
       "course": "switchyard",
       "name": "Switchyard",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "contact-normal-feedback",
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 612,
+      "seconds": 9.272727272727273,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 4,
+      "route": [
+        0,
+        2,
+        3,
+        5,
+        6
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 2,
+          "tick": 178
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "tick": 290
+        },
+        {
+          "from": 3,
+          "to": 5,
+          "tick": 433
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "tick": 507
+        }
+      ],
+      "physicalStages": [
+        0,
+        2,
+        3,
+        5,
+        6
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 92
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 244
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 364
+        },
+        {
+          "id": "stage:5:split",
+          "tick": 475
+        },
+        {
+          "id": "stage:6:split",
+          "tick": 579
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 1172.4005490693771,
+      "contacts": 418,
+      "candidatePeak": 16,
+      "candidateMean": 5.063725490196078,
+      "hostNodeMeanTracedSimulationMs": 0.08530940849673455,
+      "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
+      "inputSHA256": "85477381128020c630d43467e2e370fc9f8b9c588d2fa40e8691f38c27cf1ab1",
+      "finalStateSHA256": "a216a0fae5965051d3be922b21b6921b16203caef1e2c5af7fafc819f01ae247"
+    },
+    {
+      "course": "switchyard",
+      "name": "Switchyard",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "authored-branch-air-strafe",
+      "requestedRoute": [
+        0,
+        1,
+        3,
+        4,
+        6
+      ],
+      "finish": true,
+      "ticks": 676,
+      "seconds": 10.242424242424242,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 4,
+      "route": [
+        0,
+        1,
+        3,
+        4,
+        6
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 146
+        },
+        {
+          "from": 1,
+          "to": 3,
+          "tick": 310
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "tick": 439
+        },
+        {
+          "from": 4,
+          "to": 6,
+          "tick": 568
+        }
+      ],
+      "physicalStages": [
+        0,
+        1,
+        3,
+        4,
+        6
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 81
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 229
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 380
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 505
+        },
+        {
+          "id": "stage:6:split",
+          "tick": 642
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 1158.56081289901,
+      "contacts": 453,
+      "candidatePeak": 51,
+      "candidateMean": 10.060650887573965,
+      "hostNodeMeanTracedSimulationMs": 0.0645778313609473,
+      "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
+      "inputSHA256": "a7554551c441d1cba24dbe4d527abf3315c9b8f132b77be6cfe60b87a516240f",
+      "finalStateSHA256": "7e1380db50b283a0194e498fba513a9dc0dcca1c0d904673d2d8264517a997e7"
+    },
+    {
+      "course": "switchyard",
+      "name": "Switchyard",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "authored-branch-air-strafe",
+      "requestedRoute": [
+        0,
+        1,
+        3,
+        5,
+        6
+      ],
+      "finish": true,
+      "ticks": 631,
+      "seconds": 9.56060606060606,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 4,
+      "route": [
+        0,
+        1,
+        3,
+        5,
+        6
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 146
+        },
+        {
+          "from": 1,
+          "to": 3,
+          "tick": 310
+        },
+        {
+          "from": 3,
+          "to": 5,
+          "tick": 470
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "tick": 536
+        }
+      ],
+      "physicalStages": [
+        0,
+        1,
+        3,
+        5,
+        6
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 81
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 229
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 394
+        },
+        {
+          "id": "stage:5:split",
+          "tick": 507
+        },
+        {
+          "id": "stage:6:split",
+          "tick": 602
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 1288.8405371888316,
+      "contacts": 370,
+      "candidatePeak": 51,
+      "candidateMean": 9.454833597464342,
+      "hostNodeMeanTracedSimulationMs": 0.07242564183835264,
+      "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
+      "inputSHA256": "a9a31d5ff0930083a231c3c17826457203e333665232b909067eb589206ebbc5",
+      "finalStateSHA256": "5bbdc1333a6f554cbc0c091bab4b6607894df99d333a94a1a2357099926561ce"
+    },
+    {
+      "course": "switchyard",
+      "name": "Switchyard",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "authored-branch-air-strafe",
+      "requestedRoute": [
+        0,
+        2,
+        3,
+        4,
+        6
+      ],
+      "finish": true,
+      "ticks": 571,
+      "seconds": 8.651515151515152,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 4,
+      "route": [
+        0,
+        2,
+        3,
+        4,
+        6
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 2,
+          "tick": 198
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "tick": 277
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "tick": 380
+        },
+        {
+          "from": 4,
+          "to": 6,
+          "tick": 483
+        }
+      ],
+      "physicalStages": [
+        0,
+        2,
+        3,
+        4,
+        6
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 124
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 242
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 333
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 434
+        },
+        {
+          "id": "stage:6:split",
+          "tick": 543
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 1435.5056205617896,
+      "contacts": 309,
+      "candidatePeak": 16,
+      "candidateMean": 5,
+      "hostNodeMeanTracedSimulationMs": 0.10055112784588371,
+      "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
+      "inputSHA256": "416dcfa9b1331d294a405da662005e5647d82514df745e5113db5791489a8807",
+      "finalStateSHA256": "b704b34aac1630867eaf64bc614c2fdc990ded9444d5b43db2978a3397f752d9"
+    },
+    {
+      "course": "switchyard",
+      "name": "Switchyard",
       "hz": 100,
       "mode": "standard",
+      "legacy": false,
       "controller": "contact-normal-feedback",
+      "requestedRoute": null,
       "finish": true,
       "ticks": 927,
       "seconds": 9.27,
@@ -513,6 +2340,36 @@
       "invalid": false,
       "teleports": 4,
       "route": [
+        0,
+        2,
+        3,
+        5,
+        6
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 2,
+          "tick": 270
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "tick": 439
+        },
+        {
+          "from": 3,
+          "to": 5,
+          "tick": 656
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "tick": 768
+        }
+      ],
+      "physicalStages": [
+        0,
         2,
         3,
         5,
@@ -540,21 +2397,430 @@
           "tick": 877
         }
       ],
+      "traceOmitted": 0,
       "peakSpeed": 1171.5429093247774,
       "contacts": 577,
       "candidatePeak": 16,
       "candidateMean": 4.738942826321467,
-      "hostNodeMeanSimulationMs": 0.05128950053937439,
+      "hostNodeMeanTracedSimulationMs": 0.06021919309600477,
       "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
       "inputSHA256": "a8d8ef3e0fa318c72b164059280e3df0e087aa4f1af9598578833f48490bde57",
       "finalStateSHA256": "6ce25d4aa3b7bd79eb2a6a51bbb3c0838d7d85405593cec893ea3d4d770acb53"
+    },
+    {
+      "course": "switchyard",
+      "name": "Switchyard",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "authored-branch-air-strafe",
+      "requestedRoute": [
+        0,
+        1,
+        3,
+        4,
+        6
+      ],
+      "finish": true,
+      "ticks": 994,
+      "seconds": 9.94,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 4,
+      "route": [
+        0,
+        1,
+        3,
+        4,
+        6
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 218
+        },
+        {
+          "from": 1,
+          "to": 3,
+          "tick": 459
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "tick": 648
+        },
+        {
+          "from": 4,
+          "to": 6,
+          "tick": 836
+        }
+      ],
+      "physicalStages": [
+        0,
+        1,
+        3,
+        4,
+        6
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 121
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 340
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 561
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 745
+        },
+        {
+          "id": "stage:6:split",
+          "tick": 945
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 1202.0831714939295,
+      "contacts": 539,
+      "candidatePeak": 51,
+      "candidateMean": 9.268611670020121,
+      "hostNodeMeanTracedSimulationMs": 0.06737444164990408,
+      "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
+      "inputSHA256": "f5397dcdb7118356cb6f674b6449653a3b64836bfd400b86d1a257959335ebb7",
+      "finalStateSHA256": "c936db1e71a44921a9cfc38bbb0a01b6b40050344e516e641c907463f8142978"
+    },
+    {
+      "course": "switchyard",
+      "name": "Switchyard",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "authored-branch-air-strafe",
+      "requestedRoute": [
+        0,
+        1,
+        3,
+        5,
+        6
+      ],
+      "finish": true,
+      "ticks": 941,
+      "seconds": 9.41,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 4,
+      "route": [
+        0,
+        1,
+        3,
+        5,
+        6
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 218
+        },
+        {
+          "from": 1,
+          "to": 3,
+          "tick": 459
+        },
+        {
+          "from": 3,
+          "to": 5,
+          "tick": 710
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "tick": 804
+        }
+      ],
+      "physicalStages": [
+        0,
+        1,
+        3,
+        5,
+        6
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 121
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 340
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 594
+        },
+        {
+          "id": "stage:5:split",
+          "tick": 762
+        },
+        {
+          "id": "stage:6:split",
+          "tick": 899
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 1352.1591453841759,
+      "contacts": 463,
+      "candidatePeak": 51,
+      "candidateMean": 8.705632306057385,
+      "hostNodeMeanTracedSimulationMs": 0.05069005419766013,
+      "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
+      "inputSHA256": "d37d4749716f043b66d76bea2661d57ab6fd56551273a59812dc84fcd33666a6",
+      "finalStateSHA256": "4f995e029cd37ff1aa629e3851caf6307a1a472b2bdd589d41422d9e62625849"
+    },
+    {
+      "course": "switchyard",
+      "name": "Switchyard",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "authored-branch-air-strafe",
+      "requestedRoute": [
+        0,
+        2,
+        3,
+        4,
+        6
+      ],
+      "finish": true,
+      "ticks": 897,
+      "seconds": 8.97,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 4,
+      "route": [
+        0,
+        2,
+        3,
+        4,
+        6
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 2,
+          "tick": 296
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "tick": 426
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "tick": 591
+        },
+        {
+          "from": 4,
+          "to": 6,
+          "tick": 757
+        }
+      ],
+      "physicalStages": [
+        0,
+        2,
+        3,
+        4,
+        6
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 197
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 370
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 514
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 677
+        },
+        {
+          "id": "stage:6:split",
+          "tick": 854
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 1355.7045327641329,
+      "contacts": 391,
+      "candidatePeak": 14,
+      "candidateMean": 4.7157190635451505,
+      "hostNodeMeanTracedSimulationMs": 0.04701603790411998,
+      "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
+      "inputSHA256": "2be095a9e5fbbabda1d4b8c5134bc2fdc72564e8e94b157345f6be91a61f524b",
+      "finalStateSHA256": "4821f04f4209bde0d3eab5262ffb09cc15de18eb3761da5e9e5afbd3bfa1812c"
+    },
+    {
+      "course": "momentum-garden",
+      "name": "Momentum Garden",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "contact-normal-feedback",
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 832,
+      "seconds": 12.606060606060606,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 2,
+      "route": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 2,
+          "tick": 226
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "tick": 358
+        }
+      ],
+      "physicalStages": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 115
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 301
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 472
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 770
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 1006.2161581039604,
+      "contacts": 593,
+      "candidatePeak": 27,
+      "candidateMean": 6.278846153846154,
+      "hostNodeMeanTracedSimulationMs": 0.04975244230769276,
+      "courseSHA256": "af631e835a31e9096445208625e883da53ef635b754d5abea338973a92bb5096",
+      "inputSHA256": "f154844d787a58f6f243e2f2ae58c655661a35bbf7562010f87878d3a4a3fc54",
+      "finalStateSHA256": "590fc6a05ab89a70ed0933f0ae7fe8d795e259313baf867db0df064aae08c9a7"
+    },
+    {
+      "course": "momentum-garden",
+      "name": "Momentum Garden",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "authored-branch-air-strafe",
+      "requestedRoute": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "finish": true,
+      "ticks": 733,
+      "seconds": 11.106060606060606,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 2,
+      "route": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 161
+        },
+        {
+          "from": 1,
+          "to": 3,
+          "tick": 332
+        }
+      ],
+      "physicalStages": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 93
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 249
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 427
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 681
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 1150.361069646768,
+      "contacts": 427,
+      "candidatePeak": 24,
+      "candidateMean": 5.064120054570259,
+      "hostNodeMeanTracedSimulationMs": 0.042102079126874116,
+      "courseSHA256": "af631e835a31e9096445208625e883da53ef635b754d5abea338973a92bb5096",
+      "inputSHA256": "86bfe9e126459c6fe01fb23952a12d35dfe5c066cc873696c2e2cf7acb3645b8",
+      "finalStateSHA256": "9402167ee96e4d16aac12aa1b4456796e1d00986f6b6b644ff272fb9ededd2e9"
     },
     {
       "course": "momentum-garden",
       "name": "Momentum Garden",
       "hz": 100,
       "mode": "standard",
+      "legacy": false,
       "controller": "contact-normal-feedback",
+      "requestedRoute": null,
       "finish": true,
       "ticks": 1271,
       "seconds": 12.71,
@@ -563,8 +2829,28 @@
       "invalid": false,
       "teleports": 2,
       "route": [
+        0,
         2,
-        3
+        3,
+        4
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 2,
+          "tick": 343
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "tick": 544
+        }
+      ],
+      "physicalStages": [
+        0,
+        2,
+        3,
+        4
       ],
       "splits": [
         {
@@ -584,21 +2870,168 @@
           "tick": 1176
         }
       ],
+      "traceOmitted": 0,
       "peakSpeed": 1028.3345061501013,
       "contacts": 806,
       "candidatePeak": 27,
       "candidateMean": 5.599527930763179,
-      "hostNodeMeanSimulationMs": 0.03545328481510617,
+      "hostNodeMeanTracedSimulationMs": 0.06034184500393515,
       "courseSHA256": "af631e835a31e9096445208625e883da53ef635b754d5abea338973a92bb5096",
       "inputSHA256": "319eee3e7bf3c19c9adf949ecb2c58a430a48223c02ee0213cc828ef58576f21",
       "finalStateSHA256": "d1e4c68b3d0e10b7055a09d36bc0f3b3d711e54890311d8fc866f0794e0ce0aa"
+    },
+    {
+      "course": "momentum-garden",
+      "name": "Momentum Garden",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "authored-branch-air-strafe",
+      "requestedRoute": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "finish": true,
+      "ticks": 1082,
+      "seconds": 10.82,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 2,
+      "route": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 239
+        },
+        {
+          "from": 1,
+          "to": 3,
+          "tick": 491
+        }
+      ],
+      "physicalStages": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 138
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 368
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 631
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 1004
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 1169.0890458109586,
+      "contacts": 502,
+      "candidatePeak": 21,
+      "candidateMean": 4.464879852125693,
+      "hostNodeMeanTracedSimulationMs": 0.03858580683918737,
+      "courseSHA256": "af631e835a31e9096445208625e883da53ef635b754d5abea338973a92bb5096",
+      "inputSHA256": "fc60f7049cd08152686d74606e1a68c0ae884068f28f383f9f334754cead31cf",
+      "finalStateSHA256": "3d0243eaadae46d0639fcb1f1725af5cc5d482929cb056ebcab13182eafe007b"
+    },
+    {
+      "course": "helix",
+      "name": "Helix",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "tangent-lookahead",
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 747,
+      "seconds": 11.318181818181818,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 3,
+      "route": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 290
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "tick": 452
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "tick": 624
+        }
+      ],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 166
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 374
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 541
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 688
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 2212.352537040334,
+      "contacts": 221,
+      "candidatePeak": 21,
+      "candidateMean": 6.005354752342704,
+      "hostNodeMeanTracedSimulationMs": 0.037877987951808266,
+      "courseSHA256": "68a0d7ce9eddbf37f5ae0e7d0edc70fd276c2ccb3ad08ee56929179fc0f6d0c9",
+      "inputSHA256": "2484b4dde4b16d7c7a6513353911b13931afae87e87eb6cc4876f177dd3b6bb3",
+      "finalStateSHA256": "9e50b16270f2b62cf1420792987ec1c53e1a27e79a1d44ec82d7e9be3f0c5657"
     },
     {
       "course": "helix",
       "name": "Helix",
       "hz": 100,
       "mode": "standard",
+      "legacy": false,
       "controller": "tangent-lookahead",
+      "requestedRoute": null,
       "finish": true,
       "ticks": 1110,
       "seconds": 11.1,
@@ -607,6 +3040,30 @@
       "invalid": false,
       "teleports": 3,
       "route": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 432
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "tick": 672
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "tick": 928
+        }
+      ],
+      "physicalStages": [
+        0,
         1,
         2,
         3
@@ -629,11 +3086,12 @@
           "tick": 1022
         }
       ],
+      "traceOmitted": 0,
       "peakSpeed": 2267.2819814384816,
       "contacts": 285,
       "candidatePeak": 21,
       "candidateMean": 5.716216216216216,
-      "hostNodeMeanSimulationMs": 0.06550127837837867,
+      "hostNodeMeanTracedSimulationMs": 0.030171813513513026,
       "courseSHA256": "68a0d7ce9eddbf37f5ae0e7d0edc70fd276c2ccb3ad08ee56929179fc0f6d0c9",
       "inputSHA256": "a14c3a5c5393dd5292945e120715f139276490f2fea19ea254a7936592c87ae6",
       "finalStateSHA256": "6545b16a7fa88b1431b167e9bb96098f07f9718fba839c7487743dae702ec498"
@@ -641,9 +3099,94 @@
     {
       "course": "needle",
       "name": "Needle",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "contact-normal-feedback",
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 957,
+      "seconds": 14.5,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 4,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 161
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "tick": 336
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "tick": 506
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "tick": 710
+        }
+      ],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 83
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 252
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 424
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 611
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 836
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 594.5449848665362,
+      "contacts": 658,
+      "candidatePeak": 24,
+      "candidateMean": 8.7324973876698,
+      "hostNodeMeanTracedSimulationMs": 0.041558111807730135,
+      "courseSHA256": "4d6880f7a417fde563b9b82b3697e13ae1750f187428331fd92131e3a2565354",
+      "inputSHA256": "cb828d9d5fbdf9215218adae0ea780e2b964638eef0dc48dbdc2800dd99f5b7c",
+      "finalStateSHA256": "dbc517b6aaa350fb48e57d0745b356f6224865ebf7b71934a123b459fd9024a9"
+    },
+    {
+      "course": "needle",
+      "name": "Needle",
       "hz": 100,
       "mode": "standard",
+      "legacy": false,
       "controller": "contact-normal-feedback",
+      "requestedRoute": null,
       "finish": true,
       "ticks": 1466,
       "seconds": 14.66,
@@ -652,6 +3195,36 @@
       "invalid": false,
       "teleports": 4,
       "route": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 243
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "tick": 511
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "tick": 772
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "tick": 1084
+        }
+      ],
+      "physicalStages": [
+        0,
         1,
         2,
         3,
@@ -679,11 +3252,12 @@
           "tick": 1279
         }
       ],
+      "traceOmitted": 0,
       "peakSpeed": 595.9760697260842,
       "contacts": 902,
       "candidatePeak": 26,
       "candidateMean": 8.01568894952251,
-      "hostNodeMeanSimulationMs": 0.028665733969985875,
+      "hostNodeMeanTracedSimulationMs": 0.036542108458396866,
       "courseSHA256": "4d6880f7a417fde563b9b82b3697e13ae1750f187428331fd92131e3a2565354",
       "inputSHA256": "97947c18eebd11e1f99d8928cf771c0b6e26266e681cb2ae911d800f74615e21",
       "finalStateSHA256": "9e2cc9c943acccf5fc8470590be85fb6cbec15e756e0ce2b619c48c94a24c4f3"
@@ -691,9 +3265,83 @@
     {
       "course": "foundry-ii",
       "name": "Foundry II",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "contact-normal-feedback",
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 916,
+      "seconds": 13.878787878787879,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 3,
+      "route": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 220
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "tick": 441
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "tick": 686
+        }
+      ],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 113
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 334
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 566
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 834
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 746.1437395660656,
+      "contacts": 739,
+      "candidatePeak": 48,
+      "candidateMean": 16.277292576419214,
+      "hostNodeMeanTracedSimulationMs": 0.07741967248908696,
+      "courseSHA256": "d5a2c8f0fd4f6784ab7dff5312bf0df11e5fcae8e3a988a97523b45968801683",
+      "inputSHA256": "cf3ff9ee82a2d3aaabfc379f8de55c00f1a38393bfff2fdd9e981c8a0f1dd9d9",
+      "finalStateSHA256": "7f6a45ebbdd0f1340a71f35bf518390e9252ab23c95074d40b312a479a161583"
+    },
+    {
+      "course": "foundry-ii",
+      "name": "Foundry II",
       "hz": 100,
       "mode": "standard",
+      "legacy": false,
       "controller": "contact-normal-feedback",
+      "requestedRoute": null,
       "finish": true,
       "ticks": 1404,
       "seconds": 14.040000000000001,
@@ -702,6 +3350,30 @@
       "invalid": false,
       "teleports": 3,
       "route": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 334
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "tick": 672
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "tick": 1049
+        }
+      ],
+      "physicalStages": [
+        0,
         1,
         2,
         3
@@ -724,11 +3396,12 @@
           "tick": 1277
         }
       ],
+      "traceOmitted": 0,
       "peakSpeed": 750.4160079224885,
       "contacts": 1019,
       "candidatePeak": 48,
       "candidateMean": 15.12037037037037,
-      "hostNodeMeanSimulationMs": 0.04533292022792218,
+      "hostNodeMeanTracedSimulationMs": 0.06834916452991743,
       "courseSHA256": "d5a2c8f0fd4f6784ab7dff5312bf0df11e5fcae8e3a988a97523b45968801683",
       "inputSHA256": "a73c04ebc019044e2832e59813d17997d8f30b2950ac3cfc33537b664307c650",
       "finalStateSHA256": "c0f45cfbea8ea6d8733e4be53ec4bc664c7a99a54562d91df12befd3a46fa761"
@@ -736,9 +3409,72 @@
     {
       "course": "tidal-bowl",
       "name": "Tidal Bowl · LAB",
+      "hz": 66,
+      "mode": "lab",
+      "legacy": false,
+      "controller": "channel-forward",
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 2064,
+      "seconds": 31.272727272727273,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 2,
+      "route": [
+        0,
+        1,
+        2
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 696
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "tick": 1370
+        }
+      ],
+      "physicalStages": [
+        0,
+        1,
+        2
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 339
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 1041
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 1808
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 596.3176279478205,
+      "contacts": 2117,
+      "candidatePeak": 32,
+      "candidateMean": 8.999515503875969,
+      "hostNodeMeanTracedSimulationMs": 0.08421312596899438,
+      "courseSHA256": "1ab9552a12fb2a041e24473f754943282496ce18494008fe969fe3b7d6619f58",
+      "inputSHA256": "70de05edabfd0ee8a38a3156d8f66bc79450824b0e729bbfba0c255f8d77a1e7",
+      "finalStateSHA256": "4afb8355b171167dfb1a1138939c9cae3ae0d4bb6eaa3ef9442b1485265b7477"
+    },
+    {
+      "course": "tidal-bowl",
+      "name": "Tidal Bowl · LAB",
       "hz": 100,
       "mode": "lab",
+      "legacy": false,
       "controller": "channel-forward",
+      "requestedRoute": null,
       "finish": true,
       "ticks": 3131,
       "seconds": 31.310000000000002,
@@ -747,6 +3483,24 @@
       "invalid": false,
       "teleports": 2,
       "route": [
+        0,
+        1,
+        2
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 1055
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "tick": 2078
+        }
+      ],
+      "physicalStages": [
+        0,
         1,
         2
       ],
@@ -764,11 +3518,12 @@
           "tick": 2742
         }
       ],
+      "traceOmitted": 0,
       "peakSpeed": 596.278587328768,
       "contacts": 3164,
       "candidatePeak": 24,
       "candidateMean": 8.807090386458,
-      "hostNodeMeanSimulationMs": 0.03184372181411688,
+      "hostNodeMeanTracedSimulationMs": 0.04651574480996691,
       "courseSHA256": "1ab9552a12fb2a041e24473f754943282496ce18494008fe969fe3b7d6619f58",
       "inputSHA256": "ae5a328b31b521ee6fcc0eb60debba57813ae345615177ef977698151f24bc4d",
       "finalStateSHA256": "c59aa52b8166fceb25a0c2fe969315766032d2ce41ae19189d47581cf8911aa2"
@@ -776,9 +3531,72 @@
     {
       "course": "pendulum",
       "name": "Pendulum · LAB",
+      "hz": 66,
+      "mode": "lab",
+      "legacy": false,
+      "controller": "contact-normal-feedback",
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 788,
+      "seconds": 11.93939393939394,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 2,
+      "route": [
+        0,
+        1,
+        2
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 237
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "tick": 517
+        }
+      ],
+      "physicalStages": [
+        0,
+        1,
+        2
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 121
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 379
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 688
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 801.3159666674505,
+      "contacts": 539,
+      "candidatePeak": 288,
+      "candidateMean": 119.91751269035532,
+      "hostNodeMeanTracedSimulationMs": 0.23332767005076951,
+      "courseSHA256": "9cc27f0f020a46545883fa558ea216900c54a058f0ef8279d24797fe35fba726",
+      "inputSHA256": "5f488ae408cced167e0635fa017397362faf0424353bf8534b7083e3ade30582",
+      "finalStateSHA256": "aec3d8cc05f4f74d31472c333415164f99255489b5494183000f5cd3c68d85b0"
+    },
+    {
+      "course": "pendulum",
+      "name": "Pendulum · LAB",
       "hz": 100,
       "mode": "lab",
+      "legacy": false,
       "controller": "contact-normal-feedback",
+      "requestedRoute": null,
       "finish": true,
       "ticks": 1213,
       "seconds": 12.13,
@@ -787,6 +3605,24 @@
       "invalid": false,
       "teleports": 2,
       "route": [
+        0,
+        1,
+        2
+      ],
+      "portals": [
+        {
+          "from": 0,
+          "to": 1,
+          "tick": 360
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "tick": 791
+        }
+      ],
+      "physicalStages": [
+        0,
         1,
         2
       ],
@@ -804,14 +3640,19 @@
           "tick": 1056
         }
       ],
+      "traceOmitted": 0,
       "peakSpeed": 805.2051830980656,
       "contacts": 738,
       "candidatePeak": 288,
       "candidateMean": 114.41055234954658,
-      "hostNodeMeanSimulationMs": 0.13167613767518355,
+      "hostNodeMeanTracedSimulationMs": 0.2255389150865645,
       "courseSHA256": "9cc27f0f020a46545883fa558ea216900c54a058f0ef8279d24797fe35fba726",
       "inputSHA256": "8c54e3b2301329ace464527c0acf5321d65871c521dec16c5b6f5b07b90175cb",
       "finalStateSHA256": "c82a6b80029af8a74395e89d5b2414d330343dd81e3cf2d28f2833719332ea44"
     }
-  ]
+  ],
+  "courseCount": 18,
+  "routeCount": 25,
+  "witnessCount": 50,
+  "status": "PASS"
 }

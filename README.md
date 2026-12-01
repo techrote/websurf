@@ -64,6 +64,10 @@ Splits show cumulative and segment timing, route, speed and compatible PB deltas
 
 The replay format records run-length-encoded inputs and view direction, discrete events, integrity checkpoints and sparse ghost samples. It is bounded to fifteen minutes. Exact self-replay is tested in Node, Chromium and Firefox. Some cross-engine imports are rejected because their floating-point states differ slightly. The verifier does not conceal that distinction with a tolerance. [Run-system details](docs/surf-renaissance-001/RUNS-REPLAY-AND-FEEDBACK.md) describe identity, persistence and verification limits.
 
+Choose **Replay & analyse** after a finish, or open `replay-theatre.html` to inspect a local PB or imported recording. The theatre verifies original inputs, then provides scrubbing, tick stepping, five spectator cameras, speed/contact charts, authored splits, compatible reference comparison and CSV. A portable run bundle includes the exact course. Playback never writes PBs or infers clean eligibility from input verification alone.
+
+`collection.html` keeps multiple authored/custom courses with geometry previews, favorites and compatible PBs. Save a Workshop map, load it without overwriting the active draft, exchange bounded compressed links, or import/export entire course packs. The [collection guide](docs/COURSE-COLLECTION.md) explains IndexedDB persistence, atomic imports, portability and limits.
+
 ## Course Workshop
 
 Choose **Edit this course** or open `workshop.html`. The Workshop edits the same schema compiled by the game. It provides viewport selection, colored transform handles, exact numeric values, object multiselection, grid/angle snapping, orthographic views, framing, duplicate/delete, route links and bounded atomic undo/redo.
@@ -74,7 +78,7 @@ Author ramps, ribbons, banked arcs, waves and bowls; add solids, boosters, telep
 
 ## Physics Laboratory
 
-`lab.html` exposes eleven experiments: the original air-acceleration primitive plus actual-game ramp entry, seam, curve, bank, booster, teleport, jump, moving platform, rotor and LAB gravity specimens. Inspect velocity, normals, projection, contact, trajectory and collision work. Step, run/pause, compare 66/100 Hz and export CSV.
+`lab.html` exposes eighteen experiments: the original air-acceleration primitive plus actual-game ramp entry, seam, curve, bank, booster, teleport, jump, moving platforms, rotor and LAB gravity specimens, with matched transitions and adversarial interactions. Record and scrub a trajectory, inspect exact collision responses, pan/zoom four spatial views, compare 66/100 Hz at shared elapsed times, and export scenario JSON or trajectory/contact CSV. The [laboratory inspection guide](docs/laboratory-inspection.md) explains the measurements and their limits.
 
 `physics.mjs`, `collision.mjs`, `simulation.mjs`, `scene-objects.mjs` and `scene-compiler.mjs` remain separable, renderer-free modules. A static AABB tree reduces collision candidates; moving geometry uses bounded relative sweeps. Ramp contact uses a swept support point and solid boxes use player padding. This is a coherent surf controller, not a general rigid-body engine or exact Source-engine reproduction. See the [movement contract](docs/evidence/movement-contract.md) for tolerances, budgets and approximation boundaries.
 

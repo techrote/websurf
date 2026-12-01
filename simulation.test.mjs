@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {createSimulation, sampleMotion, transformPoint, PHYSICS_VERSION} from './simulation.mjs';
+import {createSimulation, sampleMotion, transformPoint, PHYSICS_VERSION,CONTACT_TRACE_LIMITS} from './simulation.mjs';
 import {rampTriangles} from './scene-objects.mjs';
 import {compileScene} from './scene-compiler.mjs';
 import {layouts} from './layouts.mjs';
@@ -146,6 +146,9 @@ test('opt-in contact traces observe the exact solver without changing movement',
     const input={strafe:1,yaw:.2,jump:tick===20};plain.step(input);traced.step(input);const {trace,...observed}=structuredClone(traced.state);assert.deepEqual(observed,plain.state);assert.ok(!Object.hasOwn(plain.state,'trace'));impacts+=trace.contacts.length;triggers+=trace.triggers.length;
     for(const hit of trace.contacts) {assert.equal(hit.tick,traced.state.tick);assert.ok(hit.time<=(tick+1)/66+1e-8&&hit.time>=tick/66-1e-8);assert.ok(hit.normal.every(Number.isFinite));assert.equal(hit.incoming.length,3);assert.equal(hit.outgoing.length,3);assert.ok(['clip','bounce'].includes(hit.response));}
   }
-  assert.ok(impacts>0);assert.ok(triggers>0);traced.reset();assert.deepEqual(traced.state.trace,{contacts:[],segments:[],triggers:[]});
+  assert.ok(impacts>0);assert.ok(triggers>0);traced.reset();assert.deepEqual(traced.state.trace,{contacts:[],segments:[],triggers:[],discontinuities:[],omitted:{contacts:0,segments:0,triggers:0}});
+});
+test('contact inspection has explicit caps even with coincident candidate geometry',()=>{
+  const repeated={...triangle,triangles:Array.from({length:160},()=>triangle.triangles).flat()},sim=createSimulation(scene([repeated],[0,30,0]),{trace:true,gravity:0,launch:0});sim.setState({velocity:[0,-3500,0]});sim.step();assert.equal(sim.state.trace.contacts.length,CONTACT_TRACE_LIMITS.contacts);assert.equal(sim.state.trace.omitted.contacts,sim.state.metrics.contacts-CONTACT_TRACE_LIMITS.contacts);assert.ok(sim.state.trace.omitted.contacts>0);assert.equal(sim.state.invalid,false);
 });
 console.log(`Simulation checks passed (${checks} adversarial groups)`);

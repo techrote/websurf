@@ -1,5 +1,7 @@
 import * as T from './vendor/three.module.js';
 import { sampleMotion, transformPoint } from './simulation.mjs';
+import { signalGlyph } from './world-presentation.mjs';
+import { createWorldAtmosphere } from './world-atmosphere.mjs';
 
 const RAD = Math.PI / 180;
 const TRIGGERS = new Set(['teleport', 'booster', 'checkpoint', 'split', 'finish', 'void', 'gravity']);
@@ -24,9 +26,10 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
   const light = new T.DirectionalLight(0xffeedb, 2.1); light.position.set(-1, 3, 2); scene.add(light);
   const rim = new T.DirectionalLight(0x91bbd6, 0.65); rim.position.set(1, 0.4, -1); scene.add(rim);
   const world = new T.Group(), routeGroup = new T.Group(); scene.add(world, routeGroup);
+  const atmosphere = createWorldAtmosphere(scene);
   const materials = new Map(), textures = new Map();
   let ratio = clamp(pixelRatio, 0.75, 2), width = 0, height = 0, dynamic = [], routeDynamic = [], source = null;
-  let bounds = new T.Box3(), center = new T.Vector3(), overviewRadius = 5000, totalObjects = 0, totalTriangles = 0;
+  let bounds = new T.Box3(), center = new T.Vector3(), overviewRadius = 5000, totalObjects = 0, totalTriangles = 0, loadMs = 0, labelCount = 0, attributeBytes = 0;
   const allocated = new Set(), labelTextures = new Set();
 
   function gridTexture(kind) {
@@ -52,6 +55,13 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
     else if (kind === 'trigger') m = new T.MeshBasicMaterial({ color, transparent: true, opacity, side: T.DoubleSide, depthWrite: false });
     else m = new T.MeshStandardMaterial({ color, map: gridTexture(kind === 'ramp' ? 'ramp' : 'solid'), side: T.DoubleSide,
       roughness: kind === 'ramp' ? 0.78 : 0.86, metalness: kind === 'ramp' ? 0.04 : 0.13, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+    if (kind === 'ramp') {
+      // Consistent winding makes the surf face bright and its reverse visibly
+      // darker without duplicating geometry or introducing another draw call.
+      m.onBeforeCompile = shader => { shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>',
+        '#include <opaque_fragment>\nif (!gl_FrontFacing) gl_FragColor.rgb = mix(vec3(0.012, 0.024, 0.038), gl_FragColor.rgb, 0.24);'); };
+      m.customProgramCacheKey = () => 'websurf-readable-ramp-reverse-1';
+    }
     materials.set(key, m); return m;
   }
   function keep(geometry) { allocated.add(geometry); return geometry; }
@@ -92,8 +102,9 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
       const array = g.getAttribute(attribute)?.array; if (array) for (const value of array) batch[key].push(value);
     }
   }
-  function addEdges(target, geometry, color, opacity, bucket) {
-    const e = new T.EdgesGeometry(geometry, 12);
+  function addEdges(target, geometry, color, opacity, bucket, glyph = []) {
+    let e = new T.EdgesGeometry(geometry, 12);
+    if (glyph.length) { const joined = new T.BufferGeometry(); joined.setAttribute('position', new T.Float32BufferAttribute([...e.getAttribute('position').array, ...glyph], 3)); e.dispose(); e = joined; }
     if (bucket) { for (const n of e.getAttribute('position').array) bucket.push(n); e.dispose(); }
     else target.add(new T.LineSegments(keep(e), material('edge-' + color + '-' + opacity, color, 'line', opacity)));
   }
@@ -117,8 +128,11 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
     if (o.motion) routeDynamic.push({ object: o, geometry: g, lift, destination });
   }
   function load(compiled, metadata = {}) {
+    const started = performance.now();
     clearWorld(); source = compiled; totalObjects = compiled.objects.length; totalTriangles = 0;
     const batches = new Map(), edgeBatches = new Map(); let labels = 0;
+    const priority = { finish: 0, split: 1, checkpoint: 2 };
+    const labelCandidates = new Set(compiled.objects.filter(o => Object.hasOwn(priority, o.kind)).sort((a, b) => priority[a.kind] - priority[b.kind]).slice(0, 18));
     const getBatch = (key, m) => { if (!batches.has(key)) batches.set(key, { positions: [], normals: [], uv: [], material: m }); return batches.get(key); };
     const getEdges = (color, opacity) => { const key = color + ':' + opacity; if (!edgeBatches.has(key)) edgeBatches.set(key, { positions: [], color, opacity }); return edgeBatches.get(key).positions; };
     for (const original of compiled.objects) {
@@ -140,12 +154,12 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
       }
       const g = geometryFor(o, pivot);
       totalTriangles += g.getAttribute('position').count / 3;
-      if (o.motion) { target.add(new T.Mesh(keep(g), m)); addEdges(target, g, edgeColor, edgeOpacity); }
-      else { append(getBatch(key, m), g); addEdges(world, g, edgeColor, edgeOpacity, getEdges(edgeColor, edgeOpacity)); g.dispose(); }
-      if (trigger && ['finish', 'checkpoint', 'split'].includes(o.kind) && labels < 18) {
+      if (o.motion) { target.add(new T.Mesh(keep(g), m)); addEdges(target, g, edgeColor, edgeOpacity, null, signalGlyph(o, pivot)); }
+      else { append(getBatch(key, m), g); addEdges(world, g, edgeColor, edgeOpacity, getEdges(edgeColor, edgeOpacity), signalGlyph(o, pivot)); g.dispose(); }
+      if (trigger && labelCandidates.has(original)) {
         const sprite = label(o.kind === 'finish' ? 'Finish' : o.label || o.kind, color);
         sprite.position.set(o.pos[0] - pivot[0], o.pos[1] - pivot[1] + o.size[1] * 0.5 + 55, o.pos[2] - pivot[2]);
-        target.add(sprite); labels++;
+        sprite.userData.signalLabel = o.kind; target.add(sprite); labels++;
       }
       if (o.kind === 'teleport') addRoute(o);
     }
@@ -158,11 +172,12 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
     bounds = new T.Box3().setFromObject(world);
     if (bounds.isEmpty()) bounds.setFromCenterAndSize(v3(compiled.spawn), new T.Vector3(2000, 1000, 3000));
     bounds.getCenter(center); overviewRadius = Math.max(700, bounds.getSize(new T.Vector3()).length() * 0.78);
+    atmosphere.load({ min: bounds.min.toArray(), max: bounds.max.toArray() }, metadata.theme ?? 0, { legacy: Boolean(metadata.legacy) });
     // Distant atmospheric color varies slightly with theme while surfaces keep their source palette.
     const background = [0x101d2c, 0x12252a, 0x172526, 0x15222d, 0x211d2b, 0x1c2528][metadata.theme ?? 0] || 0x101d2c;
     scene.background.setHex(background); scene.fog.color.setHex(background);
     scene.fog.density = metadata.mode === 'lab' ? 0.00007 : 0.000075;
-    resize(); return stats();
+    labelCount = labels; attributeBytes = [...allocated].reduce((sum,g) => sum + Object.values(g.attributes).reduce((n,a) => n + a.array.byteLength, 0) + (g.index?.array.byteLength || 0), 0); loadMs = performance.now() - started; resize(); return stats();
   }
   function applyMotion(item, time) {
     const pose = sampleMotion(item.object, time);
@@ -188,7 +203,7 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
     }
   }
   function render(state, options = {}) {
-    resize(); const time = state.time ?? state.tick / (state.hz || 66);
+    resize(); atmosphere.setEnabled(options.atmosphere !== false); const time = state.time ?? state.tick / (state.hz || 66);
     for (const item of dynamic) applyMotion(item, time);
     routeGroup.visible = Boolean(options.routes);
     if (routeGroup.visible) for (const item of routeDynamic) {
@@ -229,14 +244,14 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
     camera.updateProjectionMatrix(); renderer.render(scene, camera);
   }
   function stats() {
-    return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
+    return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ...atmosphere.stats(), loadMs, labelCount, geometryAttributeBytes: attributeBytes, shaderPrograms: renderer.info.programs?.length || 0,
       courseChildren: world.children.length, objects: totalObjects, geometryTriangles: totalTriangles,
       dynamicObjects: dynamic.length, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
       width, height, pixelRatio: renderer.getPixelRatio(), camera: camera.position.toArray() };
   }
   function setPixelRatio(value) { ratio = clamp(Number(value) || 1, 0.75, 2); resize(); }
   function dispose() {
-    clearWorld(); for (const m of materials.values()) m.dispose(); for (const t of textures.values()) t.dispose();
+    clearWorld(); atmosphere.dispose(); for (const m of materials.values()) m.dispose(); for (const t of textures.values()) t.dispose();
     ghostGeometry.dispose(); ghostMaterial.dispose(); actorMaterial.dispose(); arrowGeometry.dispose(); arrowMaterial.dispose();
     renderer.dispose(); renderer.domElement.remove();
   }

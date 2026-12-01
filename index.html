@@ -36,7 +36,7 @@
     <p id="menu-description">Follow the face. Carry your momentum. Chase your own line.</p>
     <label class="course-label" for="course">CHOOSE A COURSE</label><select id="course" aria-label="Course"></select>
     <div id="course-info"></div><p id="course-description"></p>
-    <div class="course-actions"><button id="edit-course" class="text-button">Edit this course ↗</button><button id="overview" class="text-button">Course overview</button><a href="classic.html">Design lineage ↗</a></div>
+    <div class="course-actions"><button id="edit-course" class="text-button">Edit this course ↗</button><button id="overview" class="text-button">Course overview</button><a href="collection.html">Course collection ↗</a></div>
     <div class="ride-options">
       <label>Tick rate <select id="rate"><option value="66">66 Hz</option><option value="100">100 Hz</option></select></label>
       <label>Ghost <select id="ghost"><option value="pb">Personal best</option><option value="previous">Previous run</option><option value="off">Off</option></select></label>
@@ -59,6 +59,8 @@
       <div id="keymap" aria-label="Key bindings"></div>
       <p class="fine-print">Click a binding, then press a key. Presentation settings leave physics unchanged. Pausing an active run marks it assisted.</p>
       <div class="data-actions"><button id="watch-pb" disabled>Watch PB</button><button id="export-records">Export PBs</button><button id="clear-pb">Reset this PB</button><label class="file-button" for="replay-import">Import ghost<input id="replay-import" type="file" accept=".json,application/json"></label></div>
+      <div class="data-actions course-save-actions"><button id="keep-course">Keep this course</button><button id="share-course">Share course link</button><a href="classic.html">Design lineage</a></div>
+      <label id="game-share" hidden>Course link<input id="game-share-url" readonly aria-label="Shareable course link"></label>
     </details>
     <p id="notice" role="status" aria-live="polite"></p>
     <div class="candidate-note">SURF RENAISSANCE <span>·</span> OWNER EVALUATION CANDIDATE</div>

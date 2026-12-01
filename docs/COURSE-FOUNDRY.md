@@ -25,14 +25,17 @@ These are authored difficulty intentions, not measured human skill ratings. Spee
 ## Editing loop
 
 1. Choose a course template. Template changes remain undoable.
-2. Click a ramp to select its stage. Click an authored object to select it; Shift-click objects to form a group.
+2. Click a ramp to select its stage. Shift-click ramps to form a stage group, or Shift-click authored objects to form an object group. The inspector edits the active item; viewport transforms act on the selected group.
 3. Use **W / E / R** for move, rotate or scale. **Q** returns to selection/orbit. The viewport provides colored axis handles and optional X/Y/Z constraints. Width, slope, bend and bank handles operate on the selected geometry directly.
 4. Keep precise values in the inspector. Grid and angle snaps are independently adjustable, including zero for unsnapped changes.
 5. **F** frames the selection. Orbit, top, front and side views share the same editable scene. Drag to orbit, right-drag to pan, and scroll to zoom.
-6. Use the link tool to select a source stage and click a destination. Physical links describe topology without introducing a teleport. Teleport links expose arrival velocity policy.
-7. Save or playtest. The game reads `websurf-workshop`; returning to the Foundry restores that draft. A failed import leaves the current document and undo history untouched.
+6. Open **Physical connection** to preview the actual exit and entry sections. **Apply join** aligns the destination, optionally matching width, slope, bank and downhill grade. **Extend line** appends an aligned successor and preserves any downstream topology. The viewport's physical-join tool can choose the destination spatially. The original link tool remains available for route topology and teleport links.
+7. Use **Ctrl+C / Ctrl+V** for a Workshop selection clipboard or **Ctrl+D** to duplicate. Stage groups retain their internal links; links to uncopied stages are left open for explicit reconnection. Authored teleport destinations remain world coordinates when objects move.
+8. Playtest and return. Committed edits autosave locally, including an unfinished route. Gameplay, collection saving and share links require valid course topology. The editor restores its active selection, camera, open panels and recent undo history when the document signature matches the saved draft.
 
-A transform preview is validated before it becomes visible. Pointer release commits one whole-document history item; Escape or pointer cancellation restores the previous state. Stage deletion repairs all affected link indices. Duplicated objects receive independent IDs and independent nested motion data. History is bounded to 80 transactions.
+A transform preview is validated before it becomes visible. Pointer release commits one whole-document history item; Escape or pointer cancellation restores the previous state. A connection preview changes no authored data until applied. Group rotation and scaling preserve the selected stages' relative positions and scale their geometric profiles together. Stage deletion repairs all affected link indices. Duplicated objects receive independent IDs and independent nested motion data. History is bounded to 80 transactions while editing; at most 12 recent snapshots within a 400 KB budget are retained for a reload or playtest return. A failed import leaves the current document and history untouched. Storage failures are reported without deleting the previous saved draft.
+
+**Save to collection** stores a validated copy through the local collection service. **Browse collection** opens the gallery. **Share link** produces a bounded compressed course URL and exposes a selectable address if clipboard access is unavailable. JSON export remains the file exchange path. These actions preserve the editor's active draft.
 
 ## Parametric geometry
 
@@ -50,6 +53,26 @@ A stage has two signed faces. Positive and negative width/slope form opposite si
 
 The editor uses local pinned Three.js only for rendering. Geometry creation and validation have no renderer dependency.
 
+### Longitudinal transition profiles
+
+Every ramp primitive can add the following optional parameters in the normal version 2 schema. Blank inspector values preserve the original geometry path. The original 18 courses' triangle arrays, spawn positions and launch headings are locked by fixtures captured from qualified base `556373886ec3a997d1675673a1c9f9d39b61ba17`.
+
+| Parameter | Meaning | Bounds / default |
+| --- | --- | --- |
+| `endWidth` | Width at the exit | Stage 80–1500; object 16–5000; defaults to entry width |
+| `endSlope` | Cross-face slope at the exit | 0.2–4; defaults to entry slope |
+| `bankStart`, `bankEnd` | Signed cross-section height offset at each end, in world units | −500–500; zero when omitted |
+| `entryGrade`, `exitGrade` | Centreline vertical drop per horizontal unit at each end | −2–2; defaults to the grade implied by total drop and length |
+| `transitionEase` | Width, slope and endpoint-bank interpolation | `smooth` or `linear`; smooth by default |
+
+Smooth interpolation uses `3t² − 2t³`, giving zero taper derivative at either end. The existing `bank` parameter remains a sinusoidal height bulge along the stage; it is not an angle. Endpoint bank offsets add to that bulge. Optional endpoint grades use a cubic Hermite height profile with the same authored total `drop`; when neither grade is present, the original linear drop arithmetic remains unchanged. Width, slope and exit-bank handles expose the end profile in the viewport as well as in numeric fields.
+
+Split, checkpoint, finish and portal volumes use the tapered section's actual width and banked vertical envelope. Spawn and practice poses sample the same surface geometry. The helix radius check includes both endpoint widths, and triangle counts include the extra longitudinal segmentation.
+
+`stageFrame(stage, theme, properties, t)` provides the actual centre, left/right outer edges, normalized forward tangent, heading, cross-section yaw, grade and profile dimensions. `alignStageToExit(...)` proposes a target transform without mutating either input. `stageConnection(document, from, to)` reports centre/edge gaps and tangent differences. `stageEntryPose(...)` returns a normal authored start with yaw in degrees for explicitly assisted stage practice. None of these authoring helpers alters runtime movement semantics.
+
+A coincident centre does not guarantee a matching seam. The join preview shows outer-edge mismatch and heading/pitch changes; sine-bent or wave profiles can require further shaping even after their edges meet. Bowl-to-ridge profile matching is rejected because their cross sections face opposite ways; use an intentional transfer or a compatible intermediate section.
+
 Ramp contact uses a point **16 units below the camera position**; solid boxes are padded by 16 units. A bowl is a faceted U-shaped surface, not an analytic smooth collider or a full player capsule. Its shallower center can be classified as ground, where ground friction and jumping apply. Surfing its sides and travelling along its trough therefore need different inputs. Inspect the contact normal and class in the Laboratory rather than assuming every part of a bowl is a surf face.
 
 ## Version 2 document
@@ -64,7 +87,9 @@ The stage array remains:
 
 A document contains `version`, `name`, `theme`, `mode`, `launch`, `stages`, `stageProperties` and `objects`. Optional `spawn`, `yaw` and `killY` provide explicit evaluation/reference starts. Course ID and descriptive metadata travel with the map.
 
-`stageProperties[i]` can specify `shape`, `bend`, `bank`, `curve`, `drop`, `waveHeight`, `frequency`, `segments`, `surface`, `scenery`, `boosters`, `ceiling`, `split`, `checkpoint`, `linkMode`, `velocityPolicy` and `finishDepth`. Unknown stage-property keys are rejected so an imported profile cannot override its stage's authoritative coordinates or dimensions.
+`stageProperties[i]` can specify `shape`, `bend`, `bank`, `curve`, `drop`, `waveHeight`, `frequency`, `segments`, the optional transition parameters above, `surface`, `scenery`, `boosters`, `ceiling`, `split`, `checkpoint`, `linkMode`, `velocityPolicy` and `finishDepth`. Unknown stage-property keys are rejected so an imported profile cannot override its stage's authoritative coordinates or dimensions. Links and `linkMode` remain the sole route topology; there is no second connection graph.
+
+The optional top-level `runPolicy` is absent, `standard` or `practice`. Practice documents remain ordinary portable course data, but imported or shared practice stays outside clean personal-best eligibility.
 
 Authored object kinds are ramp/ribbon/helix/wave/bowl, wall/floor/ceiling, booster, teleport, checkpoint, split, void and gravity. Physical surface behavior is one of surf, ice, grip or bounce. Gravity volumes require explicit `mode: "lab"` and carry `gravityScale` from 0.1 to 2.
 
@@ -97,7 +122,9 @@ The retained limits are 64 stages and 128 authored objects. A new 12,000 collisi
 
 Errors include malformed stage dimensions, invalid links, unreachable stages, multiple or missing finish stages, stages with no finish route, nonfinite coordinates, invalid surface/motion values, duplicate object IDs, LAB-only features in standard courses, degenerate triangles and excessive complexity.
 
-Warnings include spawn overlap, a finish center inside a solid, teleport arrival inside a solid, large physical gaps, an uphill physical destination, narrow precision lines, dense geometry and excessive moving-collider demand. Overlap diagnostics use oriented solid boxes. They are design hints, not full navigability or human-completion proofs.
+Warnings include spawn overlap, a finish center inside a solid, teleport arrival inside a solid, large physical gaps, an uphill physical destination, mismatched outer edges, sharp heading/pitch changes at a join, severe taper, endpoint bank that flattens a face, narrow precision lines, dense geometry and excessive moving-collider demand. Overlap diagnostics use oriented solid boxes. They are design hints, not full navigability or human-completion proofs.
+
+Physical-link diagnostics expose an explicitly limited ballistic entry estimate: an unsteered flight from the exit centreline tangent under reference gravity 800, with no acceleration, jump, booster or intervening contact. Its speed estimates entry height only; a player may land farther along a ramp or alter the trajectory. LAB courses report this estimate unavailable because their gravity and machinery can change the assumption. The estimate never labels a course human-completable or impossible.
 
 ## Seeded generation and mutation
 
@@ -112,7 +139,9 @@ The offline [Design lineage page](../classic.html) relates original WebSurf desi
 ## Reproducible checks
 
 - `node scene.test.mjs` preserves original compiler expectations.
-- `node foundry.test.mjs` checks the 18-course portfolio, deterministic compilation/serialization, unique IDs, geometric and schema bounds, 100 generation/mutation seeds, invalid-import foundations, atomic history, duplication and link-index repair.
-- `node tests/workshop-browser.mjs` runs actual Chromium interactions for every template, editing, undo/redo, objects and motion, malformed import, viewport drag/cancel, save/reload, responsive layout and playtest navigation. Screenshots are written under `artifacts/`.
+- `node foundry.test.mjs` checks the catalog, deterministic compilation/serialization, unique IDs, geometric and schema bounds, 100 generation/mutation seeds, invalid-import foundations, atomic history, duplication and link-index repair.
+- `node transition.test.mjs` locks the original 18 geometry fixtures and checks endpoint interpolation/grades, nondegenerate triangles, matched seams, trigger envelopes, practice poses and diagnostic limits.
+- `node workshop-operations.test.mjs` checks coherent group transforms, physical extension and previews, internal-link clipboard handling, atomic rejection, persisted history and incomplete-draft restoration.
+- `node tests/workshop-browser.mjs` runs actual Chromium interactions for every catalog template while protecting the first 18 indices. It covers transition editing, physical joins, pointer-selected stage groups, clipboard, persisted drafts/history, local collection and sharing, objects and motion, malformed import, viewport drag/cancel, responsive layout and playtest return. Screenshots are written under `artifacts/`.
 
 Cloud rendering and automated input witnesses are engineering evidence. Firefox on the owner's GPU, physical mouse response and subjective surf feel remain separate owner acceptance gates.

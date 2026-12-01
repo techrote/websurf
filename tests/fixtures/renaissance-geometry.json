@@ -1,0 +1,186 @@
+{
+  "baseline": "556373886ec3a997d1675673a1c9f9d39b61ba17",
+  "note": "Original 18 compiled triangle arrays, captured before transition-profile changes.",
+  "courses": [
+    {
+      "id": "training-ridge",
+      "trianglesSHA256": "a8abe1d1ce76c21c7846357a23b06cd0343099fd537376dc0c20053c14f34d8b",
+      "spawn": [
+        -180,
+        465,
+        -40
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "canyon",
+      "trianglesSHA256": "19140ca7720a2fd53ba91dd9e80d21ff8ce681335e8102da3cd2cbf78f79b51a",
+      "spawn": [
+        -84,
+        546,
+        -40
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "velocity",
+      "trianglesSHA256": "7c5d54fb63f1c87a68ff926b9dcff9a315cc494f59f4eeaed8a6c881475241e1",
+      "spawn": [
+        -120,
+        468,
+        -40
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tenfold-junction",
+      "trianglesSHA256": "f62b4566e2e5c6f58f2edf2addebf0340ae578ac3a0819e9a842ca99e872b683",
+      "spawn": [
+        -84,
+        500.56,
+        -40
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "river-terraces",
+      "trianglesSHA256": "484a2a4a3415cd21cfcb7eeb158c78123c0cd96bc9ded0f6755711adad89e083",
+      "spawn": [
+        -94.65357577629243,
+        465.116103579906,
+        -40
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "garden-descent",
+      "trianglesSHA256": "399d6510b83699fc829396429cdc324ebf3ee433cd981c9901059026ac792a6f",
+      "spawn": [
+        -85.0399880277165,
+        514,
+        -40
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "machine-drop",
+      "trianglesSHA256": "e359a0b01db14e2d4ab39dfae9193a8448d8c9d1a62169a5bc02d62d01427941",
+      "spawn": [
+        -100,
+        792,
+        -40
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "fruit-chambers",
+      "trianglesSHA256": "4f7b6246444e371569084d1a668173881f90d5dd91bb3002779f8445b575cb6a",
+      "spawn": [
+        -80,
+        533.6,
+        -40
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "vegetable-foundry",
+      "trianglesSHA256": "bb71181130ce0237f24aa6d5096bac1533d90ff1eba757b4142a8550a7839601",
+      "spawn": [
+        -71.27544587717544,
+        510.8052846326765,
+        -40
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "glass-river",
+      "trianglesSHA256": "d3b9c757d86e7c8ff141061d180d1f035c3c13a7a9c9da9f6a445ed4eb6b2a32",
+      "spawn": [
+        -125.11233003040809,
+        1760.0643834984796,
+        -40
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "cathedral",
+      "trianglesSHA256": "d312b98ff22aa6a46223def7d2971b27ab42392aa2a4e3e6d453ad5cadef4acd",
+      "spawn": [
+        -150.1110276361397,
+        3217.225,
+        -40
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "switchyard",
+      "trianglesSHA256": "35f6b6a41e1a7ae32db19ebd496df6c4db8fe3cf74097005068c37c0a0f43d3e",
+      "spawn": [
+        -130,
+        1647.6904761904761,
+        -40.00000000000001
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "momentum-garden",
+      "trianglesSHA256": "11db1c1b9f7b9295ffe80ab9be223c77ffec25cca0be7da978da758c0c611f2f",
+      "spawn": [
+        -121.72401404470176,
+        1442.7501629341286,
+        -40
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "helix",
+      "trianglesSHA256": "c96edaef9d5de56d3e5b18dccd4ddc9673939ef6554444570b8a48f9e80fe93f",
+      "spawn": [
+        -91.48033853260048,
+        2694.8438482886013,
+        -42.258321230610846
+      ],
+      "yaw": -1.409090909090909
+    },
+    {
+      "id": "needle",
+      "trianglesSHA256": "8b155666f1c144785d4204f78c9c06d1f61460c2e6fa7169c8959ba85cb562fe",
+      "spawn": [
+        -38,
+        1474.7,
+        -40
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "foundry-ii",
+      "trianglesSHA256": "e1b6a218762e656caba99a619b32c19d335796ced727b330d6682be136204dbf",
+      "spawn": [
+        -123.24700692882607,
+        2061.3846153846152,
+        -40
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "tidal-bowl",
+      "trianglesSHA256": "1d80eb9cefcd46d05803eee5180558fc15ef86bd9c4d570944f939a175385af2",
+      "spawn": [
+        -124.97492155249604,
+        1865.8931295761045,
+        -40
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "pendulum",
+      "trianglesSHA256": "240c793bc76e12bac1ce5451c648be5ceb84cb88f2747751cce491f743fbab99",
+      "spawn": [
+        -120.75299307117393,
+        1756.2544928746556,
+        -40
+      ],
+      "yaw": 0
+    }
+  ]
+}

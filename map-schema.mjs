@@ -1,9 +1,9 @@
-import {validateObjects,validateGeometryOptions,surfaces,rampKinds} from './scene-objects.mjs';
-import {compileScene,stagePosition,stageGeometry} from './scene-compiler.mjs';
+import {validateObjects,validateGeometryOptions,surfaces,rampKinds,rampSegments,hasTransition} from './scene-objects.mjs';
+import {compileScene,stagePosition,stageGeometry,stageConnection} from './scene-compiler.mjs';
 
 export const MAP_VERSION=2;
 export const LIMITS=Object.freeze({stages:64,objects:128,triangles:12000,bytes:750000,coordinate:12000});
-const PROP_KEYS=new Set(['shape','bend','bank','curve','drop','waveHeight','frequency','segments','surface','scenery','boosters','ceiling','split','checkpoint','linkMode','velocityPolicy','finishDepth']);
+const PROP_KEYS=new Set(['shape','bend','bank','curve','drop','waveHeight','frequency','segments','surface','scenery','boosters','ceiling','split','checkpoint','linkMode','velocityPolicy','finishDepth','endWidth','endSlope','bankStart','bankEnd','entryGrade','exitGrade','transitionEase']);
 
 export function validate(stages,{topology=true}={}) {
   if(!Array.isArray(stages)||stages.length<1||stages.length>LIMITS.stages) throw Error('Expected 1–64 stages');
@@ -23,9 +23,8 @@ export function validate(stages,{topology=true}={}) {
 }
 
 function geometryCount(o) {
-  const shape=o.shape||o.kind||'ramp',curved=shape!=='ramp'||o.bend||o.bank||o.drop;
-  const n=o.segments||(shape==='helix'?Math.max(24,Math.ceil(Math.abs(o.curve||90)/4)):curved?(shape==='ramp'?16:32):1);
-  return n*(shape==='bowl'?16:2);
+  const shape=o.shape||o.kind||'ramp';
+  return rampSegments(o)*(shape==='bowl'?16:2);
 }
 
 export function validateDocument(d,{topology=true}={}) {
@@ -36,6 +35,7 @@ export function validateDocument(d,{topology=true}={}) {
   if(d.name!==undefined&&(typeof d.name!=='string'||d.name.length>80)) throw Error('Course name must contain at most 80 characters');
   if(d.description!==undefined&&(typeof d.description!=='string'||d.description.length>500)) throw Error('Description must contain at most 500 characters');
   if(d.mode!==undefined&&!['standard','lab'].includes(d.mode)) throw Error('Course mode must be standard or lab');
+  if(d.runPolicy!==undefined&&!['standard','practice'].includes(d.runPolicy)) throw Error('Run policy must be standard or practice');
   if((d.objects||[]).some(o=>o.kind==='gravity')&&d.mode!=='lab') throw Error('Gravity fields require LAB mode');
   if(d.spawn!==undefined&&(!Array.isArray(d.spawn)||d.spawn.length!==3||!d.spawn.every(Number.isFinite)||d.spawn.some(v=>Math.abs(v)>12000))) throw Error('Invalid custom spawn');
   if(d.yaw!==undefined&&(!Number.isFinite(d.yaw)||Math.abs(d.yaw)>360)) throw Error('Invalid spawn yaw');
@@ -48,6 +48,7 @@ export function validateDocument(d,{topology=true}={}) {
     const p=props[i]||{};
     if(typeof p!=='object'||Array.isArray(p)||Object.keys(p).some(k=>!PROP_KEYS.has(k))) throw Error('Unsupported property at stage '+(i+1));
     validateGeometryOptions(p);
+    if(p.endWidth!==undefined&&(p.endWidth<80||p.endWidth>1500)) throw Error('Stage end width must be 80–1500');
     if(p.bend!==undefined&&(!Number.isFinite(p.bend)||Math.abs(p.bend)>1000)) throw Error('Stage bend must be within 1000');
     if(p.bank!==undefined&&(!Number.isFinite(p.bank)||Math.abs(p.bank)>500)) throw Error('Stage bank must be within 500');
     if(p.surface!==undefined&&!surfaces.includes(p.surface)) throw Error('Invalid stage surface');
@@ -56,11 +57,11 @@ export function validateDocument(d,{topology=true}={}) {
     if(p.linkMode!==undefined&&!['teleport','physical'].includes(p.linkMode)) throw Error('Invalid stage link mode');
     if(p.velocityPolicy!==undefined&&!['align','preserve','rotate','reset'].includes(p.velocityPolicy)) throw Error('Invalid arrival velocity policy');
     if(p.finishDepth!==undefined&&(!Number.isFinite(p.finishDepth)||p.finishDepth<16||p.finishDepth>3000)) throw Error('Invalid finish depth');
-    if(p.shape==='helix'&&Math.abs(p.curve??90)>1e-6&&s[5]>=s[4]/Math.abs((p.curve??90)*Math.PI/180)*.95) throw Error('Helix inner radius is too tight at stage '+(i+1));
+    if(p.shape==='helix'&&Math.abs(p.curve??90)>1e-6&&Math.max(s[5],p.endWidth||s[5])>=s[4]/Math.abs((p.curve??90)*Math.PI/180)*.95) throw Error('Helix inner radius is too tight at stage '+(i+1));
     triangles+=2*geometryCount(stageGeometry(s,d.theme,p));
   });
   for(const o of d.objects||[]) if(rampKinds.includes(o.kind)) {
-    if(o.kind==='helix'&&Math.abs(o.curve??90)>1e-6&&o.w>=o.d/Math.abs((o.curve??90)*Math.PI/180)*.95) throw Error('Helix inner radius is too tight');
+    if(o.kind==='helix'&&Math.abs(o.curve??90)>1e-6&&Math.max(o.w,o.endWidth||o.w)>=o.d/Math.abs((o.curve??90)*Math.PI/180)*.95) throw Error('Helix inner radius is too tight');
     triangles+=geometryCount(o);
   }
   if(triangles>LIMITS.triangles) throw Error('Course exceeds '+LIMITS.triangles+' collision triangles');
@@ -68,8 +69,8 @@ export function validateDocument(d,{topology=true}={}) {
   return d;
 }
 
-export function normalizeDocument(d) {
-  validateDocument(d);
+export function normalizeDocument(d,options={}) {
+  validateDocument(d,options);
   return {...structuredClone(d),version:2,mode:d.mode||'standard',name:d.name||'Workshop course',objects:structuredClone(d.objects||[]),stageProperties:d.stages.map((_,i)=>structuredClone(d.stageProperties?.[i]||{})),launch:d.launch??650};
 }
 
@@ -77,6 +78,25 @@ function insideBox(p,o,pad=0) {
   const a=-(o.yaw||0)*Math.PI/180,dx=p[0]-o.pos[0],dy=p[1]-o.pos[1],dz=p[2]-o.pos[2];
   const q=[dx*Math.cos(a)+dz*Math.sin(a),dy,-dx*Math.sin(a)+dz*Math.cos(a)];
   return q.every((v,i)=>Math.abs(v)<o.size[i]/2+pad);
+}
+
+/** An unsteered ballistic entry estimate is a design hint, never reachability proof. */
+export function analyzePhysicalConnections(d,{gravity=800}={}) {
+  if(!Number.isFinite(gravity)||gravity<=0) throw Error('Diagnostic gravity must be positive');
+  const connections=[];
+  d.stages.forEach((stage,from)=>{
+    if(d.stageProperties?.[from]?.linkMode!=='physical') return;
+    for(const to of stage[7]) {
+      const connection=stageConnection(d,from,to),{horizontalGap,verticalGap,exit}=connection;
+      const dropBelowTangent=-exit.grade*horizontalGap-verticalGap;
+      const ballistic=d.mode==='lab'?{available:false,reason:'LAB gravity or machinery can change the trajectory.'}:horizontalGap<1?{available:false,reason:'Joined cross-sections do not need a gap flight.'}:dropBelowTangent>0?{
+        available:true,gravity,entrySpeed:horizontalGap/Math.sqrt(2*dropBelowTangent/gravity),
+        assumption:'Straight flight from centreline exit tangent, no input, boost or collision; estimates entry height only.',
+      }:{available:false,reason:'The next entry is at or above the unsteered exit tangent; steering, a jump, boost, or a later landing may change the result.'};
+      connections.push({...connection,joined:connection.distance<.01&&connection.edgeMismatch<.01,ballistic});
+    }
+  });
+  return connections;
 }
 
 /** Geometric diagnostics are design hints, never a human-completability proof. */
@@ -88,14 +108,22 @@ export function diagnoseCourse(d) {
   const finish=compiled.objects.find(o=>o.kind==='finish');
   if(finish&&solids.some(o=>insideBox(finish.pos,o))) warnings.push('Finish centre lies inside solid geometry.');
   for(const o of compiled.objects.filter(o=>o.kind==='teleport')) if(solids.some(s=>insideBox(o.dest,s,16))) warnings.push(o.id+' arrives inside a solid.');
+  const connections=analyzePhysicalConnections(d);
+  for(const connection of connections) {
+    const {from,to,distance,horizontalGap,verticalGap,edgeMismatch,headingDelta,pitchDelta,ballistic}=connection,label='Stage '+(from+1)+' → '+(to+1);
+    if(horizontalGap>Math.max(450,d.stages[from][5]*1.5)) warnings.push(label+' has a large physical gap; verify momentum and landing.');
+    if(verticalGap>250) warnings.push('Stage '+(to+1)+' starts well above its physical predecessor.');
+    if(distance<2&&edgeMismatch>5) warnings.push(label+' meets at the centre but its outer edges differ by '+Math.round(edgeMismatch)+' units. Use profile matching or plan a transfer.');
+    if(distance<2&&(Math.abs(headingDelta)>8||Math.abs(pitchDelta)>8)) warnings.push(label+' has a sharp tangent change ('+Math.round(Math.abs(headingDelta))+'° heading, '+Math.round(Math.abs(pitchDelta))+'° pitch); inspect the seam.');
+    if(ballistic.available&&ballistic.entrySpeed>3500) warnings.push(label+' needs more than 3500 u/s in the simple entry-flight estimate; check a later landing or a different route.');
+  }
   d.stages.forEach((s,i)=>{
     const p=d.stageProperties?.[i]||{};
-    if(p.linkMode==='physical') for(const j of s[7]) {
-      const end=stagePosition(s,d.theme,p,0,0,1),next=d.stages[j];
-      if(Math.hypot(end[0]-next[0],end[2]-next[2])>Math.max(450,s[5]*1.5)) warnings.push('Stage '+(i+1)+' → '+(j+1)+' has a large physical gap; verify momentum and landing.');
-      if(next[1]>end[1]+250) warnings.push('Stage '+(j+1)+' starts well above its physical predecessor.');
+    if(Math.min(s[5],p.endWidth??s[5])<180) warnings.push('Stage '+(i+1)+' is a narrow precision line.');
+    if(hasTransition(p)) {
+      if(Math.max(Math.abs(p.bankStart||0),Math.abs(p.bankEnd||0))>Math.min(s[5]*s[6],(p.endWidth??s[5])*(p.endSlope??s[6]))*.9) warnings.push('Stage '+(i+1)+' endpoint bank flattens or reverses a face; inspect its physical surface.');
+      if((p.endWidth??s[5])/s[5]<.35) warnings.push('Stage '+(i+1)+' narrows sharply; the exit requires precise steering.');
     }
-    if(s[5]<180) warnings.push('Stage '+(i+1)+' is a narrow precision line.');
   });
   let triangles=0,degenerate=0;
   for(const o of compiled.objects) for(const t of o.triangles||[]) {
@@ -107,5 +135,5 @@ export function diagnoseCourse(d) {
   for(const o of compiled.objects.filter(o=>o.motion)){const m=o.motion,linear=m.amplitude*Math.PI*2/m.period,angular=Math.abs(m.rotation)*(m.type==='rotate'?1:Math.PI*2)/m.period;if(linear>2000)warnings.push(o.id+' moves faster than 2000 u/s; collision speed limits may invalidate contact.');if(angular>1056)warnings.push(o.id+' rotates beyond the 66 Hz motion-slice budget.');}
   const moving=compiled.objects.filter(o=>o.motion).length;
   if(moving>16) warnings.push('Many moving colliders: check simulation cost.');
-  return {valid:errors.length===0,errors,warnings,stats:{stages:d.stages.length,objects:(d.objects||[]).length,compiledObjects:compiled.objects.length,triangles,moving,splits:compiled.objects.filter(o=>o.kind==='split').length}};
+  return {valid:errors.length===0,errors,warnings,connections,stats:{stages:d.stages.length,objects:(d.objects||[]).length,compiledObjects:compiled.objects.length,triangles,moving,splits:compiled.objects.filter(o=>o.kind==='split').length,physicalLinks:connections.length,joinedSeams:connections.filter(c=>c.joined).length}};
 }

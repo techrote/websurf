@@ -8,6 +8,8 @@ import {loadSettings, saveSettings, bindKey, movementInput, keyLabel} from './se
 import {createAudioFeedback} from './audio.mjs';
 import {createPresentationBuffer} from './presentation.mjs';
 import {stageTheatreReplay, makeReplayBundle} from './replay-session.mjs';
+import {openCourseCollection} from './course-collection.mjs';
+import {coursePayloadFromLocation, decodeCoursePayload, makeCourseLink} from './course-sharing.mjs';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -18,7 +20,7 @@ const audio = createAudioFeedback(settings);
 const store = createRunStore();
 const pressed = new Set();
 let documentMap, compiled, sim, run, identity, simOptions, ghostTrack = null;
-let previousReplay = null, importedReplay = null, currentIndex = 0, customMap = null;
+let previousReplay = null, importedReplay = null, currentIndex = 0, customMap = null, customSource = 'Workshop';
 let lookYaw = 0, lookPitch = 0, overview = false, rebinding = null;
 let accumulator = 0, last = performance.now(), frameAverage = 16.67, tickAverage = 0;
 let latestSplit = '', splitUntil = 0, resultShown = false, previousSpeed = 0, deltaSpeed = 0;
@@ -46,14 +48,14 @@ function populateCourses() {
     for (const c of courses.filter(predicate)) group.append(new Option(c.name, String(c.index)));
     $('course').append(group);
   }
-  if (customMap) $('course').append(new Option('Workshop / ' + (customMap.name || 'Custom course'), 'custom'));
+  if (customMap) $('course').append(new Option(customSource + ' / ' + (customMap.name || 'Custom course'), 'custom'));
   $('catalog-count').textContent = courses.length + ' courses + Workshop';
 }
 
 function updateMetadata() {
   const metadata = currentIndex === 'custom' ? documentMap : courses[currentIndex];
   $('caption-name').textContent = metadata.name || 'Workshop course';
-  $('course-caption').querySelector('.eyebrow').textContent = compiled.mode === 'lab' ? 'EXPERIMENTAL LAB / ASSISTED' : metadata.legacy ? 'ORIGINAL / REFERENCE COURSE' : 'SURF RENAISSANCE / NEW LINE';
+  $('course-caption').querySelector('.eyebrow').textContent = compiled.mode === 'lab' ? 'EXPERIMENTAL LAB / ASSISTED' : currentIndex === 'custom' ? customSource.toUpperCase() + ' / CUSTOM COURSE' : metadata.legacy ? 'ORIGINAL / REFERENCE COURSE' : 'SURF RENAISSANCE / NEW LINE';
   $('course-description').textContent = metadata.description || 'Your course, compiled from the same bounded geometry used in the Workshop.';
   $('course-info').replaceChildren();
   const difficulty = metadata.difficulty || {};
@@ -352,6 +354,20 @@ $('edit-course').onclick = () => {
   try { localStorage.setItem('websurf-workshop', JSON.stringify(documentMap)); location.href = 'workshop.html'; }
   catch { notice('The Workshop draft could not be saved. Export or free browser storage before editing this course.'); }
 };
+$('keep-course').onclick = async () => {
+  let collection;
+  try {
+    collection = await openCourseCollection({fallback: false}); const saved = await collection.save(documentMap);
+    notice(saved.added ? 'Course saved to your collection.' : 'This exact course is already in your collection.');
+  } catch (error) { notice('Course could not be saved: ' + error.message); }
+  finally { collection?.close(); }
+};
+$('share-course').onclick = async () => {
+  try {
+    const link = await makeCourseLink(documentMap); $('game-share-url').value = link; $('game-share').hidden = false;
+    $('game-share-url').focus(); $('game-share-url').select(); notice('The complete course is in this link. Copy it to share; recipients keep their existing drafts.');
+  } catch (error) { notice(error.message); }
+};
 $('export-records').onclick = () => download('websurf-personal-bests.json', store.export());
 $('clear-pb').onclick = () => { run.clearPB(); chooseGhost(); updateHUD(); notice('PB reset for this course, physics version and tick rate.'); };
 $('export-replay').onclick = () => { try { download('websurf-' + (documentMap.id || 'workshop') + '-' + identity.hz + 'hz-replay.json', run.exportReplay()); } catch (error) { notice(error.message); } };
@@ -381,7 +397,19 @@ $('replay-import').onchange = async event => {
   event.target.value = '';
 };
 
-if (query.has('workshop')) {
+const sharedCourse = coursePayloadFromLocation();
+if (sharedCourse) {
+  try { customMap = await decodeCoursePayload(sharedCourse); customSource = 'Shared'; currentIndex = 'custom'; }
+  catch (error) { startupWarning = 'Shared course unavailable: ' + error.message + '. Training ridge is loaded.'; }
+} else if (query.has('local')) {
+  let collection;
+  try {
+    collection = await openCourseCollection({fallback: false}); const saved = await collection.get(query.get('local'));
+    if (!saved) throw Error('This course is no longer saved in this browser');
+    customMap = saved.course; customSource = 'Collection'; currentIndex = 'custom';
+  } catch (error) { startupWarning = 'Saved course unavailable: ' + error.message + '. Training ridge is loaded.'; }
+  finally { collection?.close(); }
+} else if (query.has('workshop')) {
   try {
     const raw = localStorage.getItem('websurf-workshop');
     if (!raw || raw.length > 750_000) throw new Error('Saved draft is missing or too large');
@@ -391,6 +419,7 @@ if (query.has('workshop')) {
   const requested = query.get('course'), selected = courses.find(c => c.id === requested) || courses[Number(requested)];
   if (selected) currentIndex = selected.index;
 }
+if (['66', '100'].includes(query.get('hz'))) $('rate').value = query.get('hz');
 populateCourses(); displayPreferences(); selectCourse(currentIndex);
 if (startupWarning || loaded.warning) notice([startupWarning, loaded.warning].filter(Boolean).join(' '));
 

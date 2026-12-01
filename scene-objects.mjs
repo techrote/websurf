@@ -16,10 +16,11 @@ export function validateMotion(m) {
 }
 
 export function validateGeometryOptions(o={}) {
-  const ranges={curve:[-300,300],drop:[-1200,4000],waveHeight:[0,600],frequency:[.5,3],segments:[1,96]};
+  const ranges={curve:[-300,300],drop:[-1200,4000],waveHeight:[0,600],frequency:[.5,3],segments:[1,96],endWidth:[16,5000],endSlope:[.2,4],bankStart:[-500,500],bankEnd:[-500,500],entryGrade:[-2,2],exitGrade:[-2,2]};
   for(const [key,[min,max]] of Object.entries(ranges)) if(o[key]!==undefined&&(!Number.isFinite(o[key])||o[key]<min||o[key]>max)) throw Error('Geometry '+key+' is out of range');
   if(o.segments!==undefined&&!Number.isInteger(o.segments)) throw Error('Geometry segments must be an integer');
   if(o.shape!==undefined&&!rampKinds.includes(o.shape)) throw Error('Unknown ramp shape');
+  if(o.transitionEase!==undefined&&!['smooth','linear'].includes(o.transitionEase)) throw Error('Transition interpolation must be smooth or linear');
 }
 
 export function validateObjects(objects=[]) {
@@ -45,6 +46,34 @@ export function newObject(kind='wall') {
   return {kind,material:'stone',surface:'surf',x:0,y:600,z:-500,yaw:0,w:300,h:100,d:kind==='helix'?1800:300,slope:1.5,bend:0,bank:0,dx:0,dy:700,dz:-1000,arrival:0,curve:90,drop:0,waveHeight:80,frequency:1,velocityPolicy:'align',label:''};
 }
 
+export const transitionKeys = ['endWidth','endSlope','bankStart','bankEnd','entryGrade','exitGrade','transitionEase'];
+export function hasTransition(o={}) {return transitionKeys.some(key=>o[key]!==undefined);}
+
+/** Width and slope use signed values on the two faces of a paired stage. */
+export function rampProfile(o,t) {
+  const mix=o.transitionEase==='linear'?t:t*t*(3-2*t);
+  return {
+    width:o.endWidth===undefined?o.w:o.w+(o.endWidth-o.w)*mix,
+    slope:o.endSlope===undefined?o.slope:o.slope+(o.endSlope-o.slope)*mix,
+    bank:(o.bank||0)*Math.sin(Math.PI*t)+(o.bankStart||0)+((o.bankEnd||0)-(o.bankStart||0))*mix,
+  };
+}
+
+/** Optional endpoint grades are positive downhill, in vertical/horizontal units. */
+function heightProfile(o,t) {
+  const drop=o.drop||0;
+  if(o.entryGrade===undefined&&o.exitGrade===undefined) return -drop*t;
+  const a=-(o.entryGrade??drop/o.d)*o.d,b=-(o.exitGrade??drop/o.d)*o.d,t2=t*t,t3=t2*t;
+  return (t3-2*t2+t)*a+(2*t3-3*t2)*drop+(t3-t2)*b;
+}
+
+function heightDerivative(o,t) {
+  const drop=o.drop||0;
+  if(o.entryGrade===undefined&&o.exitGrade===undefined) return -drop;
+  const a=-(o.entryGrade??drop/o.d)*o.d,b=-(o.exitGrade??drop/o.d)*o.d;
+  return (3*t*t-4*t+1)*a+(6*t*t-6*t)*drop+(3*t*t-2*t)*b;
+}
+
 /** A signed face: stage pairs use +w,+slope and -w,-slope. */
 export function rampPoint(o,u,t) {
   const shape=o.shape||(rampKinds.includes(o.kind)?o.kind:'ramp'),yaw=(o.yaw||0)*Math.PI/180;
@@ -53,16 +82,35 @@ export function rampPoint(o,u,t) {
     const sweep=(o.curve??90)*Math.PI/180;
     if(Math.abs(sweep)>1e-6) {const radius=o.d/sweep;angle=sweep*t;x=radius*(1-Math.cos(angle));z=-radius*Math.sin(angle);}
   }
-  x-=o.w*u*Math.cos(angle);z-=o.w*u*Math.sin(angle);
-  let y=-o.w*o.slope*u+(o.bank||0)*Math.sin(Math.PI*t)*u-(o.drop||0)*t;
+  const profile=rampProfile(o,t);
+  x-=profile.width*u*Math.cos(angle);z-=profile.width*u*Math.sin(angle);
+  // Keep the legacy arithmetic path exact when no transition is authored.
+  let y=hasTransition(o)?-profile.width*profile.slope*u+profile.bank*u+heightProfile(o,t):-o.w*o.slope*u+(o.bank||0)*Math.sin(Math.PI*t)*u-(o.drop||0)*t;
   if(shape==='wave') y+=(o.waveHeight??80)*Math.sin(Math.PI*2*(o.frequency??1)*t);
-  if(shape==='bowl') y=o.w*o.slope*u*u+(o.bank||0)*Math.sin(Math.PI*t)*u-(o.drop||0)*t;
+  if(shape==='bowl') y=hasTransition(o)?profile.width*profile.slope*u*u+profile.bank*u+heightProfile(o,t):o.w*o.slope*u*u+(o.bank||0)*Math.sin(Math.PI*t)*u-(o.drop||0)*t;
   return [o.x+x*Math.cos(yaw)+z*Math.sin(yaw),o.y+y,o.z-x*Math.sin(yaw)+z*Math.cos(yaw)];
 }
 
+/** Exact centreline tangent; authoring joins use this instead of visual guesses. */
+export function rampTangent(o,t) {
+  const shape=o.shape||o.kind||'ramp',yaw=(o.yaw||0)*Math.PI/180;
+  let x=(o.bend||0)*Math.PI*Math.cos(Math.PI*t),z=-o.d;
+  if(shape==='helix'&&Math.abs((o.curve??90)*Math.PI/180)>1e-6) {
+    const angle=(o.curve??90)*Math.PI/180*t;x=o.d*Math.sin(angle);z=-o.d*Math.cos(angle);
+  }
+  let y=heightDerivative(o,t);
+  if(shape==='wave') y+=(o.waveHeight??80)*Math.PI*2*(o.frequency??1)*Math.cos(Math.PI*2*(o.frequency??1)*t);
+  const vector=[x*Math.cos(yaw)+z*Math.sin(yaw),y,-x*Math.sin(yaw)+z*Math.cos(yaw)],length=Math.hypot(...vector);
+  return vector.map(v=>v/length);
+}
+
+export function rampSegments(o) {
+  const shape=o.shape||o.kind||'ramp',curved=shape!=='ramp'||o.bend||o.bank||o.drop||hasTransition(o);
+  return o.segments||(shape==='helix'?Math.max(24,Math.ceil(Math.abs(o.curve||90)/4)):curved?(shape==='ramp'?16:32):1);
+}
+
 export function rampTriangles(o) {
-  const shape=o.shape||o.kind||'ramp',curved=shape!=='ramp'||o.bend||o.bank||o.drop;
-  const n=o.segments||(shape==='helix'?Math.max(24,Math.ceil(Math.abs(o.curve||90)/4)):curved?(shape==='ramp'?16:32):1),cross=shape==='bowl'?8:1,out=[];
+  const shape=o.shape||o.kind||'ramp',n=rampSegments(o),cross=shape==='bowl'?8:1,out=[];
   for(let i=0;i<n;i++) for(let j=0;j<cross;j++) {
     const A=rampPoint(o,(j+1)/cross,i/n),B=rampPoint(o,j/cross,i/n),C=rampPoint(o,j/cross,(i+1)/n),D=rampPoint(o,(j+1)/cross,(i+1)/n);
     out.push([A,B,C],[A,C,D]);

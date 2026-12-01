@@ -1,17 +1,24 @@
 import * as T from './vendor/three.module.js';
-import {compileScene,stageGeometry} from './scene-compiler.mjs';
+import {compileScene,stageGeometry,stageFrame,stageConnection} from './scene-compiler.mjs';
 import {courses,getCourse} from './courses.mjs';
 import {validateDocument,normalizeDocument,diagnoseCourse,LIMITS} from './map-schema.mjs';
-import {kinds,rampKinds,triggerKinds,materials,surfaces,surfaceColors,newObject,validateObjects} from './scene-objects.mjs';
+import {kinds,rampKinds,triggerKinds,materials,surfaces,surfaceColors,newObject,validateObjects,transitionKeys} from './scene-objects.mjs';
 import {generateCourse,mutateCourse,generateStressCourse} from './course-generator.mjs';
-import {createWorkshopModel} from './workshop-model.mjs';
+import {createWorkshopModel,transformSelection} from './workshop-model.mjs';
 import {sampleMotion} from './simulation.mjs';
+import {hashData} from './replay.mjs';
+import {openCourseCollection} from './course-collection.mjs';
+import {makeCourseLink} from './course-sharing.mjs';
 const $=id=>document.getElementById(id),V=(...a)=>new T.Vector3(...a),rad=Math.PI/180;
 const stageFields=['X','Y','Z','Yaw °','Length','Width','Slope'];
 const profileKeys=['bend','bank','curve','drop','waveHeight','frequency','segments'];
+const transitionFields=transitionKeys.filter(key=>key!=='transitionEase');
+const fieldLabels={endWidth:'End width',endSlope:'End slope',bankStart:'Entry bank · units',bankEnd:'Exit bank · units',entryGrade:'Entry grade',exitGrade:'Exit grade'};
 const objectKeys=['x','y','z','yaw','w','h','d','slope','bend','bank','curve','drop','waveHeight','frequency','dx','dy','dz','arrival','strength','gravityScale'];
 const motionKeys=['axisX','axisY','axisZ','amplitude','period','phase','rotation'];
-let model=createWorkshopModel(getCourse(3)),stageIndex=0,objectIndex=0,selection=new Set(),preview=null,drag=null,dirty=false,needsDraw=false;
+let model=createWorkshopModel(getCourse(3)),stageIndex=0,objectIndex=0,selection=new Set(),stageSelection=new Set([0]),preview=null,connectionPreview=null,clipboard=null,drag=null,dirty=false,needsDraw=false;
+let saveTimer=null,collectionPromise=null;
+let stageSnapshot=null,objectSnapshot=null;
 let radius=6000,orbitYaw=.8,orbitPitch=.65,center=V(),lastTime=performance.now(),motionTime=0;
 const scene=new T.Scene();scene.background=new T.Color(0x101920);
 let camera=new T.PerspectiveCamera(55,1,1,100000);
@@ -24,57 +31,74 @@ let meshes=[],dynamic=[],handles=[],compiled;
 const ray=new T.Raycaster(),pointer=new T.Vector2();
 const current=()=>preview||model.document;
 function status(message){$('status').textContent=message;$('viewportHint').textContent=message;}
-function safe(fn){return (...args)=>{try{return fn(...args);}catch(e){status(e.message);return null;}};}
-function markDirty(){dirty=true;$('save').textContent='Save draft •';}
+function safe(fn){return (...args)=>{try{const result=fn(...args);return result?.catch?result.catch(error=>{status(error.message);return null;}):result;}catch(e){status(e.message);return null;}};}
+function markDirty(){connectionPreview=null;dirty=true;$('save').textContent='Save draft •';clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{persistDraft(normalizeDocument(model.document,{topology:false}));}catch(error){status('Draft could not be saved: '+error.message+' Export JSON to keep a file copy.');}},400);}
 function fillOptions(id,values){$(id).replaceChildren(...values.map(v=>new Option(typeof v==='string'?v:v[0],typeof v==='string'?v:v[1])));}
-function numericFields(id,keys,prefix){for(const key of keys){const label=document.createElement('label');label.textContent=key==='segments'?'segments (0 = auto)':key;const input=document.createElement('input');input.type='number';input.step='any';input.id=prefix+key;label.append(input);$(id).append(label);}}
+function numericFields(id,keys,prefix){for(const key of keys){const label=document.createElement('label');label.textContent=fieldLabels[key]||(key==='segments'?'segments (0 = auto)':key);const input=document.createElement('input');input.type='number';input.step='any';input.id=prefix+key;label.append(input);$(id).append(label);}}
+function formState(ids){return JSON.stringify(ids.map(id=>$(id).type==='checkbox'?$(id).checked:$(id).value));}
+const stageFormIds=[...stageFields.map((_,i)=>'f'+i),...profileKeys.map(key=>'p-'+key),...transitionFields.map(key=>'p-'+key),'links','stageShape','stageSurface','linkMode','stagePolicy','splitName','stageCheckpoint','stageScenery','transitionEase'];
+const objectFormIds=[...objectKeys.map(key=>'o-'+key),...transitionFields.map(key=>'o-'+key),...motionKeys.map(key=>'m-'+key),'kind','material','surface','objectLabel','velocityPolicy','motionType','objectTransitionEase'];
 fillOptions('template',courses.map(c=>[c.name,String(c.index)]));fillOptions('kind',kinds);fillOptions('material',Object.keys(materials));fillOptions('surface',surfaces);fillOptions('stageSurface',surfaces);fillOptions('stageShape',rampKinds);
 numericFields('fields',stageFields.map((_,i)=>i),'f');stageFields.forEach((name,i)=>$('f'+i).parentElement.firstChild.textContent=name);
 numericFields('profileFields',profileKeys,'p-');numericFields('objectFields',objectKeys,'o-');numericFields('motionFields',motionKeys,'m-');
+numericFields('transitionFields',transitionFields,'p-');numericFields('objectTransitionFields',transitionFields,'o-');
 function syncInspector(){
-  const d=current();stageIndex=Math.max(0,Math.min(stageIndex,d.stages.length-1));objectIndex=Math.max(0,Math.min(objectIndex,d.objects.length-1));selection=new Set([...selection].filter(i=>i<d.objects.length));
+  const d=current();stageIndex=Math.max(0,Math.min(stageIndex,d.stages.length-1));objectIndex=Math.max(0,Math.min(objectIndex,d.objects.length-1));selection=new Set([...selection].filter(i=>i<d.objects.length));stageSelection=new Set([...stageSelection].filter(i=>i<d.stages.length));
+  if($('target').value==='stage'&&!stageSelection.size)stageSelection.add(stageIndex);
   $('courseName').value=d.name||'Workshop course';$('courseMode').value=d.mode||'standard';$('theme').value=d.theme;
   $('stage').replaceChildren(...d.stages.map((s,i)=>new Option('Stage '+(i+1)+(s[7].length?'':' · finish'),i)));$('stage').value=stageIndex;
+  const destination=Number($('connectTarget').value);$('connectTarget').replaceChildren(...d.stages.flatMap((_,i)=>i===stageIndex?[]:[new Option('Stage '+(i+1),i)]));
+  $('connectTarget').value=String(d.stages[destination]&&destination!==stageIndex?destination:d.stages[stageIndex][7][0]??(stageIndex===0?1:0));
+  $('previewConnection').disabled=$('applyConnection').disabled=d.stages.length<2;
+  $('stageMultiStatus').textContent=stageSelection.size>1?stageSelection.size+' stages selected. Drag transforms act on the group; numerical fields edit Stage '+(stageIndex+1)+'.':'Shift-click ramps for a stage group. Numerical fields edit the active stage.';
   const s=d.stages[stageIndex],p=d.stageProperties?.[stageIndex]||{},effective=stageGeometry(s,d.theme,p);
   s.slice(0,7).forEach((value,i)=>$('f'+i).value=value);$('links').value=s[7].map(i=>i+1).join(',');
   $('stageShape').value=p.shape||'ramp';$('stageSurface').value=p.surface||'surf';$('linkMode').value=p.linkMode||'teleport';$('stagePolicy').value=p.velocityPolicy||'align';
   $('splitName').value=typeof p.split==='string'?p.split:p.split?'Stage '+(stageIndex+1):'';$('stageCheckpoint').checked=!!p.checkpoint;$('stageScenery').checked=p.scenery!==false;
   for(const k of profileKeys)$('p-'+k).value=effective[k]??({curve:90,waveHeight:80,frequency:1}[k]||0);
+  for(const k of transitionFields)$('p-'+k).value=p[k]??'';$('transitionEase').value=p.transitionEase||'';
   $('object').replaceChildren(...d.objects.map((o,i)=>new Option((i+1)+' · '+(o.label||o.kind),i)));$('object').value=objectIndex;
   setObjectFields(d.objects[objectIndex]||newObject($('kind').value||'wall'));
   $('multiStatus').textContent=selection.size>1?selection.size+' objects selected. Transforms and duplication affect this group.':'Shift-click objects to create a transform group.';
   $('undo').disabled=!model.canUndo;$('redo').disabled=!model.canRedo;
+  stageSnapshot={index:stageIndex,form:formState(stageFormIds)};objectSnapshot={index:objectIndex,form:formState(objectFormIds)};
 }
 function setObjectFields(o){
   $('kind').value=o.kind;$('material').value=o.material;$('surface').value=o.surface||'surf';$('objectLabel').value=o.label||'';$('velocityPolicy').value=o.velocityPolicy||'align';
   for(const k of objectKeys)$('o-'+k).value=o[k]??({curve:90,waveHeight:80,frequency:1,strength:900,gravityScale:1}[k]||0);
+  for(const k of transitionFields)$('o-'+k).value=o[k]??'';$('objectTransitionEase').value=o.transitionEase||'';
   const m=o.motion||{axis:[1,0,0],amplitude:200,period:6,phase:0,rotation:0};$('motionType').value=o.motion?.type||'none';
   for(const [i,k] of ['axisX','axisY','axisZ'].entries())$('m-'+k).value=m.axis[i];for(const k of ['amplitude','period','phase','rotation'])$('m-'+k).value=m[k];
 }
 function selectTarget(target){$('target').value=target;$('stagePanel').hidden=target!=='stage';$('objectPanel').hidden=target!=='object';$('stageTab').classList.toggle('active',target==='stage');$('objectTab').classList.toggle('active',target==='object');}
 function applyStage(){
+  if(stageSnapshot?.index===stageIndex&&stageSnapshot.form===formState(stageFormIds))return false;
   const s=stageFields.map((_,i)=>Number($('f'+i).value));s.push($('links').value.trim()?$('links').value.split(',').map(v=>Number(v.trim())-1):[]);
   const p={...(model.document.stageProperties[stageIndex]||{}),shape:$('stageShape').value,surface:$('stageSurface').value,linkMode:$('linkMode').value,velocityPolicy:$('stagePolicy').value,split:$('splitName').value||false,checkpoint:$('stageCheckpoint').checked,scenery:$('stageScenery').checked};
   for(const k of profileKeys)p[k]=Number($('p-'+k).value);if(!p.segments)delete p.segments;
-  if(model.edit(d=>{if(stageIndex===0){const before=stageGeometry(d.stages[0],d.theme,d.stageProperties[0]||{}),after=stageGeometry(s,d.theme,p),keys=['x','y','z','yaw','w','d','slope','bend','bank','drop'];if(keys.some(k=>(before[k]??0)!==(after[k]??0))||(before.shape||'ramp')!==(after.shape||'ramp')||(after.shape==='helix'&&(before.curve??90)!==after.curve)||(after.shape==='wave'&&((before.waveHeight??80)!==after.waveHeight||(before.frequency??1)!==after.frequency))){delete d.spawn;delete d.yaw;}}d.stages[stageIndex]=s;d.stageProperties[stageIndex]=p;}))markDirty();refresh();
+  for(const k of transitionFields){const value=$('p-'+k).value.trim();if(value==='')delete p[k];else p[k]=Number(value);}
+  if($('transitionEase').value)p.transitionEase=$('transitionEase').value;else delete p.transitionEase;
+  if(model.edit(d=>{if(stageIndex===0){const before=stageGeometry(d.stages[0],d.theme,d.stageProperties[0]||{}),after=stageGeometry(s,d.theme,p),keys=['x','y','z','yaw','w','d','slope','bend','bank','drop',...transitionKeys];if(keys.some(k=>(before[k]??0)!==(after[k]??0))||(before.shape||'ramp')!==(after.shape||'ramp')||(after.shape==='helix'&&(before.curve??90)!==after.curve)||(after.shape==='wave'&&((before.waveHeight??80)!==after.waveHeight||(before.frequency??1)!==after.frequency))){delete d.spawn;delete d.yaw;}}d.stages[stageIndex]=s;d.stageProperties[stageIndex]=p;}))markDirty();refresh();
 }
 function readObject(){
   const o={...(model.document.objects[objectIndex]||{}),kind:$('kind').value,material:$('material').value,surface:$('surface').value,label:$('objectLabel').value,velocityPolicy:$('velocityPolicy').value};
   for(const k of objectKeys)o[k]=Number($('o-'+k).value);
+  for(const k of transitionFields){const value=$('o-'+k).value.trim();if(value==='')delete o[k];else o[k]=Number(value);}
+  if($('objectTransitionEase').value)o.transitionEase=$('objectTransitionEase').value;else delete o.transitionEase;
   if($('motionType').value==='none')delete o.motion;else o.motion={type:$('motionType').value,axis:['axisX','axisY','axisZ'].map(k=>Number($('m-'+k).value)),...Object.fromEntries(['amplitude','period','phase','rotation'].map(k=>[k,Number($('m-'+k).value)]))};
   validateObjects([o]);return o;
 }
 function applyCourseMeta(){if(model.edit(d=>{d.name=$('courseName').value;d.mode=$('courseMode').value;d.theme=Number($('theme').value);}))markDirty();}
-function applySelected(){const meta={name:$('courseName').value,mode:$('courseMode').value,theme:Number($('theme').value)};if($('target').value==='stage')applyStage();else if(model.document.objects[objectIndex]){const o=readObject();if(model.edit(d=>d.objects[objectIndex]=o))markDirty();}if(model.edit(d=>Object.assign(d,meta)))markDirty();}
+function applySelected(){const meta={name:$('courseName').value,mode:$('courseMode').value,theme:Number($('theme').value)};if($('target').value==='stage')applyStage();else if(model.document.objects[objectIndex]&&!(objectSnapshot?.index===objectIndex&&objectSnapshot.form===formState(objectFormIds))){const o=readObject();if(model.edit(d=>d.objects[objectIndex]=o))markDirty();}if(model.edit(d=>Object.assign(d,meta)))markDirty();}
 function refresh({frame=false}={}){syncInspector();draw();designCheck();if(frame)frameAll();}
-function loadDocument(d,message='Course loaded'){model.load(d);stageIndex=objectIndex=0;selection.clear();preview=null;motionTime=0;dirty=false;$('save').textContent='Save draft';selectTarget('stage');refresh({frame:true});status(message);}
+function loadDocument(d,message='Course loaded',{incomplete=false}={}){clearTimeout(saveTimer);model.load(d,{topology:!incomplete});stageIndex=objectIndex=0;selection.clear();stageSelection=new Set([0]);preview=connectionPreview=null;motionTime=0;dirty=false;$('save').textContent='Save draft';selectTarget('stage');refresh({frame:true});status(message);}
 function designCheck(){
   const result=diagnoseCourse(current());$('diagnostics').replaceChildren(...[...result.errors,...result.warnings].map(message=>{const li=document.createElement('li');li.textContent=message;return li;}));
   const stats=result.stats||{stages:current().stages.length,objects:current().objects.length,triangles:0,moving:0};
   $('metrics').replaceChildren(...[['stages',stats.stages],['objects',stats.objects],['triangles',stats.triangles],['moving',stats.moving]].map(([key,n])=>{const div=document.createElement('div');div.className='metric';const b=document.createElement('b'),span=document.createElement('span');b.textContent=n;span.textContent=key;div.append(b,span);return div;}));return result;
 }
 function disposeGroup(g){g.traverse(o=>{o.geometry?.dispose();if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();});g.clear();}
-function isSelected(o){return $('target').value==='object'?o.object!==undefined&&selection.has(o.object):o.stage===stageIndex;}
+function isSelected(o){return $('target').value==='object'?o.object!==undefined&&selection.has(o.object):stageSelection.has(o.stage);}
 function selectedMeshes(){return meshes.filter(m=>isSelected(m.userData.source)&&(m.userData.source.kind==='ramp'||m.userData.source.object!==undefined));}
 function selectionBox(){const box=new T.Box3();for(const m of selectedMeshes())box.expandByObject(m);return box;}
 function draw(){
@@ -90,13 +114,29 @@ function draw(){
     if(trigger||isSelected(o)){const edge=new T.LineSegments(new T.EdgesGeometry(geometry,10),new T.LineBasicMaterial({color:isSelected(o)?0xf0c079:color,transparent:true,opacity:isSelected(o)?.85:.55}));mesh.add(edge);}
     if(o.kind==='teleport'&&$('routes').checked){const pts=[V(...o.pos),V(...o.pos).lerp(V(...o.dest),.5).add(V(0,350,0)),V(...o.dest)];group.add(new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:0xb89ae3,transparent:true,opacity:.55})));}
   }
-  if($('routes').checked)d.stages.forEach((s,i)=>{if(d.stageProperties[i]?.linkMode!=='physical')return;for(const j of s[7]){const line=new T.Line(new T.BufferGeometry().setFromPoints([V(s[0],s[1]+80,s[2]),V(...d.stages[j].slice(0,3)).add(V(0,80,0))]),new T.LineDashedMaterial({color:0x7ebaa6,dashSize:80,gapSize:60}));line.computeLineDistances();group.add(line);}});
+  if($('routes').checked)d.stages.forEach((s,i)=>{if(d.stageProperties[i]?.linkMode!=='physical')return;for(const j of s[7]){const connection=stageConnection(d,i,j);drawSection(connection.exit,0xe4bd72);drawSection(connection.entry,0x74c5c7);const line=new T.Line(new T.BufferGeometry().setFromPoints([V(...connection.exit.center),V(...connection.entry.center)]),new T.LineDashedMaterial({color:0x7ebaa6,dashSize:80,gapSize:60}));line.computeLineDistances();group.add(line);}});
+  if(connectionPreview)drawConnectionPreview();
   const spawnMarker=new T.Mesh(new T.OctahedronGeometry(35),new T.MeshBasicMaterial({color:0xe8f1b4}));spawnMarker.position.set(...compiled.spawn);group.add(spawnMarker);
   grid.position.y=Math.min(...d.stages.map(s=>s[1]-s[5]*s[6]))-500;group.updateMatrixWorld(true);drawGizmo();needsDraw=false;
 }
+function drawSection(section,color){
+  const points=[section.left,section.center,section.right].map(point=>V(...point));
+  group.add(new T.Line(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({color,depthTest:false,transparent:true,opacity:.85})));
+  const tangent=[V(...section.center),V(...section.center).addScaledVector(V(...section.forward),220)];
+  group.add(new T.Line(new T.BufferGeometry().setFromPoints(tangent),new T.LineBasicMaterial({color,depthTest:false,transparent:true,opacity:.85})));
+}
+function drawConnectionPreview(){
+  const proposal=connectionPreview.document,target=connectionPreview.connection.to;
+  for(const object of compileScene(proposal.stages,proposal.theme,[],proposal).objects.filter(object=>object.stage===target&&object.triangles)) {
+    const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(object.triangles.flat(2),3));
+    const mesh=new T.Mesh(geometry,new T.MeshBasicMaterial({color:0x70d7e4,side:T.DoubleSide,transparent:true,opacity:.22,depthWrite:false}));
+    mesh.add(new T.LineSegments(new T.EdgesGeometry(geometry,8),new T.LineBasicMaterial({color:0x8ae9ee,transparent:true,opacity:.75})));group.add(mesh);
+  }
+  drawSection(connectionPreview.connection.exit,0xf1c57c);drawSection(connectionPreview.connection.entry,0x7de9ef);
+}
 function setPose(mesh,o,time){const pose=sampleMotion(o,time),pivot=pose.pivot,base=o.kind==='ramp'?pivot:o.pos,local=V(...base).sub(V(...pivot)).applyAxisAngle(V(0,1,0),pose.yaw);mesh.position.copy(local).add(V(...pivot)).add(V(...pose.offset));mesh.rotation.y=(o.kind==='ramp'?0:(o.yaw||0)*rad)+pose.yaw;}
 function drawGizmo(){
-  disposeGroup(gizmo);handles=[];const box=selectionBox();if(box.isEmpty()||['orbit','link'].includes($('tool').value))return;
+  disposeGroup(gizmo);handles=[];const box=selectionBox();if(box.isEmpty()||['orbit','link','join'].includes($('tool').value))return;
   const origin=box.getCenter(V()),length=Math.max(160,Math.min(650,radius*.13));
   for(const [axis,direction,color] of [['x',V(1,0,0),0xee9585],['y',V(0,1,0),0x8cd29b],['z',V(0,0,1),0x88baf4]]){
     const end=origin.clone().addScaledVector(direction,length),line=new T.Line(new T.BufferGeometry().setFromPoints([origin,end]),new T.LineBasicMaterial({color,depthTest:false}));line.renderOrder=10;gizmo.add(line);
@@ -106,32 +146,73 @@ function drawGizmo(){
 function frameAll(){const box=new T.Box3().setFromObject(group);box.getCenter(center);radius=Math.max(700,box.getSize(V()).length()*1.15);drawGizmo();}
 function frameSelected(){const box=selectionBox();if(box.isEmpty())return;box.getCenter(center);radius=Math.max(500,box.getSize(V()).length()*1.15);drawGizmo();}
 function raycast(e,list=meshes){const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pointer,camera);return ray.intersectObjects(list,false)[0];}
-function choose(o,add=false){if(o.object!==undefined){objectIndex=o.object;selectTarget('object');if(add){if(selection.has(objectIndex))selection.delete(objectIndex);else selection.add(objectIndex);}else selection=new Set([objectIndex]);}else if(o.stage!==undefined){stageIndex=o.stage;selectTarget('stage');}syncInspector();draw();}
-$('stageTab').onclick=()=>{selectTarget('stage');draw();};$('objectTab').onclick=()=>{selectTarget('object');if(model.document.objects.length&&!selection.size)selection.add(objectIndex);draw();};
+function choose(o,add=false){connectionPreview=null;if(o.object!==undefined){objectIndex=o.object;selectTarget('object');if(add){if(selection.has(objectIndex))selection.delete(objectIndex);else selection.add(objectIndex);}else selection=new Set([objectIndex]);}else if(o.stage!==undefined){stageIndex=o.stage;selectTarget('stage');if(add){if(stageSelection.has(stageIndex))stageSelection.delete(stageIndex);else stageSelection.add(stageIndex);}else stageSelection=new Set([stageIndex]);}syncInspector();draw();}
+$('stageTab').onclick=()=>{selectTarget('stage');if(!stageSelection.size)stageSelection.add(stageIndex);draw();};$('objectTab').onclick=()=>{selectTarget('object');if(model.document.objects.length&&!selection.size)selection.add(objectIndex);draw();};
 $('target').onchange=()=>{selectTarget($('target').value);if($('target').value==='object'&&model.document.objects.length&&!selection.size)selection.add(objectIndex);draw();};
-$('stage').onchange=()=>{stageIndex=Number($('stage').value);selectTarget('stage');refresh();};
+$('stage').onchange=()=>{stageIndex=Number($('stage').value);stageSelection=new Set([stageIndex]);connectionPreview=null;selectTarget('stage');refresh();};
 $('object').onchange=()=>{objectIndex=Number($('object').value);selection=new Set([objectIndex]);selectTarget('object');refresh();};
 $('kind').onchange=()=>setObjectFields({...newObject($('kind').value),x:Number($('o-x').value),y:Number($('o-y').value),z:Number($('o-z').value)});
 $('apply').onclick=safe(()=>{applyStage();status('Stage updated. Playtest the new line.');});
 $('objectApply').onclick=safe(()=>{if(!model.document.objects[objectIndex])throw Error('Add an object first');const o=readObject();model.edit(d=>d.objects[objectIndex]=o);markDirty();refresh();status('Object updated');});
 $('objectAdd').onclick=safe(()=>{applyCourseMeta();const o=readObject(),ids=new Set(model.document.objects.map(o=>o.id));let n=1;while(ids.has('object-'+n))n++;o.id='object-'+n;model.edit(d=>d.objects.push(o));objectIndex=model.document.objects.length-1;selection=new Set([objectIndex]);markDirty();refresh();status('Object added');});
-$('add').onclick=safe(()=>{applyStage();stageIndex=model.duplicateStage(stageIndex);markDirty();refresh();status('Stage duplicated. Connect it with the link tool before playtesting.');});
-$('remove').onclick=safe(()=>{model.removeStage(stageIndex);markDirty();refresh();status('Stage deleted; affected link indices were repaired.');});
+$('add').onclick=safe(()=>{applyStage();stageSelection=new Set(model.duplicateStages(stageSelection.size?[...stageSelection]:[stageIndex]));stageIndex=[...stageSelection][0];markDirty();refresh();status('Stage group duplicated with its internal links. Connect the group before playtesting.');});
+$('remove').onclick=safe(()=>{model.removeStages(stageSelection.size?[...stageSelection]:[stageIndex]);stageIndex=Math.min(stageIndex,model.document.stages.length-1);stageSelection=new Set([stageIndex]);markDirty();refresh();status('Selected stages deleted; affected link indices were repaired.');});
 function duplicate(){if($('target').value==='stage'){$('add').click();return;}const indices=selection.size?[...selection]:model.document.objects[objectIndex]?[objectIndex]:[];if(!indices.length)throw Error('Select an object');selection=new Set(model.duplicateObjects(indices));objectIndex=[...selection][0];markDirty();refresh();status('Selection duplicated');}
 function deleteSelection(){if($('target').value==='stage'){$('remove').click();return;}model.deleteObjects(selection.size?[...selection]:[objectIndex]);selection.clear();markDirty();refresh();status('Objects deleted');}
 $('objectCopy').onclick=safe(duplicate);$('objectRemove').onclick=safe(deleteSelection);
+function selectedDescriptor(){return $('target').value==='stage'?{stages:[...stageSelection]}:{objects:[...selection]};}
+function copySelected(){clipboard=model.copy(selectedDescriptor());try{sessionStorage.setItem('websurf-workshop-selection',JSON.stringify(clipboard));}catch{}status('Copied '+clipboard.stages.length+' stage(s) and '+clipboard.objects.length+' object(s). Internal stage links travel with the selection.');}
+function pasteSelected(){if(!clipboard){const saved=sessionStorage.getItem('websurf-workshop-selection');if(saved)clipboard=JSON.parse(saved);}if(!clipboard)throw Error('Copy a Workshop selection first');const pasted=model.paste(clipboard);stageSelection=new Set(pasted.stages);selection=new Set(pasted.objects);if(pasted.stages.length){stageIndex=pasted.stages[0];selectTarget('stage');}else{objectIndex=pasted.objects[0];selectTarget('object');}markDirty();refresh();frameSelected();status('Pasted selection. Connect any open stage ends before playtesting.');}
+function selectAll(){if($('target').value==='stage')stageSelection=new Set(model.document.stages.map((_,i)=>i));else selection=new Set(model.document.objects.map((_,i)=>i));refresh();status('Selected all '+($('target').value==='stage'?'stages':'objects'));}
+$('copySelection').onclick=safe(copySelected);$('pasteSelection').onclick=safe(pasteSelected);$('selectAll').onclick=selectAll;
+function connectionOptions(){return {gap:Number($('connectGap').value),height:Number($('connectHeight').value),lateral:Number($('connectLateral').value),matchProfile:$('connectProfile').checked,matchGrade:$('connectGrade').checked};}
+function previewJoin(){connectionPreview=model.previewConnection(stageIndex,Number($('connectTarget').value),connectionOptions());const c=connectionPreview.connection;$('connectionSummary').textContent='Proposed '+(c.from+1)+' → '+(c.to+1)+': '+c.distance.toFixed(1)+' units between centres; '+c.edgeMismatch.toFixed(1)+' units between outer edges; heading '+c.headingDelta.toFixed(1)+'°, pitch '+c.pitchDelta.toFixed(1)+'°. Apply joins in one undo step.';draw();status('Cyan geometry previews the proposed destination. Apply join to keep it.');}
+$('previewConnection').onclick=safe(previewJoin);
+$('applyConnection').onclick=safe(()=>{const from=stageIndex,to=Number($('connectTarget').value);model.connectStages(from,to,connectionOptions());stageIndex=to;stageSelection=new Set([to]);markDirty();refresh();status('Physical connection '+(from+1)+' → '+(to+1)+' applied. Inspect the seam, then playtest.');});
+$('cancelConnection').onclick=()=>{connectionPreview=null;draw();status('Connection preview cleared');};
+$('extendStage').onclick=safe(()=>{const source=stageIndex;stageIndex=model.extendStage(source,connectionOptions());stageSelection=new Set([stageIndex]);markDirty();refresh();frameSelected();status('Extended stage '+(source+1)+' with an aligned physical successor. Shape the new exit in Transition profile.');});
+for(const id of ['connectTarget','connectGap','connectHeight','connectLateral','connectProfile','connectGrade'])$(id).onchange=safe(()=>{if(connectionPreview)previewJoin();});
 $('undo').onclick=()=>{if(model.undo()){preview=null;markDirty();refresh();status('Undid edit');}};$('redo').onclick=()=>{if(model.redo()){preview=null;markDirty();refresh();status('Redid edit');}};
-function replaceCourse(d,message){model.replace(normalizeDocument(d));stageIndex=objectIndex=0;selection.clear();markDirty();refresh({frame:true});status(message);}
+function replaceCourse(d,message){model.replace(normalizeDocument(d));stageIndex=objectIndex=0;selection.clear();stageSelection=new Set([0]);markDirty();refresh({frame:true});status(message);}
 $('template').onchange=safe(()=>replaceCourse(getCourse(Number($('template').value)),'Template loaded. Previous work is available through Undo.'));
 for(const id of ['courseName','courseMode','theme'])$(id).onchange=safe(()=>{applyCourseMeta();refresh();});
 $('generate').onclick=safe(()=>replaceCourse(generateCourse($('seed').value,{count:Number($('generateCount').value),technical:$('technical').checked}),'Seeded descent generated. Inspect routes, then playtest.'));
 $('stress').onclick=safe(()=>replaceCourse(generateStressCourse($('seed').value),'LAB stress specimen: 64 stages, 128 objects. Profile cost in gameplay.'));
 $('mutate').onclick=safe(()=>replaceCourse(mutateCourse(model.document,$('seed').value,Number($('mutationAmount').value)),'Course mutated. The seed and parent identity are included in exported JSON.'));
 function pack(){applySelected();const d=normalizeDocument(model.document),check=diagnoseCourse(d);if(!check.valid)throw Error(check.errors.join('\n'));return d;}
-function save(){const d=pack();localStorage.setItem('websurf-workshop',JSON.stringify(d));dirty=false;$('save').textContent='Save draft';status('Saved locally · '+d.name);return d;}
-$('save').onclick=safe(save);$('play').onclick=safe(()=>{save();location.href='index.html?workshop=1';});
+function editorState(d=model.document){return {format:'websurf-workshop-editor',version:1,documentHash:hashData(d),selection:{target:$('target').value,stages:[...stageSelection],objects:[...selection],activeStage:stageIndex,activeObject:objectIndex},camera:{mode:$('cameraMode').value,radius,orbitYaw,orbitPitch,center:center.toArray()},tool:$('tool').value,axis:$('axis').value,snap:$('snap').value,angleSnap:$('angleSnap').value,view:Object.fromEntries(['routes','classes','cut'].map(id=>[id,$(id).checked])),panels:[...document.querySelectorAll('details')].map(panel=>panel.open),inspectorScroll:document.querySelector('.inspector').scrollTop,history:model.exportHistory()};}
+function persistDraft(d){
+  localStorage.setItem('websurf-workshop',JSON.stringify(d));
+  clearTimeout(saveTimer);dirty=false;$('save').textContent='Save draft';
+  try{localStorage.setItem('websurf-workshop-editor-v1',JSON.stringify(editorState(d)));}catch{status('Course draft saved. Browser storage could not retain editor view/history.');}
+  return d;
+}
+function restoreEditorState(){
+  const raw=localStorage.getItem('websurf-workshop-editor-v1');if(!raw||raw.length>1100000)return;
+  const saved=JSON.parse(raw);if(saved?.format!=='websurf-workshop-editor'||saved.version!==1||saved.documentHash!==hashData(model.document))return;
+  const valid=(values,length)=>Array.isArray(values)?values.filter(value=>Number.isInteger(value)&&value>=0&&value<length):[];
+  const selectionState=saved.selection||{};stageSelection=new Set(valid(selectionState.stages,model.document.stages.length));selection=new Set(valid(selectionState.objects,model.document.objects.length));
+  stageIndex=valid([selectionState.activeStage],model.document.stages.length)[0]??0;objectIndex=valid([selectionState.activeObject],model.document.objects.length)[0]??0;
+  if(!stageSelection.size)stageSelection.add(stageIndex);selectTarget(selectionState.target==='object'?'object':'stage');
+  const view=saved.camera||{};
+  if(['Orbit','Top','Front','Side'].includes(view.mode)){$('cameraMode').value=view.mode;camera=view.mode==='Orbit'?new T.PerspectiveCamera(55,1,1,100000):new T.OrthographicCamera(-1,1,1,-1,1,100000);}
+  if(Number.isFinite(view.radius))radius=Math.max(200,Math.min(60000,view.radius));
+  if(Number.isFinite(view.orbitYaw))orbitYaw=view.orbitYaw;if(Number.isFinite(view.orbitPitch))orbitPitch=Math.max(.05,Math.min(1.5,view.orbitPitch));
+  if(Array.isArray(view.center)&&view.center.length===3&&view.center.every(value=>Number.isFinite(value)&&Math.abs(value)<40000))center.set(...view.center);
+  for(const key of ['tool','axis'])if([...$(key).options].some(option=>option.value===saved[key]))$(key).value=saved[key];
+  for(const key of ['snap','angleSnap'])if(Number.isFinite(Number(saved[key])))$(key).value=Math.max(0,Math.min(key==='snap'?1000:90,Number(saved[key])));
+  for(const key of ['routes','classes','cut'])if(typeof saved.view?.[key]==='boolean')$(key).checked=saved.view[key];
+  if(Array.isArray(saved.panels))[...document.querySelectorAll('details')].forEach((panel,i)=>{if(typeof saved.panels[i]==='boolean')panel.open=saved.panels[i];});
+  if(saved.history)model.restoreHistory(saved.history);refresh();
+  if(Number.isFinite(saved.inspectorScroll))document.querySelector('.inspector').scrollTop=Math.max(0,saved.inspectorScroll);
+}
+function save(){applySelected();const d=persistDraft(normalizeDocument(model.document,{topology:false})),check=diagnoseCourse(d);status('Saved locally · '+d.name+(check.valid?'':' · unfinished route retained; resolve the design errors before playtesting.'));return d;}
+$('save').onclick=safe(save);$('play').onclick=safe(()=>{persistDraft(pack());location.href='index.html?workshop=1';});
+window.addEventListener('pagehide',()=>{try{if(dirty)persistDraft(normalizeDocument(model.document,{topology:false}));else if(localStorage.getItem('websurf-workshop'))localStorage.setItem('websurf-workshop-editor-v1',JSON.stringify(editorState()));}catch{}});
 $('validate').onclick=safe(()=>{applySelected();const check=designCheck();status(check.valid?'Topology and geometry valid. '+check.warnings.length+' design hint(s). Human completion needs playtesting.':check.errors.join('\n'));});
 $('export').onclick=safe(()=>{const d=pack(),url=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=(d.name||'websurf-course').replace(/[^a-zA-Z0-9_-]+/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status('JSON exported');});
+$('collectionSave').onclick=safe(async()=>{const course=pack();collectionPromise||=openCourseCollection();const collection=await collectionPromise,saved=await collection.save(course);status(collection.persistent?(saved.added?'Saved to local collection · ':'Already in local collection · ')+saved.course.name:collection.warning+' Export JSON to keep this course.');});
+$('share').onclick=safe(async()=>{const url=await makeCourseLink(pack(),location.href);$('shareURL').value=url;$('shareResult').hidden=false;let copied=false;try{await navigator.clipboard.writeText(url);copied=true;}catch{}$('shareURL').focus();$('shareURL').select();status(copied?'Course link copied. It opens a validated playable copy.':'Course link ready. Copy the selected address to share this course.');});
 async function importFile(file){try{if(!file)return;if(file.size>LIMITS.bytes)throw Error('File too large: maximum 750 KB');const d=normalizeDocument(JSON.parse(await file.text()));replaceCourse(d,'Imported course. Undo restores the previous map.');}catch(e){status('Import rejected: '+e.message);}}
 $('import').onchange=e=>importFile(e.target.files[0]);$('view').ondragover=e=>{e.preventDefault();$('dropOverlay').hidden=false;};$('view').ondragleave=()=>{$('dropOverlay').hidden=true;};$('view').ondrop=e=>{e.preventDefault();$('dropOverlay').hidden=true;importFile(e.dataTransfer.files[0]);};
 for(const id of ['routes','classes','cut'])$(id).onchange=draw;$('tool').onchange=drawGizmo;$('frame').onclick=frameAll;$('frameSelected').onclick=frameSelected;
@@ -144,41 +225,56 @@ function dragDelta(dx,dy,axis,origin){
   return direction.multiplyScalar(len>4?(dx*sx+dy*sy)/len*100:(dx-dy)*scale);
 }
 function transformDraft(e){
-  const dx=e.clientX-drag.x,dy=e.clientY-drag.y,step=Math.max(0,Number($('snap').value)||0),angle=Math.max(0,Number($('angleSnap').value)||0),next=structuredClone(drag.document),tool=drag.tool;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y,step=Math.max(0,Number($('snap').value)||0),angle=Math.max(0,Number($('angleSnap').value)||0),tool=drag.tool;
   const delta=dragDelta(dx,dy,drag.axis,drag.origin),factor=clamp(Math.exp((dx-dy)*.004),.2,5),rotation=snap(dx*.4,angle);
-  if(drag.target==='stage'){
-    const s=next.stages[stageIndex],p=next.stageProperties[stageIndex]||{};next.stageProperties[stageIndex]=p;
-    if(tool==='move')for(let i=0;i<3;i++)s[i]=clamp(snap(s[i]+delta.getComponent(i),step),-12000,12000);
-    if(tool==='rotate')s[3]=clamp(s[3]+rotation,-360,360);
-    if(tool==='scale'){s[4]=clamp(s[4]*factor,200,5000);s[5]=clamp(s[5]*factor,80,1500);if(p.drop)p.drop=clamp(p.drop*factor,-1200,4000);}
-    if(tool==='width')s[5]=clamp(snap(s[5]+dx*radius/canvas.clientHeight,step),80,1500);
-    if(tool==='slope')s[6]=clamp(s[6]-dy*.01,.2,4);
-    if(tool==='bend')p.bend=clamp(snap((p.bend||0)+dx*radius/canvas.clientHeight,step),-1000,1000);
-    if(tool==='bank')p.bank=clamp(snap((p.bank||0)-dy*radius/canvas.clientHeight,step),-500,500);
-    if(stageIndex===0){delete next.spawn;delete next.yaw;}
-  }else for(const i of drag.selection){
-    const o=next.objects[i];if(!o)continue;
-    if(tool==='move')for(const [j,k]of ['x','y','z'].entries())o[k]=clamp(snap(o[k]+delta.getComponent(j),step),-12000,12000);
-    if(tool==='rotate'){o.yaw=clamp(o.yaw+rotation,-360,360);if(drag.selection.length>1){const pos=V(o.x,o.y,o.z).sub(drag.origin).applyAxisAngle(V(0,1,0),rotation*rad).add(drag.origin);o.x=clamp(pos.x,-12000,12000);o.z=clamp(pos.z,-12000,12000);}}
-    if(tool==='scale'){for(const k of ['w','h','d'])o[k]=clamp(o[k]*factor,16,5000);if(drag.selection.length>1)for(const [j,k]of ['x','y','z'].entries())o[k]=clamp(drag.origin.getComponent(j)+(o[k]-drag.origin.getComponent(j))*factor,-12000,12000);}
-    if(tool==='width')o.w=clamp(snap(o.w+dx*radius/canvas.clientHeight,step),16,5000);
-    if(tool==='slope')o.slope=clamp(o.slope-dy*.01,.2,4);
-    if(tool==='bend')o.bend=clamp(snap(o.bend+dx*radius/canvas.clientHeight,step),-1000,1000);
-    if(tool==='bank')o.bank=clamp(snap(o.bank-dy*radius/canvas.clientHeight,step),-500,500);
-  }
-  try{validateDocument(next,{topology:false});preview=next;needsDraw=true;}catch(error){status(error.message+' · previous valid position retained');}
+  try{
+    let next;
+    if(['move','rotate','scale'].includes(tool)) {
+      const options={pivot:drag.origin.toArray()};
+      if(tool==='move')options.translation=delta.toArray().map(value=>snap(value,step));
+      if(tool==='rotate')options.rotation=rotation;
+      if(tool==='scale')options.scale=factor;
+      next=transformSelection(drag.document,drag.target==='stage'?{stages:drag.stages}:{objects:drag.selection},options);
+    }else{
+      next=structuredClone(drag.document);
+      if(drag.target==='stage')for(const index of drag.stages){
+        const s=next.stages[index],p=next.stageProperties[index]||{};next.stageProperties[index]=p;
+        if(tool==='width')s[5]=clamp(snap(s[5]+dx*radius/canvas.clientHeight,step),80,1500);
+        if(tool==='slope')s[6]=clamp(s[6]-dy*.01,.2,4);
+        if(tool==='bend')p.bend=clamp(snap((p.bend||0)+dx*radius/canvas.clientHeight,step),-1000,1000);
+        if(tool==='bank')p.bank=clamp(snap((p.bank||0)-dy*radius/canvas.clientHeight,step),-500,500);
+        if(tool==='endWidth')p.endWidth=clamp(snap((p.endWidth??s[5])+dx*radius/canvas.clientHeight,step),80,1500);
+        if(tool==='endSlope')p.endSlope=clamp((p.endSlope??s[6])-dy*.01,.2,4);
+        if(tool==='bankEnd')p.bankEnd=clamp(snap((p.bankEnd||0)-dy*radius/canvas.clientHeight,step),-500,500);
+        if(index===0){delete next.spawn;delete next.yaw;}
+      }else for(const index of drag.selection){
+        const o=next.objects[index];if(!o)continue;
+        if(tool==='width')o.w=clamp(snap(o.w+dx*radius/canvas.clientHeight,step),16,5000);
+        if(tool==='slope')o.slope=clamp(o.slope-dy*.01,.2,4);
+        if(tool==='bend')o.bend=clamp(snap(o.bend+dx*radius/canvas.clientHeight,step),-1000,1000);
+        if(tool==='bank')o.bank=clamp(snap(o.bank-dy*radius/canvas.clientHeight,step),-500,500);
+        if(tool==='endWidth')o.endWidth=clamp(snap((o.endWidth??o.w)+dx*radius/canvas.clientHeight,step),16,5000);
+        if(tool==='endSlope')o.endSlope=clamp((o.endSlope??o.slope)-dy*.01,.2,4);
+        if(tool==='bankEnd')o.bankEnd=clamp(snap((o.bankEnd||0)-dy*radius/canvas.clientHeight,step),-500,500);
+      }
+      validateDocument(next,{topology:false});
+    }
+    preview=next;needsDraw=true;
+  }catch(error){status(error.message+' · previous valid position retained');}
 }
 canvas.oncontextmenu=e=>e.preventDefault();
 canvas.onpointerdown=e=>{
   canvas.focus();canvas.setPointerCapture(e.pointerId);const handle=raycast(e,handles),hit=raycast(e),tool=$('tool').value;
-  if(e.button===0&&tool==='link'){
-    if(hit?.object.userData.source.stage!==undefined){const destination=hit.object.userData.source.stage;safe(()=>{model.linkStages(stageIndex,destination);markDirty();refresh();status('Linked stage '+(stageIndex+1)+' → '+(destination+1));})();}return;
+  if(e.button===0&&['link','join'].includes(tool)){
+    if(hit?.object.userData.source.stage!==undefined){const destination=hit.object.userData.source.stage;safe(()=>{if(tool==='join'){$('connectTarget').value=destination;$('connectionPanel').open=true;previewJoin();}else{model.linkStages(stageIndex,destination);markDirty();refresh();status('Linked stage '+(stageIndex+1)+' → '+(destination+1));}})();}canvas.releasePointerCapture(e.pointerId);return;
   }
   if(e.button===0&&tool!=='orbit'){
+    connectionPreview=null;
+    if(e.shiftKey&&hit&&!handle){choose(hit.object.userData.source,true);canvas.releasePointerCapture(e.pointerId);return;}
     if(hit&&!handle&&!isSelected(hit.object.userData.source))choose(hit.object.userData.source,e.shiftKey);
-    if($('target').value==='object'&&!selection.size)return;
+    if($('target').value==='object'&&!selection.size||$('target').value==='stage'&&!stageSelection.size){canvas.releasePointerCapture(e.pointerId);return;}
     $('animate').checked=false;const box=selectionBox();if(box.isEmpty())return;
-    drag={mode:'edit',tool,target:$('target').value,axis:handle?.object.userData.axis||$('axis').value,origin:box.getCenter(V()),selection:[...selection],document:structuredClone(model.document),x:e.clientX,y:e.clientY,pointerId:e.pointerId};return;
+    drag={mode:'edit',tool,target:$('target').value,axis:handle?.object.userData.axis||$('axis').value,origin:box.getCenter(V()),selection:[...selection],stages:[...stageSelection],document:structuredClone(model.document),x:e.clientX,y:e.clientY,pointerId:e.pointerId};return;
   }
   drag={mode:e.button===2||e.shiftKey&&!hit?'pan':'orbit',x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,distance:0,pointerId:e.pointerId,shift:e.shiftKey};
 };
@@ -188,7 +284,7 @@ canvas.onpointermove=e=>{
   if(drag.mode==='pan')center.sub(dragDelta(dx,dy,'screen',center));else{orbitYaw-=dx*.006;orbitPitch=clamp(orbitPitch+dy*.006,.05,1.5);}
 };
 function endDrag(e,cancel=false){
-  if(!drag)return;
+  if(!drag){if(e.pointerId!==undefined&&canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);return;}
   if(drag.mode==='edit'){
     if(!cancel&&preview){if(model.replace(preview))markDirty();status('Transform applied');}else if(cancel)status('Transform cancelled');
     preview=null;drag=null;refresh();
@@ -199,10 +295,14 @@ canvas.onpointerup=e=>endDrag(e);canvas.onpointercancel=e=>endDrag(e,true);
 canvas.onwheel=e=>{e.preventDefault();radius=clamp(radius*Math.exp(e.deltaY*.001),200,60000);drawGizmo();};
 window.addEventListener('keydown',e=>{
   if(e.code==='Escape'&&drag){endDrag({pointerId:drag.pointerId},true);e.preventDefault();return;}
+  if(e.code==='Escape'&&connectionPreview){connectionPreview=null;draw();e.preventDefault();return;}
   if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();$(e.shiftKey?'redo':'undo').click();return;}
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyY'){e.preventDefault();$('redo').click();return;}
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyS'){e.preventDefault();$('save').click();return;}
+  if((e.ctrlKey||e.metaKey)&&e.code==='KeyC'){e.preventDefault();safe(copySelected)();return;}
+  if((e.ctrlKey||e.metaKey)&&e.code==='KeyV'){e.preventDefault();safe(pasteSelected)();return;}
+  if((e.ctrlKey||e.metaKey)&&e.code==='KeyA'){e.preventDefault();selectAll();return;}
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyD'){e.preventDefault();safe(duplicate)();return;}
   if(e.code==='Delete'||e.code==='Backspace'){e.preventDefault();safe(deleteSelection)();return;}
   if(e.code==='KeyF'){frameSelected();return;}
@@ -221,11 +321,12 @@ function frame(now){
   lastTime=now;renderer.render(scene,camera);$('viewBadge').firstChild.textContent=mode.toUpperCase()+' ';
 }
 $('template').value='3';
-try{const saved=localStorage.getItem('websurf-workshop');if(saved)loadDocument(JSON.parse(saved),'Saved draft restored.');else loadDocument(getCourse(3),'Choose a template, then shape the line.');}catch(e){loadDocument(getCourse(3),'Saved draft unavailable: '+e.message);}
+try{const saved=localStorage.getItem('websurf-workshop');if(saved){if(saved.length>LIMITS.bytes)throw Error('Saved draft exceeds the course size limit');loadDocument(JSON.parse(saved),'Saved draft restored.',{incomplete:true});try{restoreEditorState();}catch(error){status('Saved draft restored. Editor history unavailable: '+error.message);}}else loadDocument(getCourse(3),'Choose a template, then shape the line.');}catch(e){loadDocument(getCourse(3),'Saved draft unavailable: '+e.message);}
 if(new URLSearchParams(location.search).has('test'))window.workshopTest={
   document:()=>structuredClone(model.document),validate:()=>diagnoseCourse(model.document),
-  selectStage(i){stageIndex=i;selectTarget('stage');refresh();},selectObject(i){objectIndex=i;selection=new Set([i]);selectTarget('object');refresh();},
-  import(d){replaceCourse(normalizeDocument(d),'Test import');},stats:()=>({renderCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,selectedStage:stageIndex,selectedObjects:[...selection],canUndo:model.canUndo,canRedo:model.canRedo}),
-  projectStage(i){const s=model.document.stages[i];return V(s[0],s[1],s[2]).project(camera).toArray();}
+  selectStage(i){stageIndex=i;stageSelection=new Set([i]);selectTarget('stage');refresh();},selectStages(indices){stageSelection=new Set(indices);stageIndex=indices[0];selectTarget('stage');refresh();},selectObject(i){objectIndex=i;selection=new Set([i]);selectTarget('object');refresh();},
+  import(d){replaceCourse(normalizeDocument(d),'Test import');},stats:()=>({renderCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,selectedStage:stageIndex,selectedStages:[...stageSelection],selectedObjects:[...selection],canUndo:model.canUndo,canRedo:model.canRedo,connectionPreview:!!connectionPreview}),
+  projectStage(i){const s=model.document.stages[i],section=stageFrame(s,model.document.theme,model.document.stageProperties[i]||{},.5);return V(...section.center).lerp(V(...section.left),.35).project(camera).toArray();},
+  editorState:()=>editorState()
 };
 requestAnimationFrame(frame);

@@ -1,0 +1,25 @@
+# Sustained Surf Renaissance extension
+
+The owner requested a further five-to-six-hour implementation session with the same three specialist agents. This extension began on 2026-12-01 at approximately 02:19 UTC, from the qualified `5563738` candidate. The disposition remains **Draft/HOLD**. No automatic mainline merge or physical-owner acceptance is authorized by cloud results.
+
+## Checkpoints
+
+| Checkpoint | Result |
+| --- | --- |
+| `5513088` | Carrier-relative control; airborne bounce release; checkpoint crossing and terminal-path boost corrections; physics identity v2; pointer-capture acknowledgement; fixed-tick presentation interpolation; pure verified replay analysis. All four CI jobs passed for PR run `46563043560`. |
+| `901d2db` | Replay theatre with input reconstruction, five spectator cameras, scrubbing, compatible comparison, export and game-result handoff. Local Chromium theatre gate passed; full CI runs separately. |
+| Next combined checkpoint | Matched taper/bank/grade transitions, spatial Workshop groups and play-return persistence, local course collection and compressed sharing, 18-mode trajectory/contact Laboratory, bounded visual atmosphere and clear ramp reverse faces. |
+
+## Current engineering direction
+
+The extension preserves the explicit fixed-tick controller and the original 18 course geometries. New optional ramp fields describe endpoint width, slope, bank and longitudinal grade. Exact legacy fixtures guard the old triangle arrays and initial positions/headings. New connected courses will be authored with these normal-schema primitives and qualified with input-driven movement witnesses.
+
+Presentation interpolation never feeds interpolated state back into physics, collision, timers or replay inputs. Mouse view uses the latest acknowledged raw relative input. Its added visual smoothing is optional, and physical latency/feel still needs owner evaluation.
+
+Practice starts are represented as ordinary course variants with explicit spawn, yaw and launch speed and a `runPolicy: practice` label. Their content identity is separate, their input replay can be reconstructed by the same simulation, and clean PB eligibility is disabled. The initial pure implementation and regression tests precede the game UI integration.
+
+## Evidence boundary
+
+Each browser report describes its actual runtime and scope. Real Chromium WebGL qualification, Canvas2D/DOM-only coverage, renderer stubs, Node witnesses, and Firefox numerical/API results remain distinct. Software-renderer timings are execution-environment observations. They do not establish owner-device throughput, frame pacing, mouse feel or real Firefox GPU behavior.
+
+The three specialist lanes continue after each coherent checkpoint. Root owns integration, cross-lane contracts, qualification and branch publication. Source changes are committed and published throughout the session rather than held for one final diff.

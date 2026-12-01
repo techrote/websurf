@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {chromium} from 'playwright';
+const port=4197,directory=process.env.WEBSURF_PRESENTATION_EVIDENCE;
+const files=['render-world.mjs','world-atmosphere.mjs','world-presentation.mjs','courses.mjs','scene-compiler.mjs','simulation.mjs'];
+const hashes=async()=>Object.fromEntries(await Promise.all(files.map(async file=>[file,createHash('sha256').update(await readFile(file)).digest('hex')])));
+const before=await hashes(),server=spawn(process.execPath,['tools/serve.mjs'],{env:{...process.env,PORT:String(port),HOST:'127.0.0.1'},stdio:['ignore','pipe','pipe']});
+let browser,page;
+try{
+  await new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error('Presentation server timeout')),10000);server.stdout.once('data',()=>{clearTimeout(t);resolve();});server.once('exit',code=>{clearTimeout(t);reject(Error('Presentation server exited '+code));});});
+  browser=await chromium.launch({headless:true,args:['--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  page=await browser.newPage({viewport:{width:960,height:600},deviceScaleFactor:2});const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
+  await page.route('**/presentation-qa.html',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><body style="margin:0;overflow:hidden"></body>'}));
+  await page.goto('http://127.0.0.1:'+port+'/presentation-qa.html');
+  const result=await page.evaluate(async()=>{
+    const {createWorldRenderer}=await import('/render-world.mjs'),{courses,compileCourse}=await import('/courses.mjs'),{createSimulation,PHYSICS_VERSION}=await import('/simulation.mjs'),{generateStressCourse}=await import('/course-generator.mjs');
+    const view=createWorldRenderer({pixelRatio:1}),gl=view.renderer.getContext();window.presentationQA={view,courses,compileCourse,createSimulation};
+    const plane={spawn:[0,2000,4000],objects:[{kind:'ramp',id:'readability-plane',color:0xd8b67e,triangles:[[[ -600,0,-600],[600,0,-600],[600,0,600]],[[-600,0,-600],[600,0,600],[-600,0,600]]]}]};
+    const outside={position:[100000,100000,100000],velocity:[0,0,0],yaw:0,pitch:0,tick:0,time:0};view.load(plane,{theme:0,legacy:true});
+    const luminance=pitch=>{view.render(outside,{spectator:{mode:'orbit',target:[0,0,0],distance:350,pitch,yaw:0},reducedMotion:true});const rgba=new Uint8Array(48*48*4);gl.readPixels((gl.drawingBufferWidth-48)/2,(gl.drawingBufferHeight-48)/2,48,48,gl.RGBA,gl.UNSIGNED_BYTE,rgba);let sum=0;for(let i=0;i<rgba.length;i+=4)sum+=.2126*rgba[i]+.7152*rgba[i+1]+.0722*rgba[i+2];return sum/(48*48);};
+    const face={front:luminance(.8),reverse:luminance(-.8)};
+    const compiled=compileCourse('glass-river'),sim=createSimulation(compiled,{hz:66,launch:compiled.launch});view.load(compiled,courses.find(c=>c.id==='glass-river'));
+    const checksum=()=>{const data=new Uint8Array(64*64*4);gl.readPixels(10,10,64,64,gl.RGBA,gl.UNSIGNED_BYTE,data);let value=2166136261;for(const n of data)value=Math.imul(value^n,16777619);return value>>>0;};
+    view.render(sim.state,{reducedMotion:true,fov:95,effects:1});const first=checksum(),fov=view.camera.fov;
+    view.render({...sim.state,time:300,velocity:[12000,0,0]},{reducedMotion:true,fov:95,effects:1});const second=checksum();const reducedMotion={first,second,fov,afterFov:view.camera.fov};
+    const dpi=[];for(const ratio of [1.5,.75,1]){view.setPixelRatio(ratio);view.render(sim.state,{reducedMotion:true});dpi.push({ratio,...view.stats(),buffer:[gl.drawingBufferWidth,gl.drawingBufferHeight]});}
+    const profiles=[];
+    for(const id of ['glass-river','helix','foundry-ii','stress-64']){
+      const doc=id==='stress-64'?generateStressCourse('presentation-profile'):null,course=id==='stress-64'?doc:courses.find(c=>c.id===id),compiled=compileCourse(doc||id),state=createSimulation(compiled,{hz:66,launch:compiled.launch}).state;
+      view.load(compiled,course);const samples={off:[],on:[]};
+      for(const enabled of [false,true]){view.render(state,{overview:true,atmosphere:enabled});gl.finish();}
+      let off,on;
+      for(let round=0;round<8;round++)for(const enabled of (round%2?[true,false]:[false,true])){const started=performance.now();view.render(state,{overview:true,atmosphere:enabled});gl.finish();samples[enabled?'on':'off'].push(performance.now()-started);enabled?on=view.stats():off=view.stats();}
+      const finishLabels=[];view.scene.traverse(o=>{if(o.userData.signalLabel==='finish')finishLabels.push(o.id);});
+      profiles.push({id,off,on,samples,finishLabels:finishLabels.length});
+    }
+    return {physicsVersion:PHYSICS_VERSION,face,reducedMotion,dpi,profiles};
+  });
+  assert.ok(result.face.front>40,'ramp front is visible');assert.ok(result.face.reverse<result.face.front*.7,'ramp reverse is visibly darker');
+  assert.equal(result.reducedMotion.first,result.reducedMotion.second,'static atmosphere does not animate with time or speed');assert.equal(result.reducedMotion.fov,95);assert.equal(result.reducedMotion.afterFov,95);
+  for(const row of result.dpi){assert.equal(row.pixelRatio,row.ratio);assert.deepEqual(row.buffer,[960*row.ratio,600*row.ratio]);}
+  for(const profile of result.profiles){assert.ok(profile.on.calls<=profile.off.calls+2,'atmosphere uses at most two draws');assert.ok(profile.on.sceneryTriangles<=1500,'distant geometry stays bounded');assert.ok(profile.finishLabels>=1,'finish label survives the shared sprite budget');}
+  const quantiles=values=>{const sorted=[...values].sort((a,b)=>a-b);return {samples:sorted.length,p50:sorted[Math.floor(sorted.length*.5)],p95:sorted[Math.min(sorted.length-1,Math.floor(sorted.length*.95))]};};
+  for(const profile of result.profiles)profile.observedRenderMs={off:quantiles(profile.samples.off),on:quantiles(profile.samples.on)};
+  if(directory){
+    await mkdir(directory,{recursive:true});
+    for(const [id,overview] of [['glass-river',true],['helix',true],['foundry-ii',false],['cathedral',false]]){
+      await page.evaluate(({id,overview})=>{const {view,courses,compileCourse,createSimulation}=presentationQA,course=courses.find(c=>c.id===id),compiled=compileCourse(id),state=createSimulation(compiled,{hz:66,launch:compiled.launch}).state;view.load(compiled,course);view.render(state,{overview,reducedMotion:true});},{id,overview});await page.screenshot({path:directory+'/'+id+'.png'});
+    }
+  }
+  const after=await hashes(),mixed=JSON.stringify(before)!==JSON.stringify(after);assert.deepEqual(errors,[]);
+  const evidence={status:mixed?'MIXED_SOURCE':'PASS',browser:browser.version(),scope:'Hosted Chromium/SwiftShader rendering correctness and small paired render submissions including gl.finish. Timings are environment observations, not gameplay frame rate or owner-device performance. Static scenery is decorative and absent from collision.',sourceSHA256:before,sourceSHA256After:after,...result,errors};
+  if(directory)await writeFile(directory+'/qualification.json',JSON.stringify(evidence,null,2)+'\n');
+  await page.evaluate(()=>presentationQA.view.dispose());assert.equal(await page.locator('canvas').count(),0);
+  console.log(JSON.stringify({status:evidence.status,face:result.face,reducedMotion:result.reducedMotion,profiles:result.profiles.map(p=>({id:p.id,draws:[p.off.calls,p.on.calls],sceneryTriangles:p.on.sceneryTriangles,finishLabels:p.finishLabels,observedRenderMs:p.observedRenderMs})),errors},null,2));
+  console.log('Presentation Chromium/WebGL qualification '+evidence.status);
+}catch(error){if(directory){await mkdir(directory,{recursive:true});await writeFile(directory+'/incomplete.json',JSON.stringify({status:'INCOMPLETE',reason:error.message,sourceSHA256:before},null,2)+'\n');}throw error;}
+finally{await browser?.close();server.kill();}

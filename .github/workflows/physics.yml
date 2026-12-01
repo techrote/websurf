@@ -54,6 +54,7 @@ jobs:
       - run: node input-capture-browser.test.mjs
         env:
           WEBSURF_INPUT_EVIDENCE: docs/evidence/input-capture-audit
+      - run: node collection-browser.test.mjs
       - run: npm run test:browser
       - run: npm run test:product
         env:
@@ -64,6 +65,9 @@ jobs:
       - run: node renderer-browser.test.mjs
         env:
           WEBSURF_RENDER_EVIDENCE: docs/evidence/renderer-surf-renaissance-001
+      - run: node presentation-browser.test.mjs
+        env:
+          WEBSURF_PRESENTATION_EVIDENCE: docs/evidence/renderer-presentation
       - run: npm run test:performance
       - uses: actions/upload-artifact@v4
         if: ${{ always() && steps.evidence.outcome == 'success' }}
@@ -79,6 +83,8 @@ jobs:
             docs/evidence/browser-performance/qualification.json
             docs/evidence/input-capture-audit/after-capture.json
             docs/evidence/replay-theatre/
+            docs/evidence/course-collection/
+            docs/evidence/renderer-presentation/
   firefox-and-laboratory:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -96,6 +102,9 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox
       - run: npm run test:lab
+      - run: node collection-browser.test.mjs
+        env:
+          WEBSURF_COLLECTION_BROWSER: firefox
       - run: npm run test:firefox
       - uses: actions/upload-artifact@v4
         if: ${{ always() && steps.evidence.outcome == 'success' }}
@@ -106,6 +115,8 @@ jobs:
             docs/evidence/cross-engine-replay.json
             docs/evidence/laboratory-browser.json
             docs/evidence/laboratory-chromium.png
+            docs/evidence/laboratory-inspector-chromium.png
+            docs/evidence/course-collection/firefox*
   owner-evaluator-package:
     needs: [node-regressions, chromium-application, firefox-and-laboratory]
     runs-on: ubuntu-24.04

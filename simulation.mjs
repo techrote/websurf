@@ -6,6 +6,8 @@ import {dot, sub, add, scale, normalize, rotateY, sweepBox, triangleRecord, swee
 export const PHYSICS_VERSION = 'websurf-surf-renaissance-2';
 export const PLAYER_CLEARANCE = 16;
 export const SIMULATION_LIMITS = Object.freeze({maxSpeed:3500,maxContacts:12,maxMotionSlices:8,rotationSliceDegrees:2,maxMotionChordError:.25,maxReplayTicks:100*60*30});
+export const CONTACT_TRACE_LIMITS = Object.freeze({contacts:256,segments:128,triggers:256});
+const freshTrace=()=>({contacts:[],segments:[],triggers:[],discontinuities:[],omitted:{contacts:0,segments:0,triggers:0}});
 const RAD=Math.PI/180,TAU=Math.PI*2,EPS=.001;
 const SOLIDS=new Set(['wall','floor','ceiling','platform','gate']);
 const TRIGGERS=new Set(['booster','teleport','split','checkpoint','finish','void','gravity']);
@@ -73,7 +75,7 @@ export function createSimulation(compiled,options={}) {
   function freshPosition() {state.position=[...compiled.spawn];state.velocity=rotateY([0,0,-launch],spawnYaw);state.yaw=spawnYaw;state.pitch=0;state.contact='AIR';state.normal=[0,0,0];state.surface='surf';groundBody=null;}
   function reset() {
     checkpoint=null;cooldown=0;touched=new Set();activeVolumes=new Set();groundBody=null;lastSurface='surf';
-    Object.assign(state,{tick:0,time:0,hz,dt,falls:0,teleports:0,assisted:false,done:false,invalid:false,events:[],normal:[0,0,0],surface:'surf',checkpoint:null,metrics:{triangles:world.triangles,solids:world.records.length,candidates:0,contacts:0,motionSlices:1,budgetHits:0},gravityScale:1});if(tracing)state.trace={contacts:[],segments:[],triggers:[]};freshPosition();return state;
+    Object.assign(state,{tick:0,time:0,hz,dt,falls:0,teleports:0,assisted:false,done:false,invalid:false,events:[],normal:[0,0,0],surface:'surf',checkpoint:null,metrics:{triangles:world.triangles,solids:world.records.length,candidates:0,contacts:0,motionSlices:1,budgetHits:0},gravityScale:1});if(tracing)state.trace=freshTrace();freshPosition();return state;
   }
   function recover(reason='fall') {
     movementRecovered=true;state.falls++;state.assisted=true;event('fall',{id:reason},{reason});
@@ -99,6 +101,7 @@ export function createSimulation(compiled,options={}) {
   // allocates no contact history in ordinary gameplay or replay verification.
   function traceContact(hit,incoming,response) {
     if(!tracing)return;
+    if(state.trace.contacts.length>=CONTACT_TRACE_LIMITS.contacts){state.trace.omitted.contacts++;return;}
     state.trace.contacts.push({tick:state.tick,time:hit.time,id:hit.object.id,kind:hit.object.kind,surface:hit.object.surface||'surf',position:[...hit.position],normal:[...hit.n],incoming,outgoing:[...state.velocity],bodyVelocity:[...hit.velocity],response,separating:dot(sub(state.velocity,hit.velocity),hit.n)>1e-7});
   }
   function candidates(a,b) {return [...world.broadphase.query(segmentBounds(a,b,PLAYER_CLEARANCE+.1)),...world.dynamicRecords];}
@@ -133,7 +136,7 @@ export function createSimulation(compiled,options={}) {
       if(!hits.length) {state.position=target;segments.push({a:start,b:[...target],t0:startTime+elapsed,t1:startTime+elapsed+remaining});return;}
       const travelled=remaining*first;state.position=lerp(start,target,first);segments.push({a:start,b:[...state.position],t0:startTime+elapsed,t1:startTime+elapsed+travelled});elapsed+=travelled;remaining-=travelled;
       for(const hit of hits) {
-        state.metrics.contacts++;const surface=hit.object.surface||'surf',incoming=tracing?[...state.velocity]:null;let response='clip';
+        state.metrics.contacts++;const surface=hit.object.surface||'surf',incoming=tracing&&state.trace.contacts.length<CONTACT_TRACE_LIMITS.contacts?[...state.velocity]:null;let response='clip';
         if(surface==='void') {traceContact(hit,incoming,'void');recover('void-surface');return;}
         state.position=add(state.position,scale(hit.n,EPS));const relative=sub(state.velocity,hit.velocity),inward=dot(relative,hit.n);
         if(surface==='bounce'&&inward<-10) {const impulse=Math.min(1400,Math.max(220,-inward*.85));state.velocity=add(add(clip(relative,hit.n),scale(hit.n,impulse)),hit.velocity);response='bounce';event('bounce',hit.object,{speed:impulse});}
@@ -172,7 +175,7 @@ export function createSimulation(compiled,options={}) {
     for(const {object:o,at,intervals,position,velocity} of hits) {
       newActive.add(o.id);
       const inside=intervals.reduce((sum,[enter,exit])=>sum+Math.max(0,Math.min(exit,cutoff)-enter),0);
-      if(tracing)state.trace.triggers.push({tick:state.tick,time:at,id:o.id,kind:o.kind,position:[...position],velocity:[...velocity],occupancy:inside});
+      if(tracing){if(state.trace.triggers.length<CONTACT_TRACE_LIMITS.triggers)state.trace.triggers.push({tick:state.tick,time:at,id:o.id,kind:o.kind,position:[...position],velocity:[...velocity],occupancy:inside});else state.trace.omitted.triggers++;}
       if(o.kind==='booster') {const direction=finite3(o.direction)?normalize(o.direction):rotateY(normalize([0,.12,-1]),(o.yaw||0)*RAD+sampleMotion(o,state.time).yaw);state.velocity=add(state.velocity,scale(direction,(o.strength??900)*Math.min(dt,inside)));if(!activeVolumes.has(o.id))event('boost',o);}
       else if(o.kind==='split'&&!touched.has(o.id)) {touched.add(o.id);event('split',o,{speed:Math.hypot(state.velocity[0],state.velocity[2]),stage:o.stage});}
       else if(o.kind==='checkpoint'&&!activeVolumes.has(o.id))saveCheckpoint(o,position,velocity);
@@ -191,7 +194,7 @@ export function createSimulation(compiled,options={}) {
   }
   function step(input={}) {
     if(state.done)return state;
-    movementRecovered=false;state.events=[];if(tracing)state.trace={contacts:[],segments:[],triggers:[]};state.tick++;state.time=state.tick*dt;state.metrics={...state.metrics,candidates:0,contacts:0,motionSlices:1};
+    movementRecovered=false;state.events=[];if(tracing)state.trace=freshTrace();state.tick++;state.time=state.tick*dt;state.metrics={...state.metrics,candidates:0,contacts:0,motionSlices:1};
     if(Number.isFinite(input.yaw))state.yaw=input.yaw;if(Number.isFinite(input.pitch))state.pitch=clamp(input.pitch,-1.5,1.5);
     const forward=clamp(Number(input.forward)||0,-1,1),strafe=clamp(Number(input.strafe)||0,-1,1),wish=normalize(add(scale([-Math.sin(state.yaw),0,-Math.cos(state.yaw)],forward),scale([Math.cos(state.yaw),0,-Math.sin(state.yaw)],strafe)));
     const grounded=state.contact==='GROUND',startTime=(state.tick-1)*dt;resolveOverlaps(startTime);let carrierVelocity=null;
@@ -206,10 +209,11 @@ export function createSimulation(compiled,options={}) {
     state.velocity[1]-=gravity*gravityScale*dt/2;state.velocity=state.velocity.map(v=>clamp(v,-SIMULATION_LIMITS.maxSpeed,SIMULATION_LIMITS.maxSpeed));state.contact='AIR';state.normal=[0,0,0];groundBody=null;
     let slices=requestedMotionSlices;
     if(slices>SIMULATION_LIMITS.maxMotionSlices) {state.invalid=state.invalid||'motion-budget';event('collision-budget',{}, {reason:'motion-budget',requestedSlices:slices});state.metrics.budgetHits++;}slices=Math.min(slices,SIMULATION_LIMITS.maxMotionSlices);state.metrics.motionSlices=slices;
-    const segments=[];for(let i=0;i<slices&&!movementRecovered;i++)slice(startTime+i*dt/slices,dt/slices,segments);if(tracing)state.trace.segments=segments.map(s=>({a:[...s.a],b:[...s.b],t0:s.t0,t1:s.t1}));
+    const segments=[];for(let i=0;i<slices&&!movementRecovered;i++)slice(startTime+i*dt/slices,dt/slices,segments);if(tracing){state.trace.segments=segments.slice(0,CONTACT_TRACE_LIMITS.segments).map(s=>({a:[...s.a],b:[...s.b],t0:s.t0,t1:s.t1}));state.trace.omitted.segments=Math.max(0,segments.length-CONTACT_TRACE_LIMITS.segments);}
     state.velocity[1]-=gravity*gravityScale*dt/2;cooldown=Math.max(0,cooldown-dt);if(!movementRecovered)triggerPath(segments);state.velocity=state.velocity.map(v=>clamp(v,-SIMULATION_LIMITS.maxSpeed,SIMULATION_LIMITS.maxSpeed));
     if(!finite3(state.position)||!finite3(state.velocity)) {state.invalid='non-finite-state';event('invalid',{}, {reason:state.invalid});recover('non-finite-state');}
-    else if(state.position[1]<killY||state.position.some(v=>Math.abs(v)>50000))recover('out-of-bounds');return state;
+    else if(state.position[1]<killY||state.position.some(v=>Math.abs(v)>50000))recover('out-of-bounds');
+    if(tracing)state.trace.discontinuities=state.events.filter(e=>e.type==='teleport'||e.type==='recover').map(e=>({type:e.type,id:e.id,tick:e.tick,position:[...(e.position||state.position)]}));return state;
   }
   function setState(patch) {if((patch.position&&!finite3(patch.position))||(patch.velocity&&!finite3(patch.velocity)))throw Error('State vectors must be finite');for(const k of ['position','velocity','yaw','pitch','contact','normal','surface'])if(patch[k]!==undefined)state[k]=Array.isArray(patch[k])?[...patch[k]]:patch[k];return state;}
   reset();return {state,step,reset,setState,world,settings:Object.freeze({hz,dt,launch,gravity,killY,physicsVersion:PHYSICS_VERSION})};

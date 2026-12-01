@@ -40,9 +40,9 @@ try {
     view.render(sim.state, { reducedMotion: false, fov: 95, effects: 1 }); camera.speedFov = view.camera.fov;
     const gl = view.renderer.getContext(), pixels = new Uint8Array(1440 * 900 * 4); gl.readPixels(0, 0, 1440, 900, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
     const colors = new Set(); for (let i = 0; i < pixels.length; i += 32) colors.add((pixels[i] >> 4) + ':' + (pixels[i + 1] >> 4) + ':' + (pixels[i + 2] >> 4));
-    return { rows, lifecycle, poses, camera, pixelColors: colors.size };
+    return { expectedCourses: courses.length, rows, lifecycle, poses, camera, pixelColors: colors.size };
   });
-  assert.equal(result.rows.length, 18);
+  assert.equal(result.rows.length, result.expectedCourses); assert.ok(result.rows.length >= 18);
   for (const row of result.rows) { assert.ok(row.calls > 0 && row.triangles > 0 && row.courseChildren > 0, row.id + ' draws geometry'); assert.ok(row.camera.every(Number.isFinite)); }
   assert.ok(result.poses.length >= 4); for (const pose of result.poses) { assert.deepEqual(pose.actual, pose.expected, pose.id + ' position matches simulation'); assert.equal(pose.yaw, pose.expectedYaw, pose.id + ' yaw matches simulation'); }
   assert.deepEqual(result.camera.actual, result.camera.expected, 'camera never adds a second eye-height offset');

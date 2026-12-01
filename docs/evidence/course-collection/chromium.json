@@ -1,0 +1,47 @@
+{
+  "catalog": 18,
+  "persistent": true,
+  "concurrentSucceeded": 1,
+  "count": 2,
+  "invalidBatchRejected": true,
+  "reopenedUnchanged": true,
+  "copyIsolated": true,
+  "favorite": true,
+  "codec": [
+    {
+      "prefix": "ws2.u",
+      "length": 1966,
+      "correct": true
+    },
+    {
+      "prefix": "ws2.g",
+      "length": 918,
+      "correct": true
+    }
+  ],
+  "browser": "chromium",
+  "version": "141.0.7390.37",
+  "UI": {
+    "search": true,
+    "save": true,
+    "favorite": true,
+    "share": true,
+    "import": true,
+    "invalidImportAtomic": true,
+    "literalNames": true,
+    "removeUndo": true,
+    "export": true,
+    "reload": true
+  },
+  "scope": "Real browser IndexedDB, Compression Streams, JSON files and collection UI. WebGL disabled; no movement or physical-browser feel claim.",
+  "compactOverflow": false,
+  "gameLoading": {
+    "saved": true,
+    "shared": true,
+    "tickRate": true,
+    "missingAndMalformedFallback": true,
+    "draftAndPBUnchanged": true,
+    "renderer": "canvas stub; actual game loader and simulation"
+  },
+  "errors": []
+}
