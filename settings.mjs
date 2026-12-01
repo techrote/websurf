@@ -1,0 +1,63 @@
+/** Presentation and input preferences. None of these alter simulation constants. */
+export const SETTINGS_KEY = 'websurf-settings-v2';
+export const DEFAULT_KEYS = Object.freeze({ forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', restart: 'KeyR' });
+export const DEFAULT_SETTINGS = Object.freeze({ version: 2, sensitivity: 0.002, fov: 90, reducedMotion: false,
+  effects: 0.55, hudScale: 1, audio: false, volume: 0.28, ghost: 'pb', pixelRatio: 1.5, keymap: DEFAULT_KEYS });
+const allowedCode = code => typeof code === 'string' && /^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Space|ShiftLeft|ShiftRight|ControlLeft|ControlRight)$/.test(code);
+const clamp = (value, low, high, fallback) => Number.isFinite(value) ? Math.max(low, Math.min(high, value)) : fallback;
+function defaultStorage() { try { return globalThis.localStorage || null; } catch { return null; } }
+
+export function normaliseSettings(value = {}) {
+  const s = value && typeof value === 'object' ? value : {};
+  const keymap = { ...DEFAULT_KEYS }, used = new Set();
+  for (const action of Object.keys(DEFAULT_KEYS)) {
+    const candidate = s.keymap?.[action];
+    if (allowedCode(candidate) && !used.has(candidate)) keymap[action] = candidate;
+    used.add(keymap[action]);
+  }
+  // A supplied binding can also collide with another action's fallback. Restore the full map.
+  if (new Set(Object.values(keymap)).size !== Object.keys(keymap).length) Object.assign(keymap, DEFAULT_KEYS);
+  return { version: 2,
+    sensitivity: clamp(s.sensitivity, 0.0002, 0.01, DEFAULT_SETTINGS.sensitivity),
+    fov: clamp(s.fov, 65, 115, DEFAULT_SETTINGS.fov),
+    reducedMotion: typeof s.reducedMotion === 'boolean' ? s.reducedMotion : DEFAULT_SETTINGS.reducedMotion,
+    effects: clamp(s.effects, 0, 1, DEFAULT_SETTINGS.effects), hudScale: clamp(s.hudScale, 0.75, 1.6, DEFAULT_SETTINGS.hudScale),
+    audio: typeof s.audio === 'boolean' ? s.audio : DEFAULT_SETTINGS.audio,
+    volume: clamp(s.volume, 0, 1, DEFAULT_SETTINGS.volume), ghost: ['pb', 'previous', 'off'].includes(s.ghost) ? s.ghost : DEFAULT_SETTINGS.ghost,
+    pixelRatio: clamp(s.pixelRatio, 0.75, 2, DEFAULT_SETTINGS.pixelRatio), keymap };
+}
+
+export function loadSettings(storage = defaultStorage()) {
+  try {
+    const raw = storage?.getItem(SETTINGS_KEY);
+    if (!raw) {
+      const settings = normaliseSettings();
+      if (typeof globalThis.matchMedia === 'function') settings.reducedMotion = globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      return { settings, warning: storage ? '' : 'Preferences cannot be saved in this browser session.' };
+    }
+    if (raw.length > 10000) throw new Error('Preferences exceed the size limit');
+    const parsed = JSON.parse(raw);
+    if (parsed.version !== 2) throw new Error('Unsupported preference version');
+    return { settings: normaliseSettings(parsed), warning: '' };
+  } catch { return { settings: normaliseSettings(), warning: 'Saved preferences could not be read; defaults are active.' }; }
+}
+export function saveSettings(value, storage = defaultStorage()) {
+  const settings = normaliseSettings(value);
+  try { if (!storage) throw new Error('Storage unavailable'); storage.setItem(SETTINGS_KEY, JSON.stringify(settings)); return { settings, ok: true, warning: '' }; }
+  catch { return { settings, ok: false, warning: 'Preferences apply now but could not be saved.' }; }
+}
+
+export function bindKey(settings, action, code) {
+  if (!Object.hasOwn(DEFAULT_KEYS, action) || !allowedCode(code)) return { ok: false, reason: 'Choose a letter, number, arrow, space, shift or control key.' };
+  const other = Object.entries(settings.keymap).find(([a, c]) => a !== action && c === code);
+  if (other) return { ok: false, reason: 'That key is already assigned to ' + other[0] + '.' };
+  return { ok: true, settings: normaliseSettings({ ...settings, keymap: { ...settings.keymap, [action]: code } }) };
+}
+export function movementInput(pressed, settings, yaw, pitch) {
+  const k = settings.keymap;
+  return { forward: Number(pressed.has(k.forward)) - Number(pressed.has(k.back)),
+    strafe: Number(pressed.has(k.right)) - Number(pressed.has(k.left)), jump: pressed.has(k.jump), yaw, pitch };
+}
+export function keyLabel(code) {
+  return ({ Space: 'SPACE', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', ShiftLeft: 'SHIFT L', ShiftRight: 'SHIFT R', ControlLeft: 'CTRL L', ControlRight: 'CTRL R' })[code] || String(code).replace(/^Key|^Digit/, '');
+}

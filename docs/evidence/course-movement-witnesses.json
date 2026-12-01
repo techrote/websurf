@@ -1,0 +1,817 @@
+{
+  "physicsVersion": "websurf-surf-renaissance-1",
+  "scope": "Synthetic input-only route reachability using the actual fixed-tick movement and collision. No state injection, finish injection or hidden teleports. This is not human play, subjective feel, latency, visual quality or owner acceptance.",
+  "controllerNotes": "Normal-feedback strafing on seven courses; finite lookahead/tangent steering on Helix; forward channel steering in the true U-shaped Tidal Bowl. World teleports remain authored gameplay objects. Both tick rates have independent results.",
+  "results": [
+    {
+      "course": "glass-river",
+      "name": "Glass River",
+      "hz": 66,
+      "mode": "standard",
+      "controller": "contact-normal-feedback",
+      "finish": true,
+      "ticks": 1704,
+      "seconds": 25.81818181818182,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 150
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 530
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 983
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 1474
+        }
+      ],
+      "peakSpeed": 781.0509439035837,
+      "contacts": 1109,
+      "candidatePeak": 24,
+      "candidateMean": 4.799882629107981,
+      "hostNodeMeanSimulationMs": 0.07323266373239468,
+      "courseSHA256": "f946ce34bef2f5e59fc513b8b175e216d03002bc9dc4fd31bf576dc81a7ff3cb",
+      "inputSHA256": "285a78ac7f24e1bf5844bded4dc169b19a58c91b5c3c926cc76b41391548a13f",
+      "finalStateSHA256": "9bdeaec07ee8bc5448d83d447de23da37fb81abc2a172fe02f8199c3e3e174d8"
+    },
+    {
+      "course": "cathedral",
+      "name": "Cathedral",
+      "hz": 66,
+      "mode": "standard",
+      "controller": "contact-normal-feedback",
+      "finish": true,
+      "ticks": 1179,
+      "seconds": 17.863636363636363,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 4,
+      "route": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 135
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 380
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 622
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 869
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 1122
+        }
+      ],
+      "peakSpeed": 823.6031322798932,
+      "contacts": 807,
+      "candidatePeak": 27,
+      "candidateMean": 7.26039016115352,
+      "hostNodeMeanSimulationMs": 0.09625992875318157,
+      "courseSHA256": "9a6fb133e88de63e43683dd947bfd9f3e53745b04f3a9e09212ea2ad7431dee7",
+      "inputSHA256": "5a053129b68d5333a3ade92423a4fc8a63fd3d1957a07ffe8d97845a7ceaab66",
+      "finalStateSHA256": "0ccfae5d95ad41d484746a3e897d094ee709c1af06c8c4fcd990399b4a6e3247"
+    },
+    {
+      "course": "switchyard",
+      "name": "Switchyard",
+      "hz": 66,
+      "mode": "standard",
+      "controller": "contact-normal-feedback",
+      "finish": true,
+      "ticks": 612,
+      "seconds": 9.272727272727273,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 4,
+      "route": [
+        2,
+        3,
+        5,
+        6
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 92
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 244
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 364
+        },
+        {
+          "id": "stage:5:split",
+          "tick": 475
+        },
+        {
+          "id": "stage:6:split",
+          "tick": 579
+        }
+      ],
+      "peakSpeed": 1172.4005490693783,
+      "contacts": 418,
+      "candidatePeak": 16,
+      "candidateMean": 5.063725490196078,
+      "hostNodeMeanSimulationMs": 0.12776447875817118,
+      "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
+      "inputSHA256": "85477381128020c630d43467e2e370fc9f8b9c588d2fa40e8691f38c27cf1ab1",
+      "finalStateSHA256": "ec91975bae7ca1be66e89b0cf6fea14e4d8c14ea6bad12ce057a255764e9121c"
+    },
+    {
+      "course": "momentum-garden",
+      "name": "Momentum Garden",
+      "hz": 66,
+      "mode": "standard",
+      "controller": "contact-normal-feedback",
+      "finish": true,
+      "ticks": 832,
+      "seconds": 12.606060606060606,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 2,
+      "route": [
+        2,
+        3
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 115
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 301
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 472
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 770
+        }
+      ],
+      "peakSpeed": 1006.2161581039609,
+      "contacts": 593,
+      "candidatePeak": 27,
+      "candidateMean": 6.278846153846154,
+      "hostNodeMeanSimulationMs": 0.0867819723557696,
+      "courseSHA256": "af631e835a31e9096445208625e883da53ef635b754d5abea338973a92bb5096",
+      "inputSHA256": "f154844d787a58f6f243e2f2ae58c655661a35bbf7562010f87878d3a4a3fc54",
+      "finalStateSHA256": "10628df6fab98869cc733b57e92960cffbebecfe42564baead85d5cdee4f1a3f"
+    },
+    {
+      "course": "helix",
+      "name": "Helix",
+      "hz": 66,
+      "mode": "standard",
+      "controller": "tangent-lookahead",
+      "finish": true,
+      "ticks": 747,
+      "seconds": 11.318181818181818,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 3,
+      "route": [
+        1,
+        2,
+        3
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 166
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 374
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 541
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 688
+        }
+      ],
+      "peakSpeed": 2212.352537040334,
+      "contacts": 221,
+      "candidatePeak": 21,
+      "candidateMean": 6.005354752342704,
+      "hostNodeMeanSimulationMs": 0.20385902008032175,
+      "courseSHA256": "68a0d7ce9eddbf37f5ae0e7d0edc70fd276c2ccb3ad08ee56929179fc0f6d0c9",
+      "inputSHA256": "2484b4dde4b16d7c7a6513353911b13931afae87e87eb6cc4876f177dd3b6bb3",
+      "finalStateSHA256": "ef2ea437d3315013c91d69e5fbd40c0c945b49d58fa7e214b03f713ebd15a3ae"
+    },
+    {
+      "course": "needle",
+      "name": "Needle",
+      "hz": 66,
+      "mode": "standard",
+      "controller": "contact-normal-feedback",
+      "finish": true,
+      "ticks": 957,
+      "seconds": 14.5,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 4,
+      "route": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 83
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 252
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 424
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 611
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 836
+        }
+      ],
+      "peakSpeed": 594.5449848665362,
+      "contacts": 658,
+      "candidatePeak": 24,
+      "candidateMean": 8.7324973876698,
+      "hostNodeMeanSimulationMs": 0.1258318975966545,
+      "courseSHA256": "4d6880f7a417fde563b9b82b3697e13ae1750f187428331fd92131e3a2565354",
+      "inputSHA256": "cb828d9d5fbdf9215218adae0ea780e2b964638eef0dc48dbdc2800dd99f5b7c",
+      "finalStateSHA256": "dbc517b6aaa350fb48e57d0745b356f6224865ebf7b71934a123b459fd9024a9"
+    },
+    {
+      "course": "foundry-ii",
+      "name": "Foundry II",
+      "hz": 66,
+      "mode": "standard",
+      "controller": "contact-normal-feedback",
+      "finish": true,
+      "ticks": 916,
+      "seconds": 13.878787878787879,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 3,
+      "route": [
+        1,
+        2,
+        3
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 113
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 334
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 566
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 834
+        }
+      ],
+      "peakSpeed": 746.1437395660656,
+      "contacts": 739,
+      "candidatePeak": 48,
+      "candidateMean": 16.277292576419214,
+      "hostNodeMeanSimulationMs": 0.14333696179039448,
+      "courseSHA256": "d5a2c8f0fd4f6784ab7dff5312bf0df11e5fcae8e3a988a97523b45968801683",
+      "inputSHA256": "cf3ff9ee82a2d3aaabfc379f8de55c00f1a38393bfff2fdd9e981c8a0f1dd9d9",
+      "finalStateSHA256": "e3cd06c056c1280acdb9d4fd7052bd418e117b135806245775472897fdc41700"
+    },
+    {
+      "course": "tidal-bowl",
+      "name": "Tidal Bowl · LAB",
+      "hz": 66,
+      "mode": "lab",
+      "controller": "channel-forward",
+      "finish": true,
+      "ticks": 2064,
+      "seconds": 31.272727272727273,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 2,
+      "route": [
+        1,
+        2
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 339
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 1041
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 1808
+        }
+      ],
+      "peakSpeed": 596.3176279478205,
+      "contacts": 2117,
+      "candidatePeak": 32,
+      "candidateMean": 8.999515503875969,
+      "hostNodeMeanSimulationMs": 0.09272032267441528,
+      "courseSHA256": "1ab9552a12fb2a041e24473f754943282496ce18494008fe969fe3b7d6619f58",
+      "inputSHA256": "70de05edabfd0ee8a38a3156d8f66bc79450824b0e729bbfba0c255f8d77a1e7",
+      "finalStateSHA256": "ed79fd44477921e30a3522b5394c112d355caeffb5537c533a8df6bb0594bf75"
+    },
+    {
+      "course": "pendulum",
+      "name": "Pendulum · LAB",
+      "hz": 66,
+      "mode": "lab",
+      "controller": "contact-normal-feedback",
+      "finish": true,
+      "ticks": 788,
+      "seconds": 11.93939393939394,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 2,
+      "route": [
+        1,
+        2
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 121
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 379
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 688
+        }
+      ],
+      "peakSpeed": 801.3159666674505,
+      "contacts": 539,
+      "candidatePeak": 288,
+      "candidateMean": 119.91751269035532,
+      "hostNodeMeanSimulationMs": 0.20485611802030207,
+      "courseSHA256": "9cc27f0f020a46545883fa558ea216900c54a058f0ef8279d24797fe35fba726",
+      "inputSHA256": "5f488ae408cced167e0635fa017397362faf0424353bf8534b7083e3ade30582",
+      "finalStateSHA256": "64039af0efb8378e671e7003ee973cc708bbd16842190647e2d0f6b04458bfd6"
+    },
+    {
+      "course": "glass-river",
+      "name": "Glass River",
+      "hz": 100,
+      "mode": "standard",
+      "controller": "contact-normal-feedback",
+      "finish": true,
+      "ticks": 2734,
+      "seconds": 27.34,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 229
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 820
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 1512
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 2341
+        }
+      ],
+      "peakSpeed": 741.8634328130819,
+      "contacts": 1571,
+      "candidatePeak": 21,
+      "candidateMean": 4.503291880029261,
+      "hostNodeMeanSimulationMs": 0.034665527798102995,
+      "courseSHA256": "f946ce34bef2f5e59fc513b8b175e216d03002bc9dc4fd31bf576dc81a7ff3cb",
+      "inputSHA256": "46bd1211a00c907691a6a306d8c6190120cd9cadbae33a54aa7bff6bc12e9097",
+      "finalStateSHA256": "119e058718e7cae64511bb78d741fff30d178fba2c5d3978ef69c68becf83e9d"
+    },
+    {
+      "course": "cathedral",
+      "name": "Cathedral",
+      "hz": 100,
+      "mode": "standard",
+      "controller": "contact-normal-feedback",
+      "finish": true,
+      "ticks": 1890,
+      "seconds": 18.900000000000002,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 4,
+      "route": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 204
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 582
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 964
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 1356
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 1788
+        }
+      ],
+      "peakSpeed": 796.1705812393645,
+      "contacts": 1249,
+      "candidatePeak": 27,
+      "candidateMean": 6.8502645502645505,
+      "hostNodeMeanSimulationMs": 0.04677122592592777,
+      "courseSHA256": "9a6fb133e88de63e43683dd947bfd9f3e53745b04f3a9e09212ea2ad7431dee7",
+      "inputSHA256": "2e4f890f606ab45d84ef0f155de3b22b01a098751d738509e4c74c030887f5ff",
+      "finalStateSHA256": "f55b96834a98459181a51d6b0e96ff634a816e6355332c8dc319b81f86ee1b46"
+    },
+    {
+      "course": "switchyard",
+      "name": "Switchyard",
+      "hz": 100,
+      "mode": "standard",
+      "controller": "contact-normal-feedback",
+      "finish": true,
+      "ticks": 927,
+      "seconds": 9.27,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 4,
+      "route": [
+        2,
+        3,
+        5,
+        6
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 139
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 370
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 550
+        },
+        {
+          "id": "stage:5:split",
+          "tick": 720
+        },
+        {
+          "id": "stage:6:split",
+          "tick": 877
+        }
+      ],
+      "peakSpeed": 1171.5429093247799,
+      "contacts": 577,
+      "candidatePeak": 16,
+      "candidateMean": 4.738942826321467,
+      "hostNodeMeanSimulationMs": 0.05994883603020267,
+      "courseSHA256": "1b1305bf8858dc2711870f237b205a5098b61183a22eef743f9822d7895408dc",
+      "inputSHA256": "a8d8ef3e0fa318c72b164059280e3df0e087aa4f1af9598578833f48490bde57",
+      "finalStateSHA256": "3166a8dcc1cdba122e5d13a71bece21b21c103ad021112135cea6fea5b5c9573"
+    },
+    {
+      "course": "momentum-garden",
+      "name": "Momentum Garden",
+      "hz": 100,
+      "mode": "standard",
+      "controller": "contact-normal-feedback",
+      "finish": true,
+      "ticks": 1271,
+      "seconds": 12.71,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 2,
+      "route": [
+        2,
+        3
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 175
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 457
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 716
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 1176
+        }
+      ],
+      "peakSpeed": 1028.3345061501013,
+      "contacts": 806,
+      "candidatePeak": 27,
+      "candidateMean": 5.599527930763179,
+      "hostNodeMeanSimulationMs": 0.03941639417781126,
+      "courseSHA256": "af631e835a31e9096445208625e883da53ef635b754d5abea338973a92bb5096",
+      "inputSHA256": "319eee3e7bf3c19c9adf949ecb2c58a430a48223c02ee0213cc828ef58576f21",
+      "finalStateSHA256": "ee3b8c6f8fb407963f244afa5efbcc02b902f9a4e2ca316c2fc4fa4a8b064ac0"
+    },
+    {
+      "course": "helix",
+      "name": "Helix",
+      "hz": 100,
+      "mode": "standard",
+      "controller": "tangent-lookahead",
+      "finish": true,
+      "ticks": 1110,
+      "seconds": 11.1,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 3,
+      "route": [
+        1,
+        2,
+        3
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 248
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 557
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 805
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 1022
+        }
+      ],
+      "peakSpeed": 2267.2819814384816,
+      "contacts": 285,
+      "candidatePeak": 21,
+      "candidateMean": 5.716216216216216,
+      "hostNodeMeanSimulationMs": 0.023644344144151938,
+      "courseSHA256": "68a0d7ce9eddbf37f5ae0e7d0edc70fd276c2ccb3ad08ee56929179fc0f6d0c9",
+      "inputSHA256": "a14c3a5c5393dd5292945e120715f139276490f2fea19ea254a7936592c87ae6",
+      "finalStateSHA256": "62a4c018d644f02ce8ef4d0863b1ec9e3fe87cd0e83eedc5dc5311bbe4b8d057"
+    },
+    {
+      "course": "needle",
+      "name": "Needle",
+      "hz": 100,
+      "mode": "standard",
+      "controller": "contact-normal-feedback",
+      "finish": true,
+      "ticks": 1466,
+      "seconds": 14.66,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 4,
+      "route": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 126
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 381
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 646
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 932
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 1279
+        }
+      ],
+      "peakSpeed": 595.9760697260842,
+      "contacts": 902,
+      "candidatePeak": 26,
+      "candidateMean": 8.01568894952251,
+      "hostNodeMeanSimulationMs": 0.03329539972714669,
+      "courseSHA256": "4d6880f7a417fde563b9b82b3697e13ae1750f187428331fd92131e3a2565354",
+      "inputSHA256": "97947c18eebd11e1f99d8928cf771c0b6e26266e681cb2ae911d800f74615e21",
+      "finalStateSHA256": "9e2cc9c943acccf5fc8470590be85fb6cbec15e756e0ce2b619c48c94a24c4f3"
+    },
+    {
+      "course": "foundry-ii",
+      "name": "Foundry II",
+      "hz": 100,
+      "mode": "standard",
+      "controller": "contact-normal-feedback",
+      "finish": true,
+      "ticks": 1404,
+      "seconds": 14.040000000000001,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 3,
+      "route": [
+        1,
+        2,
+        3
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 171
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 508
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 863
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 1277
+        }
+      ],
+      "peakSpeed": 750.4160079224885,
+      "contacts": 1019,
+      "candidatePeak": 48,
+      "candidateMean": 15.12037037037037,
+      "hostNodeMeanSimulationMs": 0.052368618945868604,
+      "courseSHA256": "d5a2c8f0fd4f6784ab7dff5312bf0df11e5fcae8e3a988a97523b45968801683",
+      "inputSHA256": "a73c04ebc019044e2832e59813d17997d8f30b2950ac3cfc33537b664307c650",
+      "finalStateSHA256": "dfc0928e13a1bbea214783ec283cf7aff937cb3ddf7478a6d660ee173ed97e9a"
+    },
+    {
+      "course": "tidal-bowl",
+      "name": "Tidal Bowl · LAB",
+      "hz": 100,
+      "mode": "lab",
+      "controller": "channel-forward",
+      "finish": true,
+      "ticks": 3131,
+      "seconds": 31.310000000000002,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 2,
+      "route": [
+        1,
+        2
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 514
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 1579
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 2742
+        }
+      ],
+      "peakSpeed": 596.278587328768,
+      "contacts": 3164,
+      "candidatePeak": 24,
+      "candidateMean": 8.807090386458,
+      "hostNodeMeanSimulationMs": 0.03880159342063363,
+      "courseSHA256": "1ab9552a12fb2a041e24473f754943282496ce18494008fe969fe3b7d6619f58",
+      "inputSHA256": "ae5a328b31b521ee6fcc0eb60debba57813ae345615177ef977698151f24bc4d",
+      "finalStateSHA256": "e805b0cb6aa2dbe5356a171deae31ac4b22bc05104e4e65d742b8b14a3f8a6ec"
+    },
+    {
+      "course": "pendulum",
+      "name": "Pendulum · LAB",
+      "hz": 100,
+      "mode": "lab",
+      "controller": "contact-normal-feedback",
+      "finish": true,
+      "ticks": 1213,
+      "seconds": 12.13,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 2,
+      "route": [
+        1,
+        2
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 183
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 578
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 1056
+        }
+      ],
+      "peakSpeed": 805.2051830980656,
+      "contacts": 738,
+      "candidatePeak": 288,
+      "candidateMean": 114.41055234954658,
+      "hostNodeMeanSimulationMs": 0.15767397691674404,
+      "courseSHA256": "9cc27f0f020a46545883fa558ea216900c54a058f0ef8279d24797fe35fba726",
+      "inputSHA256": "8c54e3b2301329ace464527c0acf5321d65871c521dec16c5b6f5b07b90175cb",
+      "finalStateSHA256": "24e5fc0e5d86e7780e70154985ecabe64c061804502bde40c799b17270197f72"
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+import {accelerate, clip, groundFriction, projectContactVelocity} from './physics.mjs';
+import {dot, sub, add, scale, normalize, rotateY, sweepBox, triangleRecord, sweepTriangle, createBroadphase, segmentBounds} from './collision.mjs';
+
+// Movement, collision, trigger ordering and motion sampling share this identity.
+// Personal bests and replays must also include the selected tick rate.
+export const PHYSICS_VERSION = 'websurf-surf-renaissance-1';
+export const PLAYER_CLEARANCE = 16;
+export const SIMULATION_LIMITS = Object.freeze({maxSpeed:3500,maxContacts:12,maxMotionSlices:8,rotationSliceDegrees:2,maxMotionChordError:.25,maxReplayTicks:100*60*30});
+const RAD=Math.PI/180,TAU=Math.PI*2,EPS=.001;
+const SOLIDS=new Set(['wall','floor','ceiling','platform','gate']);
+const TRIGGERS=new Set(['booster','teleport','split','checkpoint','finish','void','gravity']);
+const finite3=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
+const axisVector=a=>Array.isArray(a)?normalize(a):a==='x'?[1,0,0]:a==='z'?[0,0,1]:[0,1,0];
+
+/** Analytic motion shared by rendering and collision. Time is seconds.
+ * phase is cycles; rotation is degrees per period for rotate, amplitude for oscillate.
+ * Translate by offset and rotate around pivot by yaw (radians). Render world vertices
+ * with a pivot parent, or subtract pivot before assigning parent position/rotation.
+ */
+export function sampleMotion(object,time=0) {
+  const pivot=object.pivot||object.origin||object.pos||[0,0,0],m=object.motion;
+  if(!m)return {offset:[0,0,0],yaw:0,velocity:[0,0,0],angularVelocity:0,pivot};
+  const period=Math.max(.5,Number(m.period)||4),phase=Number(m.phase)||0,rotation=Number(m.rotation)||0;
+  const u=time/period+phase,s=Math.sin(TAU*u),c=Math.cos(TAU*u),axis=axisVector(m.axis),amplitude=Number(m.amplitude)||0;
+  return {offset:scale(axis,amplitude*s),yaw:(m.type==='rotate'?rotation*u:rotation*s)*RAD,velocity:scale(axis,amplitude*TAU/period*c),angularVelocity:(m.type==='rotate'?rotation/period:rotation*TAU/period*c)*RAD,pivot};
+}
+export function transformPoint(point,pose) {return add(add(pose.pivot,pose.offset),rotateY(sub(point,pose.pivot),pose.yaw));}
+function inversePoint(point,pose) {return add(pose.pivot,rotateY(sub(sub(point,pose.offset),pose.pivot),-pose.yaw));}
+function pointVelocity(point,pose) {const r=sub(point,add(pose.pivot,pose.offset));return add(pose.velocity,[pose.angularVelocity*r[2],0,-pose.angularVelocity*r[0]]);}
+function boxLocal(point,object,time) {return rotateY(sub(inversePoint(point,sampleMotion(object,time)),object.pos),-(object.yaw||0)*RAD);}
+function volumeSweep(object,a,b,t0,t1,pad=0) {return sweepBox(boxLocal(a,object,t0),boxLocal(b,object,t1),object.size.map(v=>v/2+pad));}
+function boundsForBox(o) {
+  const a=(o.yaw||0)*RAD,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a)),half=[(o.size[0]*c+o.size[2]*s)/2,o.size[1]/2,(o.size[0]*s+o.size[2]*c)/2];
+  return {min:o.pos.map((v,i)=>v-half[i]),max:o.pos.map((v,i)=>v+half[i])};
+}
+export function compileCollisionWorld(compiled) {
+  const staticRecords=[],dynamicRecords=[],triggers=[],records=[];let order=0;
+  for(const [index,source] of compiled.objects.entries()) {
+    const object={...source,id:String(source.id??(source.object!==undefined?'object-'+source.object:'stage-'+source.stage+'-'+index))};
+    if(object.triangles&&!object.pivot&&!object.origin&&!object.pos) {const points=object.triangles.flat();object.pivot=[0,1,2].map(i=>points.reduce((s,p)=>s+p[i],0)/Math.max(1,points.length));}
+    if(object.kind==='ramp') {
+      for(const vertices of object.triangles||[]) {
+        const triangle=triangleRecord(vertices);if(dot(triangle.n,triangle.n)<.99)continue;
+        const record={...triangle,triangle,object,type:'triangle',order:order++};records.push(record);(object.motion?dynamicRecords:staticRecords).push(record);
+      }
+    } else if(SOLIDS.has(object.kind)) {
+      const record={...boundsForBox(object),object,type:'box',order:order++};records.push(record);(object.motion?dynamicRecords:staticRecords).push(record);
+    } else if(TRIGGERS.has(object.kind))triggers.push(object);
+  }
+  return {records,staticRecords,dynamicRecords,triggers,broadphase:createBroadphase(staticRecords),triangles:records.filter(r=>r.type==='triangle').length};
+}
+
+/** Pure fixed-tick simulation: no wall clock, renderer, storage or DOM. Position is
+ * the camera/eye reference. Ramp foot point is position-[0,16,0], boxes pad by 16.
+ */
+export function createSimulation(compiled,options={}) {
+  if(!compiled||!Array.isArray(compiled.objects)||!finite3(compiled.spawn))throw Error('Invalid compiled scene');
+  const hz=options.hz??66;if(![66,100].includes(hz))throw Error('Gameplay tick rate must be 66 or 100 Hz');
+  const dt=1/hz,gravity=Number.isFinite(options.gravity)?options.gravity:800,launch=Number.isFinite(options.launch)?options.launch:(Number.isFinite(compiled.launch)?compiled.launch:650),world=compileCollisionWorld(compiled);
+  const minGeometryY=Math.min(compiled.spawn[1],...world.records.map(r=>r.min[1])),killY=Number.isFinite(options.killY)?options.killY:(Number.isFinite(compiled.killY)?compiled.killY:minGeometryY-1800);
+  // Precompute descriptor-derived work bounds once, including moving trigger volumes.
+  const movingObjects=[...new Set([...world.dynamicRecords.map(r=>r.object),...world.triggers.filter(o=>o.motion)])];
+  let requestedMotionSlices=1;
+  for(const object of movingObjects) {
+    const m=object.motion,period=Math.max(.5,m.period||4),angularPeak=Math.abs(m.rotation||0)/period*(m.type==='rotate'?1:TAU)*RAD,linearAcceleration=(m.amplitude||0)*(TAU/period)**2;
+    requestedMotionSlices=Math.max(requestedMotionSlices,Math.ceil(angularPeak*dt/(SIMULATION_LIMITS.rotationSliceDegrees*RAD)),Math.ceil(Math.sqrt(linearAcceleration*dt*dt/(8*SIMULATION_LIMITS.maxMotionChordError))));
+  }
+  const state={};let checkpoint=null,cooldown=0,touched=new Set(),activeVolumes=new Set(),groundBody=null,lastSurface='surf',movementRecovered=false;
+  const event=(type,object={},extra={})=>state.events.push({type,tick:state.tick,id:object.id??type,label:object.label??object.id??type,...extra});
+  const spawnYaw=(compiled.yaw||0)*RAD;
+  function freshPosition() {state.position=[...compiled.spawn];state.velocity=rotateY([0,0,-launch],spawnYaw);state.yaw=spawnYaw;state.pitch=0;state.contact='AIR';state.normal=[0,0,0];state.surface='surf';groundBody=null;}
+  function reset() {
+    checkpoint=null;cooldown=0;touched=new Set();activeVolumes=new Set();groundBody=null;lastSurface='surf';
+    Object.assign(state,{tick:0,time:0,hz,dt,falls:0,teleports:0,assisted:false,done:false,invalid:false,events:[],normal:[0,0,0],surface:'surf',checkpoint:null,metrics:{triangles:world.triangles,solids:world.records.length,candidates:0,contacts:0,motionSlices:1,budgetHits:0},gravityScale:1});freshPosition();return state;
+  }
+  function recover(reason='fall') {
+    movementRecovered=true;state.falls++;state.assisted=true;event('fall',{id:reason},{reason});
+    if(checkpoint) {state.position=[...checkpoint.position];state.velocity=[...checkpoint.velocity];state.yaw=checkpoint.yaw;state.pitch=checkpoint.pitch;state.contact='AIR';state.normal=[0,0,0];groundBody=null;}
+    else freshPosition();
+    cooldown=.35;activeVolumes.clear();event('recover',{id:checkpoint?.id??'spawn'},{checkpoint:!!checkpoint});
+  }
+  function saveCheckpoint(object) {checkpoint={position:[...state.position],velocity:[...state.velocity],yaw:state.yaw,pitch:state.pitch,id:object.id};state.checkpoint={id:object.id,position:[...state.position]};event('checkpoint',object);}
+  function impact(record,start,end,t0,t1) {
+    const o=record.object;
+    if(record.type==='triangle') {
+      const p0=sampleMotion(o,t0),p1=sampleMotion(o,t1),a=o.motion?inversePoint(start,p0):start,b=o.motion?inversePoint(end,p1):end;
+      const hit=sweepTriangle(a,b,record.triangle,PLAYER_CLEARANCE);if(!hit)return null;
+      const pose=sampleMotion(o,t0+(t1-t0)*hit.enter),n=rotateY(hit.n,pose.yaw),point=lerp(start,end,hit.enter);
+      return {...hit,n,object:o,velocity:pointVelocity(point,pose),record};
+    }
+    const hit=volumeSweep(o,start,end,t0,t1,PLAYER_CLEARANCE);if(!hit||hit.axis<0)return null;
+    const pose=sampleMotion(o,t0+(t1-t0)*hit.enter),localNormal=[0,0,0];localNormal[hit.axis]=hit.sign;
+    const n=rotateY(localNormal,(o.yaw||0)*RAD+pose.yaw),point=lerp(start,end,hit.enter);
+    return {...hit,n,object:o,velocity:pointVelocity(point,pose),record};
+  }
+  function candidates(a,b) {return [...world.broadphase.query(segmentBounds(a,b,PLAYER_CLEARANCE+.1)),...world.dynamicRecords];}
+  function resolveOverlaps(time) {
+    for(let pass=0;pass<4;pass++) {
+      let deepest=null;
+      for(const record of candidates(state.position,state.position)) {
+        if(record.type!=='box')continue;
+        const o=record.object,local=boxLocal(state.position,o,time),half=o.size.map(v=>v/2+PLAYER_CLEARANCE);
+        if(!local.every((v,i)=>Math.abs(v)<half[i]-.002))continue;
+        const depths=local.map((v,i)=>half[i]-Math.abs(v)),axis=depths.indexOf(Math.min(...depths)),depth=depths[axis];
+        if(!deepest||depth<deepest.depth) {const n=[0,0,0];n[axis]=local[axis]<0?-1:1;const pose=sampleMotion(o,time);deepest={depth,n:rotateY(n,(o.yaw||0)*RAD+pose.yaw),o,pose};}
+      }
+      if(!deepest)return;
+      const {depth,n,o,pose}=deepest;
+      state.position=add(state.position,scale(n,depth+EPS));
+      const body=pointVelocity(state.position,pose);state.velocity=add(clip(sub(state.velocity,body),n),body);
+      // Imported overlapping spawns and blocked teleport arrivals cannot earn a clean PB.
+      if(depth>.1) {state.invalid=state.invalid||'solid-penetration';event('invalid',o,{reason:'solid-penetration',depth});}
+    }
+  }
+  function slice(startTime,sliceDt,segments) {
+    let remaining=sliceDt,elapsed=0;const manifold=[];
+    for(let iteration=0;iteration<SIMULATION_LIMITS.maxContacts&&remaining>1e-8;iteration++) {
+      const start=[...state.position],target=add(start,scale(state.velocity,remaining));let first=1,hits=[];
+      const pool=candidates(start,target);state.metrics.candidates+=pool.length;
+      for(const record of pool) {
+        const hit=impact(record,start,target,startTime+elapsed,startTime+elapsed+remaining);
+        if(!hit||dot(sub(state.velocity,hit.velocity),hit.n)>=-1e-7)continue;
+        if(hit.enter<first-1e-6) {first=hit.enter;hits=[hit];}else if(Math.abs(hit.enter-first)<=1e-6)hits.push(hit);
+      }
+      if(!hits.length) {state.position=target;segments.push({a:start,b:[...target],t0:startTime+elapsed,t1:startTime+elapsed+remaining});return;}
+      const travelled=remaining*first;state.position=lerp(start,target,first);segments.push({a:start,b:[...state.position],t0:startTime+elapsed,t1:startTime+elapsed+travelled});elapsed+=travelled;remaining-=travelled;
+      for(const hit of hits) {
+        state.metrics.contacts++;const surface=hit.object.surface||'surf';
+        if(surface==='void') {recover('void-surface');return;}
+        state.position=add(state.position,scale(hit.n,EPS));const relative=sub(state.velocity,hit.velocity),inward=dot(relative,hit.n);
+        if(surface==='bounce'&&inward<-10) {const impulse=Math.min(1400,Math.max(220,-inward*.85));state.velocity=add(add(clip(relative,hit.n),scale(hit.n,impulse)),hit.velocity);event('bounce',hit.object,{speed:impulse});}
+        else state.velocity=add(clip(relative,hit.n),hit.velocity);
+        const minimum=dot(hit.velocity,hit.n),prior=manifold.find(c=>dot(c.normal,hit.n)>.9999);if(prior)prior.minimum=Math.max(prior.minimum,minimum);else manifold.push({normal:hit.n,minimum});
+        const constrained=projectContactVelocity(state.velocity,manifold);if(constrained.crushed){event('crush',hit.object);recover('crushed');return;}state.velocity=constrained.velocity;
+        if(hit.object.motion&&state.velocity.some(v=>Math.abs(v)>SIMULATION_LIMITS.maxSpeed+1e-6)){state.invalid=state.invalid||'kinematic-speed-limit';event('invalid',hit.object,{reason:'kinematic-speed-limit'});recover('kinematic-overrun');return;}
+        const contact=hit.n[1]>.7?'GROUND':hit.n[1]>.02?'SURF':'WALL';
+        if(state.contact!=='GROUND'||contact==='GROUND') {state.contact=contact;state.normal=[...hit.n];state.surface=surface;lastSurface=surface;}
+        if(contact==='GROUND')groundBody=hit.object.motion?hit.object:null;
+      }
+      state.velocity=state.velocity.map(v=>clamp(v,-SIMULATION_LIMITS.maxSpeed,SIMULATION_LIMITS.maxSpeed));
+      if(iteration===SIMULATION_LIMITS.maxContacts-1&&remaining>1e-8) {state.metrics.budgetHits++;state.invalid=state.invalid||'collision-budget';event('collision-budget',{}, {remaining});}
+    }
+  }
+  function triggerPath(segments) {
+    const hits=[];
+    for(const o of world.triggers) {
+      if(o.kind==='gravity')continue;let at=Infinity,inside=0;
+      for(const segment of segments) {const h=volumeSweep(o,segment.a,segment.b,segment.t0,segment.t1);if(h) {at=Math.min(at,segment.t0+(segment.t1-segment.t0)*h.enter);inside+=(segment.t1-segment.t0)*Math.max(0,h.exit-h.enter);}}
+      if(Number.isFinite(at))hits.push({object:o,at,inside});
+    }
+    hits.sort((a,b)=>a.at-b.at||a.object.id.localeCompare(b.object.id));const newActive=new Set();
+    for(const {object:o,inside} of hits) {
+      newActive.add(o.id);
+      if(o.kind==='booster') {const direction=finite3(o.direction)?normalize(o.direction):rotateY(normalize([0,.12,-1]),(o.yaw||0)*RAD+sampleMotion(o,state.time).yaw);state.velocity=add(state.velocity,scale(direction,(o.strength??900)*Math.min(dt,inside)));if(!activeVolumes.has(o.id))event('boost',o);}
+      else if(o.kind==='split'&&!touched.has(o.id)) {touched.add(o.id);event('split',o,{speed:Math.hypot(state.velocity[0],state.velocity[2]),stage:o.stage});}
+      else if(o.kind==='checkpoint'&&!activeVolumes.has(o.id))saveCheckpoint(o);
+      else if(o.kind==='void') {recover(o.id);break;}
+      else if(o.kind==='teleport'&&cooldown<=0) {
+        if(!finite3(o.dest)) {state.invalid='invalid-teleport';event('invalid',o,{reason:state.invalid});continue;}
+        const policy=o.velocityPolicy||'align',arrival=(o.arrival||0)*RAD,entryYaw=(o.yaw||0)*RAD+sampleMotion(o,state.time).yaw;state.position=[...o.dest];
+        if(policy==='rotate') {const angle=arrival-entryYaw;state.velocity=rotateY(state.velocity,angle);state.yaw+=angle;}
+        else if(policy==='reset') {state.velocity=rotateY([0,0,-launch],arrival);state.yaw=arrival;}
+        else if(policy==='align') {state.velocity=rotateY([0,0,-Math.hypot(state.velocity[0],state.velocity[2])],arrival);state.yaw=arrival;}
+        state.teleports++;state.contact='AIR';state.normal=[0,0,0];groundBody=null;cooldown=.35;event('teleport',o,{policy,stage:o.stage,targetStage:o.targetStage,position:[...state.position]});if(o.checkpoint!==false)saveCheckpoint(o);
+        break; // The remaining source path cannot activate arrival-world volumes.
+      } else if(o.kind==='finish') {state.done=true;event('finish',o,{speed:Math.hypot(state.velocity[0],state.velocity[2])});break;}
+    }
+    activeVolumes=newActive;
+  }
+  function step(input={}) {
+    if(state.done)return state;
+    movementRecovered=false;state.events=[];state.tick++;state.time=state.tick*dt;state.metrics={...state.metrics,candidates:0,contacts:0,motionSlices:1};
+    if(Number.isFinite(input.yaw))state.yaw=input.yaw;if(Number.isFinite(input.pitch))state.pitch=clamp(input.pitch,-1.5,1.5);
+    const forward=clamp(Number(input.forward)||0,-1,1),strafe=clamp(Number(input.strafe)||0,-1,1),wish=normalize(add(scale([-Math.sin(state.yaw),0,-Math.cos(state.yaw)],forward),scale([Math.cos(state.yaw),0,-Math.sin(state.yaw)],strafe)));
+    const grounded=state.contact==='GROUND',startTime=(state.tick-1)*dt;resolveOverlaps(startTime);
+    if(grounded) {const pose=groundBody?sampleMotion(groundBody,startTime):null,bodyVelocity=pose?pointVelocity(state.position,pose):[0,0,0],relative=sub(state.velocity,bodyVelocity),friction=lastSurface==='ice'?.25:lastSurface==='grip'?8:4;state.velocity=add(groundFriction(relative,dt,friction),bodyVelocity);if(input.jump) {state.velocity[1]=270+bodyVelocity[1];state.contact='AIR';groundBody=null;event('jump');}}
+    if(dot(wish,wish)>0)state.velocity=accelerate(state.velocity,wish,grounded?250:30,(grounded?(lastSurface==='grip'?16:10):150)*250*dt);
+    let gravityScale=1;for(const o of world.triggers)if(compiled.mode==='lab'&&o.kind==='gravity'&&volumeSweep(o,state.position,state.position,startTime,startTime))gravityScale=clamp(o.gravityScale??o.gravity??1,-2,3);state.gravityScale=gravityScale;
+    state.velocity[1]-=gravity*gravityScale*dt/2;state.velocity=state.velocity.map(v=>clamp(v,-SIMULATION_LIMITS.maxSpeed,SIMULATION_LIMITS.maxSpeed));state.contact='AIR';state.normal=[0,0,0];groundBody=null;
+    let slices=requestedMotionSlices;
+    if(slices>SIMULATION_LIMITS.maxMotionSlices) {state.invalid=state.invalid||'motion-budget';event('collision-budget',{}, {reason:'motion-budget',requestedSlices:slices});state.metrics.budgetHits++;}slices=Math.min(slices,SIMULATION_LIMITS.maxMotionSlices);state.metrics.motionSlices=slices;
+    const segments=[];for(let i=0;i<slices&&!movementRecovered;i++)slice(startTime+i*dt/slices,dt/slices,segments);
+    state.velocity[1]-=gravity*gravityScale*dt/2;cooldown=Math.max(0,cooldown-dt);if(!movementRecovered)triggerPath(segments);state.velocity=state.velocity.map(v=>clamp(v,-SIMULATION_LIMITS.maxSpeed,SIMULATION_LIMITS.maxSpeed));
+    if(!finite3(state.position)||!finite3(state.velocity)) {state.invalid='non-finite-state';event('invalid',{}, {reason:state.invalid});recover('non-finite-state');}
+    else if(state.position[1]<killY||state.position.some(v=>Math.abs(v)>50000))recover('out-of-bounds');return state;
+  }
+  function setState(patch) {if((patch.position&&!finite3(patch.position))||(patch.velocity&&!finite3(patch.velocity)))throw Error('State vectors must be finite');for(const k of ['position','velocity','yaw','pitch','contact','normal','surface'])if(patch[k]!==undefined)state[k]=Array.isArray(patch[k])?[...patch[k]]:patch[k];return state;}
+  reset();return {state,step,reset,setState,world,settings:Object.freeze({hz,dt,launch,gravity,killY,physicsVersion:PHYSICS_VERSION})};
+}

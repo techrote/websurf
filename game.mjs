@@ -1,0 +1,388 @@
+import {courses, getCourse, compileCourse} from './courses.mjs';
+import {normalizeDocument} from './map-schema.mjs';
+import {createSimulation, PHYSICS_VERSION} from './simulation.mjs';
+import {createWorldRenderer} from './render-world.mjs';
+import {createRunTracker, createRunStore, makeRunIdentity, formatTime, formatDelta} from './run-system.mjs';
+import {GhostTrack, validateReplay, verifyReplay} from './replay.mjs';
+import {loadSettings, saveSettings, bindKey, movementInput, keyLabel} from './settings.mjs';
+import {createAudioFeedback} from './audio.mjs';
+
+const $ = id => document.getElementById(id);
+const query = new URLSearchParams(location.search);
+const loaded = loadSettings();
+let settings = loaded.settings;
+const world = createWorldRenderer({container: $('world'), pixelRatio: settings.pixelRatio});
+const audio = createAudioFeedback(settings);
+const store = createRunStore();
+const pressed = new Set();
+let documentMap, compiled, sim, run, identity, simOptions, ghostTrack = null;
+let previousReplay = null, importedReplay = null, currentIndex = 0, customMap = null;
+let lookYaw = 0, lookPitch = 0, overview = false, rebinding = null;
+let accumulator = 0, last = performance.now(), frameAverage = 16.67, tickAverage = 0;
+let latestSplit = '', splitUntil = 0, resultShown = false, previousSpeed = 0, deltaSpeed = 0;
+let frameCount = 0, renderStats = {}, frameSamples = [], simulationSamples = [];
+let startupWarning = '';
+const isPlaying = () => document.pointerLockElement === world.canvas && !document.hidden;
+const notice = text => { $('notice').textContent = text || ''; };
+
+function download(name, contents, type = 'application/json') {
+  const url = URL.createObjectURL(new Blob([contents], {type}));
+  const a = document.createElement('a'); a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function populateCourses() {
+  $('course').replaceChildren();
+  for (const [label, predicate] of [
+    ['Renaissance / new lines', c => !c.legacy && c.mode !== 'lab'],
+    ['Original courses / reference', c => c.legacy],
+    ['Experimental LAB / assisted', c => c.mode === 'lab']
+  ]) {
+    const group = document.createElement('optgroup'); group.label = label;
+    for (const c of courses.filter(predicate)) group.append(new Option(c.name, String(c.index)));
+    $('course').append(group);
+  }
+  if (customMap) $('course').append(new Option('Workshop / ' + (customMap.name || 'Custom course'), 'custom'));
+  $('catalog-count').textContent = courses.length + ' courses + Workshop';
+}
+
+function updateMetadata() {
+  const metadata = currentIndex === 'custom' ? documentMap : courses[currentIndex];
+  $('caption-name').textContent = metadata.name || 'Workshop course';
+  $('course-caption').querySelector('.eyebrow').textContent = compiled.mode === 'lab' ? 'EXPERIMENTAL LAB / ASSISTED' : metadata.legacy ? 'ORIGINAL / REFERENCE COURSE' : 'SURF RENAISSANCE / NEW LINE';
+  $('course-description').textContent = metadata.description || 'Your course, compiled from the same bounded geometry used in the Workshop.';
+  $('course-info').replaceChildren();
+  const difficulty = metadata.difficulty || {};
+  const tags = [difficulty.label || 'Custom', documentMap.stages.length + ' stages',
+    difficulty.precision ? 'Precision ' + difficulty.precision + '/5' : '',
+    compiled.mode === 'lab' ? 'LAB · no clean PB' : 'Local clean-run PB'];
+  for (const text of tags.filter(Boolean)) {
+    const tag = document.createElement('span'); tag.textContent = text;
+    tag.title = 'Difficulty is authored intent, not a proof of human skill requirement.';
+    if (text.startsWith('LAB')) tag.className = 'lab-tag';
+    $('course-info').append(tag);
+  }
+  $('menu-title').textContent = 'Find your flow.';
+  $('menu-description').textContent = metadata.challenge || 'Follow the face. Carry your momentum. Chase your own line.';
+  $('course').value = String(currentIndex);
+}
+
+function chooseGhost() {
+  ghostTrack = null;
+  const selected = $('ghost').value;
+  const replay = selected === 'imported' ? importedReplay : selected === 'previous' ? previousReplay : selected === 'pb' ? store.getReplay(identity) : null;
+  if (replay) {
+    try { ghostTrack = new GhostTrack(replay, identity); }
+    catch (error) { notice('Ghost unavailable: ' + error.message); }
+  }
+  $('ghost-status').textContent = ghostTrack ? (selected === 'pb' ? 'PB' : selected === 'previous' ? 'Previous' : 'Imported') + ' ghost' : selected === 'off' ? 'Ghost off' : 'No compatible ghost yet';
+}
+
+function prepareRun() {
+  simOptions = {hz: Number($('rate').value), launch: compiled.launch, gravity: 800, killY: compiled.killY};
+  sim = createSimulation(compiled, simOptions);
+  identity = makeRunIdentity({course: documentMap, courseId: documentMap.id || 'workshop', physicsVersion: PHYSICS_VERSION, hz: simOptions.hz, settings: simOptions});
+  run = createRunTracker({identity, store, simulationFactory: () => createSimulation(compiled, simOptions), ranked: compiled.mode !== 'lab'});
+  run.reset(sim.state);
+  lookYaw = sim.state.yaw; lookPitch = sim.state.pitch;
+  accumulator = 0; latestSplit = ''; resultShown = false; previousSpeed = Math.hypot(sim.state.velocity[0], sim.state.velocity[2]); deltaSpeed = 0;
+  $('results').hidden = true; $('menu').hidden = false;
+  $('play').disabled = false; $('play').textContent = 'Ride the line ↗';
+  $('split-toast').classList.remove('visible');
+  chooseGhost();
+  updateHUD();
+}
+
+function selectCourse(index) {
+  pressed.clear();
+  currentIndex = index === 'custom' ? 'custom' : Number.isInteger(index) ? index : Number(index);
+  documentMap = currentIndex === 'custom' ? normalizeDocument(customMap) : getCourse(currentIndex);
+  compiled = compileCourse(documentMap);
+  previousReplay = null; importedReplay = null; overview = false;
+  const importedOption = $('ghost').querySelector('option[value="imported"]'); importedOption?.remove();
+  $('ghost').value = settings.ghost;
+  world.load(compiled, currentIndex === 'custom' ? documentMap : courses[currentIndex]);
+  prepareRun(); updateMetadata();
+  $('overview').textContent = 'Course overview';
+  if (run.storageWarning) notice(run.storageWarning);
+  else notice(compiled.mode === 'lab' ? 'LAB course: experimental movement is always assisted.' : '');
+  world.render(sim.state, renderOptions());
+}
+
+function reset() {
+  if (!sim) return;
+  if (run.ticks) {
+    try { previousReplay = JSON.parse(run.exportReplay()); }
+    catch { previousReplay = null; }
+  }
+  sim.reset(); run.reset(sim.state);
+  lookYaw = sim.state.yaw; lookPitch = sim.state.pitch;
+  accumulator = 0; resultShown = false; latestSplit = ''; overview = false;
+  $('results').hidden = true; $('menu').hidden = false;
+  $('play').textContent = 'Ride the line ↗'; $('menu-title').textContent = 'Find your flow.';
+  $('overview').textContent = 'Course overview'; $('split-toast').classList.remove('visible');
+  chooseGhost(); updateHUD();
+}
+
+async function play() {
+  if (sim.state.done) reset();
+  overview = false; $('overview').textContent = 'Course overview';
+  try {
+    await audio.unlock();
+    await world.canvas.requestPointerLock();
+  } catch (error) {
+    notice('Mouse capture was not granted. Click Ride the line again, or check this browser’s pointer-lock permission.');
+  }
+}
+
+function pause(reason = 'Paused during the run') {
+  pressed.clear(); accumulator = 0; run?.pause(reason); audio.pause();
+  if (document.pointerLockElement === world.canvas) document.exitPointerLock();
+  document.body.classList.remove('riding');
+  if (sim?.state.tick && !sim.state.done) {
+    $('menu-title').textContent = 'Take a breath.';
+    $('play').textContent = 'Continue · assisted ↗';
+    notice('This run is paused and assisted. Restart for a clean attempt.');
+  }
+}
+
+function showResults() {
+  if (resultShown || !run.result) return;
+  resultShown = true; const r = run.result;
+  if (document.pointerLockElement === world.canvas) document.exitPointerLock();
+  audio.event(r.newBest ? 'pb' : 'finish'); audio.pause();
+  $('results').hidden = false; $('menu').hidden = true;
+  $('result-kind').textContent = r.newBest ? 'PERSONAL BEST / VERIFIED' : r.clean ? 'CLEAN FINISH / VERIFIED' : r.status === 'invalid' ? 'INVALID RUN / PRACTICE' : 'ASSISTED FINISH / PRACTICE';
+  $('result-title').textContent = r.newBest ? 'Your new line.' : 'Line complete.';
+  $('result-time').textContent = formatTime(r.time) + ' s';
+  $('result-description').textContent = r.clean ? 'Input replay matched the authoritative simulation. ' + (r.newBest ? 'This is your fastest compatible clean run.' : 'Keep your momentum and chase the next split.') : (r.reason || 'Practice runs are kept separate from clean personal bests.');
+  if (!r.durable && r.clean) $('result-description').textContent += ' Browser storage is unavailable; export this replay to keep it.';
+  $('result-stats').replaceChildren();
+  for (const [label, value] of [['Peak speed', Math.round(r.maxSpeed) + ' u/s'], ['Falls', r.falls], ['PB delta', formatDelta(r.delta)]]) {
+    const item = document.createElement('span'); item.textContent = label; const valueNode = document.createElement('b'); valueNode.textContent = String(value); item.append(valueNode); $('result-stats').append(item);
+  }
+  $('split-list').replaceChildren();
+  for (const split of r.splits) {
+    const row = document.createElement('div'); row.className = 'split-row';
+    for (const [i, text] of [split.label, formatTime(split.time), formatDelta(split.delta)].entries()) {
+      const cell = document.createElement('span'); cell.textContent = text; if (i === 2) cell.className = 'delta' + (split.delta > 0 ? ' behind' : ''); row.append(cell);
+    }
+    $('split-list').append(row);
+  }
+  $('loss-summary').textContent = r.losses.length ? r.losses.length + ' substantial speed losses recorded. First at ' + formatTime(r.losses[0].tick / identity.hz, 2) + ' s (' + r.losses[0].contact.toLowerCase() + ').' : 'A continuous line: no large single-tick horizontal speed losses.';
+  drawSpeedChart(r.speedTrace);
+  previousReplay = run.replay;
+}
+
+function drawSpeedChart(data = []) {
+  const canvas = $('speed-chart'), w = Math.max(200, canvas.clientWidth), h = 105, scale = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = w * scale; canvas.height = h * scale;
+  const context = canvas.getContext('2d'); context.scale(scale, scale);
+  context.font = '9px system-ui'; context.fillStyle = '#a3b6c1'; context.fillText('HORIZONTAL SPEED / u/s', 0, 10);
+  if (data.length < 2) return;
+  const maxSpeed = Math.max(1, ...data.map(p => p[1])), duration = Math.max(.01, data.at(-1)[0]);
+  context.strokeStyle = '#adcbd51f'; context.lineWidth = 1;
+  for (let y = 30; y <= 90; y += 30) { context.beginPath(); context.moveTo(0, y); context.lineTo(w, y); context.stroke(); }
+  context.beginPath(); data.forEach(([t, s], i) => { const x = t / duration * (w - 4), y = 93 - s / maxSpeed * 70; i ? context.lineTo(x, y) : context.moveTo(x, y); });
+  context.strokeStyle = '#a8e4d8'; context.lineWidth = 1.8; context.stroke();
+  context.fillText(Math.round(maxSpeed) + ' peak', w - 70, 10); context.fillText(formatTime(duration, 2) + ' s', w - 55, 104);
+}
+
+function tick(explicitInput) {
+  if (sim.state.done) return;
+  const input = explicitInput || movementInput(pressed, settings, lookYaw, lookPitch);
+  const started = performance.now(); sim.step(input);
+  const elapsed = performance.now() - started;
+  tickAverage = tickAverage * .94 + elapsed * .06;
+  simulationSamples.push(elapsed); if (simulationSamples.length > 1200) simulationSamples.shift();
+  run.update(input, sim.state);
+  lookYaw = sim.state.yaw; lookPitch = sim.state.pitch;
+  const speed = Math.hypot(sim.state.velocity[0], sim.state.velocity[2]);
+  deltaSpeed = speed - previousSpeed; previousSpeed = speed;
+  for (const event of sim.state.events) {
+    if (['boost', 'teleport', 'checkpoint', 'split'].includes(event.type)) audio.event(event.type);
+  }
+  const split = run.snapshot().lastSplit;
+  if (split && split.id !== latestSplit) {
+    latestSplit = split.id; splitUntil = performance.now() + 3200;
+    $('split-toast').textContent = split.label + ' / ' + formatTime(split.time) + ' s' + (split.delta !== null ? ' / ' + formatDelta(split.delta) : '');
+    $('split-toast').classList.add('visible');
+  }
+  if (sim.state.done) showResults();
+}
+
+function updateHUD() {
+  if (!run) return;
+  const r = run.snapshot(), state = sim.state, speed = Math.hypot(state.velocity[0], state.velocity[2]);
+  $('time').textContent = formatTime(r.time);
+  $('run-state').textContent = r.status === 'running' ? 'CLEAN RUN' : r.status.toUpperCase();
+  $('run-state').className = 'status-badge ' + r.status;
+  $('pb').textContent = r.best ? 'PB ' + formatTime(r.best.ticks / identity.hz) + ' / ' + identity.hz + ' Hz' : 'Personal best — / ' + identity.hz + ' Hz';
+  $('speed').textContent = Math.round(speed); $('speed-fill').style.width = Math.min(100, speed / 28) + '%';
+  $('speed-gain').textContent = isPlaying() && Math.abs(deltaSpeed) >= .5 ? (deltaSpeed > 0 ? '+' : '') + deltaSpeed.toFixed(1) : '';
+  $('contact').textContent = state.contact; $('surface').textContent = state.surface && state.surface !== 'surf' ? state.surface.toUpperCase() : '';
+  $('route-progress').textContent = r.splits.length + ' splits' + (r.assists ? ' · assisted' : '');
+  $('run-counts').textContent = state.falls + ' falls · ' + state.teleports + ' teleports';
+  $('frame-metric').textContent = frameAverage.toFixed(1) + ' ms / frame';
+  $('sim-metric').textContent = tickAverage.toFixed(3) + ' ms / tick';
+  $('geometry-metric').textContent = (state.metrics.candidates || 0) + ' candidates · ' + (renderStats.calls || 0) + ' draws';
+  if (performance.now() > splitUntil) $('split-toast').classList.remove('visible');
+}
+
+function renderOptions() {
+  return {yaw: lookYaw, pitch: lookPitch, fov: settings.fov, effects: settings.effects, reducedMotion: settings.reducedMotion,
+    ghost: ghostTrack?.atTick(sim.state.tick), routes: $('routes').checked, overview};
+}
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const elapsed = Math.max(0, (now - last) / 1000); last = now;
+  if (elapsed < .5) { frameAverage = frameAverage * .95 + elapsed * 1000 * .05; frameSamples.push(elapsed * 1000); if (frameSamples.length > 240) frameSamples.shift(); }
+  if (isPlaying() && !sim.state.done) {
+    if (elapsed > .25) run.pause('Frame backlog exceeded 250 ms');
+    accumulator += Math.min(.25, elapsed);
+    const dt = 1 / identity.hz; let steps = 0;
+    while (accumulator >= dt && steps < 16 && !sim.state.done) { tick(); accumulator -= dt; steps++; }
+    if (accumulator >= dt) { run.pause('Simulation catch-up budget exhausted'); accumulator = 0; }
+  } else accumulator = 0;
+  audio.update(sim.state, isPlaying() && !sim.state.done);
+  world.render(sim.state, renderOptions()); renderStats = world.stats();
+  window.__websurfRendered = {...renderStats, camera: world.camera.position.toArray()};
+  if (++frameCount % 3 === 0) updateHUD();
+}
+
+function preferencesChanged() {
+  const saved = saveSettings(settings); settings = saved.settings;
+  document.documentElement.style.setProperty('--hud-scale', settings.hudScale);
+  document.body.classList.toggle('reduced-motion', settings.reducedMotion);
+  world.setPixelRatio(settings.pixelRatio); audio.setOptions(settings);
+  if (saved.warning) notice(saved.warning);
+}
+
+function displayPreferences() {
+  for (const key of ['sensitivity', 'fov', 'effects', 'hudScale', 'pixelRatio', 'volume']) {
+    $(key).value = settings[key]; $(key + '-value').textContent = key === 'sensitivity' ? (settings[key] * 1000).toFixed(1) : settings[key];
+    $(key).oninput = () => { settings[key] = Number($(key).value); $(key + '-value').textContent = key === 'sensitivity' ? (settings[key] * 1000).toFixed(1) : settings[key]; preferencesChanged(); };
+  }
+  for (const key of ['audio', 'reducedMotion']) {
+    $(key).checked = settings[key];
+    $(key).onchange = async () => { settings[key] = $(key).checked; preferencesChanged(); if (key === 'audio' && settings.audio) await audio.unlock(); };
+  }
+  $('ghost').value = settings.ghost;
+  displayKeymap();
+  document.documentElement.style.setProperty('--hud-scale', settings.hudScale);
+  document.body.classList.toggle('reduced-motion', settings.reducedMotion);
+}
+
+function displayKeymap() {
+  $('keymap').replaceChildren();
+  for (const [action, code] of Object.entries(settings.keymap)) {
+    const button = document.createElement('button'); button.type = 'button';
+    button.textContent = action; const label = document.createElement('b'); label.textContent = keyLabel(code); button.append(label);
+    button.onclick = () => { rebinding = action; label.textContent = 'Press a key…'; notice('Choose a key for ' + action + '. Esc cancels.'); };
+    $('keymap').append(button);
+  }
+  $('restart-key').textContent = keyLabel(settings.keymap.restart);
+  $('controls-help').textContent = keyLabel(settings.keymap.left) + ' / ' + keyLabel(settings.keymap.right) + ' strafe into the face · mouse to steer · ' + keyLabel(settings.keymap.jump) + ' ground jump';
+}
+
+document.addEventListener('keydown', event => {
+  if (rebinding) {
+    event.preventDefault();
+    if (event.code === 'Escape') { rebinding = null; displayKeymap(); notice('Binding unchanged.'); return; }
+    const result = bindKey(settings, rebinding, event.code);
+    if (result.ok) { settings = result.settings; rebinding = null; preferencesChanged(); displayKeymap(); notice('Key binding saved.'); } else notice(result.reason);
+    return;
+  }
+  if (event.target instanceof HTMLElement && event.target.matches('input,select,textarea,button,summary,a') && !isPlaying()) return;
+  if (Object.values(settings.keymap).includes(event.code) && isPlaying()) event.preventDefault();
+  pressed.add(event.code);
+  if (event.code === settings.keymap.restart && !event.repeat) reset();
+  if (event.code === 'Escape') pause();
+});
+document.addEventListener('keyup', event => pressed.delete(event.code));
+document.addEventListener('mousemove', event => {
+  if (!isPlaying()) return;
+  lookYaw -= event.movementX * settings.sensitivity;
+  lookPitch = Math.max(-1.5, Math.min(1.5, lookPitch - event.movementY * settings.sensitivity));
+});
+document.addEventListener('pointerlockchange', () => {
+  pressed.clear(); accumulator = 0;
+  document.body.classList.toggle('riding', isPlaying());
+  if (!isPlaying()) pause('Mouse released during the run');
+  else { notice(''); $('results').hidden = true; }
+});
+document.addEventListener('pointerlockerror', () => notice('Mouse capture was not granted. Click Ride the line to retry.'));
+window.addEventListener('blur', () => pause('Window lost focus'));
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause('Tab hidden during the run'); });
+window.addEventListener('resize', () => { world.resize(); if (! $('results').hidden && run?.result) drawSpeedChart(run.result.speedTrace); });
+world.canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); pause('WebGL context lost'); notice('The graphics context was lost. Reload this page to restore rendering.'); });
+$('play').onclick = play;
+$('reset').onclick = reset;
+$('retry').onclick = () => { reset(); play(); };
+$('close-results').onclick = () => { $('results').hidden = true; $('menu').hidden = false; $('play').textContent = 'Ride again ↗'; };
+$('course').onchange = () => selectCourse($('course').value);
+$('rate').onchange = () => {
+  previousReplay = null; importedReplay = null;
+  $('ghost').querySelector('option[value="imported"]')?.remove();
+  $('ghost').value = settings.ghost;
+  prepareRun(); notice('Tick rate changed. This has a separate PB and replay identity.');
+};
+$('ghost').onchange = () => { if ($('ghost').value !== 'imported') { settings.ghost = $('ghost').value; preferencesChanged(); } chooseGhost(); };
+$('overview').onclick = () => { overview = !overview; $('overview').textContent = overview ? 'Back to first person' : 'Course overview'; };
+$('fullscreen').onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); } catch { notice('Fullscreen is unavailable in this browser context.'); } };
+$('edit-course').onclick = () => {
+  try { localStorage.setItem('websurf-workshop', JSON.stringify(documentMap)); location.href = 'workshop.html'; }
+  catch { notice('The Workshop draft could not be saved. Export or free browser storage before editing this course.'); }
+};
+$('export-records').onclick = () => download('websurf-personal-bests.json', store.export());
+$('clear-pb').onclick = () => { run.clearPB(); chooseGhost(); updateHUD(); notice('PB reset for this course, physics version and tick rate.'); };
+$('export-replay').onclick = () => { try { download('websurf-' + (documentMap.id || 'workshop') + '-' + identity.hz + 'hz-replay.json', run.exportReplay()); } catch (error) { notice(error.message); } };
+$('replay-import').onchange = async event => {
+  const file = event.target.files[0]; if (!file) return;
+  try {
+    if (file.size > 3_000_000) throw new Error('Replay exceeds 3 MB');
+    const replay = validateReplay(await file.text(), identity);
+    const verified = verifyReplay(replay, () => createSimulation(compiled, simOptions), identity);
+    if (!verified.ok) throw new Error(verified.reason);
+    importedReplay = replay;
+    if (!$('ghost').querySelector('option[value="imported"]')) $('ghost').append(new Option('Imported / verified', 'imported'));
+    $('ghost').value = 'imported'; chooseGhost(); notice('Imported ghost verified against this course and physics. It does not change your PB.');
+  } catch (error) { notice('Ghost import rejected: ' + error.message); }
+  event.target.value = '';
+};
+
+if (query.has('workshop')) {
+  try {
+    const raw = localStorage.getItem('websurf-workshop');
+    if (!raw || raw.length > 750_000) throw new Error('Saved draft is missing or too large');
+    customMap = normalizeDocument(JSON.parse(raw)); currentIndex = 'custom';
+  } catch (error) { startupWarning = 'Workshop map unavailable: ' + error.message + '. Training ridge is loaded.'; }
+} else if (query.has('course')) {
+  const requested = query.get('course'), selected = courses.find(c => c.id === requested) || courses[Number(requested)];
+  if (selected) currentIndex = selected.index;
+}
+populateCourses(); displayPreferences(); selectCourse(currentIndex);
+if (startupWarning || loaded.warning) notice([startupWarning, loaded.warning].filter(Boolean).join(' '));
+
+// Deliberately opt-in qualification API. It does not change production inputs.
+if (query.has('test')) {
+  window.websurfTest = {
+    catalog: courses,
+    select: selectCourse,
+    reset,
+    state() { return structuredClone({...sim.state, run: run.snapshot(), identity}); },
+    step(n = 1, input = {}) {
+      for (let i = 0; i < Math.min(6000, n) && !sim.state.done; i++) tick({forward: 0, strafe: 0, jump: false, yaw: lookYaw, pitch: lookPitch, ...input});
+      updateHUD(); world.render(sim.state, renderOptions());
+      return structuredClone({...sim.state, triangles: sim.state.metrics.triangles, run: run.snapshot()});
+    },
+    setState(value) { sim.setState(value); run.invalidate('Qualification state injection'); },
+    pause,
+    view(value) { overview = value === 'overview'; world.render(sim.state, renderOptions()); },
+    renderState() { return {...world.stats(), camera: world.camera.position.toArray()}; },
+    replay() { return JSON.parse(run.exportReplay()); },
+    metrics() { return {frameMs: [...frameSamples], simulationMs: [...simulationSamples], renderer: world.stats(), physics: PHYSICS_VERSION, hz: identity.hz}; }
+  };
+}
+requestAnimationFrame(frame);

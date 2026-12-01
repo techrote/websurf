@@ -1,0 +1,223 @@
+import * as T from './vendor/three.module.js';
+import { sampleMotion, transformPoint } from './simulation.mjs';
+
+const RAD = Math.PI / 180;
+const TRIGGERS = new Set(['teleport', 'booster', 'checkpoint', 'split', 'finish', 'void', 'gravity']);
+const SIGNALS = { teleport: 0xb59be8, booster: 0xf3b66e, checkpoint: 0x80d7b1, split: 0x7bd4e5, finish: 0x77e5b6, void: 0xe27685, gravity: 0xbb96e8 };
+const SURFACES = { ice: 0xa8e5f0, grip: 0xbed69c, bounce: 0xf5c47b, void: 0xe27685 };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const v3 = a => new T.Vector3(...a);
+const up = new T.Vector3(0, 1, 0);
+
+/** Browser-only Three.js view of pure compiled geometry. Physics never reads these meshes. */
+export function createWorldRenderer({ container = document.body, pixelRatio = 1.5 } = {}) {
+  const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.outputColorSpace = T.SRGBColorSpace;
+  renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.28;
+  renderer.domElement.id = 'surf-canvas'; renderer.domElement.setAttribute('aria-label', 'WebSurf 3D course');
+  renderer.domElement.tabIndex = 0; renderer.domElement.style.display = 'block';
+  renderer.domElement.style.width = '100%'; renderer.domElement.style.height = '100%';
+  container.prepend(renderer.domElement);
+  const scene = new T.Scene(), camera = new T.PerspectiveCamera(90, 1, 0.5, 60000);
+  scene.background = new T.Color(0x101c2a); scene.fog = new T.FogExp2(0x101c2a, 0.000075);
+  scene.add(new T.HemisphereLight(0xdfeeff, 0x455666, 2.2));
+  const light = new T.DirectionalLight(0xffeedb, 2.1); light.position.set(-1, 3, 2); scene.add(light);
+  const rim = new T.DirectionalLight(0x91bbd6, 0.65); rim.position.set(1, 0.4, -1); scene.add(rim);
+  const world = new T.Group(), routeGroup = new T.Group(); scene.add(world, routeGroup);
+  const materials = new Map(), textures = new Map();
+  let ratio = clamp(pixelRatio, 0.75, 2), width = 0, height = 0, dynamic = [], routeDynamic = [], source = null;
+  let bounds = new T.Box3(), center = new T.Vector3(), overviewRadius = 5000, totalObjects = 0, totalTriangles = 0;
+  const allocated = new Set(), labelTextures = new Set();
+
+  function gridTexture(kind) {
+    if (textures.has(kind)) return textures.get(kind);
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const g = c.getContext('2d'); g.fillStyle = kind === 'ramp' ? '#e6e9e9' : '#bcc6cb'; g.fillRect(0, 0, 256, 256);
+    g.lineWidth = 1; g.strokeStyle = kind === 'ramp' ? '#b9c8cc' : '#a0aeb4';
+    for (let n = 0; n <= 256; n += 32) { g.beginPath(); g.moveTo(n, 0); g.lineTo(n, 256); g.moveTo(0, n); g.lineTo(256, n); g.stroke(); }
+    g.strokeStyle = kind === 'ramp' ? '#8dabb6' : '#7f939f'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, 253, 253);
+    if (kind === 'ramp') {
+      g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(8, 8, 4, 240);
+      // A restrained longitudinal meter makes speed readable without camera motion.
+      g.fillStyle = '#a7bdc5'; for (let y = 14; y < 250; y += 32) g.fillRect(16, y, 12, 2);
+    }
+    const texture = new T.CanvasTexture(c); texture.wrapS = texture.wrapT = T.RepeatWrapping;
+    texture.colorSpace = T.SRGBColorSpace; texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    textures.set(kind, texture); return texture;
+  }
+  function material(key, color, kind = 'solid', opacity = 1) {
+    if (materials.has(key)) return materials.get(key);
+    let m;
+    if (kind === 'line') m = new T.LineBasicMaterial({ color, transparent: opacity < 1, opacity, depthWrite: false });
+    else if (kind === 'trigger') m = new T.MeshBasicMaterial({ color, transparent: true, opacity, side: T.DoubleSide, depthWrite: false });
+    else m = new T.MeshStandardMaterial({ color, map: gridTexture(kind === 'ramp' ? 'ramp' : 'solid'), side: T.DoubleSide,
+      roughness: kind === 'ramp' ? 0.78 : 0.86, metalness: kind === 'ramp' ? 0.04 : 0.13, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+    materials.set(key, m); return m;
+  }
+  function keep(geometry) { allocated.add(geometry); return geometry; }
+  function clearWorld() {
+    world.traverse(object => { if (object.userData.disposableMaterial) object.material?.dispose(); });
+    world.clear(); routeGroup.clear();
+    for (const g of allocated) g.dispose(); allocated.clear();
+    for (const t of labelTextures) t.dispose(); labelTextures.clear();
+    dynamic = []; routeDynamic = []; source = null;
+  }
+  function geometryFor(o, pivot = [0, 0, 0]) {
+    if (o.kind === 'ramp') {
+      const positions = [], uv = [];
+      for (const triangle of o.triangles || []) {
+        let [a, b, c] = triangle.map(v3);
+        const n = b.clone().sub(a).cross(c.clone().sub(a)); if (n.y < 0) [b, c] = [c, b];
+        for (const p of [a, b, c]) { positions.push(p.x - pivot[0], p.y - pivot[1], p.z - pivot[2]); uv.push(p.x / 256, p.z / 256); }
+      }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(positions, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return g;
+    }
+    const g0 = new T.BoxGeometry(...o.size), g = g0.toNonIndexed(); g0.dispose();
+    g.rotateY((o.yaw || 0) * RAD); g.translate(o.pos[0] - pivot[0], o.pos[1] - pivot[1], o.pos[2] - pivot[2]);
+    const p = g.getAttribute('position'), normals = g.getAttribute('normal'), uv = [];
+    for (let i = 0; i < p.count; i++) {
+      const ny = Math.abs(normals.getY(i)), nx = Math.abs(normals.getX(i));
+      uv.push((ny > 0.5 ? p.getX(i) : nx > 0.5 ? p.getZ(i) : p.getX(i)) / 256, (ny > 0.5 ? p.getZ(i) : p.getY(i)) / 256);
+    }
+    g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); return g;
+  }
+  function batchGeometry(batch) {
+    const geometry = new T.BufferGeometry();
+    geometry.setAttribute('position', new T.Float32BufferAttribute(batch.positions, 3));
+    geometry.setAttribute('normal', new T.Float32BufferAttribute(batch.normals, 3));
+    geometry.setAttribute('uv', new T.Float32BufferAttribute(batch.uv, 2)); geometry.computeBoundingSphere(); return keep(geometry);
+  }
+  function append(batch, g) {
+    for (const [attribute, key] of [['position', 'positions'], ['normal', 'normals'], ['uv', 'uv']]) {
+      const array = g.getAttribute(attribute)?.array; if (array) for (const value of array) batch[key].push(value);
+    }
+  }
+  function addEdges(target, geometry, color, opacity, bucket) {
+    const e = new T.EdgesGeometry(geometry, 12);
+    if (bucket) { for (const n of e.getAttribute('position').array) bucket.push(n); e.dispose(); }
+    else target.add(new T.LineSegments(keep(e), material('edge-' + color + '-' + opacity, color, 'line', opacity)));
+  }
+  function label(text, color) {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 96;
+    const g = c.getContext('2d'); g.fillStyle = 'rgba(9,20,31,.82)'; g.fillRect(0, 0, 512, 96);
+    g.fillStyle = '#' + color.toString(16).padStart(6, '0'); g.fillRect(0, 0, 7, 96);
+    g.fillStyle = '#e4f2fa'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 30px system-ui';
+    g.fillText(String(text).slice(0, 28).toUpperCase(), 256, 49, 460);
+    const texture = new T.CanvasTexture(c); texture.colorSpace = T.SRGBColorSpace; labelTextures.add(texture);
+    const m = new T.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, sizeAttenuation: true });
+    // Label material lifetime is one load; tracked separately from the reused solid palette.
+    const sprite = new T.Sprite(m); sprite.userData.disposableMaterial = true; sprite.scale.set(300, 56, 1); return sprite;
+  }
+  function addRoute(o) {
+    if (!o.dest) return;
+    const start = v3(o.pos), destination = v3(o.dest), lift = Math.min(250, start.distanceTo(destination) * 0.08);
+    const points = [start, start.clone().add(new T.Vector3(0, lift, 0)), destination.clone().add(new T.Vector3(0, lift, 0)), destination];
+    const g = keep(new T.BufferGeometry().setFromPoints(points));
+    const line = new T.Line(g, material('route', 0xb59be8, 'line', 0.55)); routeGroup.add(line);
+    if (o.motion) routeDynamic.push({ object: o, geometry: g, lift, destination });
+  }
+  function load(compiled, metadata = {}) {
+    clearWorld(); source = compiled; totalObjects = compiled.objects.length; totalTriangles = 0;
+    const batches = new Map(), edgeBatches = new Map(); let labels = 0;
+    const getBatch = (key, m) => { if (!batches.has(key)) batches.set(key, { positions: [], normals: [], uv: [], material: m }); return batches.get(key); };
+    const getEdges = (color, opacity) => { const key = color + ':' + opacity; if (!edgeBatches.has(key)) edgeBatches.set(key, { positions: [], color, opacity }); return edgeBatches.get(key).positions; };
+    for (const original of compiled.objects) {
+      const o = { ...original };
+      if (o.kind !== 'ramp' && (!o.pos || !o.size)) continue;
+      if (o.kind === 'ramp' && !o.triangles?.length) continue;
+      const trigger = TRIGGERS.has(o.kind), kind = trigger ? 'trigger' : o.kind === 'ramp' ? 'ramp' : 'solid';
+      const color = trigger ? SIGNALS[o.kind] : o.color ?? 0xaebfcb;
+      const key = kind + ':' + color;
+      const opacity = o.kind === 'finish' ? 0.055 : o.kind === 'void' ? 0.10 : 0.025;
+      const m = material(key, color, kind, opacity);
+      const edgeColor = trigger ? SIGNALS[o.kind] : SURFACES[o.surface] || (o.motion ? 0xf2bf78 : o.kind === 'ramp' ? 0xb3d2e0 : 0x8ca5b8);
+      const edgeOpacity = trigger ? 0.78 : o.motion ? 0.7 : o.kind === 'ramp' ? 0.4 : 0.2;
+      let target = world, pivot = [0, 0, 0];
+      if (o.motion) {
+        pivot = o.pivot || o.origin || o.pos;
+        if (!pivot) { const points = o.triangles.flat(); pivot = [0, 1, 2].map(i => points.reduce((sum, p) => sum + p[i], 0) / points.length); }
+        o.pivot = [...pivot]; target = new T.Group(); target.userData.courseObjectId = o.id; world.add(target); dynamic.push({ object: o, group: target });
+      }
+      const g = geometryFor(o, pivot);
+      totalTriangles += g.getAttribute('position').count / 3;
+      if (o.motion) { target.add(new T.Mesh(keep(g), m)); addEdges(target, g, edgeColor, edgeOpacity); }
+      else { append(getBatch(key, m), g); addEdges(world, g, edgeColor, edgeOpacity, getEdges(edgeColor, edgeOpacity)); g.dispose(); }
+      if (trigger && ['finish', 'checkpoint', 'split'].includes(o.kind) && labels < 18) {
+        const sprite = label(o.kind === 'finish' ? 'Finish' : o.label || o.kind, color);
+        sprite.position.set(o.pos[0] - pivot[0], o.pos[1] - pivot[1] + o.size[1] * 0.5 + 55, o.pos[2] - pivot[2]);
+        target.add(sprite); labels++;
+      }
+      if (o.kind === 'teleport') addRoute(o);
+    }
+    for (const batch of batches.values()) world.add(new T.Mesh(batchGeometry(batch), batch.material));
+    for (const batch of edgeBatches.values()) {
+      const geometry = keep(new T.BufferGeometry()); geometry.setAttribute('position', new T.Float32BufferAttribute(batch.positions, 3));
+      world.add(new T.LineSegments(geometry, material('edge-' + batch.color + '-' + batch.opacity, batch.color, 'line', batch.opacity)));
+    }
+    for (const item of dynamic) applyMotion(item, 0);
+    bounds = new T.Box3().setFromObject(world);
+    if (bounds.isEmpty()) bounds.setFromCenterAndSize(v3(compiled.spawn), new T.Vector3(2000, 1000, 3000));
+    bounds.getCenter(center); overviewRadius = Math.max(700, bounds.getSize(new T.Vector3()).length() * 0.78);
+    // Distant atmospheric color varies slightly with theme while surfaces keep their source palette.
+    const background = [0x101d2c, 0x12252a, 0x172526, 0x15222d, 0x211d2b, 0x1c2528][metadata.theme ?? 0] || 0x101d2c;
+    scene.background.setHex(background); scene.fog.color.setHex(background);
+    scene.fog.density = metadata.mode === 'lab' ? 0.00007 : 0.000075;
+    resize(); return stats();
+  }
+  function applyMotion(item, time) {
+    const pose = sampleMotion(item.object, time);
+    item.group.position.set(pose.pivot[0] + pose.offset[0], pose.pivot[1] + pose.offset[1], pose.pivot[2] + pose.offset[2]);
+    item.group.rotation.y = pose.yaw;
+  }
+  const ghostGroup = new T.Group(); scene.add(ghostGroup); ghostGroup.visible = false;
+  const ghostGeometry = new T.OctahedronGeometry(15, 0), ghostMaterial = new T.MeshBasicMaterial({ color: 0x87e7f2, transparent: true, opacity: 0.5, depthWrite: false });
+  const ghostBody = new T.Mesh(ghostGeometry, ghostMaterial); ghostBody.scale.set(0.65, 1.5, 0.8); ghostBody.position.y = -13; ghostGroup.add(ghostBody);
+  const arrowGeometry = new T.ConeGeometry(5, 18, 4), arrowMaterial = new T.MeshBasicMaterial({ color: 0xd6fbff, transparent: true, opacity: 0.8, depthWrite: false });
+  const ghostArrow = new T.Mesh(arrowGeometry, arrowMaterial); ghostArrow.rotation.x = -Math.PI / 2; ghostArrow.position.set(0, -4, -18); ghostGroup.add(ghostArrow);
+
+  function resize() {
+    const rect = container === document.body ? { width: innerWidth, height: innerHeight } : container.getBoundingClientRect();
+    const w = Math.max(1, Math.floor(rect.width)), h = Math.max(1, Math.floor(rect.height));
+    const actualRatio = Math.min(globalThis.devicePixelRatio || 1, ratio);
+    if (w !== width || h !== height || renderer.getPixelRatio() !== actualRatio) {
+      width = w; height = h; renderer.setPixelRatio(actualRatio); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
+  }
+  function render(state, options = {}) {
+    resize(); const time = state.time ?? state.tick / (state.hz || 66);
+    for (const item of dynamic) applyMotion(item, time);
+    routeGroup.visible = Boolean(options.routes);
+    if (routeGroup.visible) for (const item of routeDynamic) {
+      const start = v3(transformPoint(item.object.pos, sampleMotion(item.object, time)));
+      const points = [start, start.clone().add(new T.Vector3(0, item.lift, 0)), item.destination.clone().add(new T.Vector3(0, item.lift, 0)), item.destination];
+      const attribute = item.geometry.getAttribute('position'); points.forEach((point, i) => attribute.setXYZ(i, point.x, point.y, point.z)); attribute.needsUpdate = true; item.geometry.computeBoundingSphere();
+    }
+    const ghost = options.ghost;
+    ghostGroup.visible = Boolean(ghost?.position);
+    if (ghostGroup.visible) { ghostGroup.position.set(...ghost.position); ghostGroup.rotation.y = ghost.yaw || 0; }
+    if (options.overview) {
+      camera.fov = 53; camera.position.copy(center).addScaledVector(new T.Vector3(0.72, 1.0, 0.95).normalize(), overviewRadius);
+      camera.up.copy(up); camera.lookAt(center); camera.far = Math.max(60000, overviewRadius * 4);
+      scene.fog.density = 0.000025;
+    } else {
+      const effects = options.reducedMotion ? 0 : clamp(options.effects ?? 0.55, 0, 1), speed = Math.hypot(state.velocity?.[0] || 0, state.velocity?.[2] || 0);
+      camera.fov = clamp(options.fov ?? 90, 65, 115) + Math.min(8, speed / 2200 * 8) * effects;
+      camera.position.set(...state.position); camera.rotation.set(options.pitch ?? state.pitch ?? 0, options.yaw ?? state.yaw ?? 0, 0, 'YXZ');
+      camera.far = 60000; scene.fog.density = 0.000075;
+    }
+    camera.updateProjectionMatrix(); renderer.render(scene, camera);
+  }
+  function stats() {
+    return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
+      courseChildren: world.children.length, objects: totalObjects, geometryTriangles: totalTriangles,
+      dynamicObjects: dynamic.length, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
+      width, height, pixelRatio: renderer.getPixelRatio(), camera: camera.position.toArray() };
+  }
+  function setPixelRatio(value) { ratio = clamp(Number(value) || 1, 0.75, 2); resize(); }
+  function dispose() {
+    clearWorld(); for (const m of materials.values()) m.dispose(); for (const t of textures.values()) t.dispose();
+    ghostGeometry.dispose(); ghostMaterial.dispose(); arrowGeometry.dispose(); arrowMaterial.dispose();
+    renderer.dispose(); renderer.domElement.remove();
+  }
+  resize(); return { renderer, camera, scene, canvas: renderer.domElement, load, render, resize, setPixelRatio, stats, dispose };
+}

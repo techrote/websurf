@@ -1,0 +1,27 @@
+{
+  "scope": "Cloud browser UI + Canvas2D laboratory; not physical movement-feel or Firefox WebGL acceptance.",
+  "browsers": [
+    {
+      "engine": "chromium",
+      "version": "141.0.7390.37",
+      "modes": 11,
+      "steps": "All 11 modes, both tick rates",
+      "comparison": "66/100 Hz actual geometry table",
+      "csv": "downloaded and parsed: version, rate, trajectory, contacts",
+      "runPause": "PASS",
+      "consoleErrors": [],
+      "status": "PASS"
+    },
+    {
+      "engine": "firefox",
+      "version": "142.0.1",
+      "modes": 11,
+      "steps": "All 11 modes, both tick rates",
+      "comparison": "66/100 Hz actual geometry table",
+      "csv": "downloaded and parsed: version, rate, trajectory, contacts",
+      "runPause": "PASS",
+      "consoleErrors": [],
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+import {chromium} from 'playwright';
+import {spawn} from 'node:child_process';
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+const server=spawn(process.execPath,['tools/serve.mjs'],{stdio:['ignore','pipe','inherit']});
+await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);server.once('exit',code=>reject(Error('server exit '+code)));});
+let browser;
+try{
+  browser=await chromium.launch({headless:true});const page=await browser.newPage({viewport:{width:1440,height:960}}),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+  await page.goto('http://127.0.0.1:4173/workshop.html?test=1');await page.waitForFunction(()=>!!window.workshopTest);
+  for(let i=0;i<18;i++){await page.selectOption('#template',String(i));const check=await page.evaluate(()=>workshopTest.validate());assert.ok(check.valid,'template '+i+' validates');}
+  await page.selectOption('#template','0');await page.click('#save');assert.deepEqual(await page.evaluate(()=>workshopTest.document().spawn),[-180,465,-40],'saving untouched reference preserves spawn');
+  await page.selectOption('#template','3');
+  const original=await page.evaluate(()=>workshopTest.document());
+  await page.fill('#f0','1200');await page.click('#apply');assert.equal(await page.evaluate(()=>workshopTest.document().stages[0][0]),1200);
+  await page.click('#undo');assert.equal(await page.evaluate(()=>workshopTest.document().stages[0][0]),original.stages[0][0]);
+  await page.click('#redo');assert.equal(await page.evaluate(()=>workshopTest.document().stages[0][0]),1200);await page.click('#undo');
+  await page.click('#objectTab');await page.selectOption('#kind','helix');await page.click('#objectAdd');
+  assert.equal(await page.evaluate(()=>workshopTest.document().objects[0].kind),'helix');
+  await page.selectOption('#motionType','oscillate');await page.fill('#m-amplitude','140');await page.fill('#m-rotation','12');await page.click('#objectApply');
+  assert.equal(await page.evaluate(()=>workshopTest.document().objects[0].motion.amplitude),140);
+  await page.click('#objectCopy');assert.equal(await page.evaluate(()=>workshopTest.document().objects.length),2);
+  await page.click('#objectRemove');assert.equal(await page.evaluate(()=>workshopTest.document().objects.length),1);
+  await page.click('#undo');assert.equal(await page.evaluate(()=>workshopTest.document().objects.length),2);
+  const beforeBad=await page.evaluate(()=>workshopTest.document());
+  await page.setInputFiles('#import',{name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{"version":99}')});
+  await page.waitForFunction(()=>document.querySelector('#status').textContent.startsWith('Import rejected'));assert.match(await page.locator('#status').textContent(),/Import rejected/);assert.deepEqual(await page.evaluate(()=>workshopTest.document()),beforeBad);
+  await page.selectOption('#template','10');await page.click('#stageTab');await page.selectOption('#cameraMode','Top');await page.click('#frameSelected');await page.selectOption('#tool','move');await page.selectOption('#axis','x');
+  await page.waitForTimeout(150);const box=await page.locator('canvas').boundingBox(),x=box.x+box.width*.55,y=box.y+box.height*.58;
+  const beforeMove=await page.evaluate(()=>workshopTest.document().stages[0][0]);await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+100,y,{steps:6});await page.mouse.up();
+  const afterMove=await page.evaluate(()=>workshopTest.document().stages[0][0]);assert.notEqual(afterMove,beforeMove,'viewport drag moves selected stage');
+  await page.click('#undo');assert.equal(await page.evaluate(()=>workshopTest.document().stages[0][0]),beforeMove);
+  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+60,y,{steps:4});await page.keyboard.press('Escape');await page.mouse.up();assert.equal(await page.evaluate(()=>workshopTest.document().stages[0][0]),beforeMove,'Escape cancels transform');
+  await page.selectOption('#tool','orbit');await page.click('#save');assert.match(await page.locator('#status').textContent(),/Saved locally/);
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('websurf-workshop')));await page.reload();await page.waitForFunction(()=>!!window.workshopTest);assert.deepEqual(await page.evaluate(()=>workshopTest.document()),saved,'save/reload roundtrip');
+  await page.selectOption('#template','15');await page.click('#frame');await page.check('#animate');await page.waitForTimeout(300);
+  await mkdir('artifacts',{recursive:true});await page.screenshot({path:'artifacts/workshop-foundry.png',fullPage:true});
+  await page.setViewportSize({width:980,height:720});await page.waitForTimeout(100);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'compact viewport has no horizontal overflow');
+  await page.screenshot({path:'artifacts/workshop-compact.png',fullPage:true});
+  await page.setViewportSize({width:1440,height:960});await page.selectOption('#template','3');await page.click('#save');await page.click('#play');await page.waitForURL('**/index.html?workshop=1');await page.waitForFunction(()=>!!window.websurfTest||document.querySelector('canvas'));
+  assert.deepEqual(errors,[],'no browser errors');console.log('Workshop browser PASS: 18 templates, atomic edits/undo, objects/motion, malformed import, viewport drag/cancel, save/reload, responsive layout, playtest');
+}finally{await browser?.close();server.kill();}

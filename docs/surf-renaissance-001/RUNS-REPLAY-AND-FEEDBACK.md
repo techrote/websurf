@@ -1,0 +1,102 @@
+# Runs, replays and movement feedback
+
+## Run lifecycle
+
+`run-system.mjs` tracks one attempt in simulation ticks. The first simulated tick starts the clock; an authored finish stops it. A reset creates a new attempt and returns the world to tick zero, including all kinematic motion phases. Time is `ticks / hz` and never uses a render timestamp.
+
+| State | Meaning | Eligible for a local PB |
+| --- | --- | --- |
+| Ready | Course loaded; no simulated tick yet | No result yet |
+| Running | Active clean attempt | After a verified finish |
+| Finished | Clean finish with successful replay verification | Yes |
+| Assisted | A fall, recovery, active-run pause, focus loss, or LAB/practice mode | No |
+| Invalid | Simulation budget/error, discontinuous recording, or replay divergence | No |
+| Reset | Transition into a new ready attempt | Previous attempt is retained only for ghost comparison |
+
+A checkpoint saves a recovery location and records a split. Merely crossing it does not assist the run. Using recovery does. Pausing an active attempt marks it assisted: the static world and machinery stop together, but a clean run cannot gain unlimited planning time by pausing. Pausing while ready is harmless. Presentation options do not silently alter simulation parameters.
+
+An assisted attempt can still reach the finish and receive its splits, route, maximum speed and speed trace. It never overwrites the clean PB. LAB courses are marked practice even if the recorded inputs replay exactly.
+
+## Identity and local persistence
+
+`makeRunIdentity()` hashes canonical course data, an explicit physics version, 66 or 100 Hz, and all simulation-affecting settings. Object key ordering does not change the hash. A change in geometry, launch speed, gravity, physics implementation identity or tick rate creates a new comparison class. The caller should supply the normalised course document and effective simulation options, including launch/gravity/kill threshold. Sensitivity, FOV, HUD scale, audio and visual effects do not belong in that identity.
+
+The local store keeps at most 64 identities and four million JSON characters. An individual persistent replay is capped at two million characters. When quota is tight, it discards older replay payloads before discarding PB summaries. If storage is blocked or still full, the PB remains in memory for the current tab and the API exposes a warning. Corrupt records and damaged ghosts fail clearly. Nothing is uploaded.
+
+A PB is committed only after the run's input replay matches the fresh simulation. This protects engineering consistency; local JavaScript and local storage are not an anti-cheat system. Old prototype `websurf-best-*` times are deliberately not migrated into the new physics identity.
+
+## Replay contract
+
+`replay.mjs` records the actual fixed-tick input: forward, strafe, jump, full-precision yaw and pitch. Unchanged inputs use run-length encoding. Inputs are not quantised after the simulation has consumed them. A normal run retains approximately 20 position samples per second for its non-colliding ghost and an integrity checkpoint every two simulated seconds. Finish, teleport and recovery boundaries are retained explicitly.
+
+A replay contains:
+
+- its complete course/physics/settings identity;
+- initial and final authoritative state;
+- compact input rows and total tick count;
+- periodic and final state fingerprints;
+- bounded ghost samples;
+- discrete split, checkpoint, teleport, boost, fall and finish events.
+
+`verifyReplay(replay, simulationFactory, identity)` creates the original initial world, feeds each recorded input into the actual simulation, and checks initial state, all integrity checkpoints, every ghost sample, the recorded event timeline and the final state. Import validation rejects incompatible identities, invalid numbers, malformed input counts, bad event bounds and missing final checkpoints. Portable recordings stop at 15 minutes and three million JSON characters. A recording that reaches a bound is explicitly incomplete and cannot become a PB.
+
+Reproducibility is demonstrated for the implementation and environment that ran the verification. This is not a guarantee of bit-identical trigonometry on every JavaScript engine forever. A browser or implementation that diverges rejects the replay rather than silently comparing incompatible times.
+
+`GhostTrack` interpolates only the sparse display samples. It never participates in collision or changes the player's position. It snaps across teleport and recovery discontinuities rather than drawing a fake flight between distant points. PB and previous-attempt ghosts are distinct selections. A selected imported replay remains a comparison artefact until verification succeeds.
+
+## Splits and analysis
+
+Splits record their stable authored ID, label, cumulative time, segment time and horizontal speed. The PB delta is available only when the previous best actually crossed the same split ID. Branches can therefore have different split histories without inventing a missing comparison. The run preserves the teleport route in encounter order.
+
+The post-run model contains maximum speed, falls, assists, restart count, a 10 Hz speed trace and major one-tick speed losses. A loss is currently defined as a drop exceeding both 80 units/s and 12% of the previous horizontal speed. It is a useful inspection marker, not a judgement that the manoeuvre was wrong.
+
+## Audio and presentation
+
+`audio.mjs` uses Web Audio only after an explicit user gesture. It is muted by default. A short deterministic noise buffer drives low-pass wind and filtered surface contact. Wind strength follows horizontal speed; surf/ground contact adds a quieter contact layer. Checkpoint, split, teleport, booster, bounce, fall, finish and PB events have distinct short synthesized cues. Cue voices and repeated-event rate are bounded. Master output has conservative gain and a compressor. The audio stream does not drive physics.
+
+`settings.mjs` validates sensitivity, FOV, reduced motion, effect intensity, HUD scale, audio level, pixel ratio and ghost selection. Key bindings reject duplicates and reserve Escape for browser/pointer-lock recovery. Browser reduced-motion preference is respected when no saved preference exists.
+
+`render-world.mjs` batches static ramp and box triangles by material/color and reuses grid textures. Static outlines and signal volumes are batched; authored moving objects remain separate pivot groups. Every moving mesh samples the same analytic `sampleMotion()` function at the same simulation time used by collision. Signals are outlined and faintly filled so the ramp remains visible through them. Finish/checkpoint/split labels are bounded to 18 sprites per course.
+
+The first-person camera uses the simulation's position directly: no additional eye-height offset. Mouse yaw/pitch are applied without view smoothing or forced roll. Speed response adds at most eight degrees of FOV multiplied by effect intensity; reduced motion removes that response. The overview camera is a rendering option only. It cannot change the run's physics or time.
+
+## Integration sketch
+
+```js
+const store = createRunStore();
+const options = { hz, launch: course.launch, gravity: 800, killY: compiled.killY };
+const identity = makeRunIdentity({
+  course, courseId: course.id, physicsVersion: PHYSICS_VERSION, hz, settings: options,
+});
+const simulationFactory = () => createSimulation(compiled, options);
+const sim = simulationFactory();
+const run = createRunTracker({ identity, store, simulationFactory, ranked: course.mode !== 'lab' });
+run.reset(sim.state);
+
+// Once per fixed tick, after an explicit Play gesture:
+const input = movementInput(pressedKeys, settings, sim.state.yaw, sim.state.pitch);
+sim.step(input);
+run.update(input, sim.state);
+
+// Before pausing an active run:
+run.pause('Pointer lock released');
+audio.pause();
+
+// Run update automatically finalises/validates an authored finish.
+const hud = run.snapshot();
+const pbReplay = store.getReplay(identity);
+const ghost = pbReplay ? new GhostTrack(pbReplay, identity) : null;
+view.render(sim.state, { ...settings, ghost: ghost?.atTick(sim.state.tick) });
+```
+
+## Automated evidence and owner boundary
+
+`node run-product.test.mjs` exercises real simulation replay rather than a mock movement engine. Its groups cover clean finish/PB, splits, identity separation, pause assistance, divergence, ghost and event tampering, malformed replay import, blocked/corrupt storage, quota fallback, reset, preference/keymap handling, teleport discontinuity, analytic moving geometry at 66/100 Hz and recording exhaustion.
+
+These checks establish functional consistency. They do not establish listening quality, the owner's mouse latency, subjective surf feel, the owner's GPU performance or physical Firefox WebGL acceptance. Those remain part of the owner evaluator.
+
+### Standalone renderer qualification
+
+`renderer-browser.test.mjs` runs the rendering module independently of the main UI. The cloud Chromium/SwiftShader pass rendered all 18 course specimens, compared moving groups with the simulation's analytic pose, checked the camera reference point and reduced-motion FOV, and cycled through the complete catalogue three times. Overview draw calls ranged from 7 to 36; the largest observed triangle count was 3,312 for Tidal Bowl. Foundry II rendered with 36 calls, 1,152 triangles and five moving objects. Returning to Training Ridge after each cycle retained exactly six GPU geometries and three textures. No page or console errors were recorded, and disposal removed the canvas.
+
+The first-person pixel check observed 79 coarse color bins, complementing the draw-call check. Screenshots of Training Ridge, Glass River, Helix and Foundry II were inspected for visible geometry. These are standalone module specimens, not claims of finished-game frame rate or owner-device performance. Evidence is in [`../evidence/renderer-surf-renaissance-001/renderer-qualification.json`](../evidence/renderer-surf-renaissance-001/renderer-qualification.json), with the four screenshots alongside it.
