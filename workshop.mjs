@@ -12,6 +12,7 @@ import {makeCourseLink} from './course-sharing.mjs';
 import {profileTools,profileHandle,projectedProfileDelta,applyProfileDelta} from './workshop-handles.mjs';
 import {stageAttachmentFromHit} from './workshop-surface-pick.mjs';
 import {makeStagePractice} from './stage-practice.mjs';
+import {practicePreviewPose} from './workshop-practice-preview.mjs';
 const $=id=>document.getElementById(id),V=(...a)=>new T.Vector3(...a),rad=Math.PI/180;
 const stageFields=['X','Y','Z','Yaw °','Length','Width','Slope'];
 const profileKeys=['bend','bank','curve','drop','waveHeight','frequency','segments'];
@@ -25,12 +26,14 @@ let model=createWorkshopModel(getCourse(3)),stageIndex=0,objectIndex=0,selection
 let saveTimer=null,collectionPromise=null;
 let stageSnapshot=null,objectSnapshot=null;
 let attachmentPick=null,attachmentPreview=null,attachmentGroup=null;
+let entryPreview=null;
 let radius=6000,orbitYaw=.8,orbitPitch=.65,center=V(),lastTime=performance.now(),motionTime=0;
 const scene=new T.Scene();scene.background=new T.Color(0x101920);
 let camera=new T.PerspectiveCamera(55,1,1,100000);
 const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 const canvas=renderer.domElement;canvas.tabIndex=0;canvas.setAttribute('aria-label','Editable course geometry');$('view').append(canvas);
 const group=new T.Group(),gizmo=new T.Group();scene.add(group,gizmo,new T.HemisphereLight(0xcbe7ef,0x47515b,2.1));
+const entryGroup=new T.Group();entryGroup.visible=false;scene.add(entryGroup);
 const sunlight=new T.DirectionalLight(0xffffff,2);sunlight.position.set(1,3,2);scene.add(sunlight);
 const grid=new T.GridHelper(30000,60,0x34505b,0x1d303a);grid.material.transparent=true;grid.material.opacity=.45;scene.add(grid);
 let meshes=[],dynamic=[],handles=[],compiled;
@@ -208,7 +211,27 @@ function draw(){
   if($('routes').checked)d.stages.forEach((s,i)=>{if(d.stageProperties[i]?.linkMode!=='physical')return;for(const j of s[7]){const connection=stageConnection(d,i,j);drawSection(connection.exit,0xe4bd72);drawSection(connection.entry,0x74c5c7);const line=new T.Line(new T.BufferGeometry().setFromPoints([V(...connection.exit.center),V(...connection.entry.center)]),new T.LineDashedMaterial({color:0x7ebaa6,dashSize:80,gapSize:60}));line.computeLineDistances();group.add(line);}});
   if(connectionPreview)drawConnectionPreview();
   const spawnMarker=new T.Mesh(new T.OctahedronGeometry(35),new T.MeshBasicMaterial({color:0xe8f1b4}));spawnMarker.position.set(...compiled.spawn);group.add(spawnMarker);
-  grid.position.y=Math.min(...d.stages.map(s=>s[1]-s[5]*s[6]))-500;group.updateMatrixWorld(true);drawGizmo();needsDraw=false;
+  grid.position.y=Math.min(...d.stages.map(s=>s[1]-s[5]*s[6]))-500;group.updateMatrixWorld(true);drawGizmo();updatePracticePreview();needsDraw=false;
+}
+function updatePracticePreview(){
+  entryPreview=null;entryGroup.visible=false;
+  if($('target').value!=='stage'||!$('stagePracticePanel').open||attachmentPick)return;
+  try{entryPreview=practicePreviewPose(current(),{stage:stageIndex,side:Number($('practiceFace').value)});}catch{return;}
+  if(!entryGroup.children.length){
+    const material=new T.MeshBasicMaterial({color:0x8aefeb,depthTest:false,depthWrite:false,wireframe:true});
+    const marker=new T.Mesh(new T.OctahedronGeometry(22),material);marker.renderOrder=20;entryGroup.add(marker);
+    const stem=new T.Line(new T.BufferGeometry().setFromPoints([V(),V(0,-entryPreview.clearance,0)]),new T.LineBasicMaterial({color:0xffffff,depthTest:false,depthWrite:false}));stem.renderOrder=21;entryGroup.add(stem);
+    const foot=new T.Mesh(new T.SphereGeometry(6,8,6),new T.MeshBasicMaterial({color:0xffffff,depthTest:false,depthWrite:false}));foot.position.y=-entryPreview.clearance;foot.renderOrder=22;entryGroup.add(foot);
+    const facing=new T.Line(new T.BufferGeometry().setFromPoints([V(),V(0,0,-210)]),new T.LineBasicMaterial({color:0x8aefeb,depthTest:false,depthWrite:false}));facing.renderOrder=20;entryGroup.add(facing);
+    const tip=new T.Mesh(new T.ConeGeometry(18,60,8),new T.MeshBasicMaterial({color:0x8aefeb,depthTest:false,depthWrite:false}));tip.rotation.x=-Math.PI/2;tip.position.z=-210;tip.renderOrder=20;entryGroup.add(tip);
+  }
+  entryGroup.position.set(...entryPreview.position);entryGroup.rotation.y=entryPreview.yaw*rad;entryGroup.visible=true;
+  entryGroup.updateMatrixWorld(true);
+}
+function framePracticeEntry(){
+  updatePracticePreview();if(!entryPreview)throw Error('Open a selected stage practice preview first.');
+  center.set(...entryPreview.position);radius=Math.max(650,Math.min(1800,current().stages[stageIndex][5]*1.8));
+  drawGizmo();status('Stage '+(stageIndex+1)+' entry framed. Inspect its position and facing before launching practice.');
 }
 function drawSection(section,color){
   const points=[section.left,section.center,section.right].map(point=>V(...point));
@@ -341,6 +364,9 @@ $('practiceSelected').onclick=safe(()=>{
   const query=new URLSearchParams({workshop:'1',practiceStage:String(options.stage),practiceSide:String(side),practiceSpeed:String(speed)});
   location.href='index.html?'+query;
 });
+$('stagePracticePanel').ontoggle=updatePracticePreview;
+$('practiceFace').onchange=updatePracticePreview;
+$('framePracticeEntry').onclick=safe(framePracticeEntry);
 window.addEventListener('pagehide',()=>{try{if(dirty)persistDraft(normalizeDocument(model.document,{topology:false}));else if(localStorage.getItem('websurf-workshop'))localStorage.setItem('websurf-workshop-editor-v1',JSON.stringify(editorState()));}catch{}});
 $('validate').onclick=safe(()=>{applySelected();const check=designCheck();status(check.valid?'Topology and geometry valid. '+check.warnings.length+' design hint(s). Human completion needs playtesting.':check.errors.join('\n'));});
 $('export').onclick=safe(()=>{const d=pack(),url=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=(d.name||'websurf-course').replace(/[^a-zA-Z0-9_-]+/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status('JSON exported');});
@@ -461,6 +487,7 @@ if(new URLSearchParams(location.search).has('test'))window.workshopTest={
   projectSurface(i,side=1,t=.5,across=.35){return V(...rampPoint(stageFaceGeometry(model.document.stages[i],model.document.theme,model.document.stageProperties[i]||{},side),across,t)).project(camera).toArray();},
   projectObject(i){const mesh=meshes.find(mesh=>mesh.userData.source.object===i);return mesh?new T.Box3().setFromObject(mesh).getCenter(V()).project(camera).toArray():null;},
   attachmentPick:()=>({active:!!attachmentPick,valid:!!attachmentPreview,...(attachmentPreview?{anchor:structuredClone(attachmentPreview.anchor),position:[...attachmentPreview.position],ghostPosition:attachmentGroup.userData.ghost.position.toArray(),ghostYaw:attachmentGroup.userData.ghost.rotation.y,deviation:attachmentPreview.deviation}:{})}),
+  practicePreview:()=>({visible:entryGroup.visible,...(entryPreview?{...structuredClone(entryPreview),worldPosition:entryGroup.getWorldPosition(V()).toArray(),worldFootpoint:entryGroup.children[2].getWorldPosition(V()).toArray(),worldFacing:V(0,0,-1).transformDirection(entryGroup.matrixWorld).toArray(),screen:V(...entryPreview.position).project(camera).toArray()}:{}),geometryIds:entryGroup.children.map(object=>object.geometry?.uuid)}),
   profileHandles:()=>handles.filter(handle=>handle.userData.profile).map(handle=>{const profile=handle.userData.profile;return {...profile,screen:V(...profile.point).project(camera).toArray(),stepScreen:V(...profile.point).addScaledVector(V(...profile.derivative),profile.sample).project(camera).toArray()};}),
   editorState:()=>editorState()
 };

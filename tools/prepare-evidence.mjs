@@ -55,6 +55,8 @@ const generatedOutputs = {
     'artifacts/workshop-anchors.png',
     'artifacts/workshop-surface-pick.png',
     'artifacts/workshop-practice.png',
+    'artifacts/workshop-entry-preview.png',
+    'artifacts/workshop-entry-preview-compact.png',
     'artifacts/spillway-browser.json',
     ...['overview', 'channel-entry', 'channel-line', 'finish', 'workshop'].map(view => `artifacts/spillway/${view}.png`),
     'artifacts/connected-courses-browser.json',
