@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111d2c">
+  <meta name="description" content="A local owner evaluation checklist for the WebSurf SURF-RENAISSANCE-001 candidate.">
+  <title>WebSurf — Owner evaluator</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="evaluator.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M2 22 13 5l8 13L30 4l8 18M2 27h36"/></svg><span>WEB<span class="light">SURF</span><small>FOLLOW THE LINE</small></span></a>
+    <nav aria-label="Tools"><a href="index.html">Ride ↗</a><a href="workshop.html">Workshop ↗</a><a href="lab.html">Physics Lab ↗</a></nav>
+    <span class="hold-badge">DRAFT / HOLD</span>
+  </header>
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow">SURF RENAISSANCE / OWNER DESKTOP EVALUATION</p><h1>How does the line feel?</h1><p class="lede">Ten focused checks on your own desktop. Ride, compare, make a small edit, and record what needs attention.</p></div>
+      <div class="boundary"><strong>Engineering evidence is ready for review. Physical acceptance is still yours.</strong><p>Cloud checks can establish deterministic behaviour, functional controls and rendering in their environment. They cannot establish your mouse latency, surf feel, display quality or real Firefox GPU behaviour.</p></div>
+    </section>
+    <div class="workspace">
+      <aside class="sidebar">
+        <section class="panel progress-panel" aria-labelledby="progress-heading">
+          <div class="section-top"><h2 id="progress-heading">Your evaluation</h2><span id="progress-count">0 / 10</span></div>
+          <div class="progress-track" aria-hidden="true"><i id="progress-fill"></i></div>
+          <p id="evaluation-status" class="evaluation-status">Owner evaluation not started</p>
+          <p id="progress-detail" class="muted">All ten checks begin as not evaluated.</p>
+          <div class="tally"><span><i class="dot pass"></i><b id="pass-count">0</b> pass</span><span><i class="dot needs-work"></i><b id="work-count">0</b> need work</span><span><i class="dot blocked"></i><b id="blocked-count">0</b> blocked</span></div>
+          <p class="fine">Completing this form does not grant acceptance, merge a branch or change the candidate’s Draft/HOLD disposition.</p>
+        </section>
+        <section class="panel" aria-labelledby="environment-heading">
+          <h2 id="environment-heading">Test environment</h2>
+          <label class="field">Where were these tests run?<select id="context"><option value="not-specified">Not specified</option><option value="owner-desktop">My physical desktop</option><option value="hosted-cloud">Hosted / cloud session</option></select></label>
+          <label class="field">Candidate commit or bundle label<input id="candidate" maxlength="120" placeholder="From the build manifest, if available"></label>
+          <label class="field">Computer / operating system / GPU<input id="device" maxlength="240" placeholder="Your machine and graphics hardware"></label>
+          <label class="field">Display / refresh rate / input device<input id="display" maxlength="240" placeholder="Resolution, Hz and mouse, if useful"></label>
+          <label class="field">Firefox version tested<input id="firefox-version" maxlength="100" placeholder="Not yet tested"></label>
+          <label class="field">Chromium browser / version tested<input id="chromium-version" maxlength="100" placeholder="Chrome, Edge or another Chromium browser"></label>
+          <dl class="environment-grid"><dt>Report viewport</dt><dd id="viewport">—</dd><dt>Pixel ratio</dt><dd id="dpr">—</dd><dt>Physics</dt><dd id="physics-version">—</dd></dl>
+          <details class="technical"><summary>Report browser identifier</summary><p class="fine">Captured from the browser used to export this report. If you test another browser, record its version above or export a separate report there.</p><p id="user-agent" class="code-wrap"></p></details>
+        </section>
+        <section class="panel compatibility"><p class="eyebrow">MEANINGFUL COMPARISONS</p><p>PBs and replays are separated by course, physics version, tick rate, relevant settings and a conservative browser identifier.</p><p class="fine">A browser identifier change starts a separate comparison class. The identifier is not proof of identical arithmetic: exact input-replay verification remains the final authority. Cross-browser or cross-version replays may be rejected.</p></section>
+      </aside>
+      <div class="main-column">
+        <section class="check-section" aria-labelledby="checks-heading">
+          <div class="checks-heading"><div><p class="eyebrow">ONE SMALL SESSION, USEFUL EVIDENCE</p><h2 id="checks-heading">The ten-check route</h2></div><p>Start at <strong>66 Hz</strong>. Repeat selected lines at <strong>100 Hz</strong>. Links open a separate tab so your notes stay here.</p></div>
+          <div id="checks" aria-label="Owner evaluation checks"></div>
+        </section>
+        <section class="panel overall" aria-labelledby="observations-heading">
+          <div class="section-top"><div><p class="eyebrow">THE THINGS ONLY YOU CAN JUDGE</p><h2 id="observations-heading">Overall observations</h2></div><span class="optional">No automatic score</span></div>
+          <div id="ratings" class="ratings-grid"></div>
+          <label class="field summary-field">What should change before acceptance?<textarea id="summary" rows="4" maxlength="4000" placeholder="The most useful details are the course, approximate location, what you did, and what you expected to happen. Note reproducible stutters, seam catches or mouse issues."></textarea></label>
+          <label class="field">Your next-step recommendation<select id="recommendation"><option value="not-evaluated">Not assessed</option><option value="continue-testing">Continue owner testing</option><option value="changes-needed">Changes needed before another evaluation</option><option value="ready-for-owner-review">Ready for an explicit owner acceptance decision</option></select></label>
+          <label class="attestation"><input id="attestation" type="checkbox" disabled><span>I personally performed the recorded checks on the physical desktop identified above.<small>Select “My physical desktop” to make this attestation available.</small></span></label>
+          <div class="export-row"><button id="download" class="primary">Download evaluation JSON ↗</button><button id="reset" class="secondary">New blank evaluation</button></div>
+          <p id="save-status" class="save-status" role="status" aria-live="polite">Loading local form…</p>
+          <p class="fine">This page keeps a local draft in this browser when storage is available. Export is always available, including for a partial or not-evaluated report. No answers are sent to a server.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer><span>WEBSURF / SURF-RENAISSANCE-001</span><span>Physical acceptance requires an explicit owner decision. Draft/HOLD remains in force.</span></footer>
+  <noscript><p class="noscript">JavaScript is required to save and export this local evaluation form. The candidate remains Draft/HOLD and not physically evaluated.</p></noscript>
+  <script type="module" src="evaluator.mjs"></script>
+</body>
+</html>

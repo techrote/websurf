@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import path from 'node:path';
+
+const root = path.resolve('dist');
+const manifest = JSON.parse(await readFile(path.join(root, 'build-manifest.json'), 'utf8'));
+assert.ok(manifest.files['vendor/three.module.js']);
+assert.ok(manifest.files['evaluator.html']);
+assert.ok(manifest.files['start-websurf.cmd']);
+for (const [file, expected] of Object.entries(manifest.files)) {
+  const bytes = await readFile(path.join(root, file));
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), expected, file + ' checksum');
+  if (/\.(?:html|mjs|css)$/.test(file) && !file.startsWith('tools/')) {
+    const source = bytes.toString();
+    for (const match of source.matchAll(/(?:from\s*|import\s*\()\s*['"](\.\.?\/[^'"]+)['"]/g)) {
+      await readFile(path.resolve(root, path.dirname(file), match[1]));
+    }
+    assert.ok(!/(?:from\s*|import\s*\()\s*['"]https?:/.test(source), file + ' is local');
+    assert.ok(!/<(?:script|iframe)\b[^>]*src=["']https?:/i.test(source), file + ' has no remote executable content');
+  }
+}
+for (const [runtime, command, args] of [
+  ['Node', process.execPath, ['dist/tools/serve.mjs']],
+  ['Python', 'python3', ['dist/tools/serve.py']]
+]) {
+  const server = spawn(command, args, {env: {...process.env, HOST: '127.0.0.1', PORT: '0'}, stdio: ['ignore', 'pipe', 'pipe']});
+  try {
+    const [chunk] = await once(server.stdout, 'data');
+    const origin = String(chunk).match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
+    assert.ok(origin, runtime + ' startup URL');
+    const [page, module, three] = await Promise.all(['/evaluator.html', '/game.mjs', '/vendor/three.module.js'].map(p => fetch(origin + p)));
+    assert.equal(page.status, 200); assert.equal(module.status, 200); assert.equal(three.status, 200);
+    assert.match(module.headers.get('content-type'), /javascript/);
+    assert.equal(module.headers.get('cache-control'), 'no-store');
+    assert.equal(createHash('sha256').update(Buffer.from(await three.arrayBuffer())).digest('hex'), manifest.files['vendor/three.module.js']);
+    console.log(runtime + ' offline package server PASS');
+  } finally { server.kill(); }
+}
+console.log(`Bundle PASS: ${Object.keys(manifest.files).length} checksummed files, local module imports, both portable servers`);

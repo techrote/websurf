@@ -81,7 +81,9 @@ function chooseGhost() {
 function prepareRun() {
   simOptions = {hz: Number($('rate').value), launch: compiled.launch, gravity: 800, killY: compiled.killY};
   sim = createSimulation(compiled, simOptions);
-  identity = makeRunIdentity({course: documentMap, courseId: documentMap.id || 'workshop', physicsVersion: PHYSICS_VERSION, hz: simOptions.hz, settings: simOptions});
+  // Conservative numeric-runtime partition. A browser identifier is not proof of
+  // equivalence; every clean finish and imported ghost still verifies its inputs.
+  identity = makeRunIdentity({course: documentMap, courseId: documentMap.id || 'workshop', physicsVersion: PHYSICS_VERSION, hz: simOptions.hz, settings: {...simOptions, numericRuntime: navigator.userAgent}});
   run = createRunTracker({identity, store, simulationFactory: () => createSimulation(compiled, simOptions), ranked: compiled.mode !== 'lab'});
   run.reset(sim.state);
   lookYaw = sim.state.yaw; lookPitch = sim.state.pitch;

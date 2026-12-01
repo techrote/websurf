@@ -4,19 +4,21 @@ The Foundry edits the same bounded documents used by gameplay, the compiler and 
 
 ## Course portfolio
 
-The original nine courses retain their numeric catalog indices. Training Ridge, Canyon and Velocity still use physical gaps rather than added teleport links. The six original authored layouts remain available as templates.
+The original nine courses retain catalog indices 0–8: **Training Ridge, Canyon, Velocity, Tenfold Junction, River Terraces, Garden Descent, Machine Drop, Fruit Chambers and Vegetable Foundry**. Training Ridge, Canyon and Velocity retain physical gaps without new teleport links. All nine remain editable templates and useful reference lines.
 
-| New course | Intended identity | Main geometry | Route structure | Disposition |
-| --- | --- | --- | --- | --- |
-| Glass River | Broad flowing descent | Four long ribbons; three physical gaps | Linear with recovery checkpoints | PROMOTE candidate |
-| Cathedral | Large vertical chambers | Long ramps, banked ribbons and a gentle wave | Five linked chambers | PROMOTE candidate |
-| Switchyard | Risk/reward route choice | Wide outer lines and narrow boosted express lines | Two branches and reconvergences | PROMOTE candidate |
-| Momentum Garden | Momentum through terraces | Ribbons, a wave and a final physical transfer | Upper/lower branch | PROMOTE candidate |
-| Helix | Sustained tangent control | Four descending banked arcs | Linked arcs with clear arrival tangent | CANDIDATE technical |
-| Needle | Precision and controlled arrivals | Narrow curved faces | Five precision stages | CANDIDATE technical |
-| Foundry II | Readable timed machinery | Static main ramps with sliding/rotating obstacles | Four stages; moving recovery lift and booster | CANDIDATE machinery |
-| Tidal Bowl | Cross-section and gravity research | Genuine U-shaped cross sections | Three stages; bounded low-gravity zone | LAB |
-| Pendulum | Moving surf surface research | Waves plus oscillating/rotating side ramps | Static main route; optional moving lines | LAB |
+| New course | Authored intent / difficulty | Route and recovery | Disposition |
+| --- | --- | --- | --- |
+| Glass River | Flow: generous widths and long ribbons | Four stages; three physical transfers; checkpoint volumes in stages 2–4 | PROMOTE candidate |
+| Cathedral | Expedition: long lines through large vertical chambers | Five linked chambers; checkpoint volumes after the opening stage | PROMOTE candidate |
+| Switchyard | Routes: broad outer lines versus narrow boosted express paths | Two branch/rejoin decisions; checkpoint volumes in stages 2, 4 and 7 | PROMOTE candidate |
+| Momentum Garden | Flow + routes: retained speed through terraces | Upper/lower branch; physical transfer into the final stage; checkpoints after the opening | PROMOTE candidate |
+| Helix | Technical: sustained tangent control through banked arcs | Four linked descending turns; checkpoints in stages 2–4 | CANDIDATE technical |
+| Needle | Expert precision: narrow faces and controlled arrivals | Five stages; portal-arrival recovery plus a checkpoint volume in stage 3 | CANDIDATE technical |
+| Foundry II | Machinery: readable cycles across a stable main line | Four stages; moving gates, rotor, lift and booster; checkpoints after the opening | CANDIDATE machinery |
+| Tidal Bowl | LAB: U-shaped cross sections and low gravity | Three stages; grounded trough and surfable sides; checkpoints in stages 2–3 | LAB |
+| Pendulum | LAB machinery: optional moving surf faces | Three static main stages; moving side routes; checkpoints in stages 2–3 | LAB |
+
+Teleport arrivals also save recovery state by default. Merely crossing a checkpoint does not mark a run assisted; actually recovering from a fall does. Recovery generosity describes the authored intent and available space, not a measured completion probability.
 
 These are authored difficulty intentions, not measured human skill ratings. Speed, precision, transfer complexity, route complexity and recovery generosity are stored as five-point authoring dimensions. A cloud input controller can establish a completion witness; it cannot establish human feel, readability at owner-device latency or subjective difficulty. All content remains Draft/HOLD pending physical browser assessment.
 
@@ -47,6 +49,8 @@ Every surface has rendering, collision triangles, numeric editing, direct manipu
 A stage has two signed faces. Positive and negative width/slope form opposite sides without duplicating movement code. A single authored surface object has one face and can be combined with other objects. The helix validator rejects an inner radius tight enough to fold the surface through its center. Triangles are generated in deterministic order and serialized-zero values are canonicalized.
 
 The editor uses local pinned Three.js only for rendering. Geometry creation and validation have no renderer dependency.
+
+Ramp contact uses a point **16 units below the camera position**; solid boxes are padded by 16 units. A bowl is a faceted U-shaped surface, not an analytic smooth collider or a full player capsule. Its shallower center can be classified as ground, where ground friction and jumping apply. Surfing its sides and travelling along its trough therefore need different inputs. Inspect the contact normal and class in the Laboratory rather than assuming every part of a bowl is a surf face.
 
 ## Version 2 document
 
@@ -83,7 +87,7 @@ The shared motion descriptor is:
 
 Period is seconds, phase is cycles and rotation is degrees. For `u = t / period + phase`, translation is the normalized axis times `amplitude × sin(2πu)`. Oscillation rotates by `rotation × sin(2πu)`; continuous rotation rotates by `rotation × u`. Ramp pivots are their authored origin. Boxes use their center. The editor and game import the simulation's `sampleMotion` function, so visualization does not invent a second motion model.
 
-Bounds are amplitude 0–1500, period 0.5–120 seconds and rotation ±360 degrees. Diagnostics additionally flag linear speeds above 2000 units/second and angular speeds above the 66 Hz motion-slice budget. The validity limits guarantee finite, bounded authored data; they do not promise every permitted extreme is a sensible obstacle.
+Bounds are amplitude 0–1500, period 0.5–120 seconds and rotation ±360 degrees. Diagnostics additionally flag linear speeds above 2000 units/second and angular speeds above the 66 Hz motion-slice budget. The validity limits guarantee finite, bounded authored data; they do not promise every permitted extreme is a sensible obstacle. The collision solver follows the analytic motion through at most eight slices per tick, targeting no more than two degrees of rotation and 0.25 units of translational chord error per slice. Exceeding a motion or contact budget invalidates the run. This bounded approximation does not prove arbitrary rotating geometry free of every swept-volume edge case; use restrained motion, inspect budget counters and playtest the actual contact.
 
 Teleport velocity policy is explicit: align to destination, preserve world velocity, rotate by the portal orientation difference, or reset to launch speed. Existing maps default to align.
 
@@ -99,7 +103,11 @@ Warnings include spawn overlap, a finish center inside a solid, teleport arrival
 
 `generateCourse(seed, {count, technical, branch})` creates a bounded descent/turn/transfer grammar with optional branch and reconvergence. The generator chooses coherent widths, slopes, bends and arrival routes, then emits the normal schema. It records its seed and version. It does not claim human completion.
 
-`mutateCourse(document, seed, strength)` conservatively changes length, width, slope, bend and bank. It preserves route topology and authored machinery, constrains helix inner radius, and records parent identity and seed. Explicit reference spawns are cleared so entry placement follows the changed geometry. Both operations are undoable in the Workshop.
+`mutateCourse(document, seed, strength)` conservatively changes length, width, slope, bend and bank. It preserves route topology and authored machinery, constrains helix inner radius, and records parent identity and seed. Explicit reference spawns are cleared so entry placement follows the changed geometry. Both operations are undoable in the Workshop. `generateStressCourse(seed)` supplies a separate editable LAB specimen with 64 stages, 128 authored objects, 4,096 ramp triangles and 16 moving boxes. It exercises the population limits and is not a polished human course.
+
+## Design lineage
+
+The offline [Design lineage page](../classic.html) relates original WebSurf design hypotheses to the new courses: clear angles, room for momentum, deliberate transfers, branching and recovery. Its source attribution points to [Andrew Healey’s movement explanation](https://healeycodes.com/the-math-behind-counter-strike-surfing). Historical visualizations remain an optional outbound link; no external frame, historical level asset, measured historical-map parameter or Source-engine equivalence is included in this candidate.
 
 ## Reproducible checks
 

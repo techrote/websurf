@@ -1,0 +1,198 @@
+import { PHYSICS_VERSION } from './simulation.mjs';
+
+export const EVALUATOR_KEY = 'websurf-owner-evaluator-v1';
+export const CHECKS = Object.freeze([
+  { id: 'reference', title: 'Training Ridge reference', subtitle: 'Establish the familiar baseline',
+    instruction: 'Ride Training Ridge at 66 Hz. Steer with the mouse, strafe into a face, leave its edge and restart. Repeat a short section at 100 Hz.',
+    question: 'Does movement feel coherent? Note ramp adhesion, a seam catch, an unexpected stop or any difference you can reliably feel between tick rates.',
+    links: [['Training Ridge', 'index.html?course=training-ridge']] },
+  { id: 'conventional', title: 'A flowing conventional course', subtitle: 'Glass River / Cathedral',
+    instruction: 'Ride Glass River or Cathedral. Follow a full line through several transfers and, if practical, to the finish. Try a recovery after a fall.',
+    question: 'Can you read the next ramp at speed? Are the transfers satisfying, and does recovery get you back to learning the line quickly?',
+    links: [['Glass River', 'index.html?course=glass-river'], ['Cathedral', 'index.html?course=cathedral']] },
+  { id: 'technical', title: 'A technical line', subtitle: 'Helix / Needle',
+    instruction: 'Try Helix’s curved face or Needle’s narrow transfers. Change your approach deliberately and compare the resulting speed and contact.',
+    question: 'Do success and failure follow from your inputs and the geometry? Report a sticky edge, unexplained launch, awkward arrival or route that remains unreadable.',
+    links: [['Helix', 'index.html?course=helix'], ['Needle', 'index.html?course=needle']] },
+  { id: 'machinery', title: 'Moving machinery', subtitle: 'Foundry II',
+    instruction: 'Ride Foundry II past its moving gates and rotor. Restart and observe the same machinery phase. Test contact and a near miss where practical.',
+    question: 'Do visible surfaces and collisions agree? Note tunnelling, trapping, sudden impulses, flicker or a stutter when a mechanism becomes visible.',
+    links: [['Foundry II', 'index.html?course=foundry-ii']] },
+  { id: 'competition', title: 'Clean PB, ghost and assisted exclusion', subtitle: 'Chase a compatible run',
+    instruction: 'Finish a clean run, restart and select its PB ghost. Check splits and the result panel. Then pause or recover during another attempt and confirm it is assisted and cannot replace that clean PB.',
+    question: 'Does the ghost help without obscuring the ramp? Are splits and PB changes understandable? Try exporting/importing the replay; a different tick rate or incompatible runtime should be rejected.',
+    links: [['Training Ridge', 'index.html?course=training-ridge'], ['Cathedral', 'index.html?course=cathedral']] },
+  { id: 'workshop', title: 'Workshop edit → play → return', subtitle: 'Make one useful spatial change',
+    instruction: 'Open a course, choose Edit this course, move or duplicate a ramp/object, then undo and redo. Playtest, return to the Workshop, and export/import the course JSON.',
+    question: 'Can you select the intended object, judge its position and adjust it quickly? Note lost edits, unclear validation, camera friction or anything that makes the edit/play loop slow.',
+    links: [['Start with Glass River', 'index.html?course=glass-river'], ['Course Workshop', 'workshop.html']] },
+  { id: 'curves', title: 'Curved and compound geometry', subtitle: 'Inspect the face as you traverse it',
+    instruction: 'Compare a curved Helix face with Glass River’s ribbon. In the Workshop, alter a bend, bank or curve and playtest the result. Use the Physics Lab if you want a closer look at contact.',
+    question: 'Does the visible surface communicate its slope and direction? Can you feel segmentation, sticky transitions, invisible boundaries or unexpected loss of momentum?',
+    links: [['Helix', 'index.html?course=helix'], ['Glass River', 'index.html?course=glass-river'], ['Physics Lab', 'lab.html']] },
+  { id: 'lab', title: 'Experimental LAB courses', subtitle: 'Tidal Bowl / Pendulum',
+    instruction: 'Try Tidal Bowl’s curved channel or Pendulum’s moving side structures. Check that LAB play is visibly marked assisted and separate from clean-run competition.',
+    question: 'Which experiment deserves more work? Note confusing gravity, moving-face contact, unstable motion or a mechanic that adds little to the surfing.',
+    links: [['Tidal Bowl · LAB', 'index.html?course=tidal-bowl'], ['Pendulum · LAB', 'index.html?course=pendulum']] },
+  { id: 'firefox', title: 'Firefox on your real GPU', subtitle: 'Physical rendering and input check',
+    instruction: 'Open this candidate in desktop Firefox. Play a reference and a new course, release/reacquire the mouse, resize or use fullscreen, and leave/return to the tab.',
+    question: 'Does WebGL render correctly on your hardware? Note the Firefox version, visual faults, context loss, mouse response and stutters. Cloud module coverage does not substitute for this check.',
+    links: [['Training Ridge', 'index.html?course=training-ridge'], ['Foundry II', 'index.html?course=foundry-ii']] },
+  { id: 'chromium', title: 'Chromium comparison', subtitle: 'Repeat the same short route',
+    instruction: 'Use Chrome, Edge or another desktop Chromium browser. Repeat the reference and new-course check at 66 Hz, then briefly at 100 Hz. Check fullscreen, focus recovery and local persistence.',
+    question: 'How do mouse response, speed perception, readability and stutters compare with Firefox on the same machine? Record the browser/version; comparison classes remain separate where required.',
+    links: [['Training Ridge', 'index.html?course=training-ridge'], ['Glass River', 'index.html?course=glass-river']] },
+]);
+export const OBSERVATIONS = Object.freeze([
+  ['feel', 'Movement feel'], ['contact', 'Ramp adhesion / seams'], ['mouse', 'Mouse response'],
+  ['readability', 'Speed / spatial readability'], ['editor', 'Workshop usability'], ['stutters', 'Stutters / responsiveness'],
+]);
+export const CHECK_STATUSES = Object.freeze({ 'not-evaluated': 'Not evaluated', pass: 'Pass', 'needs-work': 'Needs work', blocked: 'Blocked' });
+const ratings = { 'not-assessed': 'Not assessed', good: 'Good', 'usable-with-issues': 'Usable, with issues', 'needs-work': 'Needs work' };
+const contexts = ['not-specified', 'owner-desktop', 'hosted-cloud'];
+const recommendations = ['not-evaluated', 'continue-testing', 'changes-needed', 'ready-for-owner-review'];
+const text = (value, limit) => typeof value === 'string' ? value.slice(0, limit) : '';
+const timestamp = (value, fallback) => typeof value === 'string' && value.length <= 40 && Number.isFinite(Date.parse(value)) ? value : fallback;
+const storageDefault = () => { try { return globalThis.localStorage || null; } catch { return null; } };
+
+export function newEvaluation(now = new Date().toISOString()) {
+  return { version: 1, createdAt: now, updatedAt: now, context: 'not-specified', physicalAttestation: false,
+    candidate: '', device: '', display: '', firefoxVersion: '', chromiumVersion: '',
+    checks: Object.fromEntries(CHECKS.map(check => [check.id, { status: 'not-evaluated', notes: '' }])),
+    observations: Object.fromEntries(OBSERVATIONS.map(([id]) => [id, 'not-assessed'])), recommendation: 'not-evaluated', summary: '' };
+}
+export function normaliseEvaluation(value, now = new Date().toISOString()) {
+  const result = newEvaluation(now), input = value && typeof value === 'object' ? value : {};
+  result.createdAt = timestamp(input.createdAt, now); result.updatedAt = timestamp(input.updatedAt, now);
+  result.context = contexts.includes(input.context) ? input.context : 'not-specified';
+  result.physicalAttestation = result.context === 'owner-desktop' && input.physicalAttestation === true;
+  for (const [key, limit] of [['candidate', 120], ['device', 240], ['display', 240], ['firefoxVersion', 100], ['chromiumVersion', 100], ['summary', 4000]]) result[key] = text(input[key], limit);
+  for (const check of CHECKS) {
+    const answer = input.checks?.[check.id];
+    result.checks[check.id] = { status: answer && Object.hasOwn(CHECK_STATUSES, answer.status) ? answer.status : 'not-evaluated', notes: text(answer?.notes, 2000) };
+  }
+  for (const [id] of OBSERVATIONS) result.observations[id] = Object.hasOwn(ratings, input.observations?.[id]) ? input.observations[id] : 'not-assessed';
+  result.recommendation = recommendations.includes(input.recommendation) ? input.recommendation : 'not-evaluated';
+  return result;
+}
+export function summariseEvaluation(value) {
+  const draft = normaliseEvaluation(value), counts = { pass: 0, 'needs-work': 0, blocked: 0, 'not-evaluated': 0 };
+  for (const answer of Object.values(draft.checks)) counts[answer.status]++;
+  const answered = CHECKS.length - counts['not-evaluated'];
+  let physicalStatus = 'NOT_EVALUATED';
+  if (answered && draft.context === 'hosted-cloud') physicalStatus = 'CLOUD_OBSERVATIONS_ONLY';
+  else if (answered && draft.context === 'owner-desktop' && draft.physicalAttestation) physicalStatus = 'OWNER_OBSERVATIONS_RECORDED';
+  else if (answered) physicalStatus = 'UNATTESTED_OBSERVATIONS';
+  return { answered, total: CHECKS.length, complete: answered === CHECKS.length, counts, physicalStatus, acceptanceGranted: false, disposition: 'DRAFT/HOLD' };
+}
+export function captureEnvironment(source = globalThis) {
+  let timezone = 'unknown'; try { timezone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch {}
+  const finite = value => Number.isFinite(value) ? value : null;
+  return { capturedAt: new Date().toISOString(), userAgent: text(source.navigator?.userAgent, 2000),
+    devicePixelRatio: finite(source.devicePixelRatio), viewport: { width: finite(source.innerWidth), height: finite(source.innerHeight) },
+    screen: { width: finite(source.screen?.width), height: finite(source.screen?.height) }, timezone, physicsVersion: PHYSICS_VERSION };
+}
+export function exportEvaluation(value, environment = captureEnvironment()) {
+  const draft = normaliseEvaluation(value);
+  return { format: 'websurf-owner-evaluation', version: 1, programme: 'SURF-RENAISSANCE-001', disposition: 'DRAFT/HOLD',
+    ownerAcceptance: 'NOT_GRANTED_BY_THIS_REPORT', physicalEvaluation: summariseEvaluation(draft), environment,
+    evidenceBoundary: 'Owner observations only when explicitly attested on physical hardware. Cloud functional/rendering evidence cannot establish subjective feel, owner-device latency or physical Firefox GPU acceptance.',
+    evaluation: draft };
+}
+export function loadEvaluation(storage = storageDefault()) {
+  try {
+    const raw = storage?.getItem(EVALUATOR_KEY);
+    if (!raw) return { draft: newEvaluation(), warning: storage ? '' : 'Browser storage is unavailable. Download JSON to keep your report.' };
+    if (raw.length > 100000) throw new Error('Saved form is too large');
+    const parsed = JSON.parse(raw); if (parsed?.version !== 1) throw new Error('Unsupported saved form');
+    return { draft: normaliseEvaluation(parsed), warning: '' };
+  } catch { return { draft: newEvaluation(), warning: 'The saved form could not be read. A blank, not-evaluated report is open.' }; }
+}
+export function saveEvaluation(draft, storage = storageDefault()) {
+  try { if (!storage) throw new Error('No storage'); storage.setItem(EVALUATOR_KEY, JSON.stringify(normaliseEvaluation(draft))); return { saved: true, warning: '' }; }
+  catch { return { saved: false, warning: 'Changes are kept in this tab only. Download JSON to keep your report.' }; }
+}
+
+function startEvaluator() {
+  const $ = id => document.getElementById(id), loaded = loadEvaluation(); let draft = loaded.draft, saveTimer;
+  const statusNodes = new Map(), statusInputs = new Map(), noteInputs = new Map(), ratingInputs = new Map();
+  const element = (tag, className = '', content) => { const node = document.createElement(tag); if (className) node.className = className; if (content !== undefined) node.textContent = content; return node; };
+  function showSave(message, warning = false) { $('save-status').textContent = message; $('save-status').classList.toggle('warning', warning); }
+  function persist() {
+    clearTimeout(saveTimer); const result = saveEvaluation(draft);
+    showSave(result.saved ? 'Draft saved in this browser · ' + new Date(draft.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : result.warning, !result.saved);
+  }
+  function changed() { draft.updatedAt = new Date().toISOString(); updateSummary(); clearTimeout(saveTimer); saveTimer = setTimeout(persist, 250); }
+  function updateSummary() {
+    const state = summariseEvaluation(draft);
+    $('progress-count').textContent = state.answered + ' / ' + state.total;
+    $('progress-fill').style.width = state.answered / state.total * 100 + '%';
+    $('pass-count').textContent = state.counts.pass; $('work-count').textContent = state.counts['needs-work']; $('blocked-count').textContent = state.counts.blocked;
+    $('evaluation-status').textContent = ({ NOT_EVALUATED: 'Owner evaluation not started', CLOUD_OBSERVATIONS_ONLY: 'Hosted observations only', OWNER_OBSERVATIONS_RECORDED: 'Owner observations recorded', UNATTESTED_OBSERVATIONS: 'Physical evaluation not confirmed' })[state.physicalStatus];
+    $('progress-detail').textContent = state.answered === 0 ? 'All ten checks begin as not evaluated.' : state.complete ? 'All checks have an observation. Draft/HOLD remains in force.' : (state.total - state.answered) + ' checks still not evaluated.';
+    $('attestation').disabled = draft.context !== 'owner-desktop'; $('attestation').checked = draft.physicalAttestation;
+    for (const check of CHECKS) { const status = draft.checks[check.id].status, node = statusNodes.get(check.id); node.textContent = CHECK_STATUSES[status]; node.className = 'check-state ' + status; }
+  }
+  function makeChecks() {
+    $('checks').replaceChildren();
+    for (const [index, check] of CHECKS.entries()) {
+      const card = element('details', 'check-card'); card.id = 'check-' + check.id; card.open = index === 0;
+      const summary = element('summary'); summary.append(element('span', 'check-number', String(index + 1).padStart(2, '0')));
+      const heading = element('span'); heading.append(element('span', 'check-title', check.title), element('span', 'check-subtitle', check.subtitle)); summary.append(heading);
+      const status = element('span', 'check-state', 'Not evaluated'); statusNodes.set(check.id, status); summary.append(status, element('span', 'chevron', '+')); card.append(summary);
+      const body = element('div', 'check-body'); body.append(element('p', 'check-instruction', check.instruction), element('p', 'check-question', check.question));
+      const links = element('div', 'course-links');
+      for (const [title, href] of check.links) { const link = element('a', '', title + ' ↗'); link.href = href; link.target = '_blank'; link.rel = 'noopener'; links.append(link); } body.append(links);
+      const choices = element('fieldset', 'status-options'); choices.append(element('legend', '', 'Your observation'));
+      const inputs = [];
+      for (const [value, label] of Object.entries(CHECK_STATUSES)) {
+        const choice = element('label', 'status-choice'), input = element('input'); input.type = 'radio'; input.name = 'status-' + check.id; input.value = value; input.checked = draft.checks[check.id].status === value;
+        input.onchange = () => { draft.checks[check.id].status = value; changed(); }; choice.append(input, element('span', '', label)); choices.append(choice); inputs.push(input);
+      }
+      statusInputs.set(check.id, inputs); body.append(choices);
+      const noteLabel = element('label', 'field', 'Notes / location / reproduction');
+      const notes = element('textarea'); notes.rows = 2; notes.maxLength = 2000; notes.value = draft.checks[check.id].notes;
+      notes.setAttribute('aria-label', check.title + ' notes'); notes.placeholder = 'A brief concrete observation is enough.';
+      notes.oninput = () => { draft.checks[check.id].notes = notes.value; changed(); }; noteLabel.append(notes); noteInputs.set(check.id, notes); body.append(noteLabel);
+      card.append(body); $('checks').append(card);
+    }
+  }
+  function makeRatings() {
+    $('ratings').replaceChildren();
+    for (const [id, title] of OBSERVATIONS) {
+      const label = element('label', 'field', title), select = element('select');
+      for (const [value, title] of Object.entries(ratings)) select.append(new Option(title, value)); select.value = draft.observations[id];
+      select.onchange = () => { draft.observations[id] = select.value; changed(); }; label.append(select); $('ratings').append(label); ratingInputs.set(id, select);
+    }
+  }
+  const fields = { candidate: 'candidate', device: 'device', display: 'display', 'firefox-version': 'firefoxVersion', 'chromium-version': 'chromiumVersion', summary: 'summary' };
+  function fillFields() {
+    for (const [id, key] of Object.entries(fields)) $(id).value = draft[key];
+    $('context').value = draft.context; $('recommendation').value = draft.recommendation; $('attestation').checked = draft.physicalAttestation;
+    for (const check of CHECKS) { for (const input of statusInputs.get(check.id)) input.checked = input.value === draft.checks[check.id].status; noteInputs.get(check.id).value = draft.checks[check.id].notes; }
+    for (const [id, input] of ratingInputs) input.value = draft.observations[id]; updateSummary();
+  }
+  function refreshEnvironment() {
+    const environment = captureEnvironment(); $('viewport').textContent = environment.viewport.width + ' × ' + environment.viewport.height;
+    $('dpr').textContent = environment.devicePixelRatio ?? 'Unknown'; $('physics-version').textContent = environment.physicsVersion; $('user-agent').textContent = environment.userAgent;
+  }
+  for (const [id, key] of Object.entries(fields)) $(id).oninput = () => { draft[key] = $(id).value; changed(); };
+  $('context').onchange = () => { draft.context = $('context').value; if (draft.context !== 'owner-desktop') draft.physicalAttestation = false; changed(); };
+  $('recommendation').onchange = () => { draft.recommendation = $('recommendation').value; changed(); };
+  $('attestation').onchange = () => { draft.physicalAttestation = $('attestation').checked && draft.context === 'owner-desktop'; changed(); };
+  $('download').onclick = () => {
+    persist(); refreshEnvironment();
+    const report = exportEvaluation(draft), contents = JSON.stringify(report, null, 2) + '\n';
+    const url = URL.createObjectURL(new Blob([contents], { type: 'application/json' })), link = element('a');
+    link.href = url; link.download = 'websurf-owner-evaluation-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  $('reset').onclick = () => {
+    if (!confirm('Start a blank evaluation in this browser? Download the current JSON first if you want to keep its notes.')) return;
+    clearTimeout(saveTimer); draft = newEvaluation(); fillFields(); persist();
+  };
+  window.addEventListener('resize', refreshEnvironment); window.addEventListener('pagehide', persist);
+  makeChecks(); makeRatings(); fillFields(); refreshEnvironment();
+  if (loaded.warning) showSave(loaded.warning, true); else persist();
+}
+if (typeof document !== 'undefined' && document.getElementById('checks')) startEvaluator();

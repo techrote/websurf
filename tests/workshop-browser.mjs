@@ -1,15 +1,20 @@
 import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
 import assert from 'node:assert/strict';
-import {mkdir} from 'node:fs/promises';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 const server=spawn(process.execPath,['tools/serve.mjs'],{stdio:['ignore','pipe','inherit']});
 await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);server.once('exit',code=>reject(Error('server exit '+code)));});
-let browser;
+let browser;const errors=[];
+const sourceFiles=['workshop.html','workshop.css','workshop.mjs','workshop-model.mjs','map-schema.mjs','scene-objects.mjs','scene-compiler.mjs','courses.mjs','course-generator.mjs','simulation.mjs','game.mjs'];
+const sourceHashes=Object.fromEntries(await Promise.all(sourceFiles.map(async file=>[file,createHash('sha256').update(await readFile(file)).digest('hex')])));
+async function evidence(passed,error){await mkdir('artifacts',{recursive:true});await writeFile('artifacts/workshop-browser.json',JSON.stringify({version:1,passed,checkpoint:process.env.QUALIFICATION_COMMIT||null,at:new Date().toISOString(),browser:'Chromium / Playwright',launchArgs:['--disable-dev-shm-usage'],viewport:{width:1280,height:800},sourceHashes,consoleErrors:errors,error:error?.message||null,checks:['18 templates','stage apply/undo/redo','object motion/duplicate/delete','invalid import atomicity','viewport drag/undo/cancel','save/reload','responsive layout','Workshop to game navigation']},null,2)+'\n');}
 try{
-  browser=await chromium.launch({headless:true});const page=await browser.newPage({viewport:{width:1440,height:960}}),errors=[];
-  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+  browser=await chromium.launch({headless:true,args:['--disable-dev-shm-usage']});const page=await browser.newPage({viewport:{width:1280,height:800}});
+  page.on('pageerror',e=>{errors.push(e.message);console.log('Workshop page error:',e.message);});page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   await page.goto('http://127.0.0.1:4173/workshop.html?test=1');await page.waitForFunction(()=>!!window.workshopTest);
-  for(let i=0;i<18;i++){await page.selectOption('#template',String(i));const check=await page.evaluate(()=>workshopTest.validate());assert.ok(check.valid,'template '+i+' validates');}
+  console.log('Workshop initialized');
+  for(let i=0;i<18;i++){await page.selectOption('#template',String(i));const check=await page.evaluate(()=>workshopTest.validate());assert.ok(check.valid,'template '+i+' validates');}console.log('18 templates validated');
   await page.selectOption('#template','0');await page.click('#save');assert.deepEqual(await page.evaluate(()=>workshopTest.document().spawn),[-180,465,-40],'saving untouched reference preserves spawn');
   await page.selectOption('#template','3');
   const original=await page.evaluate(()=>workshopTest.document());
@@ -38,6 +43,6 @@ try{
   await mkdir('artifacts',{recursive:true});await page.screenshot({path:'artifacts/workshop-foundry.png',fullPage:true});
   await page.setViewportSize({width:980,height:720});await page.waitForTimeout(100);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'compact viewport has no horizontal overflow');
   await page.screenshot({path:'artifacts/workshop-compact.png',fullPage:true});
-  await page.setViewportSize({width:1440,height:960});await page.selectOption('#template','3');await page.click('#save');await page.click('#play');await page.waitForURL('**/index.html?workshop=1');await page.waitForFunction(()=>!!window.websurfTest||document.querySelector('canvas'));
-  assert.deepEqual(errors,[],'no browser errors');console.log('Workshop browser PASS: 18 templates, atomic edits/undo, objects/motion, malformed import, viewport drag/cancel, save/reload, responsive layout, playtest');
-}finally{await browser?.close();server.kill();}
+  await page.setViewportSize({width:1280,height:800});await page.selectOption('#template','3');await page.click('#save');await page.click('#play');await page.waitForURL('**/index.html?workshop=1');await page.waitForFunction(()=>window.__websurfRendered?.calls>0&&window.__websurfRendered?.triangles>0);assert.equal(await page.locator('#course').inputValue(),'custom','playtest selects saved custom course');await page.click('#workshop-link');await page.waitForURL('**/workshop.html');await page.waitForSelector('#stage');assert.match(await page.locator('#status').textContent(),/Saved draft restored/,'game returns to saved Workshop draft');
+  assert.deepEqual(errors,[],'no browser errors');await evidence(true);console.log('Workshop browser PASS: 18 templates, atomic edits/undo, objects/motion, malformed import, viewport drag/cancel, save/reload, responsive layout, playtest');
+}catch(error){await evidence(false,error);throw error;}finally{await browser?.close();server.kill();}

@@ -19,7 +19,7 @@ An assisted attempt can still reach the finish and receive its splits, route, ma
 
 ## Identity and local persistence
 
-`makeRunIdentity()` hashes canonical course data, an explicit physics version, 66 or 100 Hz, and all simulation-affecting settings. Object key ordering does not change the hash. A change in geometry, launch speed, gravity, physics implementation identity or tick rate creates a new comparison class. The caller should supply the normalised course document and effective simulation options, including launch/gravity/kill threshold. Sensitivity, FOV, HUD scale, audio and visual effects do not belong in that identity.
+`makeRunIdentity()` hashes canonical course data, an explicit physics version, 66 or 100 Hz, and all simulation-affecting settings. Object key ordering does not change the hash. A change in geometry, launch speed, gravity, physics implementation identity or tick rate creates a new comparison class. The caller should supply the normalised course document and effective simulation options, including launch/gravity/kill threshold. The game also includes `numericRuntime: navigator.userAgent` in the hashed identity settings as a conservative browser/runtime partition. The raw browser identifier is not added as a separate replay identity field. An identifier change deliberately starts a new PB comparison class, even when two builds might happen to produce the same numbers. The identifier is not proof of numerical equivalence and cannot replace exact replay verification. Sensitivity, FOV, HUD scale, audio and visual effects do not belong in that identity.
 
 The local store keeps at most 64 identities and four million JSON characters. An individual persistent replay is capped at two million characters. When quota is tight, it discards older replay payloads before discarding PB summaries. If storage is blocked or still full, the PB remains in memory for the current tab and the API exposes a warning. Corrupt records and damaged ghosts fail clearly. Nothing is uploaded.
 
@@ -41,6 +41,16 @@ A replay contains:
 `verifyReplay(replay, simulationFactory, identity)` creates the original initial world, feeds each recorded input into the actual simulation, and checks initial state, all integrity checkpoints, every ghost sample, the recorded event timeline and the final state. Import validation rejects incompatible identities, invalid numbers, malformed input counts, bad event bounds and missing final checkpoints. Portable recordings stop at 15 minutes and three million JSON characters. A recording that reaches a bound is explicitly incomplete and cannot become a PB.
 
 Reproducibility is demonstrated for the implementation and environment that ran the verification. This is not a guarantee of bit-identical trigonometry on every JavaScript engine forever. A browser or implementation that diverges rejects the replay rather than silently comparing incompatible times.
+
+A targeted [cross-engine probe](../evidence/cross-engine-replay.json) exercised Helix, Foundry II and Tidal Bowl at 66 Hz in Node 24.22.3, Chromium 141.0.7390.37 and Firefox 142.0.1. All three specimens reproduced exactly when recorded and replayed within the same tested runtime. Node recordings were correctly rejected by the other engines at the following first differing sample/checkpoint ticks:
+
+| Specimen | Chromium rejection tick | Firefox rejection tick |
+| --- | ---: | ---: |
+| helix | 45 | 27 |
+| foundry-ii | 360 | 9 |
+| tidal-bowl | 235 | 40 |
+
+These are observed numerical differences, not movement or rendering failures. Same-runtime local ghosts are supported; interchange across browser engines or versions may be incompatible. The production runtime partition rejects known identifier differences before simulation, and exact verification remains the final check.
 
 `GhostTrack` interpolates only the sparse display samples. It never participates in collision or changes the player's position. It snaps across teleport and recovery discontinuities rather than drawing a fake flight between distant points. PB and previous-attempt ghosts are distinct selections. A selected imported replay remains a comparison artefact until verification succeeds.
 
@@ -66,7 +76,8 @@ The first-person camera uses the simulation's position directly: no additional e
 const store = createRunStore();
 const options = { hz, launch: course.launch, gravity: 800, killY: compiled.killY };
 const identity = makeRunIdentity({
-  course, courseId: course.id, physicsVersion: PHYSICS_VERSION, hz, settings: options,
+  course, courseId: course.id, physicsVersion: PHYSICS_VERSION, hz,
+  settings: { ...options, numericRuntime: navigator.userAgent },
 });
 const simulationFactory = () => createSimulation(compiled, options);
 const sim = simulationFactory();
@@ -100,3 +111,14 @@ These checks establish functional consistency. They do not establish listening q
 `renderer-browser.test.mjs` runs the rendering module independently of the main UI. The cloud Chromium/SwiftShader pass rendered all 18 course specimens, compared moving groups with the simulation's analytic pose, checked the camera reference point and reduced-motion FOV, and cycled through the complete catalogue three times. Overview draw calls ranged from 7 to 36; the largest observed triangle count was 3,312 for Tidal Bowl. Foundry II rendered with 36 calls, 1,152 triangles and five moving objects. Returning to Training Ridge after each cycle retained exactly six GPU geometries and three textures. No page or console errors were recorded, and disposal removed the canvas.
 
 The first-person pixel check observed 79 coarse color bins, complementing the draw-call check. Screenshots of Training Ridge, Glass River, Helix and Foundry II were inspected for visible geometry. These are standalone module specimens, not claims of finished-game frame rate or owner-device performance. Evidence is in [`../evidence/renderer-surf-renaissance-001/renderer-qualification.json`](../evidence/renderer-surf-renaissance-001/renderer-qualification.json), with the four screenshots alongside it.
+
+
+## Local owner evaluator
+
+Open [`evaluator.html`](../../evaluator.html) for the ten-check desktop route. It links directly to Training Ridge, the new conventional and technical courses, Foundry II, competitive runs, the Workshop, curved geometry, LAB courses and the separate Firefox/Chromium checks. Six overall observations cover movement feel, adhesion/seams, mouse response, speed/readability, authoring and stutters.
+
+Every check starts **not evaluated**. Passing all ten checks does not change the fixed **Draft/HOLD** disposition or grant acceptance. The report distinguishes hosted observations, unconfirmed observations and owner observations made after explicitly selecting a physical desktop context and checking the physical-test attestation. Final acceptance remains an explicit owner decision outside the page.
+
+The page stores a bounded local draft when browser storage is available and keeps working in memory when storage is blocked, full or damaged. Downloadable JSON includes the check statuses/notes, overall observations, recommendation, explicit evaluation classification, candidate/device details and the exporting browser's user agent, pixel ratio, viewport, timezone and physics version. It does not send answers over the network or create a WebGL context. Export a report from each browser, or record the other browser's tested version in the relevant fields.
+
+`product-runtime-browser.test.mjs` exercises the actual game with a short authored Workshop fixture: input-driven clean finish, replay verification before PB save, replay download/import, previous ghost, assisted exclusion, tick-rate identity, preference/keymap persistence, a real Web Audio gesture and pointer-lock pause/reset. This is functional cloud evidence; it does not fill in or attest the owner's evaluator form.

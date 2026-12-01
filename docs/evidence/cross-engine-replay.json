@@ -1,0 +1,369 @@
+{
+  "scope": "Exact input replay verification across selected cloud runtimes, without WebGL. Observations do not guarantee bit-identical trigonometry on all engines, architectures or future versions. Cross-runtime divergence is rejected, never accepted with tolerance.",
+  "physicsVersion": "websurf-surf-renaissance-1",
+  "specimens": [
+    {
+      "id": "helix",
+      "hz": 66,
+      "node": {
+        "runtime": "v24.22.3",
+        "sameRuntime": {
+          "ok": true,
+          "ticks": 747,
+          "checkpoints": 6,
+          "reason": "Input replay matches every recorded integrity checkpoint"
+        },
+        "final": {
+          "tick": 747,
+          "position": [
+            -2987.4273406775674,
+            -2237.3492733415183,
+            -9967.785617752212
+          ],
+          "velocity": [
+            -1801.57622596818,
+            -727.118306764324,
+            1284.0665287184504
+          ],
+          "yaw": -2.535923989189741,
+          "pitch": 0,
+          "contact": "AIR",
+          "falls": 0,
+          "teleports": 3,
+          "assisted": false,
+          "done": true,
+          "invalid": false
+        },
+        "fingerprint": "28eb81c2acf3d68e"
+      },
+      "engines": [
+        {
+          "engine": "chromium",
+          "version": "141.0.7390.37",
+          "sameRuntime": {
+            "ok": true,
+            "ticks": 747,
+            "checkpoints": 6,
+            "reason": "Input replay matches every recorded integrity checkpoint"
+          },
+          "nodeReplay": {
+            "ok": false,
+            "tick": 45,
+            "reason": "Ghost sample differs from replayed simulation"
+          },
+          "final": {
+            "tick": 747,
+            "position": [
+              -2987.4273406775687,
+              -2237.3492733415183,
+              -9967.785617752212
+            ],
+            "velocity": [
+              -1801.5762259681808,
+              -727.1183067643241,
+              1284.0665287184509
+            ],
+            "yaw": -2.535923989189741,
+            "pitch": 0,
+            "contact": "AIR",
+            "falls": 0,
+            "teleports": 3,
+            "assisted": false,
+            "done": true,
+            "invalid": false
+          },
+          "fingerprint": "6c3e20b2a93d08f6",
+          "exactNodeFinalState": false,
+          "crossRuntimeDisposition": "REJECTED_INCOMPATIBLE",
+          "finalPositionDelta": 1.3642420526593924e-12,
+          "finalVelocityDelta": 8.276526715781663e-13,
+          "finishTickMatches": true
+        },
+        {
+          "engine": "firefox",
+          "version": "142.0.1",
+          "sameRuntime": {
+            "ok": true,
+            "ticks": 747,
+            "checkpoints": 6,
+            "reason": "Input replay matches every recorded integrity checkpoint"
+          },
+          "nodeReplay": {
+            "ok": false,
+            "tick": 27,
+            "reason": "Ghost sample differs from replayed simulation"
+          },
+          "final": {
+            "tick": 747,
+            "position": [
+              -2987.427340677566,
+              -2237.3492733415223,
+              -9967.785617752208
+            ],
+            "velocity": [
+              -1801.5762259681808,
+              -727.1183067643241,
+              1284.0665287184509
+            ],
+            "yaw": -2.535923989189741,
+            "pitch": 0,
+            "contact": "AIR",
+            "falls": 0,
+            "teleports": 3,
+            "assisted": false,
+            "done": true,
+            "invalid": false
+          },
+          "fingerprint": "921674c5a1dc9671",
+          "exactNodeFinalState": false,
+          "crossRuntimeDisposition": "REJECTED_INCOMPATIBLE",
+          "finalPositionDelta": 5.643266215879911e-12,
+          "finalVelocityDelta": 8.276526715781663e-13,
+          "finishTickMatches": true
+        }
+      ]
+    },
+    {
+      "id": "foundry-ii",
+      "hz": 66,
+      "node": {
+        "runtime": "v24.22.3",
+        "sameRuntime": {
+          "ok": true,
+          "ticks": 916,
+          "checkpoints": 7,
+          "reason": "Input replay matches every recorded integrity checkpoint"
+        },
+        "final": {
+          "tick": 916,
+          "position": [
+            103.87192710072655,
+            -1311.7637577158293,
+            -11254.870473650748
+          ],
+          "velocity": [
+            -13.163682649557106,
+            15.51382698037312,
+            -636.2072633240912
+          ],
+          "yaw": 0.034004191809039935,
+          "pitch": 0,
+          "contact": "SURF",
+          "falls": 0,
+          "teleports": 3,
+          "assisted": false,
+          "done": true,
+          "invalid": false
+        },
+        "fingerprint": "19443a4697235bb2"
+      },
+      "engines": [
+        {
+          "engine": "chromium",
+          "version": "141.0.7390.37",
+          "sameRuntime": {
+            "ok": true,
+            "ticks": 916,
+            "checkpoints": 7,
+            "reason": "Input replay matches every recorded integrity checkpoint"
+          },
+          "nodeReplay": {
+            "ok": false,
+            "tick": 360,
+            "reason": "Ghost sample differs from replayed simulation"
+          },
+          "final": {
+            "tick": 916,
+            "position": [
+              103.87192710072578,
+              -1311.7637577158284,
+              -11254.870473650779
+            ],
+            "velocity": [
+              -13.163682649557122,
+              15.513826980373127,
+              -636.2072633240915
+            ],
+            "yaw": 0.034004191809039935,
+            "pitch": 0,
+            "contact": "SURF",
+            "falls": 0,
+            "teleports": 3,
+            "assisted": false,
+            "done": true,
+            "invalid": false
+          },
+          "fingerprint": "01f7ad7a598747be",
+          "exactNodeFinalState": false,
+          "crossRuntimeDisposition": "REJECTED_INCOMPATIBLE",
+          "finalPositionDelta": 3.094570810684669e-11,
+          "finalVelocityDelta": 3.4150893351638003e-13,
+          "finishTickMatches": true
+        },
+        {
+          "engine": "firefox",
+          "version": "142.0.1",
+          "sameRuntime": {
+            "ok": true,
+            "ticks": 916,
+            "checkpoints": 7,
+            "reason": "Input replay matches every recorded integrity checkpoint"
+          },
+          "nodeReplay": {
+            "ok": false,
+            "tick": 9,
+            "reason": "Ghost sample differs from replayed simulation"
+          },
+          "final": {
+            "tick": 916,
+            "position": [
+              103.87192710072654,
+              -1311.7637577158282,
+              -11254.870473650766
+            ],
+            "velocity": [
+              -13.163682649557094,
+              15.51382698037312,
+              -636.2072633240908
+            ],
+            "yaw": 0.034004191809039935,
+            "pitch": 0,
+            "contact": "SURF",
+            "falls": 0,
+            "teleports": 3,
+            "assisted": false,
+            "done": true,
+            "invalid": false
+          },
+          "fingerprint": "674d6276d9c9a84a",
+          "exactNodeFinalState": false,
+          "crossRuntimeDisposition": "REJECTED_INCOMPATIBLE",
+          "finalPositionDelta": 1.8225392085678622e-11,
+          "finalVelocityDelta": 3.412871084258719e-13,
+          "finishTickMatches": true
+        }
+      ]
+    },
+    {
+      "id": "tidal-bowl",
+      "hz": 100,
+      "node": {
+        "runtime": "v24.22.3",
+        "sameRuntime": {
+          "ok": true,
+          "ticks": 3131,
+          "checkpoints": 16,
+          "reason": "Input replay matches every recorded integrity checkpoint"
+        },
+        "final": {
+          "tick": 3131,
+          "position": [
+            80.34177015066089,
+            -1005.8610010254602,
+            -9882.236562152377
+          ],
+          "velocity": [
+            -21.347048302961433,
+            -34.26026448714926,
+            -250.88526857172377
+          ],
+          "yaw": 0,
+          "pitch": 0,
+          "contact": "GROUND",
+          "falls": 0,
+          "teleports": 2,
+          "assisted": false,
+          "done": true,
+          "invalid": false
+        },
+        "fingerprint": "d535e1a1f21046a5"
+      },
+      "engines": [
+        {
+          "engine": "chromium",
+          "version": "141.0.7390.37",
+          "sameRuntime": {
+            "ok": true,
+            "ticks": 3131,
+            "checkpoints": 16,
+            "reason": "Input replay matches every recorded integrity checkpoint"
+          },
+          "nodeReplay": {
+            "ok": false,
+            "tick": 235,
+            "reason": "Ghost sample differs from replayed simulation"
+          },
+          "final": {
+            "tick": 3131,
+            "position": [
+              80.3417701506607,
+              -1005.8610010254594,
+              -9882.23656215237
+            ],
+            "velocity": [
+              -21.347048302961433,
+              -34.26026448714926,
+              -250.88526857172377
+            ],
+            "yaw": 0,
+            "pitch": 0,
+            "contact": "GROUND",
+            "falls": 0,
+            "teleports": 2,
+            "assisted": false,
+            "done": true,
+            "invalid": false
+          },
+          "fingerprint": "930b3f42516d0a96",
+          "exactNodeFinalState": false,
+          "crossRuntimeDisposition": "REJECTED_INCOMPATIBLE",
+          "finalPositionDelta": 7.322052392919629e-12,
+          "finalVelocityDelta": 0.0,
+          "finishTickMatches": true
+        },
+        {
+          "engine": "firefox",
+          "version": "142.0.1",
+          "sameRuntime": {
+            "ok": true,
+            "ticks": 3131,
+            "checkpoints": 16,
+            "reason": "Input replay matches every recorded integrity checkpoint"
+          },
+          "nodeReplay": {
+            "ok": false,
+            "tick": 40,
+            "reason": "Ghost sample differs from replayed simulation"
+          },
+          "final": {
+            "tick": 3131,
+            "position": [
+              80.34177015066057,
+              -1005.861001025463,
+              -9882.236562152402
+            ],
+            "velocity": [
+              -21.34704830296143,
+              -34.26026448714926,
+              -250.88526857172377
+            ],
+            "yaw": 0,
+            "pitch": 0,
+            "contact": "GROUND",
+            "falls": 0,
+            "teleports": 2,
+            "assisted": false,
+            "done": true,
+            "invalid": false
+          },
+          "fingerprint": "9324a011f97032fd",
+          "exactNodeFinalState": false,
+          "crossRuntimeDisposition": "REJECTED_INCOMPATIBLE",
+          "finalPositionDelta": 2.5626048595330992e-11,
+          "finalVelocityDelta": 3.552713678800501e-15,
+          "finishTickMatches": true
+        }
+      ]
+    }
+  ]
+}

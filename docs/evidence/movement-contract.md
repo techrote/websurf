@@ -45,3 +45,11 @@ The Laboratory retains the independent air-acceleration primitive and adds ten e
 `node tools/movement-witness.mjs` regenerates input-only completion evidence for all nine new courses at both rates. The controllers provide only normal movement inputs. They do not call state injection, move the player directly or synthesize finish events. Authored teleports remain ordinary gameplay objects. JSON evidence records course/input/final-state SHA-256 hashes, splits, route and collision metrics. The script asserts a finish, zero falls, no assistance and no invalid flag for every recorded path.
 
 Host Node simulation timing in that JSON excludes controller computation and rendering. It is observational evidence from this cloud host, not a frame-rate promise for a browser or the owner's hardware. Synthetic route reachability does not prove human difficulty, subjective surf feel, mouse precision, audiovisual quality or owner acceptance.
+
+## Cross-engine replay observation
+
+`node cross-engine-browser.test.mjs` records Helix at 66 Hz, Foundry II at 66 Hz and Tidal Bowl at 100 Hz in Node, then exercises the same recorded inputs in Chromium and Firefox without WebGL. All three runtimes verify their own recordings exactly. The tested browser runs reach the same finish tick as Node, with zero falls and no invalid flag.
+
+Exact Node replay import is nevertheless rejected in both browsers: the earliest recorded mismatch occurs at ticks 45/360/235 in Chromium and 27/9/40 in Firefox for those three specimens. Observed final position differences are approximately 1.4e-12 to 3.1e-11 world units. These are floating-point residues, but the replay verifier deliberately does not substitute a numerical tolerance for exact recorded state and ghost samples.
+
+The supported claim is verified local replay within the tested runtime. Portable replay exchange across engines or engine versions may be rejected. The result is retained in `cross-engine-replay.json`; it does not weaken the physical Firefox WebGL acceptance boundary.

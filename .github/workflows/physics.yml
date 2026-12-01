@@ -1,24 +1,133 @@
 name: Qualification
 on: [push, pull_request]
+permissions:
+  contents: read
+concurrency:
+  group: qualification-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  QUALIFICATION_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
 jobs:
   node-regressions:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: node physics.test.mjs
-      - run: node collision.test.mjs
-      - run: node scene.test.mjs
-  browser-smoke:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Prepare movement evidence
+        id: evidence
+        run: node tools/prepare-evidence.mjs movement
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save playwright@1.56.1
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:modules
+      - run: npm run test:witnesses
+      - run: node tools/movement-stress.mjs
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && steps.evidence.outcome == 'success' }}
+        with:
+          name: movement-evidence-${{ github.event_name }}-${{ github.run_id }}
+          path: |
+            artifacts/movement-context.json
+            docs/evidence/course-movement-witnesses.json
+            docs/evidence/movement-stress.json
+  chromium-application:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Prepare Chromium evidence
+        id: evidence
+        run: node tools/prepare-evidence.mjs chromium
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: node browser.test.mjs
-      - run: node module-browser.test.mjs
+      - run: npm run test:browser
+      - run: npm run test:product
+        env:
+          WEBSURF_PRODUCT_EVIDENCE: artifacts/product-runtime
+      - run: npm run test:workshop
+      - run: node evaluator-browser.test.mjs
+      - run: node renderer-browser.test.mjs
+        env:
+          WEBSURF_RENDER_EVIDENCE: docs/evidence/renderer-surf-renaissance-001
+      - run: npm run test:performance
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && steps.evidence.outcome == 'success' }}
+        with:
+          name: chromium-evidence-${{ github.event_name }}-${{ github.run_id }}
+          path: |
+            artifacts/
+            docs/evidence/renderer-surf-renaissance-001/renderer-qualification.json
+            docs/evidence/renderer-surf-renaissance-001/training-ridge.png
+            docs/evidence/renderer-surf-renaissance-001/glass-river.png
+            docs/evidence/renderer-surf-renaissance-001/helix.png
+            docs/evidence/renderer-surf-renaissance-001/foundry-ii.png
+            docs/evidence/browser-performance/qualification.json
+  firefox-and-laboratory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Prepare numerical and laboratory evidence
+        id: evidence
+        run: node tools/prepare-evidence.mjs numerical
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox
+      - run: npm run test:lab
+      - run: npm run test:firefox
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && steps.evidence.outcome == 'success' }}
+        with:
+          name: numerical-and-lab-evidence-${{ github.event_name }}-${{ github.run_id }}
+          path: |
+            artifacts/numerical-context.json
+            docs/evidence/cross-engine-replay.json
+            docs/evidence/laboratory-browser.json
+            docs/evidence/laboratory-chromium.png
+  owner-evaluator-package:
+    needs: [node-regressions, chromium-application, firefox-and-laboratory]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run check:bundle
+      - name: Qualify the extracted static package
+        run: npm run test:browser
+        env:
+          WEBSURF_STATIC_ROOT: dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: websurf-owner-evaluator-${{ github.event_name }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offline-browser-evidence-${{ github.event_name }}-${{ github.run_id }}
+          path: artifacts/
