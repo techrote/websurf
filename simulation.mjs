@@ -70,6 +70,20 @@ export function createSimulation(compiled,options={}) {
     requestedMotionSlices=Math.max(requestedMotionSlices,Math.ceil(angularPeak*dt/(SIMULATION_LIMITS.rotationSliceDegrees*RAD)),Math.ceil(Math.sqrt(linearAcceleration*dt*dt/(8*SIMULATION_LIMITS.maxMotionChordError))));
   }
   const terminalVolumes=world.triggers.filter(o=>o.kind==='teleport'||o.kind==='finish'||o.kind==='void');
+  // Cull only static terminal boxes. Moving local-frame chords keep the original
+  // unconditional sweep; an exact world envelope is not equivalent. The pad
+  // affects candidate selection only, never the authoritative trigger volume.
+  const terminalPad=1e-6,terminalCoordinateLimit=1e6;
+  const terminalRecords=terminalVolumes.map((object,order)=>({object,order,...boundsForBox(object)}));
+  const boundedVector=value=>finite3(value)&&value.every(n=>Math.abs(n)<=terminalCoordinateLimit);
+  const cullable=record=>!record.object.motion&&boundedVector(record.object.pos)&&boundedVector(record.object.size)&&record.object.size.every(n=>n>=0)&&boundedVector(record.object.pivot||record.object.origin||record.object.pos)&&Number.isFinite(record.object.yaw||0)&&Math.abs(record.object.yaw||0)<=360&&boundedVector(record.min)&&boundedVector(record.max);
+  const terminalStatic=terminalRecords.filter(cullable),terminalAlways=terminalRecords.filter(record=>!cullable(record));
+  const terminalTree=terminalStatic.length>=8?createBroadphase(terminalStatic):null;
+  function terminalCandidates(start,end) {
+    if(!terminalTree||!boundedVector(start)||!boundedVector(end))return terminalVolumes;
+    const records=[...terminalTree.query(segmentBounds(start,end,terminalPad)),...terminalAlways];records.sort((a,b)=>a.order-b.order);
+    return records.map(record=>record.object);
+  }
   const tracing=options.trace===true,state={};let checkpoint=null,cooldown=0,touched=new Set(),activeVolumes=new Set(),groundBody=null,lastSurface='surf',movementRecovered=false,sourceTerminal=null,pendingRecovery=null,portalReady=false;
   const event=(type,object={},extra={})=>state.events.push({type,tick:state.tick,id:object.id??type,label:object.label??object.id??type,...extra});
   const spawnYaw=(compiled.yaw||0)*RAD;
@@ -88,7 +102,7 @@ export function createSimulation(compiled,options={}) {
   const eligibleTerminal=o=>o.kind==='finish'||o.kind==='void'||(o.kind==='teleport'&&portalReady&&finite3(o.dest));
   function nearestTerminal(start,end,t0,t1) {
     let first=null;
-    for(const object of terminalVolumes) {
+    for(const object of terminalTree?terminalCandidates(start,end):terminalVolumes) {
       if(!eligibleTerminal(object))continue;const hit=volumeSweep(object,start,end,t0,t1);if(!hit)continue;
       const time=t0+(t1-t0)*hit.enter;
       if(!first||time<first.time||(time===first.time&&object.id.localeCompare(first.object.id)<0))first={object,enter:hit.enter,time,position:lerp(start,end,hit.enter),velocity:[...state.velocity]};
