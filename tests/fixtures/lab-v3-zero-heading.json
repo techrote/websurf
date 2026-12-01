@@ -1,0 +1,210 @@
+{
+  "physicsVersion": "websurf-surf-renaissance-3",
+  "scope": "Final-v3 fixture states recorded before introducing the optional entryYaw Laboratory parameter; default/zero heading must retain these authoritative states.",
+  "specimens": [
+    {
+      "experiment": "entry",
+      "hz": 66,
+      "ticks": 160,
+      "stateSHA256": "860578a2c5c3756345f0719ec56e835612c46cefc56323896e4ea59b56391348"
+    },
+    {
+      "experiment": "entry",
+      "hz": 100,
+      "ticks": 160,
+      "stateSHA256": "6f0ede467c2f364c08d81a60ede56d17ac6c264389643cf44408c2765ae625d0"
+    },
+    {
+      "experiment": "seam",
+      "hz": 66,
+      "ticks": 160,
+      "stateSHA256": "fdea349d900696c58df180edb3172a535b6e97685c41707c220627c1ca508a3e"
+    },
+    {
+      "experiment": "seam",
+      "hz": 100,
+      "ticks": 160,
+      "stateSHA256": "c6bbbb1a737198a30ae99a4cccfe788cb39ff409c3c07f13c20f582217a48573"
+    },
+    {
+      "experiment": "curve",
+      "hz": 66,
+      "ticks": 160,
+      "stateSHA256": "5573fe6b983f6f24f0e6f61158d0c6458d019f32501d9b08b7e1b4379a9c9574"
+    },
+    {
+      "experiment": "curve",
+      "hz": 100,
+      "ticks": 160,
+      "stateSHA256": "17fcacfec7c7b385d6c97e8ed16736a421c91f1ec7f0735a41cf56dfd3d09fc5"
+    },
+    {
+      "experiment": "bank",
+      "hz": 66,
+      "ticks": 160,
+      "stateSHA256": "c0612bd7da59f6b7d82b1c4e221d6ac802236a4ff1eab8595ea8e96edd63f0fd"
+    },
+    {
+      "experiment": "bank",
+      "hz": 100,
+      "ticks": 160,
+      "stateSHA256": "71a66b4272036ce8ddaf8828615d5ebc115b24052e7053e649883d026b9d10db"
+    },
+    {
+      "experiment": "boost",
+      "hz": 66,
+      "ticks": 160,
+      "stateSHA256": "d021b720d423e5e19b82b9451e93befe4b8768d60003392ca3f5dba7a62eff60"
+    },
+    {
+      "experiment": "boost",
+      "hz": 100,
+      "ticks": 160,
+      "stateSHA256": "f00c712f0ed7ff433365a79c18c5067862d637b755c1c934cc432290c7863686"
+    },
+    {
+      "experiment": "teleport",
+      "hz": 66,
+      "ticks": 160,
+      "stateSHA256": "49fe3b22b4c8141964f140536bfe542430b4df65e8cf53882dd22ee6c3df79da"
+    },
+    {
+      "experiment": "teleport",
+      "hz": 100,
+      "ticks": 160,
+      "stateSHA256": "70dd65c2c7b77cbb3338f3f44d7113db8198dacbe764dc7f0bcf36cbddb58d64"
+    },
+    {
+      "experiment": "jump",
+      "hz": 66,
+      "ticks": 160,
+      "stateSHA256": "44087d2624d73edbcb501b9ef41880b3bf8c8152948aff55710d9fe893863053"
+    },
+    {
+      "experiment": "jump",
+      "hz": 100,
+      "ticks": 160,
+      "stateSHA256": "015e239b6fb998083a4edda4eb54cb09cd29c1aad40935b6ac0be0b459f6fcd1"
+    },
+    {
+      "experiment": "moving",
+      "hz": 66,
+      "ticks": 160,
+      "stateSHA256": "900ac8301e840c32eb6756e1177dd3367e75bb9f7477b761bf218ce9a5278d96"
+    },
+    {
+      "experiment": "moving",
+      "hz": 100,
+      "ticks": 160,
+      "stateSHA256": "562563f93899bc12483bcff56d0687ee1211866617ad0571470ca4c1944e8914"
+    },
+    {
+      "experiment": "carrier",
+      "hz": 66,
+      "ticks": 160,
+      "stateSHA256": "5c710859dbe2323ec4dccc771aa5a69aa087169db933cc9e4fad359cddc3e9c6"
+    },
+    {
+      "experiment": "carrier",
+      "hz": 100,
+      "ticks": 160,
+      "stateSHA256": "0c658fe74337132a82af8e9a3c6022c266d81fc9727e78c348b04a76f53950bb"
+    },
+    {
+      "experiment": "turntable",
+      "hz": 66,
+      "ticks": 160,
+      "stateSHA256": "bb3a7ebe0b619a56b4257b7e5db6b28f3d567b6b273060b449e87ce10c57ac06"
+    },
+    {
+      "experiment": "turntable",
+      "hz": 100,
+      "ticks": 160,
+      "stateSHA256": "155c96af946750e1a88682cf83ffce6cf2f20a469845a1f7113e0a3189fee17f"
+    },
+    {
+      "experiment": "bounce",
+      "hz": 66,
+      "ticks": 160,
+      "stateSHA256": "b641234472202a82fbf990532100a3f5789a2f295184c2b11815331baac5a8ec"
+    },
+    {
+      "experiment": "bounce",
+      "hz": 100,
+      "ticks": 160,
+      "stateSHA256": "88cee1970d648bb7366095cecb6d374372cf8559b492072e44a5f1072181b10f"
+    },
+    {
+      "experiment": "transition",
+      "hz": 66,
+      "ticks": 160,
+      "stateSHA256": "ab2ead318dc33504b87a64036646957fc59847d6d1fd77c6703197495db94c76"
+    },
+    {
+      "experiment": "transition",
+      "hz": 100,
+      "ticks": 160,
+      "stateSHA256": "0554d19d936d24e07b93f03101bb1371816663b1b3e6875ee48d42a1a803d44c"
+    },
+    {
+      "experiment": "edge",
+      "hz": 66,
+      "ticks": 160,
+      "stateSHA256": "5cf05d56d4eb7597d608862cb1f0f7d2d5ad9b8a7c1e381e41393edcafedaf1e"
+    },
+    {
+      "experiment": "edge",
+      "hz": 100,
+      "ticks": 160,
+      "stateSHA256": "692d6a06ba2714b4a6bfa5a0e5b61735142fe0a6b5a4ab63a049c63fa662ea44"
+    },
+    {
+      "experiment": "checkpoint",
+      "hz": 66,
+      "ticks": 160,
+      "stateSHA256": "ed6747f8de3d6bc271d3900b5e99b992950a6e7676d9d7824b6af5219a368c35"
+    },
+    {
+      "experiment": "checkpoint",
+      "hz": 100,
+      "ticks": 160,
+      "stateSHA256": "aa6bde54038c5b9af79adada1973654035580c029e45acb246753cca8d37adb6"
+    },
+    {
+      "experiment": "portal-boost",
+      "hz": 66,
+      "ticks": 160,
+      "stateSHA256": "62ca8f5995328a13819cecdaae44eda0c77fd57ed3541ba254d477249e65f336"
+    },
+    {
+      "experiment": "portal-boost",
+      "hz": 100,
+      "ticks": 160,
+      "stateSHA256": "d6332c7c1d06ae4518db5b81ec860ef34d5d49196c4ba09217dd036109331aa6"
+    },
+    {
+      "experiment": "rotor",
+      "hz": 66,
+      "ticks": 160,
+      "stateSHA256": "a3cb82ab9bc00784416546f48b64343afe4fcec8002705c76eda547815ca9e15"
+    },
+    {
+      "experiment": "rotor",
+      "hz": 100,
+      "ticks": 160,
+      "stateSHA256": "24e0b8ac2b33375126bd99d6c1e6ba50b65afb2a53cb0273470c79a228f2c1d2"
+    },
+    {
+      "experiment": "gravity",
+      "hz": 66,
+      "ticks": 160,
+      "stateSHA256": "a69730743c96058870841c713edb5033fcbfd8bb376c234ec62ae15eaf53c983"
+    },
+    {
+      "experiment": "gravity",
+      "hz": 100,
+      "ticks": 160,
+      "stateSHA256": "61e0f643781cb38df982f7fb780d8f12a90c0c88b478ddc800d2b9a6bcb6b6c5"
+    }
+  ]
+}

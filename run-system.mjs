@@ -144,7 +144,8 @@ export class RunTracker {
     if (state.invalid) this.invalidate(typeof state.invalid === 'string' ? state.invalid : 'Simulation invalid');
     const speed = Math.hypot(...[state.velocity[0], state.velocity[2]]);
     this.maxSpeed = Math.max(this.maxSpeed, speed);
-    if (this.previousSpeed !== null && this.previousSpeed - speed > Math.max(80, this.previousSpeed * 0.12)) {
+    const discontinuity=(state.events||[]).some(event=>['teleport','fall','recover','respawn'].includes(event.type));
+    if (!discontinuity && this.previousSpeed !== null && this.previousSpeed - speed > Math.max(80, this.previousSpeed * 0.12)) {
       if (this.losses.length < 128) this.losses.push({ tick: this.ticks, from: this.previousSpeed, to: speed, contact: state.contact });
     }
     this.previousSpeed = speed;

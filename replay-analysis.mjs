@@ -6,6 +6,7 @@ const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const finite = (n, fallback = 0) => Number.isFinite(n) ? n : fallback;
 const speedOf = s => Math.hypot(s.velocity[0], s.velocity[2]);
 const jumps = new Set(['teleport', 'fall', 'recover', 'respawn']);
+const routeGateTypes = new Set(['split','checkpoint','finish']);
 const mix = (a, b, f) => a.map((n, i) => n + (b[i] - n) * f);
 const lower = (values, tick, key = p => p.tick) => {
   let lo = 0, hi = values.length - 1;
@@ -62,7 +63,7 @@ export class ReplayAnalysis {
       contactSeconds: {...this.contactSeconds}, surfaceSeconds: {...this.surfaceSeconds},
       sampleCount: this.samples.length, sampleStrideTicks: this.sampleStride,
       contactTimelineTruncated: this.contactTimelineTruncated,
-      route: [...this.route], splits: this.splits.map(s => ({...s})), losses: this.losses.map(s => ({...s})),
+      route: [...this.route], gateRoute:[...this.gateRoute], observedStages:[...this.observedStages], splits: this.splits.map(s => ({...s})), losses: this.losses.map(s => ({...s})),
       competitiveEligibility: 'not-established-by-playback'};
   }
 }
@@ -100,12 +101,14 @@ export async function inspectReplay(replay, simulationFactory, expectedIdentity,
       const loss = previous ? speedOf(previous) - speed : 0;
       if (!jump && loss > Math.max(80, speedOf(previous) * .12) && losses.length < ANALYSIS_LIMITS.losses) losses.push({tick, from:speedOf(previous), to:speed, loss, contact:state.contact});
     }
-    const old = contacts.at(-1);
-    if (!old || old.contact !== state.contact || old.surface !== state.surface) {
-      if (old && !contactTimelineTruncated) old.to = tick;
-      if (contacts.length < ANALYSIS_LIMITS.contacts) contacts.push({from:tick,to:tick+1,contact:state.contact,surface:state.surface});
-      else contactTimelineTruncated = true;
-    } else old.to = tick + 1;
+    if (!contactTimelineTruncated) {
+      const old = contacts.at(-1);
+      if (!old || old.contact !== state.contact || old.surface !== state.surface) {
+        if (old) old.to = tick;
+        if (contacts.length < ANALYSIS_LIMITS.contacts) contacts.push({from:tick,to:tick+1,contact:state.contact,surface:state.surface});
+        else contactTimelineTruncated = true;
+      } else old.to = tick + 1;
+    }
     for (const event of state.events) if (['split','checkpoint','finish'].includes(event.type)) splitSpeeds.set(tick + ':' + event.id, speed);
     if (jump) {
       discontinuities.push(tick);
@@ -121,10 +124,12 @@ export async function inspectReplay(replay, simulationFactory, expectedIdentity,
     if (seen.has(e.id)) return []; seen.add(e.id);
     const split = {...e,segment:(e.tick-priorSplit)/r.identity.hz,speed:splitSpeeds.get(e.tick+':'+e.id) ?? null}; priorSplit=e.tick; return [split];
   });
+  const gateRoute=events.filter(event=>routeGateTypes.has(event.type)).map(event=>event.id),observedStages=[];
+  for(const id of gateRoute){const match=/^stage:(\d+):/.exec(id);if(match&&observedStages.at(-1)!==Number(match[1]))observedStages.push(Number(match[1]));}
   const analysis = new ReplayAnalysis({identity: structuredClone(r.identity), hz:r.identity.hz, startTick:r.startTick,
     ticks:r.ticks,duration:r.ticks/r.identity.hz,finished:Boolean(r.final.done),samples,contacts,losses,discontinuities,
     sampleStride,contactTimelineTruncated,events,splits,inputEnds,
-    route:events.filter(e=>e.type==='teleport').map(e=>e.id),speedTrace:speedSampler.finish(),peakTick:speedSampler.peakTick,maxSpeed,meanSpeed:speedSum/r.ticks,distance,
+    route:events.filter(e=>e.type==='teleport').map(e=>e.id),gateRoute,observedStages,speedTrace:speedSampler.finish(),peakTick:speedSampler.peakTick,maxSpeed,meanSpeed:speedSum/r.ticks,distance,
     falls:r.final.falls,teleports:r.final.teleports,assisted:Boolean(r.final.assisted),contactSeconds,surfaceSeconds});
   return {ok:true,verification,analysis};
 }
@@ -133,11 +138,17 @@ export async function inspectReplay(replay, simulationFactory, expectedIdentity,
  * matching is intentionally avoided because branching routes can cross. */
 export function compareAnalyses(primary, reference) {
   if (!primary || !reference || primary.identity.key !== reference.identity.key) throw Error('Comparison needs matching course, physics, tick rate and runtime settings');
-  const sameRoute = primary.route.length === reference.route.length && primary.route.every((id,i)=>id===reference.route[i]);
+  const sequenceRelation=(a,b)=>{
+    for(let i=0;i<Math.min(a.length,b.length);i++)if(a[i]!==b[i])return 'different';
+    return a.length===b.length?'same':'prefix';
+  };
+  const gateRouteA=[...primary.gateRoute],gateRouteB=[...reference.gateRoute];
+  const portalRelation=sequenceRelation(primary.route,reference.route),gateRelation=sequenceRelation(gateRouteA,gateRouteB);
+  const routeRelation=[portalRelation,gateRelation].includes('different')?'different':[portalRelation,gateRelation].includes('prefix')?'prefix':'same';
   const referenceSplits = new Map(reference.splits.map((s,i)=>[s.id,{...s,previous:reference.splits[i-1]?.id||''}]));
   const splits = primary.splits.map((s,i) => { const other=referenceSplits.get(s.id), sameSegment=Boolean(other && other.previous===(primary.splits[i-1]?.id||'')); return {...s, referenceTick:other?.tick ?? null, sameSegment,
     delta:other ? (s.tick-other.tick)/primary.hz : null, segmentDelta:sameSegment ? s.segment-other.segment : null}; });
-  return {sameRoute,routeA:[...primary.route],routeB:[...reference.route],splits,
+  return {sameRoute:routeRelation==='same',samePortalRoute:portalRelation==='same',sameGateRoute:gateRelation==='same',routeRelation,gateRouteA,gateRouteB,routeA:[...primary.route],routeB:[...reference.route],splits,
     finishDelta:primary.finished&&reference.finished ? primary.duration-reference.duration : null,
     maxSpeedDelta:primary.maxSpeed-reference.maxSpeed,
     atTime(seconds) {

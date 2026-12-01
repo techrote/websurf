@@ -67,6 +67,7 @@ const generatedOutputs = {
     'docs/evidence/course-collection/firefox-desktop.png',
     'docs/evidence/course-collection/firefox-compact.png',
     'docs/evidence/laboratory-inspector-chromium.png',
+    'docs/evidence/laboratory-sweep-chromium.png',
     'docs/evidence/cross-engine-replay.json',
     'docs/evidence/laboratory-browser.json',
     'docs/evidence/laboratory-chromium.png',

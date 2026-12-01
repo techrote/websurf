@@ -53,7 +53,7 @@ try{
   assert.equal((await page.evaluate(()=>websurfTheatreTest.snapshot())).tick,12,'free camera cannot advance the replay or game simulation');
   const upload=bundle=>({name:'qualification-replay.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bundle))});
   await page.locator('#comparison-import').setInputFiles(upload(fixtures.bundle));await page.waitForFunction(()=>websurfTheatreTest.snapshot().reference);
-  assert.match(await page.locator('#comparison-status').textContent(),/Same recorded portal route/);
+  assert.match(await page.locator('#comparison-status').textContent(),/Same observed gate and portal sequence/);
   await page.locator('#comparison-import').setInputFiles(upload(fixtures.other));await page.waitForFunction(()=>document.querySelector('#notice').textContent.includes('same course, physics, tick rate'));
   assert.equal((await page.evaluate(()=>websurfTheatreTest.snapshot())).reference,true,'rejected reference leaves the verified comparison intact');
   const damaged=structuredClone(fixtures.bundle);damaged.replay.samples[1][1]+=10;

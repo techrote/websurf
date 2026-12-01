@@ -1,6 +1,7 @@
 import {createSimulation, sampleMotion, PHYSICS_VERSION} from './simulation.mjs';
 import {rampPoint,rampTriangles} from './scene-objects.mjs';
 import {stageFaceGeometry,alignStageToExit} from './scene-compiler.mjs';
+import {rotateY} from './collision.mjs';
 
 export const experimentDefinitions = [
   {id:'entry',name:'Ramp entry',description:'Finite gameplay triangles. Enter the face from a short fall and inspect the preserved tangent.'},
@@ -22,11 +23,15 @@ export const experimentDefinitions = [
   {id:'gravity',name:'Low-gravity chamber · LAB',description:'A tick-sampled gravity volume is enabled only for LAB courses; the baseline gravity is unchanged outside it.'}
 ];
 const box=(kind,id,pos,size,extra={})=>({kind,id,pos,size,yaw:0,...extra});
+function exitSection(left,right=null) {
+  const center=rampPoint(left,0,1),before=rampPoint(left,0,.999),dx=center[0]-before[0],dz=center[2]-before[2],length=Math.hypot(dx,dz);
+  return {center,forward:[dx/length,0,dz/length],left:rampPoint(left,1,1),right:right?rampPoint(right,1,1):null};
+}
 export function createLabExperiment(id='entry',parameters={}) {
   const hz=parameters.hz||66,speed=parameters.initial??650,slope=Math.tan((parameters.slope??55)*Math.PI/180),bend=parameters.bend??280,bank=parameters.bank??130;
   const geometry={x:0,y:600,z:0,yaw:0,w:600,d:3500,slope,bend:0,bank:0};
   const ramp=(id,changes={})=>{const g={...geometry,...changes};return {kind:'ramp',id,pivot:[g.x,g.y,g.z],triangles:rampTriangles(g),surface:'surf'};};
-  let objects=[ramp('entry')],spawn=[-120,600-120*slope+48,-40],velocity=[0,0,-speed],mode='standard';
+  let objects=[ramp('entry')],spawn=[-120,600-120*slope+48,-40],velocity=[0,0,-speed],mode='standard',exit=id==='entry'?exitSection(geometry):null;
   let script=(tick,state)=>({strafe:1,yaw:0,pitch:0});
   if(id==='seam')objects=[ramp('seam-a',{d:1400}),ramp('seam-b',{z:-1400,d:2100})];
   if(id==='curve'||id==='bank') {
@@ -44,11 +49,12 @@ export function createLabExperiment(id='entry',parameters={}) {
     const platform=box('floor','carrier',[0,-40,0],[1800,80,1800],{motion,surface:parameters.surface||'surf'}),pose=sampleMotion(platform,0);objects=[platform];spawn=[200,16.01,0];velocity=[pose.velocity[0],0,-pose.angularVelocity*200];script=tick=>({strafe:id==='carrier'&&tick/hz<.75?1:0,jump:tick===Math.max(1,Math.round(hz*.75)),yaw:0});
   }
   if(id==='bounce') {objects=[box('floor','bounce-pad',[0,-40,0],[2200,80,2200],{surface:'bounce'})];spawn=[0,80,0];velocity=[speed,-1000,0];script=()=>({jump:true,yaw:0});}
-  if(id==='edge')objects=[ramp('finite-face',{d:650})];
+  if(id==='edge'){objects=[ramp('finite-face',{d:650})];exit=exitSection({...geometry,d:650});}
   if(id==='transition') {
     const a=[0,1000,0,0,1700,650,slope,[1]],ap={shape:'ribbon',bend:0,bank:0,drop:180,endWidth:400,endSlope:1.6,bankStart:0,bankEnd:bank,entryGrade:.1,exitGrade:.2,transitionEase:'smooth'};
     const joined=alignStageToExit(a,ap,[0,0,0,0,1900,400,1.6,[]],{shape:'ribbon',bend:0,bank:0,drop:350,endWidth:700,endSlope:1.3,bankEnd:-bank*.6,exitGrade:.12,transitionEase:'smooth'},0),b=joined.stage,bp=joined.properties;
     objects=[[a,ap],[b,bp]].flatMap(([s,props],i)=>[1,-1].map(side=>({kind:'ramp',id:'transition-'+i+'-'+side,pivot:s.slice(0,3),triangles:rampTriangles(stageFaceGeometry(s,0,props,side)),surface:'surf'})));
+    exit=exitSection(stageFaceGeometry(b,0,bp,1),stageFaceGeometry(b,0,bp,-1));
     spawn=rampPoint(stageFaceGeometry(a,0,ap),.2,40/a[4]);spawn[1]+=40;script=(tick,state)=>({strafe:1,yaw:state.contact==='SURF'?Math.atan2(state.normal[2],-state.normal[0]):state.yaw});
   }
   if(id==='checkpoint') {objects=[box('checkpoint','safe-crossing',[0,100,-10],[100,100,2]),box('void','later-hazard',[0,100,-50],[100,100,40])];spawn=[0,100,0];velocity=[0,0,-speed];script=()=>({yaw:0});}
@@ -58,8 +64,13 @@ export function createLabExperiment(id='entry',parameters={}) {
   }
   if(id==='gravity') {mode='lab';objects.push(box('gravity','chamber',[0,200,-900],[1800,1400,1400],{gravityScale:.25}));}
   const scene={objects,spawn,yaw:0,mode,killY:-3500,launch:speed};
+  const entryYaw=exit?(parameters.entryYaw??0):0;
+  // Do not perform even a zero-angle transform for existing fixtures. Their
+  // exact baseline state and scripted input sequence remain unchanged.
+  if(entryYaw!==0)velocity=rotateY(velocity,entryYaw*Math.PI/180);
   const sim=createSimulation(scene,{hz,gravity:800,launch:speed,trace:parameters.trace===true});sim.setState({velocity});
-  return {sim,scene,script,definition:experimentDefinitions.find(d=>d.id===id)||experimentDefinitions[0],physicsVersion:PHYSICS_VERSION};
+  if(entryYaw!==0)sim.setState({yaw:entryYaw*Math.PI/180});
+  return {sim,scene,script,exit,definition:experimentDefinitions.find(d=>d.id===id)||experimentDefinitions[0],physicsVersion:PHYSICS_VERSION};
 }
 
 /** Identical scripted policy at both supported rates, not an equivalence claim. */

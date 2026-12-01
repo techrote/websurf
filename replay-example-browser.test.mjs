@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {chromium} from 'playwright';
 
 const port=4198,origin='http://127.0.0.1:'+port,directory=process.env.WEBSURF_EXAMPLE_EVIDENCE;
-const files=['replay-example-panel.mjs','replay-theatre.mjs','replay-theatre.html','replay-theatre.css','course-demonstration.mjs','route-guidance.mjs','simulation.mjs','physics.mjs','replay.mjs','run-system.mjs','render-world.mjs','connected-courses.mjs','experimental-courses.mjs','game.mjs','index.html','game.css'];
+const files=['replay-example-panel.mjs','replay-theatre.mjs','replay-theatre.html','replay-theatre.css','replay-analysis.mjs','course-demonstration.mjs','route-guidance.mjs','simulation.mjs','physics.mjs','replay.mjs','run-system.mjs','render-world.mjs','connected-courses.mjs','experimental-courses.mjs','game.mjs','index.html','game.css'];
 const hashes=async()=>Object.fromEntries(await Promise.all(files.map(async file=>[file,createHash('sha256').update(await readFile(file)).digest('hex')])));
 const before=await hashes(),server=spawn(process.execPath,['tools/serve.mjs'],{env:{...process.env,PORT:String(port),HOST:'127.0.0.1'},stdio:['ignore','pipe','pipe']});
 const errors=[],outsideHost=[],observations=[];let browser,page;
@@ -42,6 +42,13 @@ try{
   const intended=bundle.course.design.routes[1].stages.filter(stage=>bundle.course.stageProperties[stage].split).map(stage=>'stage:'+stage+':split');
   assert.deepEqual(bundle.replay.events.filter(event=>event.type==='split').map(event=>event.id),intended,'the selected alternate branch is preserved in the portable example');
   observations.push({id:'braid-junction',hz:100,routeIndex:1,ticks:bundle.replay.ticks,verified:braid.verified,splits:intended});
+  const otherBranch=await page.evaluate(async()=>{const {buildCourseDemonstration}=await import('/course-demonstration.mjs');const result=await buildCourseDemonstration('braid-junction',{hz:100,routeIndex:0});if(!result.ok)throw Error(result.reason);return result.bundle;});
+  await page.locator('#comparison-import').setInputFiles({name:'other-braid-route.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(otherBranch))});
+  await page.waitForFunction(()=>websurfTheatreTest.snapshot().reference&&document.body.dataset.replayStatus==='ready');
+  assert.match(await page.locator('#comparison-status').textContent(),/Different observed gate or portal sequences/);
+  assert.deepEqual(await page.locator('#route .stage-route').allTextContents(),['1','3','4','5']);
+  const comparisonDownload=page.waitForEvent('download');await page.click('#export-analysis');const comparisonJSON=JSON.parse(await readFile(await (await comparisonDownload).path(),'utf8'));
+  assert.equal(comparisonJSON.comparison.routeRelation,'different');assert.equal(comparisonJSON.comparison.samePortalRoute,true);assert.equal(comparisonJSON.comparison.sameGateRoute,false);assert.notDeepEqual(comparisonJSON.comparison.gateRouteA,comparisonJSON.comparison.gateRouteB);
   await page.selectOption('#camera-mode','overview');
   if(directory){await mkdir(directory,{recursive:true});await page.screenshot({path:directory+'/example-desktop.png',fullPage:true});}
   await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'expanded example controls fit a compact viewport');
@@ -77,7 +84,7 @@ try{
   assert.equal(await page.evaluate(()=>localStorage.getItem('websurf-runs-v2')),pbBefore,'the unfinished game handoff also leaves competitive records unchanged');
   assert.deepEqual(errors,[]);assert.deepEqual(outsideHost,[]);
   const after=await hashes(),mixed=JSON.stringify(before)!==JSON.stringify(after);
-  const evidence={status:mixed?'MIXED_SOURCE':'PASS',browser:browser.version(),scope:'Actual local game/theatre UI, ordinary-input controller generation and strict replay verification in hosted Chromium/SwiftShader. No human-completion, subjective movement, physical mouse or owner-device performance claim.',sourceSHA256:before,sourceSHA256After:after,observations,gameHandoff:{capturedTicks:savedAttempt.ticks,status:savedAttempt.status},checks:{queryAndControls:true,alternateRoute:true,bothTickRates:true,initiallyPaused:true,explicitPlayback:true,cancellationPreservesPrevious:true,portableProvenance:true,noPBWrites:true,theatreDoesNotSaveAttempts:true,invalidQueryRejected:true,gameLinkEligibility:true,gameRateLink:true,gameAttemptRetained:true,compactOverflow:false,localOnly:true},errors,outsideHost};
+  const evidence={status:mixed?'MIXED_SOURCE':'PASS',browser:browser.version(),scope:'Actual local game/theatre UI, ordinary-input controller generation and strict replay verification in hosted Chromium/SwiftShader. No human-completion, subjective movement, physical mouse or owner-device performance claim.',sourceSHA256:before,sourceSHA256After:after,observations,gameHandoff:{capturedTicks:savedAttempt.ticks,status:savedAttempt.status},checks:{queryAndControls:true,alternateRoute:true,bothTickRates:true,observedGateComparison:true,observedStagePath:true,comparisonExport:true,initiallyPaused:true,explicitPlayback:true,cancellationPreservesPrevious:true,portableProvenance:true,noPBWrites:true,theatreDoesNotSaveAttempts:true,invalidQueryRejected:true,gameLinkEligibility:true,gameRateLink:true,gameAttemptRetained:true,compactOverflow:false,localOnly:true},errors,outsideHost};
   if(directory)await writeFile(directory+'/qualification.json',JSON.stringify(evidence,null,2)+'\n');
   console.log(JSON.stringify({status:evidence.status,observations,checks:evidence.checks,errors},null,2));
   assert.equal(mixed,false,'qualification source remained stable');

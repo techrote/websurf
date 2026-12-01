@@ -4,9 +4,9 @@ import {createLabExperiment,experimentDefinitions} from './lab-experiments.mjs';
 
 export const LAB_SCENARIO_SCHEMA='websurf-laboratory/1';
 export const LAB_LIMITS=Object.freeze({seconds:30,scenarioBytes:16384});
-export const DEFAULT_LAB_PARAMETERS=Object.freeze({hz:66,initial:650,angle:90,accel:150,wish:250,cap:30,slope:55,bend:280,bank:130,teleportPolicy:'rotate',surface:'surf'});
-const ranges={initial:[0,3500],angle:[-180,180],accel:[0,200],wish:[0,500],cap:[0,100],slope:[10,75],bend:[-1000,1000],bank:[-400,400]};
-const policies=['course','fixed','relative','optimal'],modes=new Set(['air',...experimentDefinitions.map(d=>d.id)]),rad=Math.PI/180;
+export const DEFAULT_LAB_PARAMETERS=Object.freeze({hz:66,initial:650,entryYaw:0,angle:90,accel:150,wish:250,cap:30,slope:55,bend:280,bank:130,teleportPolicy:'rotate',surface:'surf'});
+const ranges={initial:[0,3500],entryYaw:[-75,75],angle:[-180,180],accel:[0,200],wish:[0,500],cap:[0,100],slope:[10,75],bend:[-1000,1000],bank:[-400,400]};
+const policies=['course','coast','fixed','relative','optimal'],modes=new Set(['air',...experimentDefinitions.map(d=>d.id)]),rad=Math.PI/180;
 const finite=(value,name)=>{if(typeof value!=='number'||!Number.isFinite(value))throw Error(name+' must be a finite number');return value;};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const dot=(a,b)=>a.reduce((sum,x,i)=>sum+x*b[i],0);
@@ -67,7 +67,8 @@ function angleWish(state,scenario) {
 }
 function inputFor(fixture,state,scenario) {
   let input;
-  if(fixture&&scenario.policy==='course')input=fixture.script(state.tick+1,state);
+  if(scenario.policy==='coast')input={yaw:state.yaw,pitch:state.pitch};
+  else if(fixture&&scenario.policy==='course')input=fixture.script(state.tick+1,state);
   else {const wish=angleWish(state,scenario);input={forward:1,yaw:Math.atan2(-wish[0],-wish[2])};}
   return {forward:clamp(Number(input.forward)||0,-1,1),strafe:clamp(Number(input.strafe)||0,-1,1),jump:!!input.jump,yaw:Number.isFinite(input.yaw)?input.yaw:state.yaw,pitch:Number.isFinite(input.pitch)?input.pitch:state.pitch};
 }
@@ -135,8 +136,8 @@ export function laboratoryCSV(session,kind='trajectory') {
     header=['physics_version','hz','experiment','tick','time','object_id','kind','surface','response','x','y','z','nx','ny','nz','incoming_vx','incoming_vy','incoming_vz','outgoing_vx','outgoing_vy','outgoing_vz','body_vx','body_vy','body_vz','separating','trace_contacts_omitted'];
     rows=session.history.flatMap(r=>r.contacts.map(c=>[...prefix,c.tick,c.time,c.id,c.kind,c.surface,c.response,...c.position,...c.normal,...c.incoming,...c.outgoing,...c.bodyVelocity,c.separating,r.traceOmitted.contacts||0]));
   } else if(kind==='trajectory') {
-    header=['physics_version','hz','experiment','tick','time','x','y','z','vx','vy','vz','nx','ny','nz','horizontal_speed','wish_projection','speed_gain','contact','events','candidates','contacts','input_forward','input_strafe','input_jump','yaw','pitch','wx','wy','wz','surface','surface_speed','motion_slices','falls','assisted','invalid','policy','initial_speed','wish_angle','air_acceleration','wish_speed','air_cap','ramp_angle','bend','bank','teleport_policy'];
-    rows=session.history.map(r=>[...prefix,r.tick,r.time,...r.position,...r.velocity,...r.normal,r.horizontalSpeed,r.wishProjection,r.speedGain,r.contact,r.events.map(e=>e.type).join('|'),r.metrics.candidates||0,r.metrics.contacts||0,r.input.forward,r.input.strafe,r.input.jump,r.input.yaw,r.input.pitch,...r.wish,r.surface,r.surfaceSpeed,r.metrics.motionSlices||1,r.falls,r.assisted,r.invalid,s.policy,p.initial,p.angle,p.accel,p.wish,p.cap,p.slope,p.bend,p.bank,p.teleportPolicy]);
+    header=['physics_version','hz','experiment','tick','time','x','y','z','vx','vy','vz','nx','ny','nz','horizontal_speed','wish_projection','speed_gain','contact','events','candidates','contacts','input_forward','input_strafe','input_jump','yaw','pitch','wx','wy','wz','surface','surface_speed','motion_slices','falls','assisted','invalid','policy','initial_speed','wish_angle','air_acceleration','wish_speed','air_cap','ramp_angle','bend','bank','teleport_policy','entry_heading'];
+    rows=session.history.map(r=>[...prefix,r.tick,r.time,...r.position,...r.velocity,...r.normal,r.horizontalSpeed,r.wishProjection,r.speedGain,r.contact,r.events.map(e=>e.type).join('|'),r.metrics.candidates||0,r.metrics.contacts||0,r.input.forward,r.input.strafe,r.input.jump,r.input.yaw,r.input.pitch,...r.wish,r.surface,r.surfaceSpeed,r.metrics.motionSlices||1,r.falls,r.assisted,r.invalid,s.policy,p.initial,p.angle,p.accel,p.wish,p.cap,p.slope,p.bend,p.bank,p.teleportPolicy,p.entryYaw]);
   } else throw Error('Unknown Laboratory CSV format');
   return [header,...rows].map(row=>row.map(csvCell).join(',')).join('\n')+'\n';
 }

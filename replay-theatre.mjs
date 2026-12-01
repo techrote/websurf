@@ -90,7 +90,12 @@ function updateSummary(){
   $('sample-note').textContent=a.samples.length.toLocaleString()+' derived view samples. Original input verification checks every tick; camera interpolation does not change movement.';
   $('chart-description').textContent='Horizontal speed and exact contact spans. Vertical markers identify gates and portals. Click or drag to seek.'+(a.contactTimelineTruncated?' Extremely frequent contact changes exceeded the displayed contact-strip limit.':'');
   $('reference-legend').hidden=!reference;$('clear-comparison').hidden=!reference;$('comparison-live').hidden=!reference;
-  $('comparison-status').textContent=reference?(comparison.sameRoute?'Same recorded portal route. ':'Different portal routes; compare common gates with care. ')+(comparison.finishDelta!==null?'Finish Δ '+formatDelta(comparison.finishDelta)+' s.':'One recording ends before the finish.'):'Import a second recording with the same course, physics, tick rate and runtime identity.';
+  const routeDescription=reference?{
+    same:comparison.gateRouteA.length||comparison.routeA.length?'Same observed gate and portal sequence. ':'No authored route gates were observed. ',
+    prefix:'Shared observed route prefix; later gates are not recorded in both runs. ',
+    different:'Different observed gate or portal sequences; compare common gates with care. ',
+  }[comparison.routeRelation]:'';
+  $('comparison-status').textContent=reference?routeDescription+(comparison.finishDelta!==null?'Finish Δ '+formatDelta(comparison.finishDelta)+' s.':'One recording ends before the finish.'):'Import a second recording with the same course, physics, tick rate and runtime identity.';
 }
 function seek(tick){if(!transport)return;transport.pause();transport.seekTick(tick);renderDirty=true;updatePlayback();}
 function drawSplits(){
@@ -98,7 +103,13 @@ function drawSplits(){
   for(const s of rows){const row=document.createElement('tr'),name=document.createElement('td'),button=document.createElement('button');button.type='button';button.textContent=s.label||s.id;button.onclick=()=>seek(s.tick);name.append(button);row.append(name);
     for(const [i,value] of [formatTime(s.time),formatTime(s.segment),formatDelta(s.delta)].entries()){const cell=document.createElement('td');cell.textContent=value;if(i===2)cell.className='delta'+(s.delta>0?' behind':'');row.append(cell);}$('splits').append(row);}
   if(!rows.length){const row=document.createElement('tr'),cell=document.createElement('td');cell.colSpan=4;cell.className='empty';cell.textContent='This recording did not cross an authored split.';row.append(cell);$('splits').append(row);}
-  $('route').replaceChildren();if(!a.route.length){const note=document.createElement('span');note.className='muted';note.textContent='Continuous route · no portals crossed.';$('route').append(note);}
+  $('route').replaceChildren();
+  if(a.observedStages.length){
+    const label=document.createElement('span');label.className='muted';label.textContent='Observed stages';$('route').append(label);
+    for(const [i,stage] of a.observedStages.entries()){if(i){const arrow=document.createElement('i');arrow.textContent='→';$('route').append(arrow);}const chip=document.createElement('span');chip.className='stage-route';chip.textContent=String(stage+1);$('route').append(chip);}
+  }
+  if(!a.route.length){const note=document.createElement('span');note.className='muted';note.textContent=a.observedStages.length?'No portals crossed.':'No stage-labelled gates or portals recorded.';$('route').append(note);}
+  else{const label=document.createElement('span');label.className='muted';label.textContent='Portals';$('route').append(label);}
   for(const [i,id] of a.route.entries()){if(i){const arrow=document.createElement('i');arrow.textContent='→';$('route').append(arrow);}const chip=document.createElement('span');chip.textContent=String(a.events.find(e=>e.id===id)?.label||id);$('route').append(chip);}
   $('losses').replaceChildren();for(const loss of a.losses){const button=document.createElement('button');button.className='loss';button.type='button';button.onclick=()=>seek(Math.max(0,loss.tick-a.hz*.4));
     const when=document.createElement('span');when.textContent=formatTime(loss.tick/a.hz)+' s · '+loss.contact.toLowerCase();const amount=document.createElement('b');amount.textContent='−'+Math.round(loss.loss)+' u/s';button.append(when,amount);$('losses').append(button);}
@@ -159,7 +170,7 @@ $('loop').onchange=event=>{if(transport)transport.loop=event.target.checked;};
 $('camera-mode').onchange=event=>selectCamera(event.target.value);
 $('export-bundle').onclick=()=>{if(primary)download('websurf-'+primary.analysis.identity.courseId+'-replay-bundle.json',JSON.stringify(makeReplayBundle({replay:primary.bundle.replay,course:primary.course,context:primary.bundle.context}),null,2));};
 $('export-csv').onclick=()=>{if(primary)download('websurf-'+primary.analysis.identity.courseId+'-analysis.csv',primary.analysis.toCSV(),'text/csv');};
-$('export-analysis').onclick=()=>{if(primary)download('websurf-'+primary.analysis.identity.courseId+'-analysis.json',JSON.stringify({format:'websurf-replay-analysis',version:1,verification:primary.verification,primary:primary.analysis.summary(),reference:reference?.analysis.summary()||null,comparison:comparison?{sameRoute:comparison.sameRoute,finishDelta:comparison.finishDelta,splits:comparison.splits}:null,notice:'Derived spectator analysis. No personal best is created or changed.'},null,2));};
+$('export-analysis').onclick=()=>{if(primary)download('websurf-'+primary.analysis.identity.courseId+'-analysis.json',JSON.stringify({format:'websurf-replay-analysis',version:1,verification:primary.verification,primary:primary.analysis.summary(),reference:reference?.analysis.summary()||null,comparison:comparison?{sameRoute:comparison.sameRoute,routeRelation:comparison.routeRelation,samePortalRoute:comparison.samePortalRoute,sameGateRoute:comparison.sameGateRoute,gateRouteA:comparison.gateRouteA,gateRouteB:comparison.gateRouteB,finishDelta:comparison.finishDelta,splits:comparison.splits}:null,notice:'Derived spectator analysis. No personal best is created or changed.'},null,2));};
 $('viewport').addEventListener('pointerdown',event=>{
   if(!primary||!['free','orbit'].includes(cameraMode)||event.button!==0)return;
   $('viewport').focus({preventScroll:true});$('viewport').setPointerCapture(event.pointerId);drag={id:event.pointerId,x:event.clientX,y:event.clientY};

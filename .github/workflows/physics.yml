@@ -140,6 +140,7 @@ jobs:
             docs/evidence/laboratory-browser.json
             docs/evidence/laboratory-chromium.png
             docs/evidence/laboratory-inspector-chromium.png
+            docs/evidence/laboratory-sweep-chromium.png
             docs/evidence/course-collection/firefox*
             docs/evidence/attempt-library-firefox/
             docs/evidence/course-demonstrations/firefox.json

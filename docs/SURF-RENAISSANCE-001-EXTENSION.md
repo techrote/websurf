@@ -13,6 +13,8 @@ The owner requested a further five-to-six-hour implementation session with the s
 | `eebf2ac` | Peak-preserving speed traces, readable movement feedback, independent audio mixes and bounded projected labels. Both CI runs passed. |
 | `bbac63d` | Exact replay-contact inspector with optional bounded 3D observations, and an independent bounded recent-attempt store. |
 | `5e20e14` | Physically connected generation, matched profile mutation, entry/exit face handles and four normal-schema course drafts. Both CI runs passed; PR run `46573481481`. |
+| `f699717` | Physics v3, five fully witnessed connected worlds, bounded persistent attempt playback and collection lifecycle repairs. Both CI runs passed all four jobs; PR run `46575474610`. |
+| `08b1dc1` | Verified, explicitly assisted example lines for the five new worlds; game-to-theatre learning path; lighter split/checkpoint entrance cues. Numerical examples passed in Chromium and Firefox; rendered examples passed separately. |
 
 ## Current engineering direction
 
@@ -37,3 +39,9 @@ Physics v3 repairs near-opposing simultaneous contacts, duplicate-face separatio
 The finite-face manifold has a measured cost. In the recorded cloud Node workload, sparse-world p95 rose from about 0.37 to 0.48 ms at 66 Hz and the contact-heavy ribbon from about 0.12 to 0.22 ms. These observations include the stated workloads and alternating runs in `docs/evidence/movement-cost-v2-v3.json`; they are not a physical-browser or owner-device performance claim.
 
 Recent attempts now preserve an exact detached course/input snapshot before reset or replacement. Inspect waits for persistence and can use a durable attempt link when session storage is blocked. The theatre keeps source assistance visible, verifies every recording, compares only exact identities and never writes PBs. Native persistence and the game-loader path were checked in Chromium and Firefox with WebGL disabled; the full 23-course Chromium application gate separately checked rendered gameplay, a verified Glass River finish, practice, handoff and the blocked-session-storage fallback.
+
+## Entry studies and honest run analysis
+
+The Laboratory adds a bounded, cancellable 5×5 heading/speed study at both supported tick rates. Fifty cells use the actual entry, finite-edge or matched-transfer fixture, with either no movement inputs or the labelled fixture steering. Each observation records contact, surface normal, tangential speed, exit width and foot clearance; selecting a cell reproduces its full trajectory. A crossed downstream plane without ramp contact is labelled explicitly. Partial CSV exports contain only completed cells. The zero-heading path retains the frozen v3 fixture states exactly.
+
+Run comparison now distinguishes physical branches using the observed gate sequence as well as portal history. A shared prefix is not presented as a completed identical route. Portal/reset discontinuities no longer appear as impact speed losses, while real wall losses remain. A capped contact strip stops at its last retained interval instead of extending over missing observations. Actual Braid routes, reset-portal movement, and the contact-history boundary have focused regressions; the rendered example and theatre gates pass independently.
