@@ -5,7 +5,7 @@ import {ReplayRecorder,verifyReplayAsync} from './replay.mjs';
 import {makeReplayBundle} from './replay-session.mjs';
 import {createRoutePursuit,courseGuidanceOptions} from './route-guidance.mjs';
 
-export const DEMONSTRATION_IDS=Object.freeze(['loom','spiral-atrium','braid-junction','counterweight','springwell','meridian','spillway']);
+export const DEMONSTRATION_IDS=Object.freeze(['loom','spiral-atrium','braid-junction','counterweight','springwell','meridian','spillway','river-terraces-flow','cathedral-flow','needle-flow','switchyard-flow','tenfold-junction-flow','foundry-ii-flow']);
 export const DEMONSTRATION_LIMITS=Object.freeze({seconds:60,chunkTicks:256,sliceMs:8});
 
 /** Curated authored routes. Arbitrary imported courses cannot silently become a

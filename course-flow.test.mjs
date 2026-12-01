@@ -26,7 +26,7 @@ test('actual compiled catalogue topology, physical archive classification and le
   const mixed=auditCourseFlow(getCourse('momentum-garden'));assert.equal(mixed.maxRoutePortals,2);assert.equal(mixed.allPortalRoutes,0);assert.equal(mixed.maxConsecutive,2);
 });
 test('three physical redesigns preserve originals and contain actual seams/transfers, not portals',()=>{
-  const added=courses.slice(25);
+  const added=courses.slice(25,28);
   assert.deepEqual(added.map(c=>c.id),['river-terraces-flow','cathedral-flow','needle-flow']);
   for(const c of added){
     const d=getCourse(c.id),old=getCourse(d.design.archiveId),compiled=compileCourse(d),a=auditCourseFlow(d,compiled);
@@ -65,4 +65,22 @@ test('generated and mutated ordinary lines remain portal-free; bounded route inv
   standalone.objects.push({kind:'teleport',material:'stone',surface:'surf',x:0,y:1000,z:-1000,yaw:0,w:100,h:100,d:100,slope:1.5,bend:0,bank:0,dx:0,dy:1000,dz:-2000,arrival:0});
   const portal=auditCourseFlow(standalone);
   assert.equal(portal.portalFree,false);assert.equal(portal.portalLinks,0);assert.equal(portal.freePortals.length,1);assert.match(courseFlowWarnings(portal).join(' '),/necessity is not inferred/);
+});
+
+test('second wave has real fork/convergence topology, ten-stage architecture and moving machinery',()=>{
+  const added=courses.slice(28);
+  assert.deepEqual(added.map(c=>c.id),['switchyard-flow','tenfold-junction-flow','foundry-ii-flow']);
+  for(const [id,stages,routes] of [['switchyard-flow',7,4],['tenfold-junction-flow',10,2],['foundry-ii-flow',5,1]]) {
+    const d=getCourse(id),compiled=compileCourse(d),a=auditCourseFlow(d,compiled),check=diagnoseCourse(d);
+    assert.equal(check.valid,true,id+': '+check.errors.join(', '));assert.equal(d.stages.length,stages);
+    assert.equal(a.compiledPortalCount,0);assert.equal(a.routes.length,routes);
+    assert.deepEqual(a.routes.map(r=>r.stages),d.design.routes.map(r=>r.stages));
+    assert.ok(a.routes.every(r=>r.portalCount===0&&r.physicalCount===r.links));
+    assert.ok(a.transfers>0);
+  }
+  const sw=getCourse('switchyard-flow');assert.deepEqual(sw.stages[0][7],[1,2]);assert.deepEqual(sw.stages[3][7],[4,5]);
+  const ten=getCourse('tenfold-junction-flow');assert.equal(auditCourseFlow(ten).seams,6);assert.ok(ten.objects.length>=6);
+  const foundry=compileCourse('foundry-ii-flow');
+  assert.equal(foundry.objects.filter(o=>o.motion).length,4);
+  assert.ok(foundry.objects.some(o=>o.motion?.type==='rotate'));
 });

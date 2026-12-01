@@ -1,4 +1,4 @@
-# SURF-COURSE-FLOW-001 — physical continuity, first wave
+# SURF-COURSE-FLOW-001 — physical continuity, waves 1–2
 
 ## Owner direction
 
@@ -25,8 +25,31 @@ Three independent-ID redesigns append at indices 25–27:
 - Cathedral · Flow: broad entrance, curved vault, transept transfer, turning choir, outboard buttresses, broad sanctuary.
 - Needle · Flow: gradually narrowing and widening continuously joined faces, alternating turns/banking. Narrowest face is still physically connected.
 
-No portals are compiled for these three. All use standard course schema and the same v4 movement kernel. Qualification must demonstrate actual contacts, splits and no portals through both rates; owner physical acceptance remains required. Further archive replacements (especially branching Switchyard / Tenfold Junction and machinery maps) are outstanding.
+No portals are compiled for these three. All use standard course schema and the same v4 movement kernel. Qualification must demonstrate actual contacts, splits and no portals through both rates; owner physical acceptance remains required. Further archive replacements remain outstanding; the next section records the second wave.
+
+## M1 — physical branching and machinery
+
+The owner selected Switchyard, Tenfold Junction and Foundry II as the next wave. They append at indices 28–30, leaving all earlier course documents and IDs intact. Switchyard uses two independent physical forks and four routes; its shallow exchange allows changing sides. Tenfold contains ten stages and two two-stage viaducts followed by a shared five-stage architectural descent. Foundry II contains five sections, one open airborne gap and four kinematic colliders (feed gate, press head, rotor and lift). All normal transitions are physical and no portals are compiled. A route-specific ordinary-input example can select the approach face at a junction; this changes controller guidance only, not the physics or player input contract. The broader existing example catalog now includes six redesigns and ten additional finite routes (36 example/rate combinations total). This is not human playability or owner visual acceptance.
 
 ## Qualification
 
 Run npm test and npm run test:witnesses. Node tests audit the exact compiled catalog, check finite route inventory and archive classification, and enforce portal-free new lines. The existing full-catalog witnesses automatically include the new routes; do not weaken prior tests or claim human playability from their outcome. Run real browser/render qualification and exact-package evaluation before any promotion. No automatic merge.
+
+Prepublication development experiment: exact candidate documents and the repository's movement functions executed in an isolated JavaScript runtime via a lightweight named-module adapter. All fourteen route/rate combinations completed, contacted every authored stage, crossed the corresponding splits, and used zero teleports with no falls or invalidation. This experiment is not the official Node/Chromium/Firefox or exact-package CI run. Tick counts:
+
+| Course | Route | Hz | Ticks |
+|---|---|---:|---:|
+| switchyard-flow | Freight → high freight | 66 | 1278 |
+| switchyard-flow | Freight → high freight | 100 | 1012 |
+| switchyard-flow | Freight → needle | 66 | 2134 |
+| switchyard-flow | Freight → needle | 100 | 1345 |
+| switchyard-flow | Express → high freight | 66 | 1015 |
+| switchyard-flow | Express → high freight | 100 | 1116 |
+| switchyard-flow | Express → needle | 66 | 1254 |
+| switchyard-flow | Express → needle | 100 | 1030 |
+| tenfold-junction-flow | Outer viaduct | 66 | 575 |
+| tenfold-junction-flow | Outer viaduct | 100 | 874 |
+| tenfold-junction-flow | Express viaduct | 66 | 617 |
+| tenfold-junction-flow | Express viaduct | 100 | 910 |
+| foundry-ii-flow | Industrial descent | 66 | 466 |
+| foundry-ii-flow | Industrial descent | 100 | 695 |

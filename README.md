@@ -40,7 +40,7 @@ FOV, sensitivity, effect intensity, HUD scale, render density, reduced motion, p
 
 ## Course portfolio
 
-The catalog now has **28 courses**, including three physical redesign candidates. The original 25 course documents and their indices remain byte-for-byte semantically unchanged. The menu and collection emphasize portal-free lines; portal-dependent originals are available in the Portal archive with their historical PB/replay identities. Training Ridge, Canyon and Velocity retain physical gaps. Additional worlds explore wide flow, precision, branches, connected profile transitions, shared vertical spaces and deterministic machinery. Three LAB courses keep gravity, moving-face and bounce research separate from standard competition.
+The catalog now has **31 courses**, including six physical redesign candidates. The original 25 course documents and their indices remain byte-for-byte semantically unchanged. The menu and collection emphasize portal-free lines; portal-dependent originals are available in the Portal archive with their historical PB/replay identities. Training Ridge, Canyon and Velocity retain physical gaps. Additional worlds explore wide flow, precision, branches, connected profile transitions, shared vertical spaces and deterministic machinery. Three LAB courses keep gravity, moving-face and bounce research separate from standard competition.
 
 | Course | Intended line |
 | --- | --- |
@@ -63,10 +63,13 @@ The catalog now has **28 courses**, including three physical redesign candidates
 | River Terraces · Flow | Connected valley, banked turns and a real terrace flight |
 | Cathedral · Flow | One continuous nave with a transept gap and physical architecture |
 | Needle · Flow | Narrow, changing connected faces with sustained precision steering |
+| Switchyard · Flow | Two successive physical forks, four route combinations, a side-changing exchange |
+| Tenfold Junction · Flow | Ten architectural sections, two joined viaducts and a shared turning release |
+| Foundry II · Flow | Continuous intake, press, airborne transfer, rotor and outflow |
 
-Difficulty dimensions describe authored intent, not a measured human skill score. The preceding 25-course baseline had **66 input-only completion witnesses covering 33 finite authored routes at both 66 and 100 Hz**. The added three physical redesigns require fresh exact-head witnesses; historical evidence is not evidence for their changed geometry. Connected-route checks require actual contact with every intended stage, each authored split and zero teleports. A synthetic controller reaching the finish is not proof that a human will enjoy or easily read the line.
+Difficulty dimensions describe authored intent, not a measured human skill score. The preceding 25-course baseline had **66 input-only completion witnesses covering 33 finite authored routes at both 66 and 100 Hz**. The added six physical redesigns require fresh exact-head witnesses; historical evidence is not evidence for their changed geometry. Connected-route checks require actual contact with every intended stage, each authored split and zero teleports. A synthetic controller reaching the finish is not proof that a human will enjoy or easily read the line.
 
-Seven recent courses offer **Watch an example line**. The theatre generates and exactly verifies an ordinary-input reference in the current browser. These recordings are labelled controller demonstrations and never submitted as PBs. Select **Race this line** to load its exact course and start your own attempt against the optional ghost. An imported or unfinished verified recording can also be a target; its source status and recorded duration remain visible.
+Thirteen recent courses offer **Watch an example line**, including all six physical redesign candidates and the four Switchyard and two Tenfold routes. The theatre generates and exactly verifies an ordinary-input reference in the current browser. These recordings are labelled controller demonstrations and never submitted as PBs. Select **Race this line** to load its exact course and start your own attempt against the optional ghost. An imported or unfinished verified recording can also be a target; its source status and recorded duration remain visible.
 
 ## Clean runs, splits and ghosts
 

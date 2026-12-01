@@ -2,12 +2,14 @@
 // It outputs ordinary strafe/view inputs; simulation owns position and velocity.
 import {rampPoint} from './scene-objects.mjs';
 import {stageFaceGeometry} from './scene-compiler.mjs';
-export function createRoutePursuit(document,route,{lookahead=300,lookaheadTime=0,faceFraction=.25,side=1,samples=64}={}) {
+export function createRoutePursuit(document,route,{lookahead=300,lookaheadTime=0,faceFraction=.25,side=1,samples=64,stageSides={},stageFractions={}}={}) {
   if(!Array.isArray(route)||route[0]!==0||route.length>64||route.some((stage,i)=>!Number.isInteger(stage)||!document.stages[stage]||(i&&!document.stages[route[i-1]][7].includes(stage))))throw Error('Pursuit needs a bounded authored stage route');
   if(!Number.isFinite(lookahead)||lookahead<50||lookahead>1500||!Number.isFinite(lookaheadTime)||lookaheadTime<0||lookaheadTime>1.5||!Number.isFinite(faceFraction)||faceFraction<.05||faceFraction>.75||![1,-1].includes(side)||!Number.isInteger(samples)||samples<16||samples>128)throw Error('Invalid pursuit specimen parameters');
+  for(const [key,value] of Object.entries(stageSides))if(!route.includes(Number(key))||![1,-1].includes(value))throw Error('Invalid stage-side guidance');
+  for(const [key,value] of Object.entries(stageFractions))if(!route.includes(Number(key))||!Number.isFinite(value)||value<.05||value>.75)throw Error('Invalid stage-face guidance');
   const points=[];let distance=0,progress=0;
   for(const [order,stage] of route.entries())for(let i=order?1:0;i<=samples;i++) {
-    const position=rampPoint(stageFaceGeometry(document.stages[stage],document.theme,document.stageProperties?.[stage],side),faceFraction,i/samples);position[1]+=16;
+    const position=rampPoint(stageFaceGeometry(document.stages[stage],document.theme,document.stageProperties?.[stage],stageSides[stage]??side),stageFractions[stage]??faceFraction,i/samples);position[1]+=16;
     if(points.length)distance+=Math.hypot(position[0]-points.at(-1).position[0],position[2]-points.at(-1).position[2]);points.push({position,distance,stage});
   }
   return {
@@ -26,7 +28,7 @@ export function createRoutePursuit(document,route,{lookahead=300,lookaheadTime=0
     },
     get progress(){return progress;},
     get stage(){return points[progress].stage;},
-    settings:Object.freeze({lookahead,lookaheadTime,faceFraction,side,samples})
+    settings:Object.freeze({lookahead,lookaheadTime,faceFraction,side,samples,...(Object.keys(stageSides).length?{stageSides:Object.freeze({...stageSides})}:{}),...(Object.keys(stageFractions).length?{stageFractions:Object.freeze({...stageFractions})}:{})})
   };
 }
 
@@ -39,5 +41,12 @@ export function courseGuidanceOptions(document, route) {
   if(document.id==='spillway')return Object.freeze({lookahead:600,faceFraction:.4,side:1});
   if(document.id==='river-terraces-flow'||document.id==='cathedral-flow')return Object.freeze({lookahead:500,faceFraction:.25,side:1});
   if(document.id==='needle-flow')return Object.freeze({lookahead:350,faceFraction:.25,side:1});
+  if(document.id==='switchyard-flow') {
+    if(route?.[1]===1&&route?.[3]===5)return Object.freeze({lookahead:300,faceFraction:.25,side:1,stageSides:{3:-1,5:-1,6:-1},stageFractions:{3:.08}});
+    if(route?.[1]===2&&route?.[3]===4)return Object.freeze({lookahead:700,faceFraction:.4,side:-1,stageSides:{3:1,4:1,6:1},stageFractions:{3:.35}});
+    return Object.freeze(route?.[1]===2?{lookahead:300,faceFraction:.25,side:-1}:{lookahead:300,faceFraction:.55,side:1});
+  }
+  if(document.id==='tenfold-junction-flow')return Object.freeze(route?.[1]===2?{lookahead:300,faceFraction:.5,side:-1}:{lookahead:600,faceFraction:.1,side:1});
+  if(document.id==='foundry-ii-flow')return Object.freeze({lookahead:900,faceFraction:.55,side:1});
   return Object.freeze({lookahead:300});
 }
