@@ -9,6 +9,7 @@ import {sampleMotion} from './simulation.mjs';
 import {hashData} from './replay.mjs';
 import {openCourseCollection} from './course-collection.mjs';
 import {makeCourseLink} from './course-sharing.mjs';
+import {profileTools,profileHandle,projectedProfileDelta,applyProfileDelta} from './workshop-handles.mjs';
 const $=id=>document.getElementById(id),V=(...a)=>new T.Vector3(...a),rad=Math.PI/180;
 const stageFields=['X','Y','Z','Yaw °','Length','Width','Slope'];
 const profileKeys=['bend','bank','curve','drop','waveHeight','frequency','segments'];
@@ -137,6 +138,19 @@ function drawConnectionPreview(){
 function setPose(mesh,o,time){const pose=sampleMotion(o,time),pivot=pose.pivot,base=o.kind==='ramp'?pivot:o.pos,local=V(...base).sub(V(...pivot)).applyAxisAngle(V(0,1,0),pose.yaw);mesh.position.copy(local).add(V(...pivot)).add(V(...pose.offset));mesh.rotation.y=(o.kind==='ramp'?0:(o.yaw||0)*rad)+pose.yaw;}
 function drawGizmo(){
   disposeGroup(gizmo);handles=[];const box=selectionBox();if(box.isEmpty()||['orbit','link','join'].includes($('tool').value))return;
+  if(profileTools.includes($('tool').value)){
+    const target=$('target').value,index=target==='stage'?stageIndex:objectIndex,tool=$('tool').value;
+    const sides=target==='stage'&&!['bend','curve'].includes(tool)?[1,-1]:[1];
+    const size=clamp(radius/Math.max(1,canvas.clientHeight)*7,14,220),length=Math.max(120,Math.min(650,radius*.1));
+    for(const side of sides){
+      const profile=profileHandle(current(),{target,index},tool,{side});if(!profile)continue;
+      const origin=V(...profile.point),direction=V(...profile.derivative).normalize(),end=origin.clone().addScaledVector(direction,length);
+      const line=new T.Line(new T.BufferGeometry().setFromPoints([origin,end]),new T.LineBasicMaterial({color:0xf0c079,depthTest:false}));line.renderOrder=10;gizmo.add(line);
+      const handle=new T.Mesh(new T.OctahedronGeometry(size),new T.MeshBasicMaterial({color:side===1?0xf4c77d:0x89dce1,depthTest:false}));handle.position.copy(origin);handle.renderOrder=12;handle.userData.profile=profile;gizmo.add(handle);handles.push(handle);
+      const tip=new T.Mesh(new T.ConeGeometry(size*.4,size*1.6,8),new T.MeshBasicMaterial({color:0xf0c079,depthTest:false}));tip.position.copy(end);tip.quaternion.setFromUnitVectors(V(0,1,0),direction);tip.renderOrder=11;gizmo.add(tip);
+    }
+    return;
+  }
   const origin=box.getCenter(V()),length=Math.max(160,Math.min(650,radius*.13));
   for(const [axis,direction,color] of [['x',V(1,0,0),0xee9585],['y',V(0,1,0),0x8cd29b],['z',V(0,0,1),0x88baf4]]){
     const end=origin.clone().addScaledVector(direction,length),line=new T.Line(new T.BufferGeometry().setFromPoints([origin,end]),new T.LineBasicMaterial({color,depthTest:false}));line.renderOrder=10;gizmo.add(line);
@@ -176,11 +190,11 @@ $('undo').onclick=()=>{if(model.undo()){preview=null;markDirty();refresh();statu
 function replaceCourse(d,message){model.replace(normalizeDocument(d));stageIndex=objectIndex=0;selection.clear();stageSelection=new Set([0]);markDirty();refresh({frame:true});status(message);}
 $('template').onchange=safe(()=>replaceCourse(getCourse(Number($('template').value)),'Template loaded. Previous work is available through Undo.'));
 for(const id of ['courseName','courseMode','theme'])$(id).onchange=safe(()=>{applyCourseMeta();refresh();});
-$('generate').onclick=safe(()=>replaceCourse(generateCourse($('seed').value,{count:Number($('generateCount').value),technical:$('technical').checked}),'Seeded descent generated. Inspect routes, then playtest.'));
+$('generate').onclick=safe(()=>replaceCourse(generateCourse($('seed').value,{count:Number($('generateCount').value),technical:$('technical').checked,branch:$('generateBranch').checked}),'Connected seeded line generated. Inspect joins and any crest skip, then playtest.'));
 $('stress').onclick=safe(()=>replaceCourse(generateStressCourse($('seed').value),'LAB stress specimen: 64 stages, 128 objects. Profile cost in gameplay.'));
 $('mutate').onclick=safe(()=>replaceCourse(mutateCourse(model.document,$('seed').value,Number($('mutationAmount').value)),'Course mutated. The seed and parent identity are included in exported JSON.'));
 function pack(){applySelected();const d=normalizeDocument(model.document),check=diagnoseCourse(d);if(!check.valid)throw Error(check.errors.join('\n'));return d;}
-function editorState(d=model.document){return {format:'websurf-workshop-editor',version:1,documentHash:hashData(d),selection:{target:$('target').value,stages:[...stageSelection],objects:[...selection],activeStage:stageIndex,activeObject:objectIndex},camera:{mode:$('cameraMode').value,radius,orbitYaw,orbitPitch,center:center.toArray()},tool:$('tool').value,axis:$('axis').value,snap:$('snap').value,angleSnap:$('angleSnap').value,view:Object.fromEntries(['routes','classes','cut'].map(id=>[id,$(id).checked])),panels:[...document.querySelectorAll('details')].map(panel=>panel.open),inspectorScroll:document.querySelector('.inspector').scrollTop,history:model.exportHistory()};}
+function editorState(d=model.document){return {format:'websurf-workshop-editor',version:1,documentHash:hashData(d),selection:{target:$('target').value,stages:[...stageSelection],objects:[...selection],activeStage:stageIndex,activeObject:objectIndex},camera:{mode:$('cameraMode').value,radius,orbitYaw,orbitPitch,center:center.toArray()},tool:$('tool').value,axis:$('axis').value,snap:$('snap').value,angleSnap:$('angleSnap').value,view:Object.fromEntries(['routes','classes','cut','keepJoins'].map(id=>[id,$(id).checked])),panels:[...document.querySelectorAll('details')].map(panel=>panel.open),inspectorScroll:document.querySelector('.inspector').scrollTop,history:model.exportHistory()};}
 function persistDraft(d){
   localStorage.setItem('websurf-workshop',JSON.stringify(d));
   clearTimeout(saveTimer);dirty=false;$('save').textContent='Save draft';
@@ -201,7 +215,7 @@ function restoreEditorState(){
   if(Array.isArray(view.center)&&view.center.length===3&&view.center.every(value=>Number.isFinite(value)&&Math.abs(value)<40000))center.set(...view.center);
   for(const key of ['tool','axis'])if([...$(key).options].some(option=>option.value===saved[key]))$(key).value=saved[key];
   for(const key of ['snap','angleSnap'])if(Number.isFinite(Number(saved[key])))$(key).value=Math.max(0,Math.min(key==='snap'?1000:90,Number(saved[key])));
-  for(const key of ['routes','classes','cut'])if(typeof saved.view?.[key]==='boolean')$(key).checked=saved.view[key];
+  for(const key of ['routes','classes','cut','keepJoins'])if(typeof saved.view?.[key]==='boolean')$(key).checked=saved.view[key];
   if(Array.isArray(saved.panels))[...document.querySelectorAll('details')].forEach((panel,i)=>{if(typeof saved.panels[i]==='boolean')panel.open=saved.panels[i];});
   if(saved.history)model.restoreHistory(saved.history);refresh();
   if(Number.isFinite(saved.inspectorScroll))document.querySelector('.inspector').scrollTop=Math.max(0,saved.inspectorScroll);
@@ -215,7 +229,9 @@ $('collectionSave').onclick=safe(async()=>{const course=pack();collectionPromise
 $('share').onclick=safe(async()=>{const url=await makeCourseLink(pack(),location.href);$('shareURL').value=url;$('shareResult').hidden=false;let copied=false;try{await navigator.clipboard.writeText(url);copied=true;}catch{}$('shareURL').focus();$('shareURL').select();status(copied?'Course link copied. It opens a validated playable copy.':'Course link ready. Copy the selected address to share this course.');});
 async function importFile(file){try{if(!file)return;if(file.size>LIMITS.bytes)throw Error('File too large: maximum 750 KB');const d=normalizeDocument(JSON.parse(await file.text()));replaceCourse(d,'Imported course. Undo restores the previous map.');}catch(e){status('Import rejected: '+e.message);}}
 $('import').onchange=e=>importFile(e.target.files[0]);$('view').ondragover=e=>{e.preventDefault();$('dropOverlay').hidden=false;};$('view').ondragleave=()=>{$('dropOverlay').hidden=true;};$('view').ondrop=e=>{e.preventDefault();$('dropOverlay').hidden=true;importFile(e.dataTransfer.files[0]);};
-for(const id of ['routes','classes','cut'])$(id).onchange=draw;$('tool').onchange=drawGizmo;$('frame').onclick=frameAll;$('frameSelected').onclick=frameSelected;
+for(const id of ['routes','classes','cut'])$(id).onchange=draw;
+$('tool').onchange=()=>{drawGizmo();if(profileTools.includes($('tool').value))status(handles.length?'Drag either highlighted surface handle along its arrow. Front / Side / Orbit views reveal vertical changes.':'This primitive has no effect for this handle. Helices use Arc angle; other ramps use Bend.');};
+$('frame').onclick=frameAll;$('frameSelected').onclick=frameSelected;
 $('cameraMode').onchange=()=>{camera=$('cameraMode').value==='Orbit'?new T.PerspectiveCamera(55,1,1,100000):new T.OrthographicCamera(-1,1,1,-1,1,100000);};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),snap=(v,step)=>step>0?Math.round(v/step)*step:v;
 function dragDelta(dx,dy,axis,origin){
@@ -236,28 +252,11 @@ function transformDraft(e){
       if(tool==='scale')options.scale=factor;
       next=transformSelection(drag.document,drag.target==='stage'?{stages:drag.stages}:{objects:drag.selection},options);
     }else{
-      next=structuredClone(drag.document);
-      if(drag.target==='stage')for(const index of drag.stages){
-        const s=next.stages[index],p=next.stageProperties[index]||{};next.stageProperties[index]=p;
-        if(tool==='width')s[5]=clamp(snap(s[5]+dx*radius/canvas.clientHeight,step),80,1500);
-        if(tool==='slope')s[6]=clamp(s[6]-dy*.01,.2,4);
-        if(tool==='bend')p.bend=clamp(snap((p.bend||0)+dx*radius/canvas.clientHeight,step),-1000,1000);
-        if(tool==='bank')p.bank=clamp(snap((p.bank||0)-dy*radius/canvas.clientHeight,step),-500,500);
-        if(tool==='endWidth')p.endWidth=clamp(snap((p.endWidth??s[5])+dx*radius/canvas.clientHeight,step),80,1500);
-        if(tool==='endSlope')p.endSlope=clamp((p.endSlope??s[6])-dy*.01,.2,4);
-        if(tool==='bankEnd')p.bankEnd=clamp(snap((p.bankEnd||0)-dy*radius/canvas.clientHeight,step),-500,500);
-        if(index===0){delete next.spawn;delete next.yaw;}
-      }else for(const index of drag.selection){
-        const o=next.objects[index];if(!o)continue;
-        if(tool==='width')o.w=clamp(snap(o.w+dx*radius/canvas.clientHeight,step),16,5000);
-        if(tool==='slope')o.slope=clamp(o.slope-dy*.01,.2,4);
-        if(tool==='bend')o.bend=clamp(snap(o.bend+dx*radius/canvas.clientHeight,step),-1000,1000);
-        if(tool==='bank')o.bank=clamp(snap(o.bank-dy*radius/canvas.clientHeight,step),-500,500);
-        if(tool==='endWidth')o.endWidth=clamp(snap((o.endWidth??o.w)+dx*radius/canvas.clientHeight,step),16,5000);
-        if(tool==='endSlope')o.endSlope=clamp((o.endSlope??o.slope)-dy*.01,.2,4);
-        if(tool==='bankEnd')o.bankEnd=clamp(snap((o.bankEnd||0)-dy*radius/canvas.clientHeight,step),-500,500);
-      }
-      validateDocument(next,{topology:false});
+      const amount=projectedProfileDelta(drag.profile,dx,dy,point=>V(...point).project(camera).toArray(),canvas.clientWidth,canvas.clientHeight);
+      if(amount===null){status('This handle points into the camera. Choose Front, Side or Orbit to expose its direction.');return;}
+      next=applyProfileDelta(drag.document,drag.target==='stage'?{stages:drag.stages}:{objects:drag.selection},tool,amount,{snap:step,angleSnap:angle,keepJoins:$('keepJoins').checked});
+      const active=profileHandle(next,{target:drag.target,index:drag.target==='stage'?stageIndex:objectIndex},tool,{side:drag.profile.side});
+      status(active.label+' · '+Number(active.value.toFixed(2))+' '+active.unit+($('keepJoins').checked?' · joined profiles follow':''));
     }
     preview=next;needsDraw=true;
   }catch(error){status(error.message+' · previous valid position retained');}
@@ -273,8 +272,11 @@ canvas.onpointerdown=e=>{
     if(e.shiftKey&&hit&&!handle){choose(hit.object.userData.source,true);canvas.releasePointerCapture(e.pointerId);return;}
     if(hit&&!handle&&!isSelected(hit.object.userData.source))choose(hit.object.userData.source,e.shiftKey);
     if($('target').value==='object'&&!selection.size||$('target').value==='stage'&&!stageSelection.size){canvas.releasePointerCapture(e.pointerId);return;}
-    $('animate').checked=false;const box=selectionBox();if(box.isEmpty())return;
-    drag={mode:'edit',tool,target:$('target').value,axis:handle?.object.userData.axis||$('axis').value,origin:box.getCenter(V()),selection:[...selection],stages:[...stageSelection],document:structuredClone(model.document),x:e.clientX,y:e.clientY,pointerId:e.pointerId};return;
+    $('animate').checked=false;motionTime=0;for(const {mesh,o}of dynamic)setPose(mesh,o,0);
+    const box=selectionBox();if(box.isEmpty()){canvas.releasePointerCapture(e.pointerId);return;}
+    const target=$('target').value,profile=profileTools.includes(tool)?handle?.object.userData.profile||profileHandle(model.document,{target,index:target==='stage'?stageIndex:objectIndex},tool):null;
+    if(profileTools.includes(tool)&&!profile){status('Choose a compatible ramp profile tool. Helices use Arc angle; other ramps use Bend.');canvas.releasePointerCapture(e.pointerId);return;}
+    drag={mode:'edit',tool,target,profile,axis:handle?.object.userData.axis||$('axis').value,origin:box.getCenter(V()),selection:[...selection],stages:[...stageSelection],document:structuredClone(model.document),x:e.clientX,y:e.clientY,pointerId:e.pointerId};return;
   }
   drag={mode:e.button===2||e.shiftKey&&!hit?'pan':'orbit',x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,distance:0,pointerId:e.pointerId,shift:e.shiftKey};
 };
@@ -327,6 +329,7 @@ if(new URLSearchParams(location.search).has('test'))window.workshopTest={
   selectStage(i){stageIndex=i;stageSelection=new Set([i]);selectTarget('stage');refresh();},selectStages(indices){stageSelection=new Set(indices);stageIndex=indices[0];selectTarget('stage');refresh();},selectObject(i){objectIndex=i;selection=new Set([i]);selectTarget('object');refresh();},
   import(d){replaceCourse(normalizeDocument(d),'Test import');},stats:()=>({renderCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,selectedStage:stageIndex,selectedStages:[...stageSelection],selectedObjects:[...selection],canUndo:model.canUndo,canRedo:model.canRedo,connectionPreview:!!connectionPreview}),
   projectStage(i){const s=model.document.stages[i],section=stageFrame(s,model.document.theme,model.document.stageProperties[i]||{},.5);return V(...section.center).lerp(V(...section.left),.35).project(camera).toArray();},
+  profileHandles:()=>handles.filter(handle=>handle.userData.profile).map(handle=>{const profile=handle.userData.profile;return {...profile,screen:V(...profile.point).project(camera).toArray(),stepScreen:V(...profile.point).addScaledVector(V(...profile.derivative),profile.sample).project(camera).toArray()};}),
   editorState:()=>editorState()
 };
 requestAnimationFrame(frame);

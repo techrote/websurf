@@ -1,5 +1,5 @@
-import {validateObjects,validateGeometryOptions,surfaces,rampKinds,rampSegments,hasTransition} from './scene-objects.mjs';
-import {compileScene,stagePosition,stageGeometry,stageConnection} from './scene-compiler.mjs';
+import {validateObjects,validateGeometryOptions,surfaces,rampKinds,rampSegments,hasTransition,rampPoint} from './scene-objects.mjs';
+import {compileScene,stagePosition,stageGeometry,stageConnection,stageFaceGeometry} from './scene-compiler.mjs';
 
 export const MAP_VERSION=2;
 export const LIMITS=Object.freeze({stages:64,objects:128,triangles:12000,bytes:750000,coordinate:12000});
@@ -87,12 +87,22 @@ export function analyzePhysicalConnections(d,{gravity=800}={}) {
   d.stages.forEach((stage,from)=>{
     if(d.stageProperties?.[from]?.linkMode!=='physical') return;
     for(const to of stage[7]) {
-      const connection=stageConnection(d,from,to),{horizontalGap,verticalGap,exit}=connection;
-      const dropBelowTangent=-exit.grade*horizontalGap-verticalGap;
-      const ballistic=d.mode==='lab'?{available:false,reason:'LAB gravity or machinery can change the trajectory.'}:horizontalGap<1?{available:false,reason:'Joined cross-sections do not need a gap flight.'}:dropBelowTangent>0?{
-        available:true,gravity,entrySpeed:horizontalGap/Math.sqrt(2*dropBelowTangent/gravity),
-        assumption:'Straight flight from centreline exit tangent, no input, boost or collision; estimates entry height only.',
-      }:{available:false,reason:'The next entry is at or above the unsteered exit tangent; steering, a jump, boost, or a later landing may change the result.'};
+      const connection=stageConnection(d,from,to),{horizontalGap,exit,entry}=connection;
+      const horizontal=Math.hypot(exit.forward[0],exit.forward[2]),direction=[exit.forward[0]/horizontal,exit.forward[2]/horizontal];
+      const yaw=entry.crossYaw*Math.PI/180,right=[Math.cos(yaw),-Math.sin(yaw)],normal=[-Math.sin(yaw),-Math.cos(yaw)];
+      const delta=[entry.center[0]-exit.center[0],entry.center[2]-exit.center[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+      const toward=dot(direction,normal),distance=toward>1e-6?dot(delta,normal)/toward:-1;
+      const lateral=distance>0?dot(direction.map((value,index)=>value*distance-delta[index]),right):0;
+      const intersection=distance>0&&Math.abs(lateral)<=entry.width?rampPoint(stageFaceGeometry(d.stages[to],d.theme,d.stageProperties?.[to],lateral<=0?1:-1),Math.abs(lateral)/entry.width,0):null;
+      const dropBelowTangent=intersection?-exit.grade*distance-(intersection[1]-exit.center[1]):-1;
+      const ballistic=d.mode==='lab'?{available:false,reason:'LAB gravity or machinery can change the trajectory.'}:horizontalGap<1?{available:false,reason:'Joined cross-sections do not need a gap flight.'}:distance<=0?{
+        available:false,reason:'The unsteered exit direction does not reach the forward-facing entry section; steering or a later landing may change the route.',
+      }:!intersection?{
+        available:false,lateralOffset:lateral,reason:'The unsteered exit line misses the entry width; steering or a later landing is required.',
+      }:dropBelowTangent>0?{
+        available:true,gravity,entrySpeed:distance/Math.sqrt(2*dropBelowTangent/gravity),speedKind:'horizontal',distance,lateralOffset:lateral,intersection,
+        assumption:'Point flight from the centreline exit tangent to the actual entry cross-section, no input, boost or intervening collision; this is an entry estimate only.',
+      }:{available:false,reason:'The next entry surface is at or above the unsteered exit tangent; steering, a jump, boost, or a later landing may change the result.'};
       connections.push({...connection,joined:connection.distance<.01&&connection.edgeMismatch<.01,ballistic});
     }
   });

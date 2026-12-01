@@ -79,6 +79,13 @@ for(const kind of ['split','checkpoint','finish']) {
 const transfer=structuredClone(document),offset=alignStageToExit(source,sourceProps,target,targetProps,0,{gap:500,height:-250});
 transfer.stages[1]=offset.stage;transfer.stageProperties[1]=offset.properties;
 const flight=analyzePhysicalConnections(transfer)[0];assert.equal(flight.joined,false);assert.equal(flight.ballistic.available,true);assert.ok(flight.ballistic.entrySpeed>0);
+assert.equal(flight.ballistic.speedKind,'horizontal');assert.ok(Math.abs(flight.ballistic.lateralOffset)<1e-7);
+const lateralMiss=structuredClone(transfer),miss=alignStageToExit(source,sourceProps,target,targetProps,0,{gap:500,height:-250,lateral:2000});
+lateralMiss.stages[1]=miss.stage;lateralMiss.stageProperties[1]=miss.properties;
+const missEstimate=analyzePhysicalConnections(lateralMiss)[0].ballistic;
+assert.equal(missEstimate.available,false);assert.match(missEstimate.reason,/misses the entry width/);
+const reverseEntry=structuredClone(transfer);reverseEntry.stages[1][3]+=180;
+assert.equal(analyzePhysicalConnections(reverseEntry)[0].ballistic.available,false,'opposing entry is not a straight flight estimate');
 const mismatched=structuredClone(document);mismatched.stages[1][5]+=150;
 assert.ok(diagnoseCourse(mismatched).warnings.some(message=>message.includes('outer edges differ')));
 const steep=structuredClone(document);steep.stageProperties[1].entryGrade=1.4;

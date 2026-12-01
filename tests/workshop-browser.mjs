@@ -9,7 +9,7 @@ assert.deepEqual(courses.slice(0,18).map(course=>course.id),baseline.courses.map
 const server=spawn(process.execPath,['tools/serve.mjs'],{env:{...process.env,PORT:'4185'},stdio:['ignore','pipe','inherit']});
 await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);server.once('exit',code=>reject(Error('server exit '+code)));});
 let browser;const errors=[],executablePath=process.env.WEBSURF_CHROMIUM_EXECUTABLE||undefined;
-const sourceFiles=['workshop.html','workshop.css','workshop.mjs','workshop-model.mjs','map-schema.mjs','scene-objects.mjs','scene-compiler.mjs','courses.mjs','course-generator.mjs','simulation.mjs','game.mjs','course-collection.mjs','course-sharing.mjs'];
+const sourceFiles=['workshop.html','workshop.css','workshop.mjs','workshop-model.mjs','workshop-handles.mjs','map-schema.mjs','scene-objects.mjs','scene-compiler.mjs','courses.mjs','connected-courses.mjs','course-construction.mjs','course-generator.mjs','simulation.mjs','game.mjs','course-collection.mjs','course-sharing.mjs'];
 const sourceHashes=Object.fromEntries(await Promise.all(sourceFiles.map(async file=>[file,createHash('sha256').update(await readFile(file)).digest('hex')])));
 async function evidence(passed,error){await mkdir('artifacts',{recursive:true});await writeFile('artifacts/workshop-browser.json',JSON.stringify({version:2,passed,checkpoint:process.env.QUALIFICATION_COMMIT||null,at:new Date().toISOString(),browser:'Chromium / Playwright',executableOverride:executablePath||null,launchArgs:['--disable-dev-shm-usage'],viewport:{width:1280,height:800},sourceHashes,consoleErrors:errors,error:error?.message||null,checks:[courses.length+' templates; original 18 indices protected','transition profile','physical join preview/apply/undo','connected extension','stage group pointer selection and drag','internal-link copy/paste','stage apply/undo/redo','object motion/duplicate/delete','invalid import atomicity','viewport drag/undo/cancel','saved editor view and history','incomplete draft restore','collection and share link','responsive layout','Workshop to game navigation']},null,2)+'\n');}
 try{
@@ -32,6 +32,25 @@ try{
   await page.click('#cancelConnection');assert.equal(await page.evaluate(()=>workshopTest.stats().connectionPreview),false);
   await page.click('#previewConnection');await page.click('#applyConnection');assert.equal(await page.evaluate(()=>workshopTest.validate().stats.joinedSeams),1);
   await page.click('#undo');assert.deepEqual(await page.evaluate(()=>workshopTest.document()),beforePreview,'join is a single undo transaction');await page.click('#redo');
+  await page.selectOption('#stage','0');await page.selectOption('#cameraMode','Front');await page.selectOption('#tool','endWidth');await page.click('#frameSelected');await page.waitForTimeout(100);
+  async function dragProfile(amount,{side=1,cancel=false}={}) {
+    const box=await page.locator('canvas').boundingBox(),handle=await page.evaluate(side=>workshopTest.profileHandles().find(handle=>handle.side===side),side);
+    assert.ok(handle,'visible actual-surface handle');const start={x:box.x+(handle.screen[0]+1)*box.width/2,y:box.y+(1-handle.screen[1])*box.height/2};
+    const move={x:(handle.stepScreen[0]-handle.screen[0])*box.width/2*amount/handle.sample,y:-(handle.stepScreen[1]-handle.screen[1])*box.height/2*amount/handle.sample};
+    await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(start.x+move.x,start.y+move.y,{steps:5});if(cancel)await page.keyboard.press('Escape');await page.mouse.up();await page.waitForTimeout(60);
+  }
+  const beforeHandle=await page.evaluate(()=>workshopTest.document());await dragProfile(100);
+  assert.equal(await page.evaluate(()=>workshopTest.document().stageProperties[0].endWidth),520,'projected drag changes actual exit width');
+  assert.equal(await page.evaluate(()=>workshopTest.document().stages[1][5]),520,'joined entry follows width handle');assert.equal(await page.evaluate(()=>workshopTest.validate().stats.joinedSeams),1);
+  await mkdir('artifacts',{recursive:true});await page.screenshot({path:'artifacts/workshop-profile-handles.png',fullPage:true});
+  await page.click('#undo');assert.deepEqual(await page.evaluate(()=>workshopTest.document()),beforeHandle,'profile edit and seam propagation are one undo transaction');
+  await page.selectOption('#tool','bankEnd');await page.waitForTimeout(80);await dragProfile(50,{side:-1});
+  assert.equal(await page.evaluate(()=>workshopTest.document().stageProperties[0].bankEnd),110,'opposite face bank handle follows its physical direction');
+  assert.equal(await page.evaluate(()=>workshopTest.document().stageProperties[1].bankStart),110);await page.click('#undo');
+  await page.selectOption('#tool','endWidth');await page.waitForTimeout(80);await dragProfile(100,{cancel:true});
+  assert.deepEqual(await page.evaluate(()=>workshopTest.document()),beforeHandle,'Escape cancels propagated profile changes');
+  await page.uncheck('#keepJoins');await dragProfile(50);assert.equal(await page.evaluate(()=>workshopTest.validate().stats.joinedSeams),0,'optional unmatched endpoint is explicit');await page.click('#undo');await page.check('#keepJoins');
+  console.log('Actual surface handles, mirrored bank dragging, shared profile propagation and cancel validated');
   await page.selectOption('#cameraMode','Top');await page.selectOption('#tool','orbit');await page.click('#frame');await page.waitForTimeout(120);
   const groupBox=await page.locator('canvas').boundingBox();
   const pixels=await page.evaluate(()=>[0,1].map(i=>workshopTest.projectStage(i)));
