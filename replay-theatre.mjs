@@ -72,7 +72,7 @@ async function loadRecording(value,{asReference=false,source='Imported recording
     badge('INPUT REPLAY VERIFIED','verified');notice(asReference?'Reference verified. Compare elapsed speed and common authored gates.':'Every recorded input matched its integrity checks. Playback controls only the spectator cursor.','success');
     document.body.dataset.replayStatus='ready';
     return true;
-  }catch(error){if(token!==loadToken)return false;notice('Import rejected. '+error.message+(primary?' · The previous verified recording remains open.':''),'error');badge(primary?'INPUT REPLAY VERIFIED':'REPLAY REJECTED',primary?'verified':'rejected');document.body.dataset.replayStatus=primary?'ready':'rejected';return false;}
+  }catch(error){if(token!==loadToken)return false;if(primary)$('identity').textContent=JSON.stringify(primary.analysis.identity,null,2);notice('Import rejected. '+error.message+(primary?' · The previous verified recording remains open.':''),'error');badge(primary?'INPUT REPLAY VERIFIED':'REPLAY REJECTED',primary?'verified':'rejected');document.body.dataset.replayStatus=primary?'ready':'rejected';return false;}
   finally{if(token===loadToken){$('verification-progress').hidden=true;verificationController=null;controls.forEach(id=>$(id).disabled=!primary);contactPanel.setDisabled(!primary);updatePBReference();}}
 }
 function updateSummary(){

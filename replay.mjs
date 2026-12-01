@@ -1,6 +1,6 @@
 /** Compact fixed-tick input replays. Ghost samples are a visual aid, never physics. */
 export const REPLAY_VERSION = 1;
-export const REPLAY_LIMITS = Object.freeze({ seconds: 900, bytes: 3_000_000, checkpoints: 1801, samples: 30001 });
+export const REPLAY_LIMITS = Object.freeze({ seconds: 900, bytes: 3_000_000, checkpoints: 1801, samples: 30001, events: 2048 });
 
 export function canonicalStringify(value) {
   const visit = (x, depth = 0) => {
@@ -87,8 +87,9 @@ export class ReplayRecorder {
       if (this.ticks % this.sampleEvery === 0 || snapshot.done || jumped) this.sample(state, jumped);
       if (this.ticks % this.checkpointEvery === 0 || snapshot.done) this.checkpoint(state);
       for (const event of state.events || []) {
-        if (this.events.length >= 2048) break;
-        if (recordedTypes.has(event.type)) this.events.push(portableEvent(event, this.ticks));
+        if (!recordedTypes.has(event.type)) continue;
+        if (this.events.length >= REPLAY_LIMITS.events) throw new Error('Replay recording reached its event limit; later events are unavailable');
+        this.events.push(portableEvent(event, this.ticks));
       }
       this.lastTeleport = snapshot.teleports; return true;
     } catch (error) { this.complete = false; this.reason = error.message; return false; }
@@ -102,7 +103,14 @@ export class ReplayRecorder {
     if (this.samples.at(-1)?.[0] === this.ticks) { point[7] = Math.max(point[7], this.samples.at(-1)[7]); this.samples[this.samples.length - 1] = point; } else this.samples.push(point);
   }
   finish(state = this.final) {
-    if (state) { this.final = captureState(state); this.sample(state, false); this.checkpoint(state); }
+    if (state) {
+      const candidate=captureState(state);
+      if(candidate.tick===this.startTick+this.ticks)this.final=candidate;
+      else if(this.complete){this.complete=false;this.reason='Final state lies outside the recorded input prefix';}
+    }
+    // A live simulation may continue after a recorder limit. Finalize the last
+    // retained state, so an explicitly incomplete export has a coherent prefix.
+    if(this.final){this.sample(this.final,false);this.checkpoint(this.final);}
     const replay = { version: REPLAY_VERSION, identity: structuredClone(this.identity), ticks: this.ticks,
       startTick: this.startTick, initial: this.initial, final: this.final, complete: this.complete, reason: this.reason,
       frames: this.frames.map(row => [...row]), checkpoints: this.checkpoints.map(p => ({ ...p })),
@@ -142,7 +150,7 @@ export function validateReplay(input, expectedIdentity) {
     if (!Array.isArray(p) || p.length !== 8 || !p.every(Number.isFinite) || !Number.isInteger(p[0]) || p[0] <= previous || p[0] > r.ticks || p[6] < 0 || ![0, 1].includes(p[7]) || p.slice(1, 4).some(n => Math.abs(n) > 1e7)) throw new Error('Invalid ghost sample');
     previous = p[0];
   }
-  if (!Array.isArray(r.events) || r.events.length > 2048 || r.events.some(e => !e || !Number.isInteger(e.tick) || e.tick < 0 || e.tick > r.ticks || typeof e.type !== 'string' || e.type.length > 30 || typeof e.id !== 'string' || e.id.length > 100)) throw new Error('Invalid replay events');
+  if (!Array.isArray(r.events) || r.events.length > REPLAY_LIMITS.events || r.events.some(e => !e || !Number.isInteger(e.tick) || e.tick < 0 || e.tick > r.ticks || typeof e.type !== 'string' || e.type.length > 30 || typeof e.id !== 'string' || e.id.length > 100)) throw new Error('Invalid replay events');
   if (JSON.stringify(r).length > REPLAY_LIMITS.bytes) throw new Error('Replay is too large');
   return r;
 }
@@ -171,7 +179,10 @@ function* verificationSteps(replay, simulationFactory, expectedIdentity, onState
       const input = unpackInput(frame);
       for (let i = 0; i < frame[0]; i++) {
         sim.step(input); tick++;
-        for (const event of sim.state.events || []) if (recordedTypes.has(event.type) && events.length < 2048) events.push(portableEvent(event, tick));
+        for (const event of sim.state.events || []) if (recordedTypes.has(event.type)) {
+          if(events.length>=REPLAY_LIMITS.events)return {ok:false,tick,reason:'Simulation event count exceeds the replay event limit'};
+          events.push(portableEvent(event, tick));
+        }
         if (samples.has(tick) && !sampleMatches(samples.get(tick), sim.state)) return { ok: false, tick, reason: 'Ghost sample differs from replayed simulation' };
         if (checkpoints.has(tick) && stateFingerprint(sim.state) !== checkpoints.get(tick)) return { ok: false, tick, reason: 'Simulation diverged at integrity checkpoint' };
         observe(input, tick);
