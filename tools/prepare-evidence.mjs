@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 // Never remove an evidence directory: it also contains authored documentation.
 const generatedOutputs = {
   movement: [
+    'docs/evidence/terminal-broadphase-differential.json',
     'docs/evidence/course-movement-witnesses.json',
     'docs/evidence/movement-stress.json',
     'docs/evidence/movement-v2-v4-comparison.json',
@@ -75,6 +76,7 @@ const generatedOutputs = {
     'docs/evidence/browser-performance/qualification.json',
   ],
   numerical: [
+    'docs/evidence/terminal-broadphase-browser.json',
     'docs/evidence/course-demonstrations/firefox.json',
     'docs/evidence/attempt-library-firefox/qualification.json',
     'docs/evidence/course-collection/firefox.json',

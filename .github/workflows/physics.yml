@@ -26,6 +26,7 @@ jobs:
       - run: npm test
       - run: npm run test:modules
       - run: npm run test:witnesses
+      - run: node tools/terminal-broadphase-differential.mjs
       - run: node tools/movement-regression.mjs
       - run: node tools/movement-v3-v4.mjs
       - run: node tools/trigger-order-research.mjs
@@ -40,6 +41,7 @@ jobs:
           path: |
             artifacts/movement-context.json
             docs/evidence/course-movement-witnesses.json
+            docs/evidence/terminal-broadphase-differential.json
             docs/evidence/movement-stress.json
             docs/evidence/movement-v2-v4-comparison.json
             docs/evidence/movement-v3-v4-comparison.json
@@ -135,6 +137,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox
+      - run: node terminal-broadphase-browser.test.mjs
       - run: npm run test:lab
       - run: node collection-browser.test.mjs
         env:
@@ -154,6 +157,7 @@ jobs:
           path: |
             artifacts/numerical-context.json
             docs/evidence/cross-engine-replay.json
+            docs/evidence/terminal-broadphase-browser.json
             docs/evidence/laboratory-browser.json
             docs/evidence/laboratory-chromium.png
             docs/evidence/laboratory-inspector-chromium.png

@@ -24,6 +24,7 @@ files.push('docs/surf-renaissance-001/ATTEMPT-LIBRARY.md');
 files.push('docs/movement-v4-boundaries.md', 'docs/generated-line-research.md',
   'docs/examples/generated-river-1.json', 'docs/examples/generated-glass-flow.json',
   'docs/examples/generated-relay-42.json');
+files.push('docs/terminal-broadphase-research.md', 'docs/evidence/terminal-broadphase-differential.json', 'docs/evidence/terminal-broadphase-browser.json');
 files.push('docs/evidence/trigger-order-v3.json', 'docs/evidence/trigger-order-v4.json',
   'docs/evidence/movement-v3-v4-comparison.json', 'docs/evidence/movement-cost-v3-v4.json',
   'docs/evidence/generated-course-witnesses.json');
