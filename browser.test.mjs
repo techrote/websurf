@@ -76,6 +76,7 @@ try {
       if (tick % 30 === 0) await new Promise(requestAnimationFrame);
     }
     websurfTest.step(0);
+    state = await websurfTest.whenVerified();
     return {scope: 'Accelerated normal-input controller in actual game; no state injection; render once per 30 simulation ticks and at finish', ticks: state.tick, done: state.done, falls: state.falls, invalid: state.invalid, clean: state.run.clean, result: state.run.result};
   });
   assert.equal(evidence.glassRiverWitness.done, true, 'full Glass River input witness finishes in the actual game');

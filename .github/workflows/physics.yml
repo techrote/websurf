@@ -75,6 +75,9 @@ jobs:
       - run: npm run test:product
         env:
           WEBSURF_PRODUCT_EVIDENCE: artifacts/product-runtime
+      - run: node game-verification-browser.test.mjs
+        env:
+          WEBSURF_VERIFICATION_EVIDENCE: docs/evidence/game-verification
       - run: npm run test:workshop
       - run: node tests/connected-courses-browser.mjs
       - run: node tests/spillway-browser.mjs
@@ -115,6 +118,7 @@ jobs:
             docs/evidence/course-demonstrations/chromium.json
             docs/evidence/replay-examples/
             docs/evidence/replay-race/
+            docs/evidence/game-verification/
   firefox-and-laboratory:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

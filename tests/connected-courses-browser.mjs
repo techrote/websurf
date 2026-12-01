@@ -38,14 +38,14 @@ try {
       if(hz===66&&routeIndex===0){await page.click('#overview');await page.waitForTimeout(150);await page.screenshot({path:'artifacts/connected-courses/'+document.id+'-overview.png'});await page.click('#overview');}
       await page.evaluate(async({document,route,options})=>{const {createRoutePursuit}=await import('./tools/route-pursuit.mjs');window.connectedPursuit=createRoutePursuit(document,route,options);window.connectedCourseId=document.id;window.connectedSplits=[];window.connectedBounces=[];}, {document,route:route.stages,options});
       const stopAt=document.id==='meridian'?550:document.id==='spiral-atrium'?280:document.id==='counterweight'?240:document.id==='springwell'?260:220;
-      const advance=async limit=>page.evaluate(limit=>{
+      const advance=async limit=>page.evaluate(async limit=>{
         let state=websurfTest.state();
         while(state.tick<limit&&!state.done&&!state.falls&&!state.invalid){
           const input=connectedPursuit.input(state);if(connectedCourseId==='springwell')input.pitch=state.tick<240?-.12:.08;
           state=websurfTest.step(1,input,false);
           for(const event of state.events){if(event.type==='split')connectedSplits.push(event.id);if(event.type==='bounce')connectedBounces.push(event.id);}
         }
-        websurfTest.step(0,{},true);return {state,splits:connectedSplits,bounces:connectedBounces,renderer:websurfTest.renderState()};
+        websurfTest.step(0,{},true);if(state.done)state=await websurfTest.whenVerified();return {state,splits:connectedSplits,bounces:connectedBounces,renderer:websurfTest.renderState()};
       },limit);
       if(hz===66&&routeIndex===0){await advance(stopAt);await page.evaluate(()=>document.body.classList.add('riding'));await page.waitForTimeout(100);await page.screenshot({path:'artifacts/connected-courses/'+document.id+'-line.png'});await page.evaluate(()=>document.body.classList.remove('riding'));}
       const outcome=await advance(hz*40),state=outcome.state;

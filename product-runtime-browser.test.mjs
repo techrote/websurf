@@ -22,7 +22,7 @@ try {
   await page.goto(`http://127.0.0.1:${port}/index.html?workshop=1&test=1`);
   await page.waitForFunction(() => Boolean(window.websurfTest));
   const start = await page.evaluate(() => websurfTest.state()); assert.equal(start.run.status, 'ready');
-  const finish = await page.evaluate(() => websurfTest.step(150));
+  const finish = await page.evaluate(async () => { websurfTest.step(150); return websurfTest.whenVerified(); });
   assert.equal(finish.done, true); assert.equal(finish.run.result.clean, true); assert.equal(finish.run.verification.ok, true);
   assert.equal(finish.run.result.newBest, true); assert.equal(finish.run.result.resets, 0);
   assert.equal(await page.locator('#results').isVisible(), true); assert.match(await page.locator('#result-kind').textContent(), /PERSONAL BEST.*VERIFIED/);
@@ -33,7 +33,7 @@ try {
   await page.selectOption('#ghost', 'previous'); assert.match(await page.locator('#ghost-status').textContent(), /Previous ghost/);
   assert.equal((await page.evaluate(() => websurfTest.state())).identity.key, start.identity.key);
   await page.evaluate(() => { websurfTest.step(5); websurfTest.pause('Qualification pause'); });
-  const assisted = await page.evaluate(() => websurfTest.step(150)); assert.equal(assisted.done, true); assert.equal(assisted.run.result.clean, false);
+  const assisted = await page.evaluate(async () => { websurfTest.step(150); return websurfTest.whenVerified(); }); assert.equal(assisted.done, true); assert.equal(assisted.run.result.clean, false);
   assert.equal(assisted.run.result.status, 'assisted'); assert.equal(assisted.run.best.ticks, firstPB);
   await page.click('#close-results'); await page.click('#reset');
   await page.selectOption('#rate', '100'); const changed = await page.evaluate(() => websurfTest.state());

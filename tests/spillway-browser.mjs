@@ -28,7 +28,7 @@ try{
     assert.equal(await page.locator('#course').inputValue(),'custom');
     if(hz===66){await page.click('#overview');await page.waitForTimeout(100);await page.screenshot({path:'artifacts/spillway/overview.png'});await page.click('#overview');}
     await page.evaluate(async({course,options})=>{const {createRoutePursuit}=await import('./route-guidance.mjs');window.spillwayPursuit=createRoutePursuit(course,course.design.routes[0].stages,options);window.spillwayMetrics={splits:[],contacts:{AIR:0,SURF:0,GROUND:0,WALL:0},peakSpeed:0,speedSum:0,ticks:0,samples:[]};},{course:spillwayCourse,options});
-    const advance=async({stage=99,limit=hz*45}={})=>page.evaluate(({stage,limit,hz})=>{
+    const advance=async({stage=99,limit=hz*45}={})=>page.evaluate(async({stage,limit,hz})=>{
       let state=websurfTest.state();
       while(state.tick<limit&&!state.done&&!state.falls&&!state.invalid){
         const input={...spillwayPursuit.input(state),pitch:-.08};state=websurfTest.step(1,input,false);
@@ -37,7 +37,7 @@ try{
         if(state.tick%Math.max(1,Math.floor(hz/8))===0)spillwayMetrics.samples.push({tick:state.tick,stage:spillwayPursuit.stage,contact:state.contact,speed,position:state.position});
         if(spillwayPursuit.stage>=stage&&state.contact==='SURF')break;
       }
-      websurfTest.step(0,{},true);return {state,metrics:spillwayMetrics,renderer:websurfTest.renderState()};
+      websurfTest.step(0,{},true);if(state.done)state=await websurfTest.whenVerified();return {state,metrics:spillwayMetrics,renderer:websurfTest.renderState()};
     },{stage,limit,hz});
     if(hz===66){for(const [stage,name] of [[1,'channel-entry'],[3,'channel-line']]){await advance({stage});await page.evaluate(()=>document.body.classList.add('riding'));await page.waitForTimeout(100);await page.screenshot({path:'artifacts/spillway/'+name+'.png'});await page.evaluate(()=>document.body.classList.remove('riding'));}}
     const outcome=await advance(),state=outcome.state;

@@ -3,7 +3,7 @@ import {normalizeDocument} from './map-schema.mjs';
 import {createSimulation, PHYSICS_VERSION} from './simulation.mjs';
 import {createWorldRenderer} from './render-world.mjs';
 import {createRunTracker, createRunStore, makeRunIdentity, formatTime, formatDelta} from './run-system.mjs';
-import {GhostTrack, validateReplay, verifyReplay, canonicalStringify} from './replay.mjs';
+import {GhostTrack, validateReplay, verifyReplayAsync, canonicalStringify} from './replay.mjs';
 import {loadSettings, saveSettings, bindKey, movementInput, keyLabel} from './settings.mjs';
 import {createAudioFeedback} from './audio.mjs';
 import {createPresentationBuffer} from './presentation.mjs';
@@ -35,7 +35,11 @@ let latestSplit = '', splitUntil = 0, resultShown = false, movementFeedback;
 let frameCount = 0, renderStats = {}, frameSamples = [], simulationSamples = [];
 let startupWarning = '';
 let raceTarget = null, raceLoadController = null;
+let runEpoch = 0, finishPanelDismissed = false, finishSoundPlayed = false;
+let ghostImport = null, ghostImportGeneration = 0, ghostImportSettledGeneration = 0;
 document.body.dataset.raceStatus = 'idle';
+document.body.dataset.finishStatus = 'idle';
+document.body.dataset.ghostImportStatus = 'idle';
 let captureReady = false;
 const presentation = createPresentationBuffer();
 const isPlaying = () => captureReady && document.pointerLockElement === world.canvas && !document.hidden;
@@ -185,18 +189,25 @@ async function loadRaceTarget() {
 }
 
 function prepareRun() {
+  run?.cancelVerification('A new run was prepared');
+  runEpoch++;
   simOptions = {hz: Number($('rate').value), launch: compiled.launch, gravity: 800, killY: compiled.killY};
   sim = createSimulation(compiled, simOptions);
   movementFeedback = createMovementFeedback({hz: simOptions.hz}); movementFeedback.reset(sim.state);
   // Conservative numeric-runtime partition. A browser identifier is not proof of
   // equivalence; every clean finish and imported ghost still verifies its inputs.
   identity = makeRunIdentity({course: documentMap, courseId: documentMap.id || 'workshop', physicsVersion: PHYSICS_VERSION, hz: simOptions.hz, settings: {...simOptions, numericRuntime: navigator.userAgent}});
-  run = createRunTracker({identity, store, simulationFactory: () => createSimulation(compiled, simOptions), ranked: cleanRunsAllowed(documentMap)});
+  // Capture this recording's world/options before another selection can replace them.
+  const verificationWorld = compiled, verificationOptions = {...simOptions};
+  run = createRunTracker({identity, store, simulationFactory: () => createSimulation(verificationWorld, verificationOptions), ranked: cleanRunsAllowed(documentMap), verificationMode: 'async'});
   run.reset(sim.state);
   if (documentMap.runPolicy === 'practice') run.assist('Section practice start');
   presentation.reset(sim.state);
   lookYaw = sim.state.yaw; lookPitch = sim.state.pitch;
-  accumulator = 0; latestSplit = ''; resultShown = false;
+  accumulator = 0; latestSplit = ''; resultShown = false; finishPanelDismissed = false; finishSoundPlayed = false;
+  document.body.dataset.finishStatus = 'idle'; $('finish-verification').hidden = true;
+  document.body.dataset.ghostImportStatus = 'idle'; $('ghost-import-check').hidden = true;
+  $('view-result').hidden = true;
   $('results').hidden = true; $('menu').hidden = false;
   $('play').disabled = false; $('play').textContent = 'Ride the line ↗';
   $('split-toast').classList.remove('visible');
@@ -205,6 +216,8 @@ function prepareRun() {
 }
 
 function selectCourse(index, {practice = false, exactDocument = null, preserveTarget = false} = {}) {
+  run?.cancelVerification('Course changed before verification completed');
+  cancelGhostImport('Course changed');
   keepAttempt({label: 'Previous line'});
   pressed.clear();
   if (!preserveTarget) removeRaceTarget();
@@ -227,6 +240,9 @@ function selectCourse(index, {practice = false, exactDocument = null, preserveTa
 
 function reset() {
   if (!sim) return;
+  runEpoch++;
+  run.cancelVerification('Restarted before verification completed');
+  cancelGhostImport('Run restarted');
   if (run.ticks) {
     try { previousReplay = JSON.parse(run.exportReplay()); }
     catch { previousReplay = null; }
@@ -237,7 +253,9 @@ function reset() {
   if (documentMap.runPolicy === 'practice') run.assist('Section practice start');
   presentation.reset(sim.state);
   lookYaw = sim.state.yaw; lookPitch = sim.state.pitch;
-  accumulator = 0; resultShown = false; latestSplit = ''; overview = false;
+  accumulator = 0; resultShown = false; latestSplit = ''; overview = false; finishPanelDismissed = false; finishSoundPlayed = false;
+  document.body.dataset.finishStatus = 'idle'; $('finish-verification').hidden = true;
+  $('view-result').hidden = true;
   $('results').hidden = true; $('menu').hidden = false;
   $('play').textContent = 'Ride the line ↗'; $('menu-title').textContent = 'Find your flow.';
   $('overview').textContent = 'Course overview'; $('split-toast').classList.remove('visible');
@@ -246,6 +264,7 @@ function reset() {
 
 async function play() {
   if (sim.state.done) reset();
+  cancelGhostImport('A new ride started');
   overview = false; $('overview').textContent = 'Course overview';
   captureReady = false;
   try {
@@ -269,14 +288,54 @@ function pause(reason = 'Paused during the run') {
   }
 }
 
+function finishRun() {
+  const tracker = run, epoch = runEpoch;
+  captureReady = false; pressed.clear(); accumulator = 0;
+  document.body.classList.remove('riding');
+  if (document.pointerLockElement === world.canvas) document.exitPointerLock();
+  audio.event('finish'); audio.pause(); finishSoundPlayed = true;
+  $('view-result').hidden = false;
+  if (!tracker.verifying) { showResults(); return; }
+  document.body.dataset.finishStatus = 'verifying';
+  $('results').hidden = false; $('menu').hidden = true;
+  $('result-kind').textContent = 'FINISH / CHECKING INPUTS';
+  $('result-title').textContent = 'Line complete.';
+  $('result-time').textContent = formatTime(tracker.ticks / identity.hz) + ' s';
+  $('result-description').textContent = 'Checking the recorded inputs before this finish can become a clean personal best. You can export the recording or cancel the check.';
+  $('result-stats').replaceChildren(); $('split-list').replaceChildren(); $('loss-summary').textContent = '';
+  $('result-attempt-status').textContent = 'Your complete input recording is available to export.';
+  $('finish-verification').hidden = false; $('cancel-finish-check').disabled = false;
+  drawSpeedChart(tracker.speedTrace); updateFinishProgress();
+  keepAttempt({label:'Finished line / verification pending'});
+  void tracker.whenVerified().then(() => {
+    if (run !== tracker || runEpoch !== epoch) return;
+    showResults(); updateHUD();
+  });
+}
+
+function updateFinishProgress() {
+  if (!run?.verifying) return;
+  const progress = run.verificationProgress || {tick:0,total:run.ticks};
+  $('finish-progress').max = Math.max(1,progress.total); $('finish-progress').value = progress.tick;
+  $('finish-progress-label').textContent = 'Checking ' + progress.tick.toLocaleString() + ' / ' + progress.total.toLocaleString() + ' ticks';
+}
+
+function cancelFinishCheck() {
+  if (run?.cancelVerification('Cancelled by the player; the recording remains available to export')) {
+    showResults(); updateHUD();
+  }
+}
+
 function showResults() {
   if (resultShown || !run.result) return;
   resultShown = true; const r = run.result;
+  document.body.dataset.finishStatus = r.clean ? 'verified' : r.status === 'invalid' ? 'invalid' : 'assisted';
+  $('finish-verification').hidden = true;
   keepAttempt({label: 'Finished line'});
   if (document.pointerLockElement === world.canvas) document.exitPointerLock();
-  audio.event(r.newBest ? 'pb' : 'finish'); audio.pause();
-  $('results').hidden = false; $('menu').hidden = true;
-  $('result-kind').textContent = r.newBest ? 'PERSONAL BEST / VERIFIED' : r.clean ? 'CLEAN FINISH / VERIFIED' : r.status === 'invalid' ? 'INVALID RUN / PRACTICE' : 'ASSISTED FINISH / PRACTICE';
+  if (r.newBest || !finishSoundPlayed) audio.event(r.newBest ? 'pb' : 'finish'); audio.pause();
+  $('results').hidden = finishPanelDismissed; $('menu').hidden = !finishPanelDismissed;
+  $('result-kind').textContent = r.verification?.cancelled ? 'FINISH / VERIFICATION CANCELLED' : r.newBest ? 'PERSONAL BEST / VERIFIED' : r.clean ? 'CLEAN FINISH / VERIFIED' : r.status === 'invalid' ? 'INVALID RUN / PRACTICE' : 'ASSISTED FINISH / PRACTICE';
   $('result-title').textContent = r.newBest ? 'Your new line.' : 'Line complete.';
   $('result-time').textContent = formatTime(r.time) + ' s';
   $('result-description').textContent = r.clean ? 'Input replay matched the authoritative simulation. ' + (r.newBest ? 'This is your fastest compatible clean run.' : 'Keep your momentum and chase the next split.') : (r.reason || 'Practice runs are kept separate from clean personal bests.');
@@ -332,14 +391,14 @@ function tick(explicitInput) {
     $('split-toast').textContent = split.label + ' / ' + formatTime(split.time) + ' s' + (split.delta !== null ? ' / ' + formatDelta(split.delta) : '');
     $('split-toast').classList.add('visible');
   }
-  if (sim.state.done) showResults();
+  if (sim.state.done) finishRun();
 }
 
 function updateHUD() {
   if (!run) return;
   const r = run.snapshot(), state = sim.state, feedback = movementFeedback.snapshot(), speed = Math.hypot(state.velocity[0], state.velocity[2]);
   $('time').textContent = formatTime(r.time);
-  $('run-state').textContent = r.status === 'running' ? 'CLEAN RUN' : r.status.toUpperCase();
+  $('run-state').textContent = r.status === 'running' ? 'CLEAN RUN' : r.verifying ? 'CHECKING REPLAY' : r.status.toUpperCase();
   $('run-state').className = 'status-badge ' + r.status;
   $('inspect-attempt').disabled = !run.ticks || inspectingAttempt;
   $('pb').textContent = r.best ? 'PB ' + formatTime(r.best.ticks / identity.hz) + ' / ' + identity.hz + ' Hz' : 'Personal best — / ' + identity.hz + ' Hz';
@@ -355,6 +414,7 @@ function updateHUD() {
   $('frame-metric').textContent = frameAverage.toFixed(1) + ' ms / frame';
   $('sim-metric').textContent = tickAverage.toFixed(3) + ' ms / tick';
   $('geometry-metric').textContent = (state.metrics.candidates || 0) + ' candidates · ' + (renderStats.calls || 0) + ' draws';
+  updateFinishProgress();
   if (performance.now() > splitUntil) $('split-toast').classList.remove('visible');
 }
 
@@ -418,6 +478,7 @@ function displayKeymap() {
 
 document.addEventListener('keydown', event => {
   if (event.code === 'Escape' && raceLoadController) { event.preventDefault(); cancelRaceTarget(); return; }
+  if (event.code === 'Escape' && ghostImport) { event.preventDefault(); cancelGhostImport('Cancelled by the player'); return; }
   if (rebinding) {
     event.preventDefault();
     if (event.code === 'Escape') { rebinding = null; displayKeymap(); notice('Binding unchanged.'); return; }
@@ -449,18 +510,31 @@ document.addEventListener('pointerlockchange', () => {
 document.addEventListener('pointerlockerror', () => { captureReady = false; notice('Mouse capture was not granted. Click Ride the line to retry.'); });
 window.addEventListener('blur', () => pause('Window lost focus'));
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause('Tab hidden during the run'); });
-window.addEventListener('pagehide', () => { raceLoadController?.abort(); attemptLibrary.then(library => library.close()); });
-window.addEventListener('pageshow', event => { if (event.persisted) attemptLibrary.then(library => library.reopen()); });
+window.addEventListener('pagehide', () => { raceLoadController?.abort(); runEpoch++; run?.cancelVerification('Page left before verification completed'); cancelGhostImport('Page left'); attemptLibrary.then(library => library.close()); });
+window.addEventListener('pageshow', event => {
+  if (!event.persisted) return;
+  attemptLibrary.then(library => library.reopen());
+  last = performance.now(); accumulator = 0;
+  // A restored history page keeps its cancelled recording and must not keep
+  // showing the pending progress panel after the old completion was discarded.
+  if (sim?.state.done && run?.result) showResults();
+  updateHUD();
+});
 window.addEventListener('resize', () => { world.resize(); if (! $('results').hidden && run?.result) drawSpeedChart(run.result.speedTrace); });
 world.canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); pause('WebGL context lost'); notice('The graphics context was lost. Reload this page to restore rendering.'); });
 $('play').onclick = play;
 $('reset').onclick = reset;
 $('retry').onclick = () => { reset(); play(); };
-$('close-results').onclick = () => { $('results').hidden = true; $('menu').hidden = false; $('play').textContent = 'Ride again ↗'; };
+$('close-results').onclick = () => { finishPanelDismissed = true; $('results').hidden = true; $('menu').hidden = false; $('play').textContent = 'Ride again ↗'; };
+$('view-result').onclick = () => { finishPanelDismissed = false; $('results').hidden = false; $('menu').hidden = true; updateFinishProgress(); };
+$('cancel-finish-check').onclick = cancelFinishCheck;
+$('cancel-ghost-import').onclick = () => cancelGhostImport('Cancelled by the player');
 $('course').onchange = () => selectCourse($('course').value);
 $('cancel-target').onclick = cancelRaceTarget;
 $('remove-target').onclick = () => { removeRaceTarget(); notice('Target ghost removed. Your course and current run are unchanged.'); };
 $('rate').onchange = () => {
+  run?.cancelVerification('Tick rate changed before verification completed');
+  cancelGhostImport('Tick rate changed');
   keepAttempt({label: 'Before rate change'});
   removeRaceTarget();
   previousReplay = null; importedReplay = null;
@@ -468,7 +542,7 @@ $('rate').onchange = () => {
   $('ghost').value = settings.ghost;
   prepareRun(); updateExampleLink(); notice('Tick rate changed. This has a separate PB and replay identity.');
 };
-$('ghost').onchange = () => { if (!['imported', 'target'].includes($('ghost').value)) { settings.ghost = $('ghost').value; preferencesChanged(); } chooseGhost(); };
+$('ghost').onchange = () => { cancelGhostImport('Ghost selection changed'); if (!['imported', 'target'].includes($('ghost').value)) { settings.ghost = $('ghost').value; preferencesChanged(); } chooseGhost(); };
 $('overview').onclick = () => { overview = !overview; $('overview').textContent = overview ? 'Back to first person' : 'Course overview'; };
 $('start-practice').onclick = () => {
   try {
@@ -506,7 +580,7 @@ $('share-course').onclick = async () => {
   } catch (error) { notice(error.message); }
 };
 $('export-records').onclick = () => download('websurf-personal-bests.json', store.export());
-$('clear-pb').onclick = () => { run.clearPB(); chooseGhost(); updateHUD(); notice('PB reset for this course, physics version and tick rate.'); };
+$('clear-pb').onclick = () => { run.cancelVerification('PB cleared before verification completed'); run.clearPB(); chooseGhost(); updateHUD(); notice('PB reset for this course, physics version and tick rate.'); };
 $('export-replay').onclick = () => { try { download('websurf-' + (documentMap.id || 'workshop') + '-' + identity.hz + 'hz-replay.json', run.exportReplay()); } catch (error) { notice(error.message); } };
 async function inspectAttempt() {
   if (inspectingAttempt) return;
@@ -514,6 +588,7 @@ async function inspectAttempt() {
   $('analyse-run').disabled = true; $('inspect-attempt').disabled = true;
   try {
     if (!run.ticks) throw Error('Ride a few ticks before inspecting an attempt.');
+    if (run.verifying) run.cancelVerification('Opened in Replay Theatre before the PB check completed');
     if (!sim.state.done) pause('Attempt opened in Replay Theatre');
     const replay = JSON.parse(run.exportReplay());
     const transfer = stageTheatreReplay({replay, course: documentMap, context: {label: documentMap.name + ' / latest attempt', source: 'Game result', status: run.result?.status || run.status, reason: run.result?.reason || ''}});
@@ -533,18 +608,56 @@ $('export-bundle').onclick = () => {
   catch (error) { $('result-description').textContent = error.message; }
 };
 $('watch-pb').onclick = () => { if (store.getReplay(identity)) location.href = 'replay-theatre.html?pb=' + encodeURIComponent(identity.key); };
+function cancelGhostImport(reason) {
+  const job = ghostImport;
+  if (!job) return false;
+  job.controller.abort(); ghostImport = null; ghostImportSettledGeneration = job.generation;
+  document.body.dataset.ghostImportStatus = 'cancelled';
+  $('ghost-import-progress').hidden = true; $('cancel-ghost-import').hidden = true;
+  $('ghost-import-status').textContent = 'Ghost import cancelled: ' + reason + '. Your previous ghost is unchanged.';
+  return true;
+}
+
 $('replay-import').onchange = async event => {
   const file = event.target.files[0]; if (!file) return;
+  event.target.value = '';
+  cancelGhostImport('Replaced by a newer file');
+  const controller = new AbortController(), generation = ++ghostImportGeneration;
+  const job = {controller, generation, identity: structuredClone(identity), progress:null};
+  const importWorld = compiled, importOptions = {...simOptions};
+  ghostImport = job;
+  const current = () => ghostImport === job && ghostImportGeneration === generation && !controller.signal.aborted && identity.key === job.identity.key;
+  document.body.dataset.ghostImportStatus = 'reading';
+  $('ghost-import-check').hidden = false; $('ghost-import-progress').hidden = true; $('cancel-ghost-import').hidden = false;
+  $('ghost-import-status').textContent = 'Reading ' + file.name + '. You can replace or cancel this import.';
   try {
     if (file.size > 3_000_000) throw new Error('Replay exceeds 3 MB');
-    const replay = validateReplay(await file.text(), identity);
-    const verified = verifyReplay(replay, () => createSimulation(compiled, simOptions), identity);
+    const text = await file.text();
+    if (!current()) return;
+    const replay = validateReplay(text, job.identity);
+    document.body.dataset.ghostImportStatus = 'verifying'; $('ghost-import-progress').hidden = false;
+    const verified = await verifyReplayAsync(replay, () => createSimulation(importWorld, importOptions), job.identity, {
+      signal: controller.signal, chunkTicks: 256, sliceMs: 4,
+      onProgress: ({tick,total}) => {
+        if (!current()) return;
+        job.progress = {tick,total};
+        $('ghost-import-progress').max = Math.max(1,total); $('ghost-import-progress').value = tick;
+        $('ghost-import-status').textContent = 'Checking ' + tick.toLocaleString() + ' / ' + total.toLocaleString() + ' recorded ticks.';
+      }
+    });
+    if (!current()) return;
     if (!verified.ok) throw new Error(verified.reason);
     importedReplay = replay;
     if (!$('ghost').querySelector('option[value="imported"]')) $('ghost').append(new Option('Imported / verified', 'imported'));
     $('ghost').value = 'imported'; chooseGhost(); notice('Imported ghost verified against this course and physics. It does not change your PB.');
-  } catch (error) { notice('Ghost import rejected: ' + error.message); }
-  event.target.value = '';
+    document.body.dataset.ghostImportStatus = 'ready'; $('ghost-import-status').textContent = 'Verified ghost ready. Your own run and PB eligibility are unchanged.';
+  } catch (error) {
+    if (!current()) return;
+    document.body.dataset.ghostImportStatus = 'rejected'; $('ghost-import-status').textContent = 'Ghost import rejected: ' + error.message;
+    notice('Ghost import rejected: ' + error.message);
+  } finally {
+    if (current()) { ghostImportSettledGeneration = generation; ghostImport = null; $('ghost-import-progress').hidden = true; $('cancel-ghost-import').hidden = true; }
+  }
 };
 
 const sharedCourse = coursePayloadFromLocation();
@@ -613,6 +726,13 @@ if (query.has('test')) {
     select: selectCourse,
     reset,
     state() { return structuredClone({...sim.state, run: run.snapshot(), identity}); },
+    async whenVerified() {
+      const tracker = run, epoch = runEpoch;
+      await tracker.whenVerified();
+      if (run !== tracker || runEpoch !== epoch) return null;
+      updateHUD();
+      return structuredClone({...sim.state, run:run.snapshot(), identity});
+    },
     step(n = 1, input = {}, draw = true) {
       for (let i = 0; i < Math.min(6000, n) && !sim.state.done; i++) tick({forward: 0, strafe: 0, jump: false, yaw: lookYaw, pitch: lookPitch, ...input});
       // Accelerated input witnesses can batch authoritative ticks between draws,
@@ -626,6 +746,7 @@ if (query.has('test')) {
     view(value) { overview = value === 'overview'; world.render(sim.state, renderOptions()); },
     renderState() { return {...world.stats(), camera: world.camera.position.toArray()}; },
     replay() { return JSON.parse(run.exportReplay()); },
+    ghostImport() { return structuredClone({status:document.body.dataset.ghostImportStatus,generation:ghostImportGeneration,settledGeneration:ghostImportSettledGeneration,progress:ghostImport?.progress || null,selected:$('ghost').value,importedIdentity:importedReplay?.identity || null,importedTicks:importedReplay?.ticks || 0}); },
     target() { return structuredClone({status:document.body.dataset.raceStatus,available:!!raceTarget,selected:$('ghost').value === 'target',identity:raceTarget?.identity || null,description:raceTarget?.description || '',source:raceTarget?.source || '',context:raceTarget?.context || null,hz:raceTarget?.hz || null,duration:raceTarget?.duration || null,ghost:ghostTrack?.atTick(sim.state.tick) || null}); },
     metrics() { return {frameMs: [...frameSamples], simulationMs: [...simulationSamples], renderer: world.stats(), physics: PHYSICS_VERSION, hz: identity.hz}; }
   };

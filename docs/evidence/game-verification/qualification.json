@@ -1,0 +1,89 @@
+{
+  "browser": "141.0.7390.37",
+  "scope": "Actual game UI and Chromium/SwiftShader; normal fixed-tick neutral/forward inputs, no player-state injection. Precise interleavings activate real DOM controls after observed verification progress; file-read delays and persisted lifecycle events are explicitly controlled. Timer heartbeats demonstrate cooperative task scheduling, not physical input latency or owner acceptance.",
+  "physics": "websurf-surf-renaissance-4",
+  "fixture": "verification-endurance",
+  "observations": {
+    "clean": {
+      "ticks": 10200,
+      "heartbeats": 122,
+      "verificationMs": 1103.0999999977648,
+      "writes": 1
+    },
+    "cancel": {
+      "progressTick": 16,
+      "ticks": 10199,
+      "completeExport": true,
+      "pbUnchanged": true
+    },
+    "reset": {
+      "progressTick": 176,
+      "staleResult": null,
+      "newReady": true,
+      "pbUnchanged": true
+    },
+    "course": {
+      "progressTick": 224,
+      "staleResult": null,
+      "newReady": true,
+      "pbUnchanged": true
+    },
+    "rate": {
+      "progressTick": 96,
+      "staleResult": null,
+      "newReady": true,
+      "pbUnchanged": true
+    },
+    "persistedLifecycle": {
+      "scope": "Controlled persisted PageTransitionEvents; no claim that native BFCache restored the page",
+      "cancelledPanelRefreshed": true
+    },
+    "dismissedResultReopened": true,
+    "ghost-cancel": {
+      "progressTick": 256,
+      "previousRetained": true,
+      "selection": "imported"
+    },
+    "ghost-off": {
+      "progressTick": 352,
+      "previousRetained": true,
+      "selection": "off"
+    },
+    "longGhost": {
+      "ticks": 10200,
+      "heartbeats": 72
+    }
+  },
+  "cleanPBOnlyAfterExactVerification": true,
+  "pendingExport": true,
+  "cancelledCompleteExport": true,
+  "resetCourseRateIsolation": true,
+  "pagehideCancellation": true,
+  "pbClearCancelsWriter": true,
+  "dismissedResultStaysClosed": true,
+  "resultReopen": true,
+  "longGhostVerified": true,
+  "oldGhostPreservedOnRejectAndCancel": true,
+  "offChoiceCancelsImport": true,
+  "latestReadWins": true,
+  "readCancellation": true,
+  "ghostResetCourseRateIsolation": true,
+  "pbUnchangedByImports": true,
+  "compactOverflow": false,
+  "sourceHashes": {
+    "game.mjs": "1bed1e392992dcf91efcf542ea83d1959098a8bc7a540ea3b1e593f05a088239",
+    "index.html": "5e1fe0033d04222d3c74f34edc4221d88363e81352b5d9d28de16d088e51a918",
+    "game.css": "1ee267b1dff11c3fe7aeb382dffa9a8e0bd1bb0964c915f88a6a36076c16c25e",
+    "run-system.mjs": "5904a832e938af414cc60ce85bbb09d7e93233c7e6dac11c19ab2106dd0fe396",
+    "replay.mjs": "24f363d569bc879e2f25b200184fa70255a44389f5c43fe5556775abff9fe3a8",
+    "simulation.mjs": "ba8773229c70718e74237d4f89e9f57e7c03ac8e9671e6ea58527dc842814e5b",
+    "collision.mjs": "ac2436af7cc7520f9dcaf6d91f570ec72cf0f1ffd958cab7f11b54c5f345b76d",
+    "physics.mjs": "c86d8744ee63dcaebcbd47db2e03bff38d369a3f55599aca6497eda1522d942d",
+    "courses.mjs": "109c869755b03b5790b272d9817925bf757a0d92517c1372d62dea3a4344dd1a",
+    "scene-compiler.mjs": "9f0ea96379af0503aead5793662aac923dff212d2790bdf3861939fc5c068b4a",
+    "scene-objects.mjs": "0d1d984a5814dbba31f00059c45779af02f9f90a311898a1ee3de4ab4b137659",
+    "map-schema.mjs": "976c20d3962ed64feb4560546f6d4c02ce851be9df9b04260e6344f1e44d15bd"
+  },
+  "errors": [],
+  "outsideHost": []
+}

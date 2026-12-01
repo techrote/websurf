@@ -53,7 +53,7 @@ try{
   await page.click('#play');await page.waitForFunction(()=>document.body.classList.contains('riding')&&document.pointerLockElement&&websurfTest.state().tick>2);
   assert.equal((await target()).selected,true);await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.pointerLockElement);
   await page.click('#reset');state=await page.evaluate(()=>websurfTest.state());assert.equal(state.tick,0);assert.equal(state.run.status,'ready');assert.equal((await target()).selected,true);
-  const finish=await page.evaluate(()=>websurfTest.step(200));assert.equal(finish.done,true);assert.equal(finish.run.result.clean,true);assert.equal(finish.run.verification.ok,true);
+  const finish=await page.evaluate(async()=>{websurfTest.step(200);return websurfTest.whenVerified();});assert.equal(finish.done,true);assert.equal(finish.run.result.clean,true);assert.equal(finish.run.verification.ok,true);
   const ownPB=await page.evaluate(()=>localStorage.getItem('websurf-runs-v2'));assert.notEqual(ownPB,fixtures.pb,'only the player\'s newly completed clean run writes a PB');
   await page.click('#close-results');await page.click('#reset');assert.equal((await target()).available,true);assert.deepEqual((await target()).ghost.position,fixtures.full.replay.initial.position);
   await page.selectOption('#rate','100');assert.equal((await target()).available,false);assert.equal(await page.locator('#ghost option[value="target"]').count(),0);assert.equal((await page.evaluate(()=>websurfTest.state())).run.status,'ready');
