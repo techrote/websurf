@@ -13,6 +13,7 @@ const generatedOutputs = {
     'docs/evidence/movement-v3-v4-comparison.json',
     'docs/evidence/trigger-order-v4.json',
     'docs/evidence/springwell-relay.json',
+    'docs/evidence/spillway-witness.json',
     'docs/evidence/generated-course-witnesses.json',
   ],
   chromium: [
@@ -53,6 +54,9 @@ const generatedOutputs = {
     'artifacts/workshop-profile-handles.png',
     'artifacts/workshop-anchors.png',
     'artifacts/workshop-surface-pick.png',
+    'artifacts/workshop-practice.png',
+    'artifacts/spillway-browser.json',
+    ...['overview', 'channel-entry', 'channel-line', 'finish', 'workshop'].map(view => `artifacts/spillway/${view}.png`),
     'artifacts/connected-courses-browser.json',
     ...['loom', 'spiral-atrium', 'braid-junction', 'counterweight', 'springwell', 'meridian'].flatMap(id =>
       ['overview', 'line', 'workshop'].map(view => `artifacts/connected-courses/${id}-${view}.png`)),

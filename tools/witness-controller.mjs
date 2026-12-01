@@ -25,7 +25,7 @@ export function createWitnessController(document,options={}) {
   if(!Number.isFinite(lookahead)||lookahead<50||lookahead>1500||!Number.isFinite(faceFraction)||faceFraction<.05||faceFraction>.75)throw Error('Witness steering parameters are outside their bounded research range');
   const physicalRoute=requested??document.design?.routes?.[0]?.stages;
   const profile=courseGuidanceOptions(document,physicalRoute);
-  const pursuit=document.design?.family==='connected'||document.id==='springwell'||options.pursuit?createRoutePursuit(document,physicalRoute??enumerateCourseRoutes(document).routes[0],{...profile,...options.pursuit,...(options.lookahead===undefined?{}:{lookahead}),...(options.faceFraction===undefined?{}:{faceFraction})}):null;
+  const pursuit=document.design?.family==='connected'||['springwell','spillway'].includes(document.id)||options.pursuit?createRoutePursuit(document,physicalRoute??enumerateCourseRoutes(document).routes[0],{...profile,...options.pursuit,...(options.lookahead===undefined?{}:{lookahead}),...(options.faceFraction===undefined?{}:{faceFraction})}):null;
   let stage=0;const visited=[0];
   function enter(next) {if(Number.isInteger(next)&&next!==stage&&document.stages[stage][7].includes(next)){stage=next;visited.push(next);}}
   return {

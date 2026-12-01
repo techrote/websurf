@@ -5,6 +5,7 @@ import {validateDocument} from './map-schema.mjs';
 import {connectedCourses} from './connected-courses.mjs';
 import {experimentalCourses} from './experimental-courses.mjs';
 import {expeditionCourses} from './expedition-courses.mjs';
+import {spillwayCourses} from './spillway-courses.mjs';
 
 const stage=(x,y,z,yaw,d,w,slope,links)=>[x,y,z,yaw,d,w,slope,links].map(v=>typeof v==='number'&&v===0?0:v);
 const obj=(kind,id,values)=>({...newObject(kind),id,...values});
@@ -85,7 +86,7 @@ add('pendulum','Pendulum · LAB','Wave faces, oscillating side ribbons and one r
   {mode:'lab',difficulty:profile('LAB machinery',3,3,4,2,3),accent:'#d09ad2',challenge:'The side structures are experimental. The main surf route remains static.'});
 
 // New portfolios append only; the original eighteen catalog indices are stable.
-docs.push(...connectedCourses,...experimentalCourses,...expeditionCourses);
+docs.push(...connectedCourses,...experimentalCourses,...expeditionCourses,...spillwayCourses);
 export const courses=docs.map((d,index)=>({id:d.id,index,name:d.name,description:d.description,theme:d.theme,launch:d.launch,mode:d.mode,difficulty:structuredClone(d.difficulty),legacy:!!d.legacy,featured:!!d.featured,accent:d.accent,challenge:d.challenge}));
 export function getCourse(idOrIndex=0) {
   const d=typeof idOrIndex==='number'?docs[idOrIndex]:docs.find(d=>d.id===idOrIndex);

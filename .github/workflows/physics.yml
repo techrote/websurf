@@ -30,6 +30,7 @@ jobs:
       - run: node tools/movement-v3-v4.mjs
       - run: node tools/trigger-order-research.mjs
       - run: node tools/lab-relay-witness.mjs
+      - run: node tools/channel-witness.mjs
       - run: node tools/generator-witness.mjs
       - run: node tools/movement-stress.mjs
       - uses: actions/upload-artifact@v4
@@ -44,6 +45,7 @@ jobs:
             docs/evidence/movement-v3-v4-comparison.json
             docs/evidence/trigger-order-v4.json
             docs/evidence/springwell-relay.json
+            docs/evidence/spillway-witness.json
             docs/evidence/generated-course-witnesses.json
   chromium-application:
     runs-on: ubuntu-24.04
@@ -75,6 +77,7 @@ jobs:
           WEBSURF_PRODUCT_EVIDENCE: artifacts/product-runtime
       - run: npm run test:workshop
       - run: node tests/connected-courses-browser.mjs
+      - run: node tests/spillway-browser.mjs
       - run: node replay-theatre-browser.test.mjs
         env:
           WEBSURF_THEATRE_EVIDENCE: docs/evidence/replay-theatre

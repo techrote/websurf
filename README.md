@@ -40,7 +40,7 @@ FOV, sensitivity, effect intensity, HUD scale, render density, reduced motion, p
 
 ## Course portfolio
 
-The catalog now has **24 courses**. The nine original courses and their catalog indices remain. Training Ridge, Canyon and Velocity retain physical gaps. Additional worlds explore wide flow, precision, branches, connected profile transitions, shared vertical spaces and deterministic machinery. Three LAB courses keep gravity, moving-face and bounce research separate from standard competition.
+The catalog now has **25 courses**. The nine original courses and their catalog indices remain. Training Ridge, Canyon and Velocity retain physical gaps. Additional worlds explore wide flow, precision, branches, connected profile transitions, shared vertical spaces and deterministic machinery. Three LAB courses keep gravity, moving-face and bounce research separate from standard competition.
 
 | Course | Intended line |
 | --- | --- |
@@ -59,10 +59,11 @@ The catalog now has **24 courses**. The nine original courses and their catalog 
 | Counterweight | Connected surf ramps, a moving transfer face, sliding gate and flywheel |
 | Springwell · LAB | A bounce receiver that returns momentum to a raised surf entry |
 | Meridian Observatory | Ten sections, two full orbits, an open bridge transfer and recovery galleries |
+| Spillway | Five sections, a large ridge-to-channel transfer, joined high walls and a slower terminal catch |
 
-Difficulty dimensions describe authored intent, not a measured human skill score. The full catalog has **64 input-only completion witnesses covering 32 finite authored routes at both 66 and 100 Hz**. Connected-route checks require actual contact with every intended stage, each authored split and zero teleports. A synthetic controller reaching the finish is not proof that a human will enjoy or easily read the line.
+Difficulty dimensions describe authored intent, not a measured human skill score. The full catalog has **66 input-only completion witnesses covering 33 finite authored routes at both 66 and 100 Hz**. Connected-route checks require actual contact with every intended stage, each authored split and zero teleports. A synthetic controller reaching the finish is not proof that a human will enjoy or easily read the line.
 
-Six recent courses offer **Watch an example line**. The theatre generates and exactly verifies an ordinary-input reference in the current browser. These recordings are labelled controller demonstrations and never submitted as PBs. Select **Race this line** to load its exact course and start your own attempt against the optional ghost. An imported or unfinished verified recording can also be a target; its source status and recorded duration remain visible.
+Seven recent courses offer **Watch an example line**. The theatre generates and exactly verifies an ordinary-input reference in the current browser. These recordings are labelled controller demonstrations and never submitted as PBs. Select **Race this line** to load its exact course and start your own attempt against the optional ghost. An imported or unfinished verified recording can also be a target; its source status and recorded duration remain visible.
 
 ## Clean runs, splits and ghosts
 
@@ -85,6 +86,8 @@ Choose **Edit this course** or open `workshop.html`. The Workshop edits the same
 Author ramps, ribbons, banked arcs, waves and bowls; add solids, boosters, teleports, splits, recovery checkpoints, void and LAB-only gravity volumes. Moving objects use a bounded analytic translation/yaw descriptor. Surface classes remain small: surf, ice, grip and bounce.
 
 Attach machinery or a gate directly to a visible stage face. The viewport picker previews the object and its height offset; precise along/across fields remain available. Parent profile changes move the base placement, while authored motion retains its world axes and phase. Detaching preserves the resolved pose. This is bounded course authoring without a runtime object hierarchy.
+
+The selected-stage practice controls launch the exact stage, face and speed as an assisted entry. **Edit full course** returns to the original saved draft and its edit history.
 
 **Save draft → Playtest → Escape → Workshop** is the intended loop. JSON upload/download and drag/drop provide portable course sharing. Seeded generation and mutation produce normal editable documents, including their seeds. Validation reports topology, geometry, spawn/arrival overlap and complexity problems; it does not prove human completion. Limits remain 64 stages, 128 authored objects and 12,000 collision triangles. See the [Course Foundry guide](docs/COURSE-FOUNDRY.md) for controls, schema and exact behavior.
 

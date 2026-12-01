@@ -112,6 +112,7 @@ function updateMetadata() {
   $('practice-speed').value = String(documentMap.practice?.speed ?? practiceSource.launch ?? 650);
   $('practice-face').value = String(documentMap.practice?.side ?? 1);
   $('return-course').hidden = !practiceBase;
+  $('edit-course').textContent = practiceBase ? 'Edit full course ↗' : 'Edit this course ↗';
   updateExampleLink();
 }
 
@@ -207,7 +208,7 @@ function selectCourse(index, {practice = false, exactDocument = null, preserveTa
   keepAttempt({label: 'Previous line'});
   pressed.clear();
   if (!preserveTarget) removeRaceTarget();
-  if (!practice) practiceBase = null;
+  if (!practice) { if (practiceBase) clearPracticeRequest(); practiceBase = null; }
   currentIndex = index === 'custom' ? 'custom' : Number.isInteger(index) ? index : Number(index);
   // Verified portable targets retain their original optional fields. Adding
   // normalisation defaults here would change their established course identity.
@@ -482,11 +483,12 @@ $('start-practice').onclick = () => {
 $('return-course').onclick = () => {
   if (!practiceBase) return;
   const base = practiceBase; practiceBase = null; customMap = base.customMap; customSource = base.customSource;
+  clearPracticeRequest();
   populateCourses(); selectCourse(base.index); notice(cleanRunsAllowed(documentMap) ? 'Full course restored. Your next attempt can be clean.' : 'Full course restored. This course remains assisted.');
 };
 $('fullscreen').onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); } catch { notice('Fullscreen is unavailable in this browser context.'); } };
 $('edit-course').onclick = () => {
-  try { localStorage.setItem('websurf-workshop', JSON.stringify(documentMap)); location.href = 'workshop.html'; }
+  try { localStorage.setItem('websurf-workshop', JSON.stringify(practiceBase?.course || documentMap)); location.href = 'workshop.html'; }
   catch { notice('The Workshop draft could not be saved. Export or free browser storage before editing this course.'); }
 };
 $('keep-course').onclick = async () => {
@@ -546,6 +548,12 @@ $('replay-import').onchange = async event => {
 };
 
 const sharedCourse = coursePayloadFromLocation();
+const practiceQueryKeys = ['practiceStage', 'practiceSide', 'practiceSpeed'];
+function clearPracticeRequest() {
+  const address = new URL(location.href);
+  for (const key of practiceQueryKeys) address.searchParams.delete(key);
+  if (address.search !== location.search) history.replaceState(null, '', address);
+}
 const requestedRace = query.has('race') || query.has('race-attempt');
 if (requestedRace) {
   const target = await loadRaceTarget();
@@ -576,8 +584,22 @@ if (requestedRace) {
   const requested = query.get('course'), selected = courses.find(c => c.id === requested) || courses[Number(requested)];
   if (selected) currentIndex = selected.index;
 }
+// The Workshop persists its original document. A selected-stage handoff creates
+// a temporary, explicitly assisted variant only after the full draft is loaded.
+if (!requestedRace && query.get('workshop') === '1' && customMap && customSource === 'Workshop' && practiceQueryKeys.some(key => query.has(key))) {
+  try {
+    if (practiceQueryKeys.some(key => query.getAll(key).length !== 1 || !query.get(key).trim())) throw Error('Choose one stage, face and finite launch speed.');
+    const source = structuredClone(customMap);
+    const variant = makeStagePractice(source, {stage:Number(query.get('practiceStage')),side:Number(query.get('practiceSide')),speed:Number(query.get('practiceSpeed'))});
+    practiceBase = {course:source,index:'custom',customMap:source,customSource:'Workshop'};
+    customMap = variant; customSource = 'Section practice';
+  } catch (error) {
+    clearPracticeRequest(); startupWarning = 'Section practice unavailable: ' + error.message + ' The full Workshop draft is ready.';
+  }
+}
 if (!requestedRace && ['66', '100'].includes(query.get('hz'))) $('rate').value = query.get('hz');
-populateCourses(); displayPreferences(); selectCourse(currentIndex, {exactDocument: raceTarget?.course, preserveTarget: requestedRace});
+populateCourses(); displayPreferences(); selectCourse(currentIndex, {practice:Boolean(practiceBase),exactDocument: raceTarget?.course, preserveTarget: requestedRace});
+if (practiceBase) notice('Section practice is ready. Press Ride the line to start; this entry is assisted and your full Workshop draft is preserved.');
 if (raceTarget) {
   if (identity.key !== raceTarget.identity.key) { removeRaceTarget({hide:false}); $('target-label').textContent = 'Target unavailable'; $('target-description').textContent = 'The loaded course identity differs from this recording. Choose another target in the theatre.'; document.body.dataset.raceStatus = 'rejected'; }
   else { $('ghost').value = 'target'; chooseGhost(); notice('Target ready. Press Ride the line to start your own run.'); }

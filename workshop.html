@@ -10,7 +10,9 @@
   <label>Theme<select id="theme"><option value="0">Stone / brass</option><option value="1">River / glass</option><option value="2">Garden</option><option value="3">Machinery</option><option value="4">Spectral</option><option value="5">Living foundry</option></select></label>
   <div class="tabs"><button id="stageTab" class="active">Stages</button><button id="objectTab">Objects</button></div>
   <section id="stagePanel">
-    <label>Stage<select id="stage"></select></label><p id="stageMultiStatus" class="hint">Shift-click ramps to select a stage group. Numerical fields edit the active stage.</p><div id="fields" class="numeric-fields"></div>
+    <label>Stage<select id="stage"></select></label><p id="stageMultiStatus" class="hint">Shift-click ramps to select a stage group. Numerical fields edit the active stage.</p>
+    <details id="stagePracticePanel"><summary id="practiceHeading">Practice selected stage</summary><label>Entry face<select id="practiceFace"><option value="1">Left face</option><option value="-1">Right face</option></select></label><label>Speed · u/s<input id="practiceSpeed" type="number" min="0" max="2000" step="10" value="650"></label><button id="practiceSelected">Practice selected stage ↗</button><p class="hint">Open an assisted entry at this stage, then choose Ride to begin. Practice cannot set a clean PB. Your full draft, selection, view and recent undo history stay available when you return.</p></details>
+    <div id="fields" class="numeric-fields"></div>
     <label>Shape<select id="stageShape"></select></label><div id="profileFields" class="numeric-fields"></div>
     <details><summary>Transition profile</summary><p class="hint">Blank values inherit the entry width, slope, or linear drop. Endpoint bank is a height offset in world units. Grades are vertical drop per horizontal unit.</p><div id="transitionFields" class="numeric-fields"></div><label>Interpolation<select id="transitionEase"><option value="">Default smooth</option><option value="smooth">Smooth endpoints</option><option value="linear">Linear taper</option></select></label></details>
     <label>Surface<select id="stageSurface"></select></label>

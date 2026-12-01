@@ -11,6 +11,7 @@ import {openCourseCollection} from './course-collection.mjs';
 import {makeCourseLink} from './course-sharing.mjs';
 import {profileTools,profileHandle,projectedProfileDelta,applyProfileDelta} from './workshop-handles.mjs';
 import {stageAttachmentFromHit} from './workshop-surface-pick.mjs';
+import {makeStagePractice} from './stage-practice.mjs';
 const $=id=>document.getElementById(id),V=(...a)=>new T.Vector3(...a),rad=Math.PI/180;
 const stageFields=['X','Y','Z','Yaw °','Length','Width','Slope'];
 const profileKeys=['bend','bank','curve','drop','waveHeight','frequency','segments'];
@@ -57,6 +58,7 @@ function syncInspector(){
   $('connectTarget').value=String(d.stages[destination]&&destination!==stageIndex?destination:d.stages[stageIndex][7][0]??(stageIndex===0?1:0));
   $('previewConnection').disabled=$('applyConnection').disabled=d.stages.length<2;
   $('stageMultiStatus').textContent=stageSelection.size>1?stageSelection.size+' stages selected. Drag transforms act on the group; numerical fields edit Stage '+(stageIndex+1)+'.':'Shift-click ramps for a stage group. Numerical fields edit the active stage.';
+  $('practiceHeading').textContent='Practice stage '+(stageIndex+1);$('practiceSelected').textContent='Practice stage '+(stageIndex+1)+' ↗';
   const s=d.stages[stageIndex],p=d.stageProperties?.[stageIndex]||{},effective=stageGeometry(s,d.theme,p);
   s.slice(0,7).forEach((value,i)=>$('f'+i).value=value);$('links').value=s[7].map(i=>i+1).join(',');
   $('stageShape').value=p.shape||'ramp';$('stageSurface').value=p.surface||'surf';$('linkMode').value=p.linkMode||'teleport';$('stagePolicy').value=p.velocityPolicy||'align';
@@ -179,7 +181,8 @@ function applySelected(){
   if(changed)refresh();
 }
 function refresh({frame=false}={}){syncInspector();draw();designCheck();if(frame)frameAll();}
-function loadDocument(d,message='Course loaded',{incomplete=false}={}){cancelAttachmentPick();clearTimeout(saveTimer);model.load(d,{topology:!incomplete});stageIndex=objectIndex=0;selection.clear();stageSelection=new Set([0]);preview=connectionPreview=null;motionTime=0;dirty=false;$('save').textContent='Save draft';selectTarget('stage');refresh({frame:true});status(message);}
+function resetPracticeOptions(d){$('practiceFace').value='1';$('practiceSpeed').value=String(d.launch??650);$('stagePracticePanel').open=false;}
+function loadDocument(d,message='Course loaded',{incomplete=false}={}){cancelAttachmentPick();clearTimeout(saveTimer);model.load(d,{topology:!incomplete});stageIndex=objectIndex=0;selection.clear();stageSelection=new Set([0]);preview=connectionPreview=null;motionTime=0;dirty=false;$('save').textContent='Save draft';resetPracticeOptions(model.document);selectTarget('stage');refresh({frame:true});status(message);}
 function designCheck(){
   const result=diagnoseCourse(current());$('diagnostics').replaceChildren(...[...result.errors,...result.warnings].map(message=>{const li=document.createElement('li');li.textContent=message;return li;}));
   const stats=result.stats||{stages:current().stages.length,objects:current().objects.length,triangles:0,moving:0};
@@ -285,14 +288,17 @@ $('cancelConnection').onclick=()=>{connectionPreview=null;draw();status('Connect
 $('extendStage').onclick=safe(()=>{const source=stageIndex;stageIndex=model.extendStage(source,connectionOptions());stageSelection=new Set([stageIndex]);markDirty();refresh();frameSelected();status('Extended stage '+(source+1)+' with an aligned physical successor. Shape the new exit in Transition profile.');});
 for(const id of ['connectTarget','connectGap','connectHeight','connectLateral','connectProfile','connectGrade'])$(id).onchange=safe(()=>{if(connectionPreview)previewJoin();});
 $('undo').onclick=()=>{if(model.undo()){preview=null;markDirty();refresh();status('Undid edit');}};$('redo').onclick=()=>{if(model.redo()){preview=null;markDirty();refresh();status('Redid edit');}};
-function replaceCourse(d,message){cancelAttachmentPick();model.replace(normalizeDocument(d));stageIndex=objectIndex=0;selection.clear();stageSelection=new Set([0]);selectTarget('stage');markDirty();refresh({frame:true});status(message);}
+function replaceCourse(d,message){cancelAttachmentPick();model.replace(normalizeDocument(d));stageIndex=objectIndex=0;selection.clear();stageSelection=new Set([0]);resetPracticeOptions(model.document);selectTarget('stage');markDirty();refresh({frame:true});status(message);}
 $('template').onchange=safe(()=>{if($('template').value!=='')replaceCourse(getCourse(Number($('template').value)),'Template loaded. Previous work is available through Undo.');});
 for(const id of ['courseName','courseMode','theme'])$(id).onchange=safe(()=>{applyCourseMeta();refresh();});
 $('generate').onclick=safe(()=>{const course=generateCourse($('seed').value,{count:Number($('generateCount').value),technical:$('technical').checked,branch:$('generateBranch').checked});replaceCourse(course,course.mode==='lab'?'LAB research line generated. The crest-skip alternate is not qualified across supported rates; the main descent remains editable.':'Connected seeded line generated. Inspect its joins, then playtest.');});
 $('stress').onclick=safe(()=>replaceCourse(generateStressCourse($('seed').value),'LAB stress specimen: 64 stages, 128 objects. Profile cost in gameplay.'));
 $('mutate').onclick=safe(()=>replaceCourse(mutateCourse(model.document,$('seed').value,Number($('mutationAmount').value)),'Course mutated. The seed and parent identity are included in exported JSON.'));
 function pack(){applySelected();const d=normalizeDocument(model.document),check=diagnoseCourse(d);if(!check.valid)throw Error(check.errors.join('\n'));return d;}
-function editorState(d=model.document){return {format:'websurf-workshop-editor',version:1,documentHash:hashData(d),selection:{target:$('target').value,stages:[...stageSelection],objects:[...selection],activeStage:stageIndex,activeObject:objectIndex},camera:{mode:$('cameraMode').value,radius,orbitYaw,orbitPitch,center:center.toArray()},tool:$('tool').value,axis:$('axis').value,snap:$('snap').value,angleSnap:$('angleSnap').value,view:Object.fromEntries(['routes','classes','cut','keepJoins'].map(id=>[id,$(id).checked])),panels:[...document.querySelectorAll('details')].map(panel=>panel.open),inspectorScroll:document.querySelector('.inspector').scrollTop,history:model.exportHistory()};}
+// Keep the original details order stable for existing saved editor views. The
+// new practice panel has its own persisted settings and open state.
+const editorPanels=()=>[...document.querySelectorAll('details:not(#stagePracticePanel)')];
+function editorState(d=model.document){return {format:'websurf-workshop-editor',version:1,documentHash:hashData(d),selection:{target:$('target').value,stages:[...stageSelection],objects:[...selection],activeStage:stageIndex,activeObject:objectIndex},camera:{mode:$('cameraMode').value,radius,orbitYaw,orbitPitch,center:center.toArray()},tool:$('tool').value,axis:$('axis').value,snap:$('snap').value,angleSnap:$('angleSnap').value,view:Object.fromEntries(['routes','classes','cut','keepJoins'].map(id=>[id,$(id).checked])),panels:editorPanels().map(panel=>panel.open),practice:{side:Number($('practiceFace').value),speed:$('practiceSpeed').value.trim()?Number($('practiceSpeed').value):null,open:$('stagePracticePanel').open},inspectorScroll:document.querySelector('.inspector').scrollTop,history:model.exportHistory()};}
 function persistDraft(d){
   localStorage.setItem('websurf-workshop',JSON.stringify(d));
   clearTimeout(saveTimer);dirty=false;$('save').textContent='Save draft';
@@ -314,12 +320,27 @@ function restoreEditorState(){
   for(const key of ['tool','axis'])if([...$(key).options].some(option=>option.value===saved[key]))$(key).value=saved[key];
   for(const key of ['snap','angleSnap'])if(Number.isFinite(Number(saved[key])))$(key).value=Math.max(0,Math.min(key==='snap'?1000:90,Number(saved[key])));
   for(const key of ['routes','classes','cut','keepJoins'])if(typeof saved.view?.[key]==='boolean')$(key).checked=saved.view[key];
-  if(Array.isArray(saved.panels))[...document.querySelectorAll('details')].forEach((panel,i)=>{if(typeof saved.panels[i]==='boolean')panel.open=saved.panels[i];});
+  if(Array.isArray(saved.panels))editorPanels().forEach((panel,i)=>{if(typeof saved.panels[i]==='boolean')panel.open=saved.panels[i];});
+  if([1,-1].includes(saved.practice?.side))$('practiceFace').value=String(saved.practice.side);
+  if(Number.isFinite(saved.practice?.speed)&&saved.practice.speed>=0&&saved.practice.speed<=2000)$('practiceSpeed').value=String(saved.practice.speed);
+  if(typeof saved.practice?.open==='boolean')$('stagePracticePanel').open=saved.practice.open;
   if(saved.history)model.restoreHistory(saved.history);refresh();
   if(Number.isFinite(saved.inspectorScroll))document.querySelector('.inspector').scrollTop=Math.max(0,saved.inspectorScroll);
 }
 function save(){applySelected();const d=persistDraft(normalizeDocument(model.document,{topology:false})),check=diagnoseCourse(d);status('Saved locally · '+d.name+(check.valid?'':' · unfinished route retained; resolve the design errors before playtesting.'));return d;}
 $('save').onclick=safe(save);$('play').onclick=safe(()=>{persistDraft(pack());location.href='index.html?workshop=1';});
+$('practiceSelected').onclick=safe(()=>{
+  const raw=$('practiceSpeed').value.trim(),speed=Number(raw),side=Number($('practiceFace').value);
+  if(!raw||!Number.isFinite(speed)||speed<0||speed>2000)throw Error('Practice speed must be between 0 and 2000 u/s.');
+  if(![1,-1].includes(side))throw Error('Choose the left or right surf face.');
+  const course=pack(),options={stage:stageIndex,side,speed};
+  // Validate the exact entry with the shared game helper, but keep the complete
+  // editable source in storage. Gameplay constructs its own assisted variant.
+  makeStagePractice(course,options);
+  persistDraft(course);
+  const query=new URLSearchParams({workshop:'1',practiceStage:String(options.stage),practiceSide:String(side),practiceSpeed:String(speed)});
+  location.href='index.html?'+query;
+});
 window.addEventListener('pagehide',()=>{try{if(dirty)persistDraft(normalizeDocument(model.document,{topology:false}));else if(localStorage.getItem('websurf-workshop'))localStorage.setItem('websurf-workshop-editor-v1',JSON.stringify(editorState()));}catch{}});
 $('validate').onclick=safe(()=>{applySelected();const check=designCheck();status(check.valid?'Topology and geometry valid. '+check.warnings.length+' design hint(s). Human completion needs playtesting.':check.errors.join('\n'));});
 $('export').onclick=safe(()=>{const d=pack(),url=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=(d.name||'websurf-course').replace(/[^a-zA-Z0-9_-]+/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status('JSON exported');});
