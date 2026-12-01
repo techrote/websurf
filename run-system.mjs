@@ -1,9 +1,9 @@
-import { hashData, ReplayRecorder, verifyReplay, validateReplay, captureState, validateRunIdentity } from './replay.mjs';
+import { hashData, ReplayRecorder, verifyReplay, verifyReplayAsync, validateReplay, captureState, validateRunIdentity } from './replay.mjs';
 import { SpeedTrace, gateObservationSpeed } from './speed-analysis.mjs';
 
 export const RUN_STORAGE_KEY = 'websurf-runs-v2';
 export const RUN_STORE_LIMITS = Object.freeze({ entries: 64, bytes: 4_000_000, replayBytes: 2_000_000 });
-export const RUN_STATES = Object.freeze(['ready', 'running', 'finished', 'invalid', 'assisted', 'reset']);
+export const RUN_STATES = Object.freeze(['ready', 'running', 'verifying', 'finished', 'invalid', 'assisted', 'reset']);
 
 /** Supply all simulation-affecting settings; presentation settings must not enter this identity. */
 export function makeRunIdentity({ course, courseId, physicsVersion, hz, settings = {} }) {
@@ -101,14 +101,22 @@ export function formatTime(seconds, precision = 3) {
 export function formatDelta(seconds) { return Number.isFinite(seconds) ? (seconds > 0 ? '+' : seconds < 0 ? '−' : '±') + Math.abs(seconds).toFixed(3) : '—'; }
 
 export class RunTracker {
-  constructor({ identity, storage, store, simulationFactory, ranked = true } = {}) {
+  constructor({ identity, storage, store, simulationFactory, ranked = true, verificationMode = 'sync', verificationOptions = {} } = {}) {
     if (!identity?.key) throw new Error('Run tracker requires a physics/course identity');
+    if (!['sync', 'async'].includes(verificationMode)) throw new Error('Unsupported run verification mode');
     this.identity = identity; this.store = store || new RunStore(storage); this.simulationFactory = simulationFactory;
+    this.verificationMode = verificationMode;
+    this.verificationOptions = Object.freeze({chunkTicks: verificationOptions.chunkTicks ?? 256, sliceMs: verificationOptions.sliceMs ?? 4,
+      ...(typeof verificationOptions.schedule === 'function' ? {schedule: verificationOptions.schedule} : {})});
+    this._verificationGeneration = 0; this._verificationTask = null; this._verificationDone = Promise.resolve(null);
     this.ranked = ranked; this.previousReplay = null; this.resets = 0; this.reset();
   }
   reset(initialState) {
+    this._verificationGeneration++;
+    if (this._verificationTask) { this._verificationTask.controller.abort(); this._verificationTask.resolve(null); this._verificationTask = null; }
+    this._verificationDone = Promise.resolve(null); this.verifying = false; this.verificationProgress = null;
     if (this.recorder?.ticks) { this.previousReplay = this.recorder.finish(this.lastState); this.resets++; }
-     this.status = 'ready'; this.finished = false; this.invalidReason = ''; this.assistReasons = [];
+    this.status = 'ready'; this.finished = false; this.invalidReason = ''; this.assistReasons = [];
     this.ticks = 0; this.maxSpeed = initialState ? Math.hypot(initialState.velocity[0], initialState.velocity[2]) : 0; this.falls = 0; this.assists = 0; this.route = []; this.splits = [];
     this.splitIds = new Set(); this.routeIds = new Set(); this.speedSampler = new SpeedTrace(this.identity.hz); this.speedSampler.add(0, this.maxSpeed); this.speedTrace = this.speedSampler.points; this.losses = []; this.previousSpeed = null;
     this.best = this.store.get(this.identity); this.bestBeforeFinishTicks = this.best?.ticks; this.replay = null; this.verification = null; this.result = null; this.lastState = initialState ? captureState(initialState) : null;
@@ -173,11 +181,57 @@ export class RunTracker {
     this.speedSampler.finish();
     this.replay = this.recorder.finish(this.lastState);
     const clean = this.status === 'running' && this.assists === 0 && this.falls === 0 && !this.invalidReason && this.ranked;
+    // The authored finish closes input eligibility immediately. Focus changes
+    // while the detached recording is checked cannot retroactively assist it.
+    this.finished = true; this.previousReplay = this.replay;
+    if (clean && this.verificationMode === 'async' && typeof this.simulationFactory === 'function') {
+      this._beginVerification();
+      return this.snapshot();
+    }
+    let verification = null;
     if (clean) {
-      this.verification = typeof this.simulationFactory === 'function'
+      verification = typeof this.simulationFactory === 'function'
         ? verifyReplay(this.replay, this.simulationFactory, this.identity)
         : { ok: false, tick: 0, reason: 'Replay verifier is unavailable' };
-      if (!this.verification.ok) this.invalidate('Replay verification failed: ' + this.verification.reason);
+    }
+    this._completeFinish(clean, verification);
+    this._verificationDone = Promise.resolve(this.result);
+    return this.snapshot();
+  }
+  _beginVerification() {
+    const generation = ++this._verificationGeneration;
+    const controller = new AbortController(), factory = this.simulationFactory;
+    const replay = clone(this.replay), identity = clone(this.identity);
+    const schedule = this.verificationOptions.schedule || (() => new Promise(resolve => setTimeout(resolve, 0)));
+    const task = {generation, controller, replay, resolve: null};
+    this._verificationDone = new Promise(resolve => { task.resolve = resolve; });
+    this._verificationTask = task; this.verifying = true; this.status = 'verifying';
+    this.verificationProgress = {tick: 0, total: replay.ticks, fraction: 0};
+    const current = () => this._verificationTask === task && this._verificationGeneration === generation && !controller.signal.aborted;
+    void (async () => {
+      let verification;
+      try {
+        // Give the finished UI and cancel control a turn before the first slice.
+        await schedule();
+        if (!current()) return;
+        verification = await verifyReplayAsync(replay, factory, identity, {...this.verificationOptions,
+          schedule, signal: controller.signal, onProgress: progress => { if (current()) this.verificationProgress = {...progress}; }});
+      } catch (error) { verification = {ok: false, tick: 0, reason: error.message}; }
+      if (!current()) return;
+      this._verificationTask = null;
+      // Store exactly the detached inputs checked above, even if a caller has
+      // retained and changed the public export object while verification ran.
+      this.replay = replay; this.previousReplay = replay;
+      this._completeFinish(true, verification);
+      task.resolve(this.result);
+    })();
+  }
+  _completeFinish(clean, verification) {
+    this.verification = verification; this.verifying = false;
+    if (clean && !verification?.ok) {
+      const prefix = verification?.cancelled ? 'Replay verification cancelled: ' : 'Replay verification failed: ';
+      this.invalidReason ||= prefix + (verification?.reason || 'Verification did not complete');
+      this.status = 'invalid';
     }
     const verifiedClean = clean && this.verification?.ok === true;
     const record = { identity: clone(this.identity), ticks: this.ticks, time: this.ticks / this.identity.hz,
@@ -192,13 +246,27 @@ export class RunTracker {
       falls: this.falls, assists: this.assists, resets: this.resets, speedTrace: clone(this.speedTrace), peakTick: this.speedSampler.peakTick, speedTraceSampling: 'five-Hz buckets retain first/min/max/last ticks', losses: clone(this.losses),
       delta: this.bestBeforeFinishTicks === undefined ? null : (this.ticks - this.bestBeforeFinishTicks) / this.identity.hz };
     this.previousReplay = this.replay;
-    return this.snapshot();
+    return this.result;
+  }
+  /** Resolves to this run's result, or null when reset supersedes its check. */
+  whenVerified() { return this._verificationDone; }
+  /** Cancellation retains a complete input export but cannot create a PB. */
+  cancelVerification(reason = 'Cancelled by the player') {
+    const task = this._verificationTask;
+    if (!task) return false;
+    task.controller.abort(); this._verificationGeneration++; this._verificationTask = null;
+    this.replay = task.replay; this.previousReplay = task.replay;
+    this._completeFinish(true, {ok: false, cancelled: true, tick: this.verificationProgress?.tick || 0,
+      reason: String(reason).slice(0, 300)});
+    this._verificationDone = Promise.resolve(this.result); task.resolve(this.result);
+    return true;
   }
   snapshot() {
     return { status: this.status, finished: this.finished, clean: this.status === 'running' || this.status === 'finished',
       ticks: this.ticks, time: this.ticks / this.identity.hz, maxSpeed: this.maxSpeed, falls: this.falls,
       assists: this.assists, resets: this.resets, splits: this.splits, lastSplit: this.splits.at(-1) || null,
-      route: this.route, best: this.best, verification: this.verification, result: this.result,
+      route: this.route, best: this.best, verifying: this.verifying, verificationProgress: this.verificationProgress ? {...this.verificationProgress} : null,
+      verification: this.verification, result: this.result,
       invalidReason: this.invalidReason, assistReasons: this.assistReasons, storageWarning: this.storageWarning };
   }
   exportReplay() {

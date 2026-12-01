@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | Ready | Course loaded; no simulated tick yet | No result yet |
 | Running | Active clean attempt | After a verified finish |
+| Verifying | Authored finish reached; detached input recording is being checked | No PB until verification succeeds |
 | Finished | Clean finish with successful replay verification | Yes |
 | Assisted | A fall, recovery, active-run pause, focus loss, or LAB/practice mode | No |
 | Invalid | Simulation budget/error, discontinuous recording, or replay divergence | No |
@@ -17,9 +18,13 @@ A checkpoint saves a recovery location and records a split. Merely crossing it d
 
 An assisted attempt can still reach the finish and receive its splits, route, maximum speed and speed trace. It never overwrites the clean PB. LAB courses are marked practice even if the recorded inputs replay exactly.
 
+`RunTracker` supports `verificationMode: 'async'` for the browser and keeps synchronous verification as the default for existing tools and Node callers. Authored finish immediately closes the attempt (`finished: true`), freezes its eligibility and retains a complete export. A clean attempt then reports `status: 'verifying'`, `result: null` and a `{tick, total, fraction}` progress observation. Pointer release or focus loss after that finish cannot retroactively assist it. `whenVerified()` resolves to the final result; a reset superseding the attempt resolves that attempt's promise to `null`.
+
+`cancelVerification(reason)` settles immediately with an explicitly cancelled, unverified result and preserves the recorded inputs. It never writes a PB or removes an existing one. Reset and replacement invalidate the old verification generation, including a success already queued for a later microtask. The verifier retains its own input copy and factory value. Integrations must also capture that factory's compiled world and simulation options for the specific course/rate, and cancel a pending tracker before replacing it. Cooperative verification defaults to 256 ticks or a four-millisecond target per slice, checked every 16 steps, with an initial yield for the finished UI. Input validation/copying and one simulation step remain indivisible work; these targets are not a claim about owner-device latency.
+
 ## Identity and local persistence
 
-`makeRunIdentity()` hashes canonical course data, an explicit physics version, 66 or 100 Hz, and all simulation-affecting settings. Object key ordering does not change the hash. A change in geometry, launch speed, gravity, physics implementation identity or tick rate creates a new comparison class. The caller should supply the normalised course document and effective simulation options, including launch/gravity/kill threshold. The game also includes `numericRuntime: navigator.userAgent` in the hashed identity settings as a conservative browser/runtime partition. The raw browser identifier is not added as a separate replay identity field. An identifier change deliberately starts a new PB comparison class, even when two builds might happen to produce the same numbers. The identifier is not proof of numerical equivalence and cannot replace exact replay verification. Sensitivity, FOV, HUD scale, audio and visual effects do not belong in that identity.
+`makeRunIdentity()` hashes canonical course data, an explicit physics version, 66 or 100 Hz, and all simulation-affecting settings. Object key ordering does not change the hash. A change in geometry, launch speed, gravity, physics implementation identity or tick rate creates a new comparison class. The caller supplies the exact course document used by that run, preserving absent optional fields, and effective simulation options including launch/gravity/kill threshold. The game also includes `numericRuntime: navigator.userAgent` in the hashed identity settings as a conservative browser/runtime partition. The raw browser identifier is not added as a separate replay identity field. An identifier change deliberately starts a new PB comparison class, even when two builds might happen to produce the same numbers. The identifier is not proof of numerical equivalence and cannot replace exact replay verification. Sensitivity, FOV, HUD scale, audio and visual effects do not belong in that identity.
 
 The local store keeps at most 64 identities and four million JSON characters. An individual persistent replay is capped at two million characters. When quota is tight, it discards older replay payloads before discarding PB summaries. If storage is blocked or still full, the PB remains in memory for the current tab and the API exposes a warning. Corrupt records and damaged ghosts fail clearly. Nothing is uploaded.
 
@@ -88,6 +93,8 @@ The [rendered analytics follow-up](../evidence/replay-analytics/qualification.js
 
 **Playback verification and competitive eligibility are separate facts.** A pause between ticks is not in the movement input stream. An imported replay can reproduce perfectly without proving a clean attempt. The theatre identifies an existing stored PB by its source and treats transferred run-status notes as non-authoritative context. It never promotes an import or writes the PB store.
 
+File selection claims a new load generation before awaiting the local file read. A slower earlier read, failed read or verification cannot replace a newer selection or overwrite its notice. Cancel works while reading and while checking inputs, preserving the previous verified recording and its identity. Spectator pointer capture and camera keys are suspended during the load so the viewport cannot consume clicks on its Cancel button. The [import-order browser gate](../evidence/replay-import-order/qualification.json) exercised rapid valid/invalid replacements, a delayed read failure, a real Cancel click in free-camera mode, same-file reloads and the existing complete theatre/contact regression. Test waits observe the requested generation settling rather than mistaking the previous recording's ready state for completion.
+
 Game integration uses `stageTheatreReplay({ replay, course, result, context }, sessionStorage)` from `replay-session.mjs`, then navigates to its returned `href` in the same tab. `makeReplayBundle()` embeds the exact bounded course and recording. The separate [attempt library](ATTEMPT-LIBRARY.md) captures detached snapshots at finish, reset and explicit inspection boundaries. Inspect awaits that write before navigation, allowing `replay-theatre.html?attempt=<id>` to recover a durable recording when session storage is unavailable. Memory-only attempts still need the session handoff or portable export/import.
 
 The Local recordings picker groups recent attempts and personal bests. Source-assisted, invalid and unfinished labels remain explicit; verification does not change those observations into clean runs. Attempt export and removal leave PB storage untouched. `replay-theatre.html?pb=<identity.key>` opens an existing local PB directly and can recover its exact course from a compatible saved attempt if the current Workshop draft has changed. Use local PB provides one-click comparison only for the identical course, physics, tick rate and runtime/settings identity. The theatre closes its native attempt connection on pagehide and reopens it on a restored pageshow.
@@ -155,9 +162,11 @@ const identity = makeRunIdentity({
   course, courseId: course.id, physicsVersion: PHYSICS_VERSION, hz,
   settings: { ...options, numericRuntime: navigator.userAgent },
 });
-const simulationFactory = () => createSimulation(compiled, options);
+const worldForThisRun = compiled;
+const simulationFactory = () => createSimulation(worldForThisRun, options);
 const sim = simulationFactory();
-const run = createRunTracker({ identity, store, simulationFactory, ranked: course.mode !== 'lab' });
+const run = createRunTracker({ identity, store, simulationFactory,
+  ranked: cleanRunsAllowed(course), verificationMode: 'async' });
 run.reset(sim.state);
 
 // Once per fixed tick, after an explicit Play gesture:
@@ -169,7 +178,9 @@ run.update(input, sim.state);
 run.pause('Pointer lock released');
 audio.pause();
 
-// Run update automatically finalises/validates an authored finish.
+// Run update closes an authored finish and begins exact verification.
+// The finish UI awaits run.whenVerified(); course replacement first calls
+// run.cancelVerification('Course or tick rate changed').
 const hud = run.snapshot();
 const pbReplay = store.getReplay(identity);
 const ghost = pbReplay ? new GhostTrack(pbReplay, identity) : null;
@@ -179,6 +190,8 @@ view.render(sim.state, { ...settings, ghost: ghost?.atTick(sim.state.tick) });
 ## Automated evidence and owner boundary
 
 `node run-product.test.mjs` exercises real simulation replay rather than a mock movement engine. Its groups cover clean finish/PB, splits, identity separation, pause assistance, divergence, ghost and event tampering, malformed replay import, blocked/corrupt storage, quota fallback, reset, preference/keymap handling, teleport discontinuity, analytic moving geometry at 66/100 Hz and recording exhaustion.
+
+`node --test run-verification.test.mjs` checks both-rate agreement between synchronous and yielding clean finishes, no write before exact verification, finished-run focus changes, assisted exclusion, cancellation, existing-PB retention, reset/course/rate supersession, captured factory/input integrity, cancellation at the final verification microtask, divergence and blocked storage. It uses actual simulation finishes and controlled scheduler boundaries; browser UI responsiveness is qualified separately.
 
 These checks establish functional consistency. They do not establish listening quality, the owner's mouse latency, subjective surf feel, the owner's GPU performance or physical Firefox WebGL acceptance. Those remain part of the owner evaluator.
 

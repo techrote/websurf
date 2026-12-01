@@ -14,13 +14,13 @@ import {createReplayExamplePanel} from './replay-example-panel.mjs';
 import {stageRaceReplay,raceTargetSummary} from './replay-race.mjs';
 
 const $=id=>document.getElementById(id),query=new URLSearchParams(location.search),settings=loadSettings().settings;
-let primary=null,reference=null,comparison=null,transport=null,view=null,verificationController=null,loadToken=0,raceRequest=0;
+let primary=null,reference=null,comparison=null,transport=null,view=null,verificationController=null,loadToken=0,settledLoadToken=0,raceRequest=0;
 let cameraMode='orbit',orbit={yaw:0,pitch:.5,distance:500},free={position:[0,0,0],yaw:0,pitch:0},drag=null,last=performance.now(),renderDirty=true,contactOverlay=null;
 const keys=new Set(),controls=['camera-mode','jump-start','step-back','play-replay','step-next','playback-rate','loop','scrub','comparison-import','compare-pb','export-bundle','export-csv','export-analysis','race-line'];
 const chart=createReplayChart($('speed-timeline'),tick=>{if(transport){transport.pause();transport.seekTick(tick);renderDirty=true;updatePlayback();}});
 const contactPanel=createReplayContactPanel({container:$('contact-panel'),onSeek:seek,onPause(){transport?.pause();keys.clear();updatePlayback();},onOverlay(row){contactOverlay=row;renderDirty=true;}});
 const recordingLibrary=createRecordingLibrary({select:$('library'),openButton:$('open-local'),refreshButton:$('refresh-library'),removeButton:$('remove-attempt'),exportButton:$('export-attempt'),note:$('library-note'),onOpen:loadRecording,onNotice:notice,onChange:updatePBReference});
-const examplePanel=createReplayExamplePanel({container:$('examples'),onOpen:loadRecording,onCancel:()=>verificationController?.abort(),onStart(){
+const examplePanel=createReplayExamplePanel({container:$('examples'),onOpen:loadRecording,onCancel:()=>cancelLoad('Example verification cancelled'),onStart(){
   suspend();verificationController?.abort();verificationController=null;++loadToken;++raceRequest;contactPanel.cancel();contactPanel.setDisabled(!primary);
   $('verification-progress').hidden=true;controls.forEach(id=>$(id).disabled=!primary);updatePBReference();
   badge(primary?'INPUT REPLAY VERIFIED':'NO RECORDING',primary?'verified':'');document.body.dataset.replayStatus=primary?'ready':'empty';
@@ -47,19 +47,40 @@ function resolveRecording(bundle){
   if(expected.key!==id.key)throw Error('Browser/runtime or simulation settings differ from this recording. Exact replay compatibility is required; the input recording has not been promoted or ranked.');
   return {course,compiled,expected,options};
 }
-async function loadRecording(value,{asReference=false,source='Imported recording',attemptId=null,fromExample=false}={}){
+function beginLoad({fromExample=false,reading=false}={}){
   ++raceRequest;
   if(!fromExample)examplePanel.cancel({silent:true});
   contactPanel.setDisabled(true);
   verificationController?.abort();const token=++loadToken,controller=new AbortController();verificationController=controller;
-  transport?.pause();keys.clear();renderDirty=true;updatePlayback();controls.forEach(id=>$(id).disabled=true);badge('VERIFYING INPUTS','checking');$('verification-progress').hidden=false;$('progress').value=0;document.body.dataset.replayStatus='validating';
+  transport?.pause();keys.clear();drag=null;renderDirty=true;updatePlayback();controls.forEach(id=>$(id).disabled=true);badge(reading?'READING RECORDING':'VERIFYING INPUTS','checking');$('verification-progress').hidden=false;$('progress').value=0;$('progress-label').textContent=reading?'Reading the selected local file…':'Preparing exact input verification…';document.body.dataset.replayStatus=reading?'reading':'validating';
+  return {token,controller};
+}
+const ownsLoad=request=>request.token===loadToken&&request.controller===verificationController;
+function settleLoad(request){
+  if(!ownsLoad(request))return;
+  settledLoadToken=request.token;$('verification-progress').hidden=true;verificationController=null;controls.forEach(id=>$(id).disabled=!primary);contactPanel.setDisabled(!primary);updatePBReference();
+}
+function rejectLoad(request,error){
+  if(!ownsLoad(request))return false;
+  if(primary)$('identity').textContent=JSON.stringify(primary.analysis.identity,null,2);
+  notice('Import rejected. '+error.message+(primary?' · The previous verified recording remains open.':''),'error');badge(primary?'INPUT REPLAY VERIFIED':'REPLAY REJECTED',primary?'verified':'rejected');document.body.dataset.replayStatus=primary?'ready':'rejected';return false;
+}
+function cancelLoad(reason='Input verification cancelled'){
+  if(!verificationController)return false;
+  const request={token:loadToken,controller:verificationController};request.controller.abort();rejectLoad(request,Error(reason));settleLoad(request);return true;
+}
+async function loadRecording(value,{asReference=false,source='Imported recording',attemptId=null,fromExample=false,request=null}={}){
+  request ||= beginLoad({fromExample});
+  const {controller}=request;
+  if(!ownsLoad(request)||controller.signal.aborted)return false;
+  badge('VERIFYING INPUTS','checking');$('progress-label').textContent='Preparing exact input verification…';document.body.dataset.replayStatus='validating';
   try{
     const bundle=parseReplayBundle(value);$('identity').textContent=JSON.stringify(bundle.replay.identity,null,2);
     if(asReference&&!primary)throw Error('Open a primary recording before comparing another.');
     if(asReference&&bundle.replay.identity.key!==primary.analysis.identity.key)throw Error('Comparison needs the same course, physics, tick rate and runtime settings.');
     const resolved=resolveRecording(bundle),labels=Object.fromEntries(resolved.compiled.objects.map(o=>[o.id,o.label||o.id]));
-    const checked=await inspectReplay(bundle.replay,()=>createSimulation(resolved.compiled,resolved.options),resolved.expected,{signal:controller.signal,labels,onProgress(progress){if(token!==loadToken)return;$('progress').value=progress.fraction;$('progress-label').textContent=Math.round(progress.fraction*100)+'% · '+progress.tick.toLocaleString()+' / '+progress.total.toLocaleString()+' ticks';}});
-    if(token!==loadToken)return;if(!checked.ok)throw Error(checked.verification.reason+(checked.verification.tick?' at tick '+checked.verification.tick:'.'));
+    const checked=await inspectReplay(bundle.replay,()=>createSimulation(resolved.compiled,resolved.options),resolved.expected,{signal:controller.signal,labels,onProgress(progress){if(!ownsLoad(request))return;$('progress').value=progress.fraction;$('progress-label').textContent=Math.round(progress.fraction*100)+'% · '+progress.tick.toLocaleString()+' / '+progress.total.toLocaleString()+' ticks';}});
+    if(!ownsLoad(request)||controller.signal.aborted)return false;if(!checked.ok)throw Error(checked.verification.reason+(checked.verification.tick?' at tick '+checked.verification.tick:'.'));
     const item={...resolved,bundle,analysis:checked.analysis,verification:checked.verification,source,attemptId};
     if(asReference){reference=item;comparison=compareAnalyses(primary.analysis,reference.analysis);}
     else{
@@ -74,8 +95,8 @@ async function loadRecording(value,{asReference=false,source='Imported recording
     badge('INPUT REPLAY VERIFIED','verified');notice(asReference?'Reference verified. Compare elapsed speed and common authored gates.':'Every recorded input matched its integrity checks. Playback controls only the spectator cursor.','success');
     document.body.dataset.replayStatus='ready';
     return true;
-  }catch(error){if(token!==loadToken)return false;if(primary)$('identity').textContent=JSON.stringify(primary.analysis.identity,null,2);notice('Import rejected. '+error.message+(primary?' · The previous verified recording remains open.':''),'error');badge(primary?'INPUT REPLAY VERIFIED':'REPLAY REJECTED',primary?'verified':'rejected');document.body.dataset.replayStatus=primary?'ready':'rejected';return false;}
-  finally{if(token===loadToken){$('verification-progress').hidden=true;verificationController=null;controls.forEach(id=>$(id).disabled=!primary);contactPanel.setDisabled(!primary);updatePBReference();}}
+  }catch(error){return rejectLoad(request,error);}
+  finally{settleLoad(request);}
 }
 function updateSummary(){
   if(!primary)return;const a=primary.analysis;
@@ -158,8 +179,14 @@ function frame(now){
 }
 async function importFile(input,asReference=false){
   const file=input.files?.[0];if(!file)return;
-  try{if(file.size>THEATRE_BUNDLE_LIMIT)throw Error('Replay file exceeds the portable size limit.');await loadRecording(await file.text(),{asReference,source:'Imported recording'});}
-  catch(error){notice(error.message,'error');}finally{input.value='';}
+  // Claim the request before file I/O. A slower earlier read must never replace
+  // the newer selection or restore its old rejection notice.
+  input.value='';const request=beginLoad({reading:true});
+  try{
+    if(file.size>THEATRE_BUNDLE_LIMIT)throw Error('Replay file exceeds the portable size limit.');
+    const value=await file.text();if(!ownsLoad(request)||request.controller.signal.aborted)return;
+    await loadRecording(value,{asReference,source:'Imported recording',request});
+  }catch(error){rejectLoad(request,error);settleLoad(request);}
 }
 async function raceThisLine(){
   if(!primary||verificationController)return;
@@ -182,7 +209,7 @@ $('race-line').onclick=raceThisLine;
 $('compare-pb').onclick=()=>{if(!primary)return;const record=recordingLibrary.personalBest(primary.analysis.identity);if(record?.replay)loadRecording(record.replay,{asReference:true,source:'Local PB reference'});};
 $('replay-import').onchange=event=>importFile(event.target);
 $('comparison-import').onchange=event=>importFile(event.target,true);
-$('cancel-verify').onclick=()=>{verificationController?.abort();examplePanel.cancel();};
+$('cancel-verify').onclick=()=>{cancelLoad();examplePanel.cancel();};
 $('clear-comparison').onclick=()=>{reference=null;comparison=null;updateSummary();drawSplits();chart.setAnalyses(primary.analysis);renderDirty=true;};
 $('play-replay').onclick=()=>{if(!transport)return;transport.playing?transport.pause():transport.play();renderDirty=true;updatePlayback();};
 $('jump-start').onclick=()=>seek(0);$('step-back').onclick=()=>{transport?.step(-1);renderDirty=true;updatePlayback();};$('step-next').onclick=()=>{transport?.step(1);renderDirty=true;updatePlayback();};
@@ -194,7 +221,7 @@ $('export-bundle').onclick=()=>{if(primary)download('websurf-'+primary.analysis.
 $('export-csv').onclick=()=>{if(primary)download('websurf-'+primary.analysis.identity.courseId+'-analysis.csv',primary.analysis.toCSV(),'text/csv');};
 $('export-analysis').onclick=()=>{if(primary)download('websurf-'+primary.analysis.identity.courseId+'-analysis.json',JSON.stringify({format:'websurf-replay-analysis',version:1,verification:primary.verification,primary:primary.analysis.summary(),reference:reference?.analysis.summary()||null,comparison:comparison?{sameRoute:comparison.sameRoute,routeRelation:comparison.routeRelation,samePortalRoute:comparison.samePortalRoute,sameGateRoute:comparison.sameGateRoute,gateRouteA:comparison.gateRouteA,gateRouteB:comparison.gateRouteB,finishDelta:comparison.finishDelta,splits:comparison.splits}:null,notice:'Derived spectator analysis. No personal best is created or changed.'},null,2));};
 $('viewport').addEventListener('pointerdown',event=>{
-  if(!primary||!['free','orbit'].includes(cameraMode)||event.button!==0)return;
+  if(verificationController||!primary||!['free','orbit'].includes(cameraMode)||event.button!==0||event.target instanceof Element&&event.target.closest('button,input,select,textarea,a'))return;
   $('viewport').focus({preventScroll:true});$('viewport').setPointerCapture(event.pointerId);drag={id:event.pointerId,x:event.clientX,y:event.clientY};
 });
 $('viewport').addEventListener('pointermove',event=>{
@@ -204,9 +231,10 @@ $('viewport').addEventListener('pointermove',event=>{
   else{free.yaw-=dx*.003;free.pitch=Math.max(-1.5,Math.min(1.5,free.pitch-dy*.003));}renderDirty=true;
 });
 const releasePointer=()=>{drag=null;};$('viewport').addEventListener('pointerup',releasePointer);$('viewport').addEventListener('pointercancel',releasePointer);$('viewport').addEventListener('lostpointercapture',releasePointer);
-$('viewport').addEventListener('wheel',event=>{if(primary&&['chase','orbit'].includes(cameraMode)){event.preventDefault();orbit.distance=Math.max(35,Math.min(12000,orbit.distance*Math.exp(event.deltaY*.001)));renderDirty=true;}},{passive:false});
+$('viewport').addEventListener('wheel',event=>{if(!verificationController&&primary&&['chase','orbit'].includes(cameraMode)){event.preventDefault();orbit.distance=Math.max(35,Math.min(12000,orbit.distance*Math.exp(event.deltaY*.001)));renderDirty=true;}},{passive:false});
 document.addEventListener('keydown',event=>{
-  if(event.code==='Escape'){verificationController?.abort();examplePanel.cancel();contactPanel.cancel();transport?.pause();keys.clear();drag=null;renderDirty=true;return;}
+  if(event.code==='Escape'){cancelLoad();examplePanel.cancel();contactPanel.cancel();transport?.pause();keys.clear();drag=null;renderDirty=true;return;}
+  if(verificationController)return;
   if(!transport||event.ctrlKey||event.metaKey||event.altKey||event.target instanceof HTMLElement&&event.target.matches('input,select,button,textarea,a,summary'))return;
   if(cameraMode==='free'&&['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ShiftLeft','ShiftRight'].includes(event.code)){event.preventDefault();keys.add(event.code);return;}
   if(event.code==='Space'){event.preventDefault();transport.playing?transport.pause():transport.play();}
@@ -219,11 +247,11 @@ document.addEventListener('keyup',event=>keys.delete(event.code));
 function suspend(){transport?.pause();keys.clear();drag=null;renderDirty=true;updatePlayback();}
 window.addEventListener('blur',suspend);document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();});
 const observer=new ResizeObserver(()=>{view?.resize();chart.resize();renderDirty=true;});observer.observe($('viewport'));observer.observe($('speed-timeline'));
-window.addEventListener('pagehide',event=>{++raceRequest;suspend();verificationController?.abort();examplePanel.cancel({silent:true});contactPanel.cancel();recordingLibrary.suspend();if(!event.persisted){observer.disconnect();recordingLibrary.dispose();contactPanel.dispose();examplePanel.dispose();view?.dispose();chart.dispose();}});
+window.addEventListener('pagehide',event=>{++raceRequest;suspend();cancelLoad('Page left before input verification completed');examplePanel.cancel({silent:true});contactPanel.cancel();recordingLibrary.suspend();if(!event.persisted){observer.disconnect();recordingLibrary.dispose();contactPanel.dispose();examplePanel.dispose();view?.dispose();chart.dispose();}});
 window.addEventListener('pageshow',event=>{last=performance.now();renderDirty=true;if(event.persisted)recordingLibrary.resume().catch(error=>notice(error.message,'error'));});
 recordingLibrary.refresh();chart.resize();document.body.dataset.replayStatus='empty';requestAnimationFrame(frame);
 if(query.has('session')){const staged=readTheatreReplay();if(staged.ok)loadRecording(staged.bundle,{source:'Recording from game'});else notice(staged.reason,'error');}
 else if(query.has('attempt'))recordingLibrary.openAttempt(query.get('attempt'));
 else if(query.has('pb'))recordingLibrary.openPersonalBest(query.get('pb'));
 else if(query.has('example'))examplePanel.openExample({courseId:query.get('example'),routeIndex:query.has('route')?Number(query.get('route')):0,hz:query.has('hz')?Number(query.get('hz')):66});
-if(query.has('test'))window.websurfTheatreTest={snapshot:()=>({status:document.body.dataset.replayStatus,verified:primary?.verification.ok||false,identity:primary?.analysis.identity||null,tick:transport?.tick||0,playing:transport?.playing||false,cameraMode,reference:Boolean(reference),state:transport?.state()||null,renderer:view?.stats()||null,summary:primary?.analysis.summary()||null,contactInspection:contactPanel.snapshot(),library:recordingLibrary.snapshot(),attemptId:primary?.attemptId||null,example:examplePanel.snapshot()})};
+if(query.has('test'))window.websurfTheatreTest={snapshot:()=>({status:document.body.dataset.replayStatus,loadGeneration:loadToken,settledLoadGeneration:settledLoadToken,verified:primary?.verification.ok||false,identity:primary?.analysis.identity||null,tick:transport?.tick||0,playing:transport?.playing||false,cameraMode,reference:Boolean(reference),state:transport?.state()||null,renderer:view?.stats()||null,summary:primary?.analysis.summary()||null,contactInspection:contactPanel.snapshot(),library:recordingLibrary.snapshot(),attemptId:primary?.attemptId||null,example:examplePanel.snapshot()})};

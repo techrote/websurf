@@ -36,7 +36,7 @@ for (const f of files.sort()) {
 }
 // Hash the complete payload before adding its generated identity module. This
 // avoids a self-hash cycle and distinguishes dirty packages of the same commit.
-const contentDigest = createHash('sha256').update(JSON.stringify(Object.entries(checksums).sort(([a], [b]) => a.localeCompare(b)))).digest('hex');
+const contentDigest = createHash('sha256').update(JSON.stringify(Object.entries(checksums).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))).digest('hex');
 const buildInfo = { format: 'websurf-build-info', version: 1, kind: 'package',
   commit, contentDigest, sourceDirty, packageVersion, physicsVersion: PHYSICS_VERSION };
 const buildSource = 'export const BUILD_INFO = Object.freeze(' + JSON.stringify(buildInfo, null, 2) + ');\n';

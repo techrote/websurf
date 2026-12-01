@@ -53,20 +53,69 @@ try{
   await page.keyboard.down('d');await page.waitForFunction(position=>{const s=websurfTheatreTest.snapshot();return s.renderer.camera.some((v,i)=>Math.abs(v-position[i])>5);},cameraBefore);await page.keyboard.up('d');
   assert.equal((await page.evaluate(()=>websurfTheatreTest.snapshot())).tick,12,'free camera cannot advance the replay or game simulation');
   const upload=bundle=>({name:'qualification-replay.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bundle))});
-  await page.locator('#comparison-import').setInputFiles(upload(fixtures.bundle));await page.waitForFunction(()=>websurfTheatreTest.snapshot().reference);
+  const importRecording=async(bundle,asReference=false)=>{
+    const before=await page.evaluate(()=>websurfTheatreTest.snapshot().loadGeneration);
+    await page.locator(asReference?'#comparison-import':'#replay-import').setInputFiles(upload(bundle));
+    await page.waitForFunction(previous=>{const state=websurfTheatreTest.snapshot();return state.loadGeneration>previous&&state.settledLoadGeneration===state.loadGeneration;},before);
+    return page.evaluate(()=>websurfTheatreTest.snapshot());
+  };
+  await importRecording(fixtures.bundle,true);assert.equal((await page.evaluate(()=>websurfTheatreTest.snapshot())).reference,true);
   assert.match(await page.locator('#comparison-status').textContent(),/Same observed gate and portal sequence/);
-  await page.locator('#comparison-import').setInputFiles(upload(fixtures.other));await page.waitForFunction(()=>document.querySelector('#notice').textContent.includes('same course, physics, tick rate'));
+  await importRecording(fixtures.other,true);assert.match(await page.locator('#notice').textContent(),/same course, physics, tick rate/);
   assert.equal((await page.evaluate(()=>websurfTheatreTest.snapshot())).reference,true,'rejected reference leaves the verified comparison intact');
   assert.deepEqual(JSON.parse(await page.locator('#identity').textContent()),fixtures.bundle.replay.identity,'rejected reference cannot replace the visible verified identity');
-  await page.locator('#replay-import').setInputFiles(upload(fixtures.incompatible));await page.waitForFunction(()=>document.querySelector('#notice').textContent.includes('unsupported-theatre-test-version'));
+  await importRecording(fixtures.incompatible);assert.match(await page.locator('#notice').textContent(),/unsupported-theatre-test-version/);
   const retained=await page.evaluate(()=>websurfTheatreTest.snapshot());assert.equal(retained.identity.key,fixtures.key);assert.equal(retained.tick,12);assert.equal(retained.reference,true);assert.equal(retained.playing,false);
   assert.deepEqual(JSON.parse(await page.locator('#identity').textContent()),fixtures.bundle.replay.identity,'rejected primary import retains the playback identity in the descriptor panel');
-  await page.locator('#replay-import').setInputFiles(upload(fixtures.bundle));await page.waitForFunction(()=>document.querySelector('#notice').className==='success'&&websurfTheatreTest.snapshot().status==='ready');
+  await importRecording(fixtures.bundle);assert.equal(await page.locator('#notice').getAttribute('class'),'success');
   const restored=await page.evaluate(()=>websurfTheatreTest.snapshot());assert.equal(restored.identity.key,fixtures.key);assert.equal(restored.tick,0);assert.equal(restored.reference,false);
   assert.deepEqual(JSON.parse(await page.locator('#identity').textContent()),fixtures.bundle.replay.identity,'a subsequent valid import restores normal verified state');
   const damaged=structuredClone(fixtures.bundle);damaged.replay.samples[1][1]+=10;
-  await page.locator('#replay-import').setInputFiles(upload(damaged));await page.waitForFunction(()=>document.querySelector('#notice').textContent.includes('differs'));
+  await importRecording(damaged);assert.match(await page.locator('#notice').textContent(),/differs/);
   assert.equal((await page.evaluate(()=>websurfTheatreTest.snapshot())).verified,true,'rejected import preserves the previous verified recording');
+  // Controlled local File.text delays expose request-order races without
+  // bypassing parsing, simulation, verification or the actual import controls.
+  await page.evaluate(()=>{
+    const original=File.prototype.text;window.heldTheatreReads=new Map();
+    File.prototype.text=function(){
+      if(!this.name.startsWith('held-theatre-'))return original.call(this);
+      const file=this;return new Promise((resolve,reject)=>window.heldTheatreReads.set(file.name,async failure=>{
+        if(failure)reject(Error('Controlled older file read failed'));else resolve(await original.call(file));
+        await Promise.resolve();await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);
+      }));
+    };
+    window.restoreTheatreFileRead=()=>{File.prototype.text=original;delete window.heldTheatreReads;};
+  });
+  const importObservation=()=>page.evaluate(()=>{const state=websurfTheatreTest.snapshot();return {
+    status:state.status,identity:state.identity,tick:state.tick,reference:state.reference,
+    generation:state.loadGeneration,settled:state.settledLoadGeneration,
+    descriptor:document.getElementById('identity').textContent,notice:document.getElementById('notice').textContent};});
+  const replacementCases=[
+    {name:'held-theatre-valid.json',old:fixtures.bundle,next:fixtures.other},
+    {name:'held-theatre-invalid.json',old:fixtures.incompatible,next:fixtures.bundle},
+    {name:'held-theatre-failed-read.json',old:fixtures.other,next:fixtures.bundle,failure:true},
+  ];
+  for(const specimen of replacementCases){
+    await page.locator('#replay-import').setInputFiles({...upload(specimen.old),name:specimen.name});
+    assert.equal((await page.evaluate(()=>websurfTheatreTest.snapshot())).status,'reading');
+    const newer=await importRecording(specimen.next);assert.equal(newer.identity.key,specimen.next.replay.identity.key);assert.equal(newer.status,'ready');
+    const retained=await importObservation();
+    await page.evaluate(({name,failure})=>window.heldTheatreReads.get(name)(failure),{name:specimen.name,failure:Boolean(specimen.failure)});
+    assert.deepEqual(await importObservation(),retained,'a slower earlier read cannot replace a newer verified selection or its notice');
+  }
+  const heldCancel='held-theatre-cancel.json';
+  await page.locator('#replay-import').setInputFiles({...upload(fixtures.other),name:heldCancel});
+  assert.equal((await page.evaluate(()=>websurfTheatreTest.snapshot())).status,'reading');
+  await page.click('#cancel-verify');const cancelledRead=await importObservation();
+  assert.equal(cancelledRead.status,'ready');assert.equal(cancelledRead.identity.key,fixtures.key);assert.match(cancelledRead.notice,/cancelled/);
+  assert.equal(cancelledRead.generation,cancelledRead.settled);
+  await page.evaluate(name=>window.heldTheatreReads.get(name)(),heldCancel);
+  assert.deepEqual(await importObservation(),cancelledRead,'cancelling a pending file read cannot start verification when the read later completes');
+  await page.evaluate(()=>window.restoreTheatreFileRead());
+  const sameFileBefore=(await page.evaluate(()=>websurfTheatreTest.snapshot())).loadGeneration;
+  const sameFile=await importRecording(fixtures.bundle);
+  assert.ok(sameFile.loadGeneration>sameFileBefore);assert.equal(sameFile.settledLoadGeneration,sameFile.loadGeneration);
+  assert.equal(sameFile.identity.key,fixtures.key);assert.equal(sameFile.status,'ready');
   await page.locator('.descriptor summary').click();
   const exported=page.waitForEvent('download');await page.click('#export-bundle');const file=await exported;const parsed=JSON.parse(await readFile(await file.path(),'utf8'));
   assert.equal(parsed.format,'websurf-replay-bundle');assert.equal(parsed.replay.identity.key,fixtures.key);assert.equal(parsed.context.competitiveEligibility,'not-established-by-playback');
@@ -94,12 +143,12 @@ try{
     for(let i=0;i<1000&&!sim.state.done;i++){const input={strafe:1,yaw:sim.state.yaw,pitch:0};sim.step(input);recorder.record(input,sim.state);}return makeReplayBundle({replay:recorder.finish(sim.state),course,context:{status:'assisted',label:'Cancellable contact specimen'}});
   });
   assert.ok(longBundle.replay.ticks>400,'the cancellation specimen spans more than one verification slice');
-  await page.locator('#replay-import').setInputFiles(upload(longBundle));await page.waitForFunction(expected=>{const state=websurfTheatreTest.snapshot();return state.status==='ready'&&state.identity.key===expected.key&&state.summary.ticks===expected.ticks;},{key:longBundle.replay.identity.key,ticks:longBundle.replay.ticks});
+  const longLoaded=await importRecording(longBundle);assert.equal(longLoaded.status,'ready');assert.equal(longLoaded.identity.key,longBundle.replay.identity.key);assert.equal(longLoaded.summary.ticks,longBundle.replay.ticks);
   await page.evaluate(()=>{document.querySelector('#contact-panel [data-ui="inspect"]').click();document.querySelector('#contact-panel [data-ui="cancel"]').click();});
   await page.waitForFunction(()=>websurfTheatreTest.snapshot().contactInspection.status==='cancelled');
   assert.equal((await page.evaluate(()=>websurfTheatreTest.snapshot())).contactInspection.rows,0,'cancelled inspection discards all partial rows');
   const lifecycle=[];
-  for(let i=0;i<3;i++){await page.locator('#replay-import').setInputFiles(upload(fixtures.bundle));await page.waitForFunction(()=>websurfTheatreTest.snapshot().status==='ready');await page.evaluate(()=>new Promise(requestAnimationFrame));lifecycle.push((await page.evaluate(()=>websurfTheatreTest.snapshot())).renderer);}
+  for(let i=0;i<3;i++){const loaded=await importRecording(fixtures.bundle);assert.equal(loaded.status,'ready');assert.equal(loaded.identity.key,fixtures.key);await page.evaluate(()=>new Promise(requestAnimationFrame));lifecycle.push((await page.evaluate(()=>websurfTheatreTest.snapshot())).renderer);}
   assert.equal(lifecycle[1].geometries,lifecycle[2].geometries);assert.equal(lifecycle[1].textures,lifecycle[2].textures);
   await page.goto('http://127.0.0.1:'+port+'/replay-theatre.html?session=1&test=1');await page.waitForFunction(()=>window.websurfTheatreTest?.snapshot().verified);
   assert.equal((await page.evaluate(()=>websurfTheatreTest.snapshot())).identity.key,fixtures.key,'same-tab game handoff loads and verifies');
@@ -116,7 +165,7 @@ try{
     await page.setViewportSize({width:390,height:844});await page.screenshot({path:directory+'/theatre-compact.png',fullPage:true});
   }
   assert.deepEqual(errors,[]);
-  const evidence={browser:browser.version(),scope:'Actual theatre UI, exact in-browser input replay and Chromium/SwiftShader rendering. Camera controls are spectator-only. No physical feel, owner-device performance or Firefox WebGL claim.',verified:true,localPB:true,sessionHandoff:true,attemptDeepLink:true,groupedAttemptPicker:true,unfinishedPlayback:true,assistedContextPreserved:true,localPBReference:true,originalCourseRecoveredFromAttempt:true,attemptExport:true,attemptRemoval:true,historyReturn:true,scrubbing:true,cameraModes:5,comparison:true,incompatibleRejected:true,rejectedImportRetainsIdentity:true,validInvalidValidImport:true,tamperRejected:true,PBStoreUnchanged:true,portableExport:true,CSV:true,contactInspection:contactSnapshot,contactOverlay:overlay,contactJSON:true,contactCSV:true,contactCancellation:true,compactOverflow:false,lifecycle:lifecycle.map(({geometries,textures})=>({geometries,textures})),errors};
+  const evidence={browser:browser.version(),scope:'Actual theatre UI, exact in-browser input replay and Chromium/SwiftShader rendering. Camera controls are spectator-only. No physical feel, owner-device performance or Firefox WebGL claim.',verified:true,localPB:true,sessionHandoff:true,attemptDeepLink:true,groupedAttemptPicker:true,unfinishedPlayback:true,assistedContextPreserved:true,localPBReference:true,originalCourseRecoveredFromAttempt:true,attemptExport:true,attemptRemoval:true,historyReturn:true,scrubbing:true,cameraModes:5,comparison:true,incompatibleRejected:true,rejectedImportRetainsIdentity:true,validInvalidValidImport:true,latestFileRequestWins:true,pendingFileReadCancellation:true,loadGenerationWaits:true,tamperRejected:true,PBStoreUnchanged:true,portableExport:true,CSV:true,contactInspection:contactSnapshot,contactOverlay:overlay,contactJSON:true,contactCSV:true,contactCancellation:true,compactOverflow:false,lifecycle:lifecycle.map(({geometries,textures})=>({geometries,textures})),errors};
   if(directory)await writeFile(directory+'/qualification.json',JSON.stringify(evidence,null,2)+'\n');
   console.log(JSON.stringify(evidence,null,2));console.log('Replay theatre Chromium/WebGL qualification PASS');
 }catch(error){if(directory&&page){await mkdir(directory,{recursive:true});await page.screenshot({path:directory+'/failure.png',fullPage:true}).catch(()=>{});console.log('Theatre failure',await page.evaluate(()=>({status:document.body.dataset.replayStatus,notice:document.getElementById('notice')?.textContent,snapshot:window.websurfTheatreTest?.snapshot()})).catch(()=>null));}throw error;}

@@ -13,7 +13,7 @@ assert.ok(manifest.files['evaluator.html']);
 assert.ok(manifest.files['start-websurf.cmd']);
 assert.ok(manifest.files['build-info.mjs']);
 const { BUILD_INFO } = await import(pathToFileURL(path.join(root, 'build-info.mjs')).href);
-const payload = Object.entries(manifest.files).filter(([file]) => file !== 'build-info.mjs').sort(([a], [b]) => a.localeCompare(b));
+const payload = Object.entries(manifest.files).filter(([file]) => file !== 'build-info.mjs').sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
 assert.equal(createHash('sha256').update(JSON.stringify(payload)).digest('hex'), manifest.contentDigest, 'package content identity');
 assert.deepEqual(BUILD_INFO, { format: 'websurf-build-info', version: 1, kind: 'package',
   commit: manifest.commit, contentDigest: manifest.contentDigest, sourceDirty: manifest.sourceDirty,
