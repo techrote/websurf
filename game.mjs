@@ -374,9 +374,11 @@ if (query.has('test')) {
     select: selectCourse,
     reset,
     state() { return structuredClone({...sim.state, run: run.snapshot(), identity}); },
-    step(n = 1, input = {}) {
+    step(n = 1, input = {}, draw = true) {
       for (let i = 0; i < Math.min(6000, n) && !sim.state.done; i++) tick({forward: 0, strafe: 0, jump: false, yaw: lookYaw, pitch: lookPitch, ...input});
-      updateHUD(); world.render(sim.state, renderOptions());
+      // Accelerated input witnesses can batch authoritative ticks between draws,
+      // just as the real frame loop does. This changes no simulation/run inputs.
+      if (draw) { updateHUD(); world.render(sim.state, renderOptions()); }
       return structuredClone({...sim.state, triangles: sim.state.metrics.triangles, run: run.snapshot()});
     },
     setState(value) { sim.setState(value); run.invalidate('Qualification state injection'); },

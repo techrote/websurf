@@ -31,6 +31,7 @@ try {
   await page.waitForFunction(() => Boolean(window.websurfTest));
   const catalog = await page.evaluate(() => websurfTest.catalog);
   assert.equal(catalog.length, 18);
+  console.log('Application initialized; capturing original reference');
   await page.screenshot({path: 'artifacts/game-training.png'});
   for (const c of catalog) {
     await page.selectOption('#course', String(c.index));
@@ -41,6 +42,7 @@ try {
     assert.ok(render.calls > 0 && render.triangles > 0 && render.courseChildren > 0, c.name + ' visible render work');
     evidence.courses.push({id: c.id, triangles: state.triangles, calls: render.calls, visibleTriangles: render.triangles, dynamicObjects: render.dynamicObjects, position: state.position});
   }
+  console.log('All 18 courses compiled, stepped and rendered');
   await page.selectOption('#course', '9'); await page.click('#overview');
   await page.screenshot({path: 'artifacts/game-glass-river.png'});
   await page.selectOption('#course', '15'); await page.click('#overview');
@@ -56,6 +58,7 @@ try {
     return {strafeTicks: frames.reduce((sum, row) => sum + (row[2] === 1 ? row[0] : 0), 0)};
   });
   assert.ok(evidence.keyboardInput.strafeTicks > 0, 'physical key events must reach recorded simulation inputs');
+  console.log('Real keyboard input recorded:', evidence.keyboardInput.strafeTicks, 'strafe ticks');
   await page.mouse.move(740, 440);
   await page.screenshot({path: 'artifacts/game-riding.png'});
   await page.keyboard.press('Escape');
@@ -68,20 +71,23 @@ try {
     let state = websurfTest.state();
     for (let tick = 0; tick < 3960 && !state.done; tick++) {
       const yaw = state.contact === 'SURF' ? Math.atan2(state.normal[2], -state.normal[0]) : state.yaw;
-      state = websurfTest.step(1, {strafe: 1, yaw});
+      state = websurfTest.step(1, {strafe: 1, yaw}, tick % 30 === 0);
       if (tick % 30 === 0) await new Promise(requestAnimationFrame);
     }
-    return {scope: 'Accelerated normal-input controller in actual game; no state injection', ticks: state.tick, done: state.done, falls: state.falls, invalid: state.invalid, clean: state.run.clean, result: state.run.result};
+    websurfTest.step(0);
+    return {scope: 'Accelerated normal-input controller in actual game; no state injection; render once per 30 simulation ticks and at finish', ticks: state.tick, done: state.done, falls: state.falls, invalid: state.invalid, clean: state.run.clean, result: state.run.result};
   });
   assert.equal(evidence.glassRiverWitness.done, true, 'full Glass River input witness finishes in the actual game');
   assert.equal(evidence.glassRiverWitness.falls, 0);
   assert.equal(evidence.glassRiverWitness.invalid, false);
   assert.equal(evidence.glassRiverWitness.result.clean, true, 'actual-game finish verifies before PB');
+  console.log('Glass River actual-game finish verified:', evidence.glassRiverWitness.ticks, 'ticks');
   await page.screenshot({path: 'artifacts/game-finish.png'});
   await page.click('#close-results');
   await page.setViewportSize({width: 980, height: 720});
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await page.screenshot({path: 'artifacts/game-compact.png'});
+  console.log('Game screenshots and compact layout captured');
   await page.setViewportSize(viewport);
   await page.goto('http://127.0.0.1:' + port + '/lab.html');
   await page.click('#step'); assert.match(await page.locator('#stats').textContent(), /Tick 1/);
@@ -95,6 +101,7 @@ try {
   await page.click('#play'); await page.waitForURL('**/index.html?workshop=1');
   await page.waitForFunction(() => !document.querySelector('#play').disabled);
   assert.equal(await page.locator('#course').inputValue(), 'custom');
+  console.log('Laboratory and Workshop playtest roundtrip passed');
   assert.deepEqual(evidence.errors, []);
   assert.deepEqual(evidence.requestsOutsideHost, []);
   evidence.status = 'PASS'; evidence.browser = browser.version();
