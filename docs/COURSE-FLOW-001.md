@@ -53,3 +53,9 @@ Prepublication development experiment: exact candidate documents and the reposit
 | tenfold-junction-flow | Express viaduct | 100 | 910 |
 | foundry-ii-flow | Industrial descent | 66 | 466 |
 | foundry-ii-flow | Industrial descent | 100 | 695 |
+
+## M2 — downhill canyon adventures
+
+Owner requested much longer downhill canyon-themed maps. Three independent-ID expeditions append after M1, using ordinary schema geometry and unchanged stock physics. Redstone Gorge: 55,478 ramp units, 13 stages, 12 seams. Verdant Watershed: 54,578 ramp units, 13 stages, nine seams and three airborne gaps. The Long Rift: 70,017 ramp units, 18 stages, 17 seams. Standard portal-free geometry, broad switchbacks, changing profiles, named sections, recovery checkpoints and outboard physical strata. Prepublication JavaScript movement-kernel experiments on these geometric layouts completed all six route/rate combinations without a fall, invalidation or portal, contacting each intended stage and split. Those trials used a named-module adapter, not official CI. The final candidate still requires full Node/browser qualification.
+
+M1 Node and Chromium passed; Firefox failed a Switchyard example at 66 Hz. M2 retries a bounded alternate ordinary-input guide only when fresh generation fails, never for failed exact verification or cancellation. All original physical-stage, split and replay checks remain. Cross-engine closure is pending CI.

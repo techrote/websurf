@@ -3,9 +3,9 @@ import {createSimulation,PHYSICS_VERSION} from './simulation.mjs';
 import {makeRunIdentity} from './run-system.mjs';
 import {ReplayRecorder,verifyReplayAsync} from './replay.mjs';
 import {makeReplayBundle} from './replay-session.mjs';
-import {createRoutePursuit,courseGuidanceOptions} from './route-guidance.mjs';
+import {createRoutePursuit,courseGuidanceCandidates} from './route-guidance.mjs';
 
-export const DEMONSTRATION_IDS=Object.freeze(['loom','spiral-atrium','braid-junction','counterweight','springwell','meridian','spillway','river-terraces-flow','cathedral-flow','needle-flow','switchyard-flow','tenfold-junction-flow','foundry-ii-flow']);
+export const DEMONSTRATION_IDS=Object.freeze(['loom','spiral-atrium','braid-junction','counterweight','springwell','meridian','spillway','river-terraces-flow','cathedral-flow','needle-flow','switchyard-flow','tenfold-junction-flow','foundry-ii-flow','redstone-gorge','verdant-watershed','long-rift']);
 export const DEMONSTRATION_LIMITS=Object.freeze({seconds:60,chunkTicks:256,sliceMs:8});
 
 /** Curated authored routes. Arbitrary imported courses cannot silently become a
@@ -26,9 +26,22 @@ export async function buildCourseDemonstration(courseId,{hz=66,routeIndex=0,nume
   if(!Number.isInteger(routeIndex)||!route)throw Error('Choose an authored example route.');
   const cancelled=()=>({ok:false,cancelled:true,bundle:null,reason:'Example line creation cancelled.'});
   if(signal?.aborted)return cancelled();
+  const candidates=courseGuidanceCandidates(course,route.stages);let result;
+  for(const [index,guidance] of candidates.entries()){
+    if(signal?.aborted)return cancelled();
+    result=await buildGuidedDemonstration(course,route,{hz,numericRuntime,signal,onProgress:progress=>onProgress({...progress,guideAttempt:index+1,guideCount:candidates.length}),schedule,guidance,cancelled});
+    if(result.ok)return {...result,provenance:{...result.provenance,guideAttempt:index+1,guideCount:candidates.length}};
+    // Only retry generation failures with a fresh simulation, never failed
+    // exact verification or cancellation.
+    if(result.cancelled||result.verification||!result.retryable)return result;
+  }
+  return result;
+}
+
+async function buildGuidedDemonstration(course,route,{hz,numericRuntime,signal,onProgress,schedule,guidance,cancelled}) {
   const compiled=compileCourse(course),options={hz,launch:compiled.launch,gravity:800,killY:compiled.killY};
   const identity=makeRunIdentity({course,courseId:course.id,physicsVersion:PHYSICS_VERSION,hz,settings:{...options,numericRuntime}});
-  const sim=createSimulation(compiled,{...options,trace:true}),controller=createRoutePursuit(course,route.stages,courseGuidanceOptions(course,route.stages));
+  const sim=createSimulation(compiled,{...options,trace:true}),controller=createRoutePursuit(course,route.stages,guidance);
   const recorder=new ReplayRecorder(identity,{initialState:sim.state}),physicalStages=new Set(),splits=[];
   const clock=()=>globalThis.performance?.now?.()??Date.now(),maximum=hz*DEMONSTRATION_LIMITS.seconds;
   onProgress({phase:'recording',tick:0,total:maximum,seconds:0,fraction:0});
@@ -37,7 +50,7 @@ export async function buildCourseDemonstration(courseId,{hz=66,routeIndex=0,nume
     const started=clock();
     for(let count=0;count<DEMONSTRATION_LIMITS.chunkTicks&&!sim.state.done&&sim.state.tick<maximum;count++) {
       const input=controller.input(sim.state);sim.step(input);recorder.record(input,sim.state);
-      if(sim.state.invalid||sim.state.falls||sim.state.assisted)return {ok:false,bundle:null,reason:'The example controller did not keep a valid continuous line in this runtime. Try riding the course directly.',tick:sim.state.tick};
+      if(sim.state.invalid||sim.state.falls||sim.state.assisted)return {ok:false,bundle:null,retryable:true,reason:'The example controller did not keep a valid continuous line in this runtime. Try riding the course directly.',tick:sim.state.tick};
       for(const contact of sim.state.trace.contacts){const match=/^stage:(\d+):/.exec(contact.id);if(match)physicalStages.add(Number(match[1]));}
       for(const event of sim.state.events)if(event.type==='split')splits.push(event.id);
       if(Object.values(sim.state.trace.omitted).some(value=>value>0))return {ok:false,bundle:null,reason:'Example contact observations exceeded their bounded recording budget.'};
@@ -47,9 +60,9 @@ export async function buildCourseDemonstration(courseId,{hz=66,routeIndex=0,nume
     await schedule();
   }
   if(signal?.aborted)return cancelled();
-  if(!sim.state.done)return {ok:false,bundle:null,reason:'The example did not finish within its 60-second simulation budget.'};
+  if(!sim.state.done)return {ok:false,bundle:null,retryable:true,reason:'The example did not finish within its 60-second simulation budget.'};
   const expectedSplits=route.stages.filter(stage=>course.stageProperties[stage].split).map(stage=>'stage:'+stage+':split');
-  if(sim.state.teleports||JSON.stringify([...physicalStages])!==JSON.stringify(route.stages)||JSON.stringify(splits)!==JSON.stringify(expectedSplits))return {ok:false,bundle:null,reason:'The example did not follow every physical section and split of its authored route.'};
+  if(sim.state.teleports||JSON.stringify([...physicalStages])!==JSON.stringify(route.stages)||JSON.stringify(splits)!==JSON.stringify(expectedSplits))return {ok:false,bundle:null,retryable:true,reason:'The example did not follow every physical section and split of its authored route.'};
   const replay=recorder.finish(sim.state);
   const verification=await verifyReplayAsync(replay,()=>createSimulation(compiled,options),identity,{signal,schedule,chunkTicks:DEMONSTRATION_LIMITS.chunkTicks,sliceMs:DEMONSTRATION_LIMITS.sliceMs,onProgress(progress){onProgress({...progress,phase:'verifying',seconds:progress.tick/hz});}});
   if(signal?.aborted)return cancelled();

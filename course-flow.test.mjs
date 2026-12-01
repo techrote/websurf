@@ -68,7 +68,7 @@ test('generated and mutated ordinary lines remain portal-free; bounded route inv
 });
 
 test('second wave has real fork/convergence topology, ten-stage architecture and moving machinery',()=>{
-  const added=courses.slice(28);
+  const added=courses.slice(28,31);
   assert.deepEqual(added.map(c=>c.id),['switchyard-flow','tenfold-junction-flow','foundry-ii-flow']);
   for(const [id,stages,routes] of [['switchyard-flow',7,4],['tenfold-junction-flow',10,2],['foundry-ii-flow',5,1]]) {
     const d=getCourse(id),compiled=compileCourse(d),a=auditCourseFlow(d,compiled),check=diagnoseCourse(d);
@@ -83,4 +83,21 @@ test('second wave has real fork/convergence topology, ten-stage architecture and
   const foundry=compileCourse('foundry-ii-flow');
   assert.equal(foundry.objects.filter(o=>o.motion).length,4);
   assert.ok(foundry.objects.some(o=>o.motion?.type==='rotate'));
+});
+
+test('long canyon expeditions stay inside schema bounds and descend continuously',()=>{
+  const added=courses.slice(31);
+  assert.deepEqual(added.map(c=>c.id),['redstone-gorge','verdant-watershed','long-rift']);
+  const expected=[['redstone-gorge',13,55000,12,0],['verdant-watershed',13,54000,9,3],['long-rift',18,70000,17,0]];
+  for(const [id,stages,minLength,seams,transfers] of expected){
+    const d=getCourse(id),c=compileCourse(d),audit=auditCourseFlow(d,c),check=diagnoseCourse(d);
+    assert.equal(check.valid,true,id+': '+check.errors.join(', '));assert.equal(d.stages.length,stages);
+    assert.equal(audit.routes.length,1);assert.equal(audit.compiledPortalCount,0);
+    assert.equal(audit.seams,seams);assert.equal(audit.transfers,transfers);
+    assert.ok(audit.routes[0].authoredRampLength>=minLength);
+    assert.ok(d.stages.every((s,i)=>!i||s[1]<d.stages[i-1][1]),id+' stage origins descend');
+    assert.ok(d.stageProperties.every(p=>p.drop>0&&p.linkMode==='physical'));
+    assert.ok(d.objects.length>=30&&d.objects.length<=128);
+    assert.ok(d.environment.endsWith('-canyon'));
+  }
 });

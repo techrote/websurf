@@ -8,6 +8,7 @@ import {expeditionCourses} from './expedition-courses.mjs';
 import {spillwayCourses} from './spillway-courses.mjs';
 import {flowCourses} from './flow-courses.mjs';
 import {junctionFlowCourses} from './junction-flow-courses.mjs';
+import {canyonExpeditions} from './canyon-expeditions.mjs';
 import {courseFlowSummary} from './course-flow.mjs';
 
 const stage=(x,y,z,yaw,d,w,slope,links)=>[x,y,z,yaw,d,w,slope,links].map(v=>typeof v==='number'&&v===0?0:v);
@@ -89,9 +90,9 @@ add('pendulum','Pendulum · LAB','Wave faces, oscillating side ribbons and one r
   {mode:'lab',difficulty:profile('LAB machinery',3,3,4,2,3),accent:'#d09ad2',challenge:'The side structures are experimental. The main surf route remains static.'});
 
 // New portfolios append only; the original eighteen catalog indices are stable.
-docs.push(...connectedCourses,...experimentalCourses,...expeditionCourses,...spillwayCourses,...flowCourses,...junctionFlowCourses);
+docs.push(...connectedCourses,...experimentalCourses,...expeditionCourses,...spillwayCourses,...flowCourses,...junctionFlowCourses,...canyonExpeditions);
 // Presentation classification only; never rewrite the archived course documents.
-export const courses=docs.map((d,index)=>{const flow=courseFlowSummary(d);return {id:d.id,index,name:d.name,description:d.description,theme:d.theme,launch:d.launch,mode:d.mode,difficulty:structuredClone(d.difficulty),legacy:!!d.legacy,featured:!!d.featured&&flow.portalFree&&d.mode!=='lab',portalArchive:!flow.portalFree,flow,accent:d.accent,challenge:d.challenge};});
+export const courses=docs.map((d,index)=>{const flow=courseFlowSummary(d);return {id:d.id,index,name:d.name,description:d.description,theme:d.theme,launch:d.launch,mode:d.mode,difficulty:structuredClone(d.difficulty),legacy:!!d.legacy,featured:!!d.featured&&flow.portalFree&&d.mode!=='lab',portalArchive:!flow.portalFree,flow,environment:d.environment,accent:d.accent,challenge:d.challenge};});
 export function getCourse(idOrIndex=0) {
   const d=typeof idOrIndex==='number'?docs[idOrIndex]:docs.find(d=>d.id===idOrIndex);
   if(!d) throw Error('Unknown course: '+idOrIndex);

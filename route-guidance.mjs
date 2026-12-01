@@ -48,5 +48,22 @@ export function courseGuidanceOptions(document, route) {
   }
   if(document.id==='tenfold-junction-flow')return Object.freeze(route?.[1]===2?{lookahead:300,faceFraction:.5,side:-1}:{lookahead:600,faceFraction:.1,side:1});
   if(document.id==='foundry-ii-flow')return Object.freeze({lookahead:900,faceFraction:.55,side:1});
+  if(document.id==='redstone-gorge'||document.id==='verdant-watershed')return Object.freeze({lookahead:500,faceFraction:.15,side:1});
+  if(document.id==='long-rift')return Object.freeze({lookahead:1500,faceFraction:.1,side:1});
   return Object.freeze({lookahead:300});
+}
+
+/** Bounded alternate ordinary-input guides for sensitive layouts. Successful
+ * examples still require every contact/split and exact replay verification. */
+export function courseGuidanceCandidates(document,route) {
+  const primary=courseGuidanceOptions(document,route),alternates=[];
+  if(document.id==='switchyard-flow'){
+    if(route?.[1]===1&&route?.[3]===5)alternates.push({...primary,lookahead:700,faceFraction:.4},{...primary,lookahead:500,faceFraction:.4},{...primary,lookahead:500,faceFraction:.55});
+    else if(route?.[1]===2&&route?.[3]===4)alternates.push({...primary,lookahead:500},{...primary,faceFraction:.55},{...primary,stageFractions:{3:.2}});
+    else if(route?.[1]===1)alternates.push({...primary,faceFraction:.4},{...primary,lookahead:1100,faceFraction:.1},{...primary,faceFraction:.25});
+    else alternates.push({...primary,lookahead:500},{...primary,lookahead:700},{...primary,faceFraction:.35});
+  }
+  if(document.id==='redstone-gorge'||document.id==='verdant-watershed')alternates.push({...primary,faceFraction:.1},{...primary,faceFraction:.2},{...primary,lookahead:900,faceFraction:.08});
+  if(document.id==='long-rift')alternates.push({...primary,faceFraction:.08},{...primary,faceFraction:.15},{...primary,lookahead:1300,faceFraction:.08});
+  return Object.freeze([primary,...alternates.map(x=>Object.freeze(x))]);
 }
