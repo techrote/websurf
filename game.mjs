@@ -18,6 +18,11 @@ import {createMovementFeedback} from './movement-feedback.mjs';
 import {openAttemptLibrary, captureAttempt} from './attempt-library.mjs';
 import {DEMONSTRATION_IDS} from './course-demonstration.mjs';
 import {readRaceReplay, verifyRaceReplay} from './replay-race.mjs';
+import {createXenoSession} from './xenofx-session.mjs';
+import {distribution} from './xenofx-runtime.mjs';
+import {createXenoscapeLandmarks} from './xenoscape-landmarks.mjs';
+import {XENOSCAPE_PRESETS, getXenoscapePreset} from './xenoscape-catalogue.mjs';
+import {getXenoscapeCourseVisuals, sampleXenoscapeRegion} from './xenoscape-course-visuals.mjs';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -26,7 +31,9 @@ let settings = loaded.settings;
 let activeMovement = validateMovementProfile(settings.movementProfile);
 $('rate').value = String(settings.tickRate);
 const startupAA = settings.antialias;
-const world = createWorldRenderer({container: $('world'), pixelRatio: settings.pixelRatio, antialias: startupAA});
+const requestedBackend = ['auto','webgl','webgpu'].includes(query.get('renderer')) ? query.get('renderer') : settings.rendererBackend;
+const world = createWorldRenderer({container: $('world'), pixelRatio: settings.pixelRatio, antialias: startupAA, backend: requestedBackend});
+const decorations = createXenoscapeLandmarks(world.scene);
 const audio = createAudioFeedback(settings);
 const store = createRunStore();
 const attemptLibrary = openAttemptLibrary();
@@ -38,7 +45,7 @@ let practiceBase = null;
 let lookYaw = 0, lookPitch = 0, overview = false, rebinding = null;
 let accumulator = 0, last = performance.now(), frameAverage = 16.67, tickAverage = 0;
 let latestSplit = '', splitUntil = 0, resultShown = false, movementFeedback;
-let renderStats = {}, frameSamples = [], simulationSamples = [];
+let renderStats = {}, frameSamples = [], simulationSamples = [], cpuFrameSamples = [];
 const renderPacer = createRenderPacer(), frameMeter = createFrameMeter(performance.now());
 let rates = {callbackHz: 0, submissionHz: 0, tickHz: 0}, lastHUD = -Infinity;
 let startupWarning = '';
@@ -52,6 +59,14 @@ let captureReady = false;
 const presentation = createPresentationBuffer();
 const isPlaying = () => captureReady && document.pointerLockElement === world.canvas && !document.hidden;
 const notice = text => { $('notice').textContent = text || ''; };
+const xeno = createXenoSession({container: $('xenofx-editor'), world, presets: XENOSCAPE_PRESETS,
+  getPreset: getXenoscapePreset, getCourseVisuals: getXenoscapeCourseVisuals, sampleRegion: sampleXenoscapeRegion,
+  backend: requestedBackend, onDecorations: descriptors => decorations.load(descriptors),
+  getPresentationContext: () => ({physics:PHYSICS_VERSION,simulationHz:identity?.hz,pacing:{...rates,fpsLimit:settings.fpsLimit,scheduler:settings.frameScheduler},cpuCallbackWorkMs:distribution(cpuFrameSamples),simulationTickWorkMs:distribution(simulationSamples),settings:{pixelRatio:settings.pixelRatio,antialias:settings.antialias,fov:settings.fov,sensitivity:settings.sensitivity,reducedMotion:settings.reducedMotion,interpolateMovement:settings.interpolateMovement},runStatus:run?.snapshot().status}),
+  onBackend: async mode => { pause('Renderer changed during the run'); settings.rendererBackend = mode; preferencesChanged(); xeno.invalidate('renderer-switch'); const result = await world.setBackend(mode); updateContextStatus(); return {reason: result.backendReason || ('Active renderer: ' + result.activeBackend)}; }});
+if (query.has('environment')) { const selected = getXenoscapePreset(query.get('environment')); if (selected) xeno.setProfile(selected, {persist: false}); }
+if (query.has('quality')) { const profile = xeno.editor.profile; profile.quality = query.get('quality'); xeno.setProfile(profile, {persist: false}); }
+$('open-xenofx').onclick = () => { $('xenofx-panel').open = true; $('xenofx-panel').scrollIntoView({block: 'start', behavior: settings.reducedMotion ? 'instant' : 'smooth'}); };
 
 function attemptStatus(text) {
   for (const id of ['attempt-status', 'result-attempt-status']) $(id).textContent = text;
@@ -212,6 +227,7 @@ function prepareRun() {
   run.reset(sim.state);
   if (documentMap.runPolicy === 'practice') run.assist('Section practice start');
   presentation.reset(sim.state);
+  xeno.invalidate('new-run');
   lookYaw = sim.state.yaw; lookPitch = sim.state.pitch;
   accumulator = 0; latestSplit = ''; resultShown = false; finishPanelDismissed = false; finishSoundPlayed = false;
   document.body.dataset.finishStatus = 'idle'; $('finish-verification').hidden = true;
@@ -240,6 +256,7 @@ function selectCourse(index, {practice = false, exactDocument = null, preserveTa
   const importedOption = $('ghost').querySelector('option[value="imported"]'); importedOption?.remove();
   $('ghost').value = settings.ghost;
   world.load(compiled, currentIndex === 'custom' ? documentMap : courses[currentIndex]);
+  xeno.loadCourse(documentMap);
   prepareRun(); updateMetadata();
   $('overview').textContent = 'Course overview';
   if (run.storageWarning) notice(run.storageWarning);
@@ -261,6 +278,7 @@ function reset() {
   movementFeedback.reset(sim.state);
   if (documentMap.runPolicy === 'practice') run.assist('Section practice start');
   presentation.reset(sim.state);
+  xeno.invalidate('respawn');
   lookYaw = sim.state.yaw; lookPitch = sim.state.pitch;
   accumulator = 0; resultShown = false; latestSplit = ''; overview = false; finishPanelDismissed = false; finishSoundPlayed = false;
   document.body.dataset.finishStatus = 'idle'; $('finish-verification').hidden = true;
@@ -393,6 +411,7 @@ function tick(explicitInput) {
   lookYaw = sim.state.yaw; lookPitch = sim.state.pitch;
   for (const event of sim.state.events) {
     if (['boost', 'teleport', 'checkpoint', 'split'].includes(event.type)) audio.event(event.type);
+    if (['teleport', 'recover', 'respawn', 'fall'].includes(event.type)) xeno.invalidate(event.type);
   }
   const split = run.snapshot().lastSplit;
   if (split && split.id !== latestSplit) {
@@ -431,7 +450,7 @@ function updateHUD() {
 function renderOptions(renderTick = sim.state.tick) {
   return {yaw: lookYaw, pitch: lookPitch, fov: settings.fov, effects: settings.effects, reducedMotion: settings.reducedMotion,
     cameraHeightOffset: settings.cameraHeightOffset, fogStrength: settings.fogStrength,
-    ghost: ghostTrack?.atTick(renderTick), routes: $('routes').checked, overview};
+    ghost: ghostTrack?.atTick(renderTick), routes: $('routes').checked, overview, ...xeno.renderOptions()};
 }
 
 function scheduleFrame() {
@@ -443,6 +462,7 @@ function scheduleFrame() {
 }
 
 function frame(now) {
+  const cpuStarted = performance.now();
   // RAF timestamps may briefly precede a timer timestamp when modes switch.
   now = Math.max(now, last);
   scheduleFrame();
@@ -457,14 +477,20 @@ function frame(now) {
     if (accumulator >= dt) { run.pause('Simulation catch-up budget exhausted'); accumulator = 0; }
   } else accumulator = 0;
   audio.update(sim.state, isPlaying() && !sim.state.done);
-  const submitted = !document.hidden && renderPacer.shouldRender(now, settings.fpsLimit);
-  if (submitted) {
+  xeno.advance(now, sim.state, {hidden: document.hidden, reducedMotion: settings.reducedMotion});
+  const requestedRender = !document.hidden && renderPacer.shouldRender(now, settings.fpsLimit);
+  let submitted = false;
+  if (requestedRender) {
     const view = presentation.sample(accumulator * identity.hz, settings.interpolateMovement !== false && isPlaying() && !sim.state.done);
-    world.render(view, renderOptions(view.fractionalTick)); renderStats = world.stats();
+    const drawStarted = performance.now();
+    decorations.update(world.camera, xeno.runtime.quality());
+    const submission = world.render(view, renderOptions(view.fractionalTick)); submitted = submission?.submitted !== false; renderStats = world.stats();
+    xeno.observe(performance.now() - drawStarted, now, renderStats);
     window.__websurfRendered = {...renderStats, camera: world.camera.position.toArray()};
   }
   rates = frameMeter.observe(now, submitted, steps);
   if (now - lastHUD >= 50) { lastHUD = now; updateHUD(); }
+  cpuFrameSamples.push(performance.now()-cpuStarted);if(cpuFrameSamples.length>1200)cpuFrameSamples.shift();
 }
 
 function preferencesChanged() {
@@ -477,8 +503,9 @@ function preferencesChanged() {
 }
 
 function updateContextStatus() {
+  const stats = world.stats();
   const actual = world.renderer?.getContext?.()?.getContextAttributes?.()?.antialias;
-  $('context-status').textContent = 'Context antialiasing: ' + (actual == null ? 'unknown' : actual ? 'on' : 'off') +
+  $('context-status').textContent = (stats.activeBackend || 'webgl').toUpperCase() + ' · antialiasing: ' + (stats.activeBackend === 'webgpu' ? (stats.backend?.antialiasMethod || 'off') + ' · 1 geometry sample' : actual == null ? 'unknown' : actual ? 'MSAA on' : 'off') +
     (settings.antialias !== startupAA ? ' · preference changed; reload to apply' : '');
 }
 function displayPreferences() {
@@ -553,19 +580,22 @@ document.addEventListener('pointerlockchange', () => {
 });
 document.addEventListener('pointerlockerror', () => { captureReady = false; notice('Mouse capture was not granted. Click Ride the line to retry.'); });
 window.addEventListener('blur', () => pause('Window lost focus'));
-document.addEventListener('visibilitychange', () => { if (document.hidden) pause('Tab hidden during the run'); });
+document.addEventListener('visibilitychange', () => { xeno.invalidate('visibility-change'); if (document.hidden) pause('Tab hidden during the run'); });
 window.addEventListener('pagehide', () => { raceLoadController?.abort(); runEpoch++; run?.cancelVerification('Page left before verification completed'); cancelGhostImport('Page left'); attemptLibrary.then(library => library.close()); });
 window.addEventListener('pageshow', event => {
   if (!event.persisted) return;
   attemptLibrary.then(library => library.reopen());
   last = performance.now(); accumulator = 0;
+  xeno.invalidate('page-restored');
   // A restored history page keeps its cancelled recording and must not keep
   // showing the pending progress panel after the old completion was discarded.
   if (sim?.state.done && run?.result) showResults();
   updateHUD();
 });
-window.addEventListener('resize', () => { world.resize(); if (! $('results').hidden && run?.result) drawSpeedChart(run.result.speedTrace); });
-world.canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); pause('WebGL context lost'); notice('The graphics context was lost. Reload this page to restore rendering.'); });
+window.addEventListener('resize', () => { world.resize(); xeno.invalidate('resize'); if (! $('results').hidden && run?.result) drawSpeedChart(run.result.speedTrace); });
+function bindRenderCanvas(canvas) { canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); pause('Graphics context lost'); xeno.invalidate('context-loss'); notice('The graphics context was lost. The renderer is attempting recovery.'); }); }
+bindRenderCanvas(world.canvas);
+world.onCanvasChange?.(canvas => { bindRenderCanvas(canvas); captureReady = false; pressed.clear(); accumulator = 0; xeno.invalidate('renderer-switch'); updateContextStatus(); });
 $('play').onclick = play;
 $('reset').onclick = reset;
 $('retry').onclick = () => { reset(); play(); };
@@ -608,7 +638,7 @@ $('rate').onchange = () => {
   changeMovement('Tick rate changed');
 };
 $('ghost').onchange = () => { cancelGhostImport('Ghost selection changed'); if (!['imported', 'target'].includes($('ghost').value)) { settings.ghost = $('ghost').value; preferencesChanged(); } chooseGhost(); };
-$('overview').onclick = () => { overview = !overview; $('overview').textContent = overview ? 'Back to first person' : 'Course overview'; };
+$('overview').onclick = () => { overview = !overview; xeno.invalidate('camera-cut'); $('overview').textContent = overview ? 'Back to first person' : 'Course overview'; };
 $('start-practice').onclick = () => {
   try {
     const source = practiceBase?.course || documentMap;
@@ -807,15 +837,18 @@ if (query.has('test')) {
       if (draw) { updateHUD(); world.render(sim.state, renderOptions()); }
       return structuredClone({...sim.state, triangles: sim.state.metrics.triangles, run: run.snapshot()});
     },
-    setState(value) { sim.setState(value); presentation.reset(sim.state); movementFeedback.reset(sim.state); run.invalidate('Qualification state injection'); },
+    setState(value) { sim.setState(value); presentation.reset(sim.state); movementFeedback.reset(sim.state); xeno.invalidate('qualification-camera-cut'); run.invalidate('Qualification state injection'); },
     feedback() { return movementFeedback.snapshot(); },
     pause,
-    view(value) { overview = value === 'overview'; world.render(sim.state, renderOptions()); },
+    view(value) { overview = value === 'overview'; xeno.invalidate('camera-cut'); world.render(sim.state, renderOptions()); },
     renderState() { return {...world.stats(), camera: world.camera.position.toArray()}; },
     replay() { return JSON.parse(run.exportReplay()); },
     ghostImport() { return structuredClone({status:document.body.dataset.ghostImportStatus,generation:ghostImportGeneration,settledGeneration:ghostImportSettledGeneration,progress:ghostImport?.progress || null,selected:$('ghost').value,importedIdentity:importedReplay?.identity || null,importedTicks:importedReplay?.ticks || 0}); },
     target() { return structuredClone({status:document.body.dataset.raceStatus,available:!!raceTarget,selected:$('ghost').value === 'target',identity:raceTarget?.identity || null,description:raceTarget?.description || '',source:raceTarget?.source || '',context:raceTarget?.context || null,hz:raceTarget?.hz || null,duration:raceTarget?.duration || null,ghost:ghostTrack?.atTick(sim.state.tick) || null}); },
-    metrics() { return {frameMs: [...frameSamples], simulationMs: [...simulationSamples], renderer: world.stats(), physics: PHYSICS_VERSION, hz: identity.hz, pacing: {...rates, fpsLimit: settings.fpsLimit, scheduler: settings.frameScheduler}}; }
+    metrics() { return {frameMs: [...frameSamples], cpuFrameMs:[...cpuFrameSamples], simulationMs: [...simulationSamples], renderer: world.stats(), xenofx: xeno.snapshot(), decorations: decorations.stats(), physics: PHYSICS_VERSION, hz: identity.hz, pacing: {...rates, fpsLimit: settings.fpsLimit, scheduler: settings.frameScheduler}}; },
+    async backend(mode) { const result = await world.setBackend(mode); xeno.invalidate('renderer-switch'); return result; },
+    async environment(value) { const profile = typeof value === 'string' ? getXenoscapePreset(value) : value; xeno.setProfile(profile, {persist: false}); await world.environmentReady; world.render(sim.state, renderOptions()); return xeno.snapshot(); },
+    async whenEnvironmentReady() { await world.ready; await world.environmentReady; return world.stats(); }
   };
 }
 requestAnimationFrame(frame);

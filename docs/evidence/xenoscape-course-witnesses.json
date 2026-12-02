@@ -1,0 +1,1585 @@
+{
+  "physicsVersion": "websurf-surf-renaissance-4",
+  "generated": "2026-12-02T19:22:25.659Z",
+  "scope": "Synthetic input-only full-route reachability through the actual fixed-tick movement and collision. No state injection, finish injection or hidden teleports. This is not human play, subjective feel, latency, visual quality or owner acceptance.",
+  "controllerNotes": "Historical normal-feedback policies remain unchanged. Additional portal branches use bounded perpendicular air-strafe steering toward the authored face. Connected courses use local monotonic geometric lookahead with ordinary strafe inputs; each result records the selected guidance parameters. Helix retains finite tangent lookahead; Tidal Bowl uses channel-forward input. Optional contact traces only observe physical stage transfer and never alter movement. Every finite authored start-to-finish path in the selected bounded catalog is checked independently at both rates.",
+  "timingNote": "Host Node timing includes opt-in contact trace capture, excludes controller computation and rendering, and is not a browser or owner-device frame-rate claim.",
+  "coverage": [
+    {
+      "course": "cellular-descent",
+      "legacy": false,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "planetfall",
+      "legacy": false,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "nebular-gorge",
+      "legacy": false,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "infinite-cathedral",
+      "legacy": false,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "spectral-watershed",
+      "legacy": false,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "course": "cellular-descent",
+      "name": "Cellular Descent",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 1500,
+        "lookaheadTime": 0,
+        "faceFraction": 0.1,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 2538,
+      "seconds": 38.45454545454545,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 153
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 410
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 615
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 828
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 1010
+        },
+        {
+          "id": "stage:5:split",
+          "tick": 1167
+        },
+        {
+          "id": "stage:6:split",
+          "tick": 1303
+        },
+        {
+          "id": "stage:7:split",
+          "tick": 1428
+        },
+        {
+          "id": "stage:8:split",
+          "tick": 1559
+        },
+        {
+          "id": "stage:9:split",
+          "tick": 1682
+        },
+        {
+          "id": "stage:10:split",
+          "tick": 1793
+        },
+        {
+          "id": "stage:11:split",
+          "tick": 1896
+        },
+        {
+          "id": "stage:12:split",
+          "tick": 1995
+        },
+        {
+          "id": "stage:13:split",
+          "tick": 2109
+        },
+        {
+          "id": "stage:14:split",
+          "tick": 2226
+        },
+        {
+          "id": "stage:15:split",
+          "tick": 2327
+        },
+        {
+          "id": "stage:16:split",
+          "tick": 2415
+        },
+        {
+          "id": "stage:17:split",
+          "tick": 2500
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
+      "traceOmitted": 0,
+      "peakSpeed": 2786.4461020878675,
+      "contacts": 1483,
+      "contactPlanePeak": 1,
+      "candidatePeak": 30,
+      "candidateMean": 5.845941686367218,
+      "hostNodeMeanTracedSimulationMs": 0.09120594483845589,
+      "courseSHA256": "5feb1f8fff8b701c99f963f09c29e34d528747bb6b21cfe65d78891f8ce21abb",
+      "inputSHA256": "ff0796df6918aacc358701a9bf22babbfb9e8d2e3cca970b7922829e02644f87",
+      "finalStateSHA256": "bef2db1012a4c1f06786b6c221e18c7625e51857cfa07fb85755f691357d4a02"
+    },
+    {
+      "course": "cellular-descent",
+      "name": "Cellular Descent",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 1500,
+        "lookaheadTime": 0,
+        "faceFraction": 0.1,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 3595,
+      "seconds": 35.95,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 225
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 590
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 878
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 1177
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 1435
+        },
+        {
+          "id": "stage:5:split",
+          "tick": 1655
+        },
+        {
+          "id": "stage:6:split",
+          "tick": 1845
+        },
+        {
+          "id": "stage:7:split",
+          "tick": 2021
+        },
+        {
+          "id": "stage:8:split",
+          "tick": 2206
+        },
+        {
+          "id": "stage:9:split",
+          "tick": 2380
+        },
+        {
+          "id": "stage:10:split",
+          "tick": 2538
+        },
+        {
+          "id": "stage:11:split",
+          "tick": 2683
+        },
+        {
+          "id": "stage:12:split",
+          "tick": 2822
+        },
+        {
+          "id": "stage:13:split",
+          "tick": 2983
+        },
+        {
+          "id": "stage:14:split",
+          "tick": 3149
+        },
+        {
+          "id": "stage:15:split",
+          "tick": 3293
+        },
+        {
+          "id": "stage:16:split",
+          "tick": 3420
+        },
+        {
+          "id": "stage:17:split",
+          "tick": 3541
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
+      "traceOmitted": 0,
+      "peakSpeed": 2949.4033447606366,
+      "contacts": 1486,
+      "contactPlanePeak": 2,
+      "candidatePeak": 27,
+      "candidateMean": 4.892350486787205,
+      "hostNodeMeanTracedSimulationMs": 0.062371651182198166,
+      "courseSHA256": "5feb1f8fff8b701c99f963f09c29e34d528747bb6b21cfe65d78891f8ce21abb",
+      "inputSHA256": "e51fc27131ad3fb9c1d237861362fdbc027013f7875ecad3a353e59867bb00bb",
+      "finalStateSHA256": "fd989667a522c783483abbd3bdf1c30a12bd7a624a8fcae5e123b6396a1f099f"
+    },
+    {
+      "course": "planetfall",
+      "name": "Planetfall",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 1500,
+        "lookaheadTime": 0,
+        "faceFraction": 0.1,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 2595,
+      "seconds": 39.31818181818182,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 163
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 445
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 669
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 891
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 1074
+        },
+        {
+          "id": "stage:5:split",
+          "tick": 1233
+        },
+        {
+          "id": "stage:6:split",
+          "tick": 1369
+        },
+        {
+          "id": "stage:7:split",
+          "tick": 1495
+        },
+        {
+          "id": "stage:8:split",
+          "tick": 1625
+        },
+        {
+          "id": "stage:9:split",
+          "tick": 1747
+        },
+        {
+          "id": "stage:10:split",
+          "tick": 1860
+        },
+        {
+          "id": "stage:11:split",
+          "tick": 1965
+        },
+        {
+          "id": "stage:12:split",
+          "tick": 2067
+        },
+        {
+          "id": "stage:13:split",
+          "tick": 2183
+        },
+        {
+          "id": "stage:14:split",
+          "tick": 2300
+        },
+        {
+          "id": "stage:15:split",
+          "tick": 2398
+        },
+        {
+          "id": "stage:16:split",
+          "tick": 2481
+        },
+        {
+          "id": "stage:17:split",
+          "tick": 2560
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
+      "traceOmitted": 0,
+      "peakSpeed": 2845.3187427872735,
+      "contacts": 1522,
+      "contactPlanePeak": 2,
+      "candidatePeak": 33,
+      "candidateMean": 5.932562620423892,
+      "hostNodeMeanTracedSimulationMs": 0.07190314913294787,
+      "courseSHA256": "051550df739f5300346f88048f99faf7170f719c9990141eba61c437534aab89",
+      "inputSHA256": "aa0aa45c012bd71c8c83ff2337b46564fb88346e722b326dc25fd43307696411",
+      "finalStateSHA256": "f93d56fdebc076202ea154530d5bdab7299d6a2c4a5380683437f708d06ea783"
+    },
+    {
+      "course": "planetfall",
+      "name": "Planetfall",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 1500,
+        "lookaheadTime": 0,
+        "faceFraction": 0.1,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 3679,
+      "seconds": 36.79,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 241
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 638
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 949
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 1259
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 1520
+        },
+        {
+          "id": "stage:5:split",
+          "tick": 1744
+        },
+        {
+          "id": "stage:6:split",
+          "tick": 1936
+        },
+        {
+          "id": "stage:7:split",
+          "tick": 2112
+        },
+        {
+          "id": "stage:8:split",
+          "tick": 2297
+        },
+        {
+          "id": "stage:9:split",
+          "tick": 2471
+        },
+        {
+          "id": "stage:10:split",
+          "tick": 2631
+        },
+        {
+          "id": "stage:11:split",
+          "tick": 2780
+        },
+        {
+          "id": "stage:12:split",
+          "tick": 2924
+        },
+        {
+          "id": "stage:13:split",
+          "tick": 3086
+        },
+        {
+          "id": "stage:14:split",
+          "tick": 3254
+        },
+        {
+          "id": "stage:15:split",
+          "tick": 3396
+        },
+        {
+          "id": "stage:16:split",
+          "tick": 3515
+        },
+        {
+          "id": "stage:17:split",
+          "tick": 3630
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
+      "traceOmitted": 0,
+      "peakSpeed": 2980.3757305744803,
+      "contacts": 1519,
+      "contactPlanePeak": 2,
+      "candidatePeak": 24,
+      "candidateMean": 4.9807012775210655,
+      "hostNodeMeanTracedSimulationMs": 0.06015377113345658,
+      "courseSHA256": "051550df739f5300346f88048f99faf7170f719c9990141eba61c437534aab89",
+      "inputSHA256": "f0c079d9d9d5523b50902a0f028a2308a72661232bc8b809c1181d12277bcdf9",
+      "finalStateSHA256": "8a7f35581625b2526f94baa1eecbe57287ed8243dc0eac71c261234c1a7bb2a8"
+    },
+    {
+      "course": "nebular-gorge",
+      "name": "Nebular Gorge",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 900,
+        "lookaheadTime": 0,
+        "faceFraction": 0.15,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 1937,
+      "seconds": 29.348484848484848,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 158
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 406
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 609
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 798
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 990
+        },
+        {
+          "id": "stage:5:split",
+          "tick": 1140
+        },
+        {
+          "id": "stage:6:split",
+          "tick": 1255
+        },
+        {
+          "id": "stage:7:split",
+          "tick": 1375
+        },
+        {
+          "id": "stage:8:split",
+          "tick": 1491
+        },
+        {
+          "id": "stage:9:split",
+          "tick": 1606
+        },
+        {
+          "id": "stage:10:split",
+          "tick": 1711
+        },
+        {
+          "id": "stage:11:split",
+          "tick": 1809
+        },
+        {
+          "id": "stage:12:split",
+          "tick": 1898
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
+      "traceOmitted": 0,
+      "peakSpeed": 2972.3827060993426,
+      "contacts": 1278,
+      "contactPlanePeak": 2,
+      "candidatePeak": 21,
+      "candidateMean": 5.541042849767682,
+      "hostNodeMeanTracedSimulationMs": 0.05335681879194873,
+      "courseSHA256": "1c81ab2da217c6b2f0f69d919dd5aea33d4183dcfb82a9c8754762875985145d",
+      "inputSHA256": "fd79663873066b20d1288852549160de17de63896465881dfbcaff6e7f0881bf",
+      "finalStateSHA256": "d659c5843331adc313b67bd17823b98590359c1b2e0f57debf1e3dd96643195e"
+    },
+    {
+      "course": "nebular-gorge",
+      "name": "Nebular Gorge",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 900,
+        "lookaheadTime": 0,
+        "faceFraction": 0.15,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 2810,
+      "seconds": 28.1,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 235
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 592
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 883
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 1153
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 1418
+        },
+        {
+          "id": "stage:5:split",
+          "tick": 1635
+        },
+        {
+          "id": "stage:6:split",
+          "tick": 1815
+        },
+        {
+          "id": "stage:7:split",
+          "tick": 1990
+        },
+        {
+          "id": "stage:8:split",
+          "tick": 2159
+        },
+        {
+          "id": "stage:9:split",
+          "tick": 2327
+        },
+        {
+          "id": "stage:10:split",
+          "tick": 2479
+        },
+        {
+          "id": "stage:11:split",
+          "tick": 2621
+        },
+        {
+          "id": "stage:12:split",
+          "tick": 2752
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
+      "traceOmitted": 0,
+      "peakSpeed": 3080.9564431515187,
+      "contacts": 1216,
+      "contactPlanePeak": 2,
+      "candidatePeak": 18,
+      "candidateMean": 4.383629893238434,
+      "hostNodeMeanTracedSimulationMs": 0.043465882206404204,
+      "courseSHA256": "1c81ab2da217c6b2f0f69d919dd5aea33d4183dcfb82a9c8754762875985145d",
+      "inputSHA256": "153625fc9f447943d7827076f0986d45ab5a5d02410f4279f900c8e63ad9711b",
+      "finalStateSHA256": "f1abb5868d107804c34c21ca13e3a453da30b1ce5ddd9e9c896993f1e1d669d5"
+    },
+    {
+      "course": "infinite-cathedral",
+      "name": "Infinite Cathedral",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 1500,
+        "lookaheadTime": 0,
+        "faceFraction": 0.1,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 2514,
+      "seconds": 38.09090909090909,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 147
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 399
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 601
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 813
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 996
+        },
+        {
+          "id": "stage:5:split",
+          "tick": 1152
+        },
+        {
+          "id": "stage:6:split",
+          "tick": 1287
+        },
+        {
+          "id": "stage:7:split",
+          "tick": 1410
+        },
+        {
+          "id": "stage:8:split",
+          "tick": 1540
+        },
+        {
+          "id": "stage:9:split",
+          "tick": 1665
+        },
+        {
+          "id": "stage:10:split",
+          "tick": 1776
+        },
+        {
+          "id": "stage:11:split",
+          "tick": 1877
+        },
+        {
+          "id": "stage:12:split",
+          "tick": 1974
+        },
+        {
+          "id": "stage:13:split",
+          "tick": 2089
+        },
+        {
+          "id": "stage:14:split",
+          "tick": 2207
+        },
+        {
+          "id": "stage:15:split",
+          "tick": 2307
+        },
+        {
+          "id": "stage:16:split",
+          "tick": 2394
+        },
+        {
+          "id": "stage:17:split",
+          "tick": 2477
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
+      "traceOmitted": 0,
+      "peakSpeed": 2759.512952481013,
+      "contacts": 1487,
+      "contactPlanePeak": 1,
+      "candidatePeak": 21,
+      "candidateMean": 5.95266507557677,
+      "hostNodeMeanTracedSimulationMs": 0.06708171797931409,
+      "courseSHA256": "851dfa12bed0f959e6e9c8418c041ce4cd7f0807d17d5809c06b1a75be83066b",
+      "inputSHA256": "e9a32b3186c80944310352c13197b58b7f2eca3211f7a934f99999e07fd32bed",
+      "finalStateSHA256": "1901e5c76c2c01ed4597347cfe16828cb8e38b4e4b2fe7ddd1b96aae0ee1106a"
+    },
+    {
+      "course": "infinite-cathedral",
+      "name": "Infinite Cathedral",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 1500,
+        "lookaheadTime": 0,
+        "faceFraction": 0.1,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 3558,
+      "seconds": 35.58,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 219
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 578
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 862
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 1162
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 1421
+        },
+        {
+          "id": "stage:5:split",
+          "tick": 1640
+        },
+        {
+          "id": "stage:6:split",
+          "tick": 1826
+        },
+        {
+          "id": "stage:7:split",
+          "tick": 1999
+        },
+        {
+          "id": "stage:8:split",
+          "tick": 2182
+        },
+        {
+          "id": "stage:9:split",
+          "tick": 2359
+        },
+        {
+          "id": "stage:10:split",
+          "tick": 2516
+        },
+        {
+          "id": "stage:11:split",
+          "tick": 2657
+        },
+        {
+          "id": "stage:12:split",
+          "tick": 2794
+        },
+        {
+          "id": "stage:13:split",
+          "tick": 2953
+        },
+        {
+          "id": "stage:14:split",
+          "tick": 3121
+        },
+        {
+          "id": "stage:15:split",
+          "tick": 3264
+        },
+        {
+          "id": "stage:16:split",
+          "tick": 3387
+        },
+        {
+          "id": "stage:17:split",
+          "tick": 3506
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
+      "traceOmitted": 0,
+      "peakSpeed": 2928.639744062449,
+      "contacts": 1463,
+      "contactPlanePeak": 2,
+      "candidatePeak": 30,
+      "candidateMean": 4.96318156267566,
+      "hostNodeMeanTracedSimulationMs": 0.05762761888701736,
+      "courseSHA256": "851dfa12bed0f959e6e9c8418c041ce4cd7f0807d17d5809c06b1a75be83066b",
+      "inputSHA256": "150c114f3f412a9c265fffdb8adf49b88a335885ea00cfde777604842a14d3c4",
+      "finalStateSHA256": "023ae1bda9b31c8c28be24e2c438fe681175f6cdb4f94ed5e970c233592423dc"
+    },
+    {
+      "course": "spectral-watershed",
+      "name": "Spectral Watershed",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 900,
+        "lookaheadTime": 0,
+        "faceFraction": 0.15,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 1850,
+      "seconds": 28.03030303030303,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 155
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 404
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 584
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 764
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 945
+        },
+        {
+          "id": "stage:5:split",
+          "tick": 1090
+        },
+        {
+          "id": "stage:6:split",
+          "tick": 1214
+        },
+        {
+          "id": "stage:7:split",
+          "tick": 1320
+        },
+        {
+          "id": "stage:8:split",
+          "tick": 1430
+        },
+        {
+          "id": "stage:9:split",
+          "tick": 1537
+        },
+        {
+          "id": "stage:10:split",
+          "tick": 1635
+        },
+        {
+          "id": "stage:11:split",
+          "tick": 1729
+        },
+        {
+          "id": "stage:12:split",
+          "tick": 1813
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
+      "traceOmitted": 0,
+      "peakSpeed": 3072.270669672711,
+      "contacts": 1014,
+      "contactPlanePeak": 2,
+      "candidatePeak": 18,
+      "candidateMean": 5.302702702702702,
+      "hostNodeMeanTracedSimulationMs": 0.04838225783783769,
+      "courseSHA256": "65fdb37c459355404f5b33190dd625c92913ffc284ca1647fe43eaddd3f44913",
+      "inputSHA256": "7c3fbd2cb58bf2bbf7c8a0b2165fe9f52113990d3adc99b647cc8b21694363c2",
+      "finalStateSHA256": "1182a4bb80b0697569ecb3a6a2d456762790fe4f1f313ff0fc4de0fb7d537440"
+    },
+    {
+      "course": "spectral-watershed",
+      "name": "Spectral Watershed",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 900,
+        "lookaheadTime": 0,
+        "faceFraction": 0.15,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 2660,
+      "seconds": 26.6,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 229
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 588
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 848
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 1106
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 1363
+        },
+        {
+          "id": "stage:5:split",
+          "tick": 1570
+        },
+        {
+          "id": "stage:6:split",
+          "tick": 1747
+        },
+        {
+          "id": "stage:7:split",
+          "tick": 1899
+        },
+        {
+          "id": "stage:8:split",
+          "tick": 2056
+        },
+        {
+          "id": "stage:9:split",
+          "tick": 2210
+        },
+        {
+          "id": "stage:10:split",
+          "tick": 2350
+        },
+        {
+          "id": "stage:11:split",
+          "tick": 2485
+        },
+        {
+          "id": "stage:12:split",
+          "tick": 2606
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
+      "traceOmitted": 0,
+      "peakSpeed": 3223.3014876036336,
+      "contacts": 1058,
+      "contactPlanePeak": 1,
+      "candidatePeak": 18,
+      "candidateMean": 4.575187969924812,
+      "hostNodeMeanTracedSimulationMs": 0.04694624135338404,
+      "courseSHA256": "65fdb37c459355404f5b33190dd625c92913ffc284ca1647fe43eaddd3f44913",
+      "inputSHA256": "653c91b64d82949e244b5e50ff3c080971a6303e7f666951ee907ef02eda5414",
+      "finalStateSHA256": "c455e0e73555986a67d44465728370cb7bb11af78af09b4f36ea550231136f2b"
+    }
+  ],
+  "courseCount": 5,
+  "routeCount": 5,
+  "witnessCount": 10,
+  "status": "PASS"
+}

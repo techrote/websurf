@@ -1,0 +1,203 @@
+[
+  {
+    "kind": "Artistic experiment",
+    "preset": "cellular-heavens",
+    "course": "cellular-descent",
+    "view": "scenic",
+    "quality": "balanced",
+    "id": "cellular-original",
+    "title": "Original placement / original light",
+    "edits": []
+  },
+  {
+    "kind": "Artistic experiment",
+    "preset": "cellular-heavens",
+    "course": "cellular-descent",
+    "view": "scenic",
+    "quality": "balanced",
+    "id": "cellular-dimmed",
+    "title": "Original placement / shaded light",
+    "edits": [
+      [
+        "sky.sun",
+        [
+          0.08627450980392157,
+          0.1411764705882353,
+          0.10980392156862745
+        ]
+      ],
+      [
+        "optics.exposure",
+        0.8
+      ]
+    ]
+  },
+  {
+    "kind": "Artistic experiment",
+    "preset": "cellular-heavens",
+    "course": "cellular-descent",
+    "view": "scenic",
+    "quality": "balanced",
+    "id": "cellular-canopy",
+    "title": "Raised canopy / shaded light",
+    "edits": [
+      [
+        "clouds.position",
+        [
+          0,
+          14500,
+          0
+        ]
+      ],
+      [
+        "clouds.size",
+        [
+          70000,
+          16000,
+          70000
+        ]
+      ],
+      [
+        "sky.sun",
+        [
+          0.08627450980392157,
+          0.1411764705882353,
+          0.10980392156862745
+        ]
+      ],
+      [
+        "optics.exposure",
+        0.8
+      ]
+    ]
+  },
+  {
+    "kind": "Artistic experiment",
+    "preset": "cellular-heavens",
+    "course": "cellular-descent",
+    "view": "scenic",
+    "quality": "balanced",
+    "id": "cellular-high",
+    "title": "High canopy / shaded light",
+    "edits": [
+      [
+        "clouds.position",
+        [
+          0,
+          17500,
+          0
+        ]
+      ],
+      [
+        "clouds.size",
+        [
+          70000,
+          16000,
+          70000
+        ]
+      ],
+      [
+        "sky.sun",
+        [
+          0.08627450980392157,
+          0.1411764705882353,
+          0.10980392156862745
+        ]
+      ],
+      [
+        "optics.exposure",
+        0.8
+      ]
+    ]
+  },
+  {
+    "kind": "Artistic experiment",
+    "preset": "cellular-heavens",
+    "course": "cellular-descent",
+    "view": "scenic",
+    "quality": "balanced",
+    "id": "cellular-cobalt",
+    "title": "Raised canopy / cobalt sun",
+    "edits": [
+      [
+        "clouds.position",
+        [
+          0,
+          14500,
+          0
+        ]
+      ],
+      [
+        "clouds.size",
+        [
+          70000,
+          16000,
+          70000
+        ]
+      ],
+      [
+        "sky.sun",
+        [
+          0.03529411764705882,
+          0.08235294117647059,
+          0.13333333333333333
+        ]
+      ],
+      [
+        "optics.exposure",
+        0.85
+      ],
+      [
+        "sky.horizon",
+        [
+          0.3568627450980392,
+          0.5568627450980392,
+          0.5607843137254902
+        ]
+      ]
+    ]
+  },
+  {
+    "kind": "Artistic experiment",
+    "preset": "cellular-heavens",
+    "course": "cellular-descent",
+    "view": "scenic",
+    "quality": "balanced",
+    "id": "cellular-porous",
+    "title": "Raised canopy / lower intensity",
+    "edits": [
+      [
+        "clouds.position",
+        [
+          0,
+          14500,
+          0
+        ]
+      ],
+      [
+        "clouds.size",
+        [
+          70000,
+          16000,
+          70000
+        ]
+      ],
+      [
+        "sky.sun",
+        [
+          0.08627450980392157,
+          0.1411764705882353,
+          0.10980392156862745
+        ]
+      ],
+      [
+        "optics.exposure",
+        0.8
+      ],
+      [
+        "intensity",
+        0.5
+      ]
+    ]
+  }
+]

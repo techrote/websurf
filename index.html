@@ -8,6 +8,7 @@
   <title>WebSurf — Follow the line</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="game.css">
+  <link rel="stylesheet" href="xenofx.css">
 </head>
 <body>
   <div id="world" aria-label="First-person surf course"></div>
@@ -29,7 +30,7 @@
     <div class="speed-meta"><span id="route-progress">0 splits</span><span id="ghost-status">No PB ghost yet</span></div>
     <div id="movement-event" role="status" aria-live="polite"></div>
   </section>
-  <aside id="telemetry" class="hud"><span id="frame-metric">— ms / callback</span><span id="pacing-metric">— callbacks/s · — submissions/s · — ticks/s</span><span id="sim-metric">— ms / tick</span><span id="geometry-metric">— candidates</span><span id="run-counts">0 falls · 0 teleports</span></aside>
+  <aside id="telemetry" class="hud"><span id="xeno-metric">Classic WebSurf</span><span id="frame-metric">— ms / callback</span><span id="pacing-metric">— callbacks/s · — submissions/s · — ticks/s</span><span id="sim-metric">— ms / tick</span><span id="geometry-metric">— candidates</span><span id="run-counts">0 falls · 0 teleports</span></aside>
   <div id="ride-help">ESC pause <span>·</span> <span id="restart-key">R</span> restart</div>
   <main id="menu" aria-label="Ride setup">
     <div class="menu-heading"><span class="eyebrow">THE MOVEMENT IS THE GAME</span><span id="catalog-count" class="count-tag">18 courses</span></div>
@@ -46,6 +47,8 @@
     <section id="target-line" hidden aria-label="Selected target line"><strong id="target-label">Target line</strong><p id="target-description" role="status" aria-live="polite"></p><progress id="target-progress" hidden max="1" value="0" aria-label="Target verification"></progress><div class="data-actions"><button id="cancel-target" hidden>Cancel check</button><button id="remove-target" hidden>Remove target</button><a href="replay-theatre.html">Replay theatre ↗</a></div></section>
     <div class="primary-actions"><button id="play" disabled>Loading course…</button><button id="reset" title="Start a fresh run">↻ Restart</button><button id="view-result" hidden>View result</button></div>
     <div id="controls-help"><kbd>A</kbd><kbd>D</kbd> strafe into the face <span>·</span> mouse to steer <span>·</span> <kbd>SPACE</kbd> ground jump</div>
+    <div class="xeno-quick"><span id="xeno-active-label">Classic WebSurf</span><button id="open-xenofx" type="button">XenoFX ↗</button></div>
+    <details id="xenofx-panel"><summary>XenoFX · environments &amp; rendering <span>+</span></summary><div id="xenofx-editor"></div></details>
     <details id="practice-options"><summary>Practice a section <span>+</span></summary><div class="practice-grid"><label>Entry<select id="practice-stage" aria-label="Practice stage"></select></label><label>Face<select id="practice-face"><option value="1">Left</option><option value="-1">Right</option></select></label><label>Speed / u/s<input id="practice-speed" type="number" min="0" max="2000" step="10" value="650"></label></div><div class="data-actions"><button id="start-practice">Practice section →</button><button id="return-course" hidden>Return to full course</button></div><p class="fine-print">Choose an entry and repeat a transfer. Section practice is assisted and cannot replace a clean PB.</p></details>
     <details id="options"><summary>Settings · graphics, camera, audio &amp; controls <span>+</span></summary>
       <h2 class="settings-heading">Graphics &amp; frame pacing</h2>
@@ -104,7 +107,7 @@
       <label id="game-share" hidden>Course link<input id="game-share-url" readonly aria-label="Shareable course link"></label>
     </details>
     <p id="notice" role="status" aria-live="polite"></p>
-    <div class="candidate-note">SURF RENAISSANCE <span>·</span> OWNER EVALUATION CANDIDATE</div>
+    <div class="candidate-note">XENOSCAPE RENAISSANCE <span>·</span> DRAFT / HOLD · OWNER EVALUATION</div>
   </main>
   <section id="results" hidden aria-label="Run result">
     <div class="eyebrow" id="result-kind">FINISH</div><h2 id="result-title">Line complete.</h2>

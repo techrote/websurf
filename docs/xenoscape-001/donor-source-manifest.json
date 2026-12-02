@@ -1,0 +1,25 @@
+{
+  "repository": "https://github.com/techrote/XenoField",
+  "revision": "e6bdf5e741a69976be81066329cecda4cd6e20f6",
+  "files": {
+    "src/render/kinetic/procedural-cloud-shaders.js": "28c62528692851c964af6ea89ced81d2b7a18a81cf13b0bfcfa8d9f28b76ed82",
+    "src/render/kinetic/procedural-cloud.js": "2069af5fef6a9e2032b00c84d5f4a3b1ef9c1f7f06af9e10c52aa4b3e9cbd3f6",
+    "src/render/kinetic/volume-shaders.js": "9ac14943cacbd7ce92a9d1456ddf77758984bff6e2615a004f158ca50770de5b",
+    "src/render/kinetic/xenovolume.js": "61d173088972b2a0f6d00552520c8ceab9aa685c5d1f472848c2a9d05f755185",
+    "src/render/kinetic/effects-shaders.js": "8952c1afd8d6497cc44a730383e31431390cf1ee78484ebe85953f1887b40629",
+    "src/render/kinetic/temporal.js": "1c986e9c82319c4123f1551cfad3025f3c6ce4c8e1f0a552b3249ac79a6fca67",
+    "src/render/kinetic/quality.js": "95ccdde369b45b37be65a96c4b19bc245431b22dff09f21afe9e393ff4813764",
+    "src/render/shaders.js": "0359083e15107a1859d20cb895c9ad073ce8cc2e0c740c4c04262d4f1bba4652",
+    "src/core/kinetic-presets.js": "0d8483725218c6e6959ccc4c1ca3fa96ee41b0995f0bf6a199a44157fb87cd52",
+    "THIRD_PARTY_NOTICES.md": "f48293ac05d65c471ed98f197d94daa6131b96c693d33eb6ecaf5d0dc690f9e7",
+    "docs/V4.4a-ARCHITECTURE.md": "d945fa0a8345564fe2f1ec046d070ad5a762008888c849cc8e5897846ebdd969",
+    "docs/V4.4b-PROCEDURAL-CLOUDS.md": "ba959afcbfef1e00a52838723672a42b1efdab8a58fe9678e1799ac8c7ba2294",
+    "docs/V4.4b-VALIDATION.md": "34fb5a709603e1ebd0f487e9d43b0a7d056deea75f3888b752ba82a99f55d5c0",
+    "src/render/renderer.js": "fad71cf25f38e7deee275149b0cbba4e80a8e963eb9943fa9d5729fe22b8f8c6",
+    "src/environment/pattern.js": "147b023106be1514f9072a46ec47a24e5e9004715fb8294da231899360cab626"
+  },
+  "fixtures": {
+    "tools/fixtures/xenofield-cloud-density-v44b.wgsl": "Frozen original cloud density module and uniform layout",
+    "tools/fixtures/xenofield-noixtur-v44b.mjs": "Frozen exact detailAtlas / periodic noise / downsample / halfFloat / mipChain functions"
+  }
+}

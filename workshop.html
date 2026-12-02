@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WebSurf · Course Foundry</title><link rel="stylesheet" href="workshop.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WebSurf · Course Foundry</title><link rel="stylesheet" href="workshop.css"><link rel="stylesheet" href="xenofx.css"></head>
 <body>
 <header class="topbar"><a class="brand" href="index.html">WEBSURF<span> / COURSE FOUNDRY</span></a><nav><a href="lab.html">Physics Laboratory</a><button id="undo" title="Ctrl+Z">Undo</button><button id="redo" title="Ctrl+Shift+Z">Redo</button><button id="save">Save draft</button><button id="play" class="primary">Playtest ↗</button></nav></header>
 <main>
@@ -8,6 +8,7 @@
   <label>Name<input id="courseName" maxlength="80"></label><p class="hint">Committed edits autosave locally. Your selection, view and recent undo history return after playtesting.</p>
   <label>Mode<select id="courseMode"><option value="standard">Standard</option><option value="lab">LAB experiments</option></select></label>
   <label>Theme<select id="theme"><option value="0">Stone / brass</option><option value="1">River / glass</option><option value="2">Garden</option><option value="3">Machinery</option><option value="4">Spectral</option><option value="5">Living foundry</option></select></label>
+  <details id="xenofx-panel"><summary>XenoFX · course atmosphere</summary><div id="xenofx-editor"></div></details>
   <div class="tabs"><button id="stageTab" class="active">Stages</button><button id="objectTab">Objects</button></div>
   <section id="stagePanel">
     <label>Stage<select id="stage"></select></label><p id="stageMultiStatus" class="hint">Shift-click ramps to select a stage group. Numerical fields edit the active stage.</p>
