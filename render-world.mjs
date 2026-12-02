@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.js';
 import { sampleMotion, transformPoint } from './simulation.mjs';
-import { signalGlyph, signalGateCorners, signalLabelPresentation } from './world-presentation.mjs';
+import { signalGlyph, signalGateCorners, signalLabelPresentation, getWorldTheme } from './world-presentation.mjs';
 import { createWorldAtmosphere } from './world-atmosphere.mjs';
 import { contactOverlayLines, CONTACT_OVERLAY_LIMITS } from './contact-overlay.mjs';
 
@@ -188,9 +188,9 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
     bounds = new T.Box3().setFromObject(world);
     if (bounds.isEmpty()) bounds.setFromCenterAndSize(v3(compiled.spawn), new T.Vector3(2000, 1000, 3000));
     bounds.getCenter(center); overviewRadius = Math.max(700, bounds.getSize(new T.Vector3()).length() * 0.78);
-    atmosphere.load({ min: bounds.min.toArray(), max: bounds.max.toArray() }, metadata.theme ?? 0, { legacy: Boolean(metadata.legacy) });
+    atmosphere.load({ min: bounds.min.toArray(), max: bounds.max.toArray() }, metadata.theme ?? 0, { legacy: Boolean(metadata.legacy), environment: metadata.environment });
     // Distant atmospheric color varies slightly with theme while surfaces keep their source palette.
-    const background = [0x101d2c, 0x12252a, 0x172526, 0x15222d, 0x211d2b, 0x1c2528][metadata.theme ?? 0] || 0x101d2c;
+    const background = getWorldTheme(metadata.theme,metadata.environment).background ?? ([0x101d2c, 0x12252a, 0x172526, 0x15222d, 0x211d2b, 0x1c2528][metadata.theme ?? 0] || 0x101d2c);
     scene.background.setHex(background); scene.fog.color.setHex(background);
     scene.fog.density = metadata.mode === 'lab' ? 0.00007 : 0.000075;
     labelCount = labels; attributeBytes = [...allocated].reduce((sum,g) => sum + Object.values(g.attributes).reduce((n,a) => n + a.array.byteLength, 0) + (g.index?.array.byteLength || 0), 0); loadMs = performance.now() - started; resize(); return stats();

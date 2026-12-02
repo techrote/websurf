@@ -1,5 +1,6 @@
 import {validateObjects,validateGeometryOptions,surfaces,rampKinds,rampSegments,hasTransition,rampPoint} from './scene-objects.mjs';
 import {compileScene,stagePosition,stageGeometry,stageConnection,stageFaceGeometry,resolveObjectAnchor} from './scene-compiler.mjs';
+import {auditCourseFlow,courseFlowWarnings} from './course-flow.mjs';
 
 export const MAP_VERSION=2;
 export const LIMITS=Object.freeze({stages:64,objects:128,triangles:12000,bytes:750000,coordinate:12000});
@@ -119,6 +120,7 @@ export function diagnoseCourse(d) {
   const finish=compiled.objects.find(o=>o.kind==='finish');
   if(finish&&solids.some(o=>insideBox(finish.pos,o))) warnings.push('Finish centre lies inside solid geometry.');
   for(const o of compiled.objects.filter(o=>o.kind==='teleport')) if(solids.some(s=>insideBox(o.dest,s,16))) warnings.push(o.id+' arrives inside a solid.');
+  const flow=auditCourseFlow(d,compiled);warnings.push(...courseFlowWarnings(flow));
   const connections=analyzePhysicalConnections(d);
   for(const connection of connections) {
     const {from,to,distance,horizontalGap,verticalGap,edgeMismatch,headingDelta,pitchDelta,ballistic}=connection,label='Stage '+(from+1)+' → '+(to+1);
@@ -146,5 +148,5 @@ export function diagnoseCourse(d) {
   for(const o of compiled.objects.filter(o=>o.motion)){const m=o.motion,linear=m.amplitude*Math.PI*2/m.period,angular=Math.abs(m.rotation)*(m.type==='rotate'?1:Math.PI*2)/m.period;if(linear>2000)warnings.push(o.id+' moves faster than 2000 u/s; collision speed limits may invalidate contact.');if(angular>1056)warnings.push(o.id+' rotates beyond the 66 Hz motion-slice budget.');}
   const moving=compiled.objects.filter(o=>o.motion).length;
   if(moving>16) warnings.push('Many moving colliders: check simulation cost.');
-  return {valid:errors.length===0,errors,warnings,connections,stats:{stages:d.stages.length,objects:(d.objects||[]).length,compiledObjects:compiled.objects.length,triangles,moving,splits:compiled.objects.filter(o=>o.kind==='split').length,physicalLinks:connections.length,joinedSeams:connections.filter(c=>c.joined).length}};
+  return {valid:errors.length===0,errors,warnings,connections,flow,stats:{portalLinks:flow.portalLinks,compiledPortals:flow.compiledPortalCount,stages:d.stages.length,objects:(d.objects||[]).length,compiledObjects:compiled.objects.length,triangles,moving,splits:compiled.objects.filter(o=>o.kind==='split').length,physicalLinks:connections.length,joinedSeams:connections.filter(c=>c.joined).length}};
 }

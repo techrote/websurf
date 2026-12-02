@@ -18,6 +18,10 @@ try {
     if(path==='simulation.mjs') {const anchor='return {state,step,reset,setState,world,settings:';assert.equal(source.split(anchor).length,2);source=source.replace(anchor,'return {state,step,reset,setState,world,probeTerminalCandidates:(a,b)=>terminalTree?terminalCandidates(a,b):terminalVolumes,probeTerminalSweeps:(a,b,t0=0,t1=dt)=>terminalVolumes.filter(o=>volumeSweep(o,a,b,t0,t1)),settings:');}
     report.inspectionSourceSHA256[path]=hash(source);await writeFile(join(directory,'inspection',path),source);
   }
+  // The frozen v4 reference is self-contained; only current inspection needs the new profile module.
+  const profileSource=await readFile('movement-profile.mjs','utf8');
+  report.sourceSHA256['movement-profile.mjs']=hash(profileSource);report.inspectionSourceSHA256['movement-profile.mjs']=hash(profileSource);
+  await writeFile(join(directory,'inspection','movement-profile.mjs'),profileSource);
   await writeFile(join(directory,'index.html'),'<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><title>Terminal differential</title><p>Numerical qualification; rendering disabled.</p>');
   const port=4199;server=spawn(process.execPath,['tools/serve.mjs'],{env:{...process.env,PORT:String(port),HOST:'127.0.0.1'},stdio:['ignore','pipe','inherit']});let readyTimer;
   try{await Promise.race([once(server.stdout,'data'),new Promise((_,reject)=>{readyTimer=setTimeout(()=>reject(Error('Probe server unavailable')),10000);})]);}finally{clearTimeout(readyTimer);}

@@ -9,7 +9,7 @@ const hash=value=>createHash('sha256').update(typeof value==='string'?value:JSON
 const baseline=JSON.parse(await readFile('tests/fixtures/movement-v2-reference.json','utf8'));
 assert.equal(baseline.physicsVersion,'websurf-surf-renaissance-2');
 const report={generated:new Date().toISOString(),referencePhysicsVersion:baseline.physicsVersion,physicsVersion:PHYSICS_VERSION,scope:'Exactly the preserved v2 ordinary inputs applied to the current authoritative simulation, with the unchanged authored course. This compares an intentional movement-version change; it does not declare old PBs or replays compatible.',referenceSourceSHA256:baseline.sourceSHA256,sourceSHA256:{},results:[]};
-for(const path of ['physics.mjs','collision.mjs','simulation.mjs'])report.sourceSHA256[path]=hash(await readFile(path,'utf8'));
+for(const path of ['physics.mjs','collision.mjs','simulation.mjs','movement-profile.mjs'])report.sourceSHA256[path]=hash(await readFile(path,'utf8'));
 for(const specimen of baseline.specimens) {
   const document=getCourse(specimen.course),label=specimen.course+' '+specimen.hz+' Hz';
   assert.equal(hash(document),specimen.documentSHA256,label+' authored course unchanged');assert.equal(hash(specimen.inputs),specimen.inputSHA256,label+' frozen input integrity');

@@ -180,10 +180,10 @@ export function createWorkshopModel(initial) {
     extendStage(index,options){
       if(!document.stages[index])throw Error('Unknown stage');
       if(document.stages.length>=LIMITS.stages)throw Error('Stage limit reached');
-      const next=clone(document),destination=next.stages.length,stage=clone(next.stages[index]),properties=clone(next.stageProperties[index]||{});
+      const next=clone(document),destination=next.stages.length,stage=clone(next.stages[index]),properties={...clone(next.stageProperties[index]||{}),linkMode:'physical'};
       next.stages.push(stage);next.stageProperties.push(properties);next.stages[index][7]=[destination];
       replace(planStageConnection(next,index,destination,options).document);return destination;
     },
-    linkStages(from,to){return edit(d=>{if(!d.stages[from]||!d.stages[to]||from===to)throw Error('Choose two different stages');const links=d.stages[from][7];if(links.includes(to))return;if(links.length===2)throw Error('A stage can link to at most two branches');links.push(to);});}
+    linkStages(from,to){return edit(d=>{if(!d.stages[from]||!d.stages[to]||from===to)throw Error('Choose two different stages');const links=d.stages[from][7];if(links.includes(to))return;if(links.length===2)throw Error('A stage can link to at most two branches');if(!links.length&&d.stageProperties[from]?.linkMode===undefined)d.stageProperties[from]={...(d.stageProperties[from]||{}),linkMode:'physical'};links.push(to);});}
   };
 }

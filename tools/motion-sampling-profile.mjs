@@ -19,7 +19,7 @@ export function readMotionObservation(){const r=motionObservation,uniqueDynamic=
 `;
 const directory=await mkdtemp(join(tmpdir(),'websurf-motion-profile-')),sourceSHA256={},instrumentedSHA256={};
 try {
-  for(const path of ['physics.mjs','collision.mjs','simulation.mjs']){
+  for(const path of ['physics.mjs','collision.mjs','simulation.mjs','movement-profile.mjs']){
     const source=await readFile(new URL('../'+path,import.meta.url),'utf8');let text=source;sourceSHA256[path]=hash(source);
     if(path==='simulation.mjs') {text=once(text,'export function sampleMotion(object,time=0) {','export function sampleMotion(object,time=0,label) {\n  observeMotion(object,time,label);');text=once(text,'const p0=sampleMotion(o,t0),p1=sampleMotion(o,t1),','const p0=sampleMotion(o,t0,\'triangle-entry\'),p1=sampleMotion(o,t1,\'triangle-entry\'),');text+=instrumentation;}
     instrumentedSHA256[path]=hash(text);await writeFile(join(directory,path),text);

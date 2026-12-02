@@ -6,7 +6,7 @@ import {createSimulation,PHYSICS_VERSION,sampleMotion} from '../simulation.mjs';
 import {rotateY} from '../collision.mjs';
 const box=(kind,id,pos,size,extra={})=>({kind,id,pos,size,yaw:0,...extra});
 const report={physicsVersion:PHYSICS_VERSION,generated:new Date().toISOString(),scope:'One-tick causal-order specimens with explicit initial velocity; no course-completion or human-feel claim.',sourceSHA256:{},results:[]};
-for(const path of ['physics.mjs','collision.mjs','simulation.mjs'])report.sourceSHA256[path]=createHash('sha256').update(await readFile(path)).digest('hex');
+for(const path of ['physics.mjs','collision.mjs','simulation.mjs','movement-profile.mjs'])report.sourceSHA256[path]=createHash('sha256').update(await readFile(path)).digest('hex');
 for(const hz of [66,100])for(const id of ['portal-before-wall','portal-before-bounce','portal-before-void-surface','portal-before-crusher','finish-before-wall','moving-portal-orientation']) {
   const portal=box('teleport','portal',[0,100,-8],[100,100,2],{dest:[1000,100,0],arrival:0,velocityPolicy:'preserve',checkpoint:false}),wall=box('wall','later-wall',[0,100,-40],[100,100,2]);let objects=[portal,wall];
   if(id==='portal-before-bounce')wall.surface='bounce';
