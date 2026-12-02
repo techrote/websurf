@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {WORLD_THEMES,getWorldTheme,makeDistantLandmarks,signalGlyph,signalGateCorners,signalLabelPresentation} from './world-presentation.mjs';
+import {WORLD_THEMES,CANYON_ENVIRONMENTS,getWorldTheme,makeDistantLandmarks,signalGlyph,signalGateCorners,signalLabelPresentation} from './world-presentation.mjs';
 const bounds={min:[-2000,-3200,-15000],max:[2400,4000,100]};
 test('theme scenery is deterministic, bounded, finite and outside the route bounds',()=>{
   assert.equal(WORLD_THEMES.length,6);assert.equal(getWorldTheme(99),WORLD_THEMES[0]);
@@ -62,4 +62,14 @@ test('checkpoint and split cues preserve entrance bounds without full-height or 
   }
   assert.deepEqual(signalGateCorners({kind:'finish',pos:[0,0,0],size:[100,100,100]}),[],'finish retains its full distinct treatment');
   assert.deepEqual(signalGateCorners({kind:'split',pos:[0,0,0],size:[100,-1,100]}),[]);
+});
+
+test('canyon skies and mesa silhouettes are bounded, deterministic and outside physical X bounds',()=>{
+  for(const [environment,theme] of Object.entries(CANYON_ENVIRONMENTS)){
+    assert.equal(getWorldTheme(0,environment),theme);
+    const rows=makeDistantLandmarks(bounds,0,{environment});
+    assert.equal(rows.length,18);assert.deepEqual(rows,makeDistantLandmarks(bounds,0,{environment}));
+    for(const item of rows){assert.equal(item.shape,'pillar');assert.ok([...item.position,...item.size,item.yaw].every(Number.isFinite));assert.ok(item.position[0]+item.size[0]/2<bounds.min[0]||item.position[0]-item.size[0]/2>bounds.max[0]);}
+  }
+  assert.equal(getWorldTheme(2,'unknown'),WORLD_THEMES[2]);
 });

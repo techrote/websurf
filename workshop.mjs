@@ -64,7 +64,7 @@ function syncInspector(){
   $('practiceHeading').textContent='Practice stage '+(stageIndex+1);$('practiceSelected').textContent='Practice stage '+(stageIndex+1)+' ↗';
   const s=d.stages[stageIndex],p=d.stageProperties?.[stageIndex]||{},effective=stageGeometry(s,d.theme,p);
   s.slice(0,7).forEach((value,i)=>$('f'+i).value=value);$('links').value=s[7].map(i=>i+1).join(',');
-  $('stageShape').value=p.shape||'ramp';$('stageSurface').value=p.surface||'surf';$('linkMode').value=p.linkMode||'teleport';$('stagePolicy').value=p.velocityPolicy||'align';
+  $('stageShape').value=p.shape||'ramp';$('stageSurface').value=p.surface||'surf';$('linkMode').value=p.linkMode||(s[7].length?'teleport':'physical');$('stagePolicy').value=p.velocityPolicy||'align';
   $('splitName').value=typeof p.split==='string'?p.split:p.split?'Stage '+(stageIndex+1):'';$('stageCheckpoint').checked=!!p.checkpoint;$('stageScenery').checked=p.scenery!==false;
   for(const k of profileKeys)$('p-'+k).value=effective[k]??({curve:90,waveHeight:80,frequency:1}[k]||0);
   for(const k of transitionFields)$('p-'+k).value=p[k]??'';$('transitionEase').value=p.transitionEase||'';
@@ -189,7 +189,7 @@ function loadDocument(d,message='Course loaded',{incomplete=false}={}){cancelEdi
 function designCheck(){
   const result=diagnoseCourse(current());$('diagnostics').replaceChildren(...[...result.errors,...result.warnings].map(message=>{const li=document.createElement('li');li.textContent=message;return li;}));
   const stats=result.stats||{stages:current().stages.length,objects:current().objects.length,triangles:0,moving:0};
-  $('metrics').replaceChildren(...[['stages',stats.stages],['objects',stats.objects],['triangles',stats.triangles],['moving',stats.moving]].map(([key,n])=>{const div=document.createElement('div');div.className='metric';const b=document.createElement('b'),span=document.createElement('span');b.textContent=n;span.textContent=key;div.append(b,span);return div;}));return result;
+  $('metrics').replaceChildren(...[['stages',stats.stages],['objects',stats.objects],['triangles',stats.triangles],['moving',stats.moving],['physical links',stats.physicalLinks??0],['portals',stats.compiledPortals??0]].map(([key,n])=>{const div=document.createElement('div');div.className='metric';const b=document.createElement('b'),span=document.createElement('span');b.textContent=n;span.textContent=key;div.append(b,span);return div;}));return result;
 }
 function disposeGroup(g){g.traverse(o=>{o.geometry?.dispose();if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();});g.clear();}
 function isSelected(o){return $('target').value==='object'?o.object!==undefined&&selection.has(o.object):stageSelection.has(o.stage);}

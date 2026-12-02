@@ -1,4 +1,5 @@
 import {courses, getCourse, compileCourse} from './courses.mjs';
+import {courseFlowSummary} from './course-flow.mjs';
 import {openCourseCollection, parseCoursePack, COLLECTION_FORMAT, COLLECTION_LIMITS} from './course-collection.mjs';
 import {makeCourseLink} from './course-sharing.mjs';
 import {renderCoursePreview} from './course-preview.mjs';
@@ -11,7 +12,8 @@ const $ = id => document.getElementById(id), themes = ['Alpine', 'Canyon', 'Rive
 let collection, saved = [], removed = null, shared = null, busy = false, dragDepth = 0, suspended = false, reopening = null;
 let store, runIndex = new Map(), candidateCourses = new Set();
 const pbCache = new Map(), previewCache = new Map();
-const builtin = courses.map(course => ({key: 'builtin-' + course.id, course: getCourse(course.index), index: course.index, local: false})).sort((a, b) => (a.course.mode === 'lab' ? 2 : a.course.legacy ? 1 : 0) - (b.course.mode === 'lab' ? 2 : b.course.legacy ? 1 : 0));
+const builtin = courses.map(course => ({key: 'builtin-' + course.id, course: getCourse(course.index), index: course.index, local: false,portalArchive:course.portalArchive})).sort((a,b)=>catalogOrder(a)-catalogOrder(b));
+function catalogOrder(item){return item.portalArchive?3:item.course.mode==='lab'?2:item.course.legacy?1:0;}
 const message = (text, error = false) => { $('collection-message').textContent = text; $('collection-message').style.color = error ? 'var(--amber)' : 'var(--mint)'; };
 const element = (tag, className, text) => { const node = document.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = text; return node; };
 const previewObserver = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries => {
@@ -53,12 +55,12 @@ function card(item, number) {
   const course = item.course, card = element('article', 'course-card'); card.dataset.courseId = course.id || item.key;
   const image = element('div', 'course-image'); image.append(element('span', 'preview-placeholder', 'Geometry preview'), element('span', 'course-number', String(number + 1).padStart(2, '0') + ' / ' + themes[course.theme].toUpperCase()));
   image.courseItem = item; if (previewObserver) previewObserver.observe(image); else mountPreview(image, item);
-  image.append(element('span', 'course-mode' + (course.mode === 'lab' ? ' lab' : ''), course.mode === 'lab' ? 'EXPERIMENTAL LAB' : item.local ? 'SAVED COURSE' : course.legacy ? 'ORIGINAL REFERENCE' : 'SURF RENAISSANCE'));
+  image.append(element('span', 'course-mode' + (course.mode === 'lab' ? ' lab' : ''), item.local ? 'SAVED COURSE' : item.portalArchive ? 'PORTAL ARCHIVE' : course.mode === 'lab' ? 'EXPERIMENTAL LAB' : course.legacy ? 'ORIGINAL REFERENCE' : 'PHYSICAL FLOW'));
   const body = element('div', 'course-body'), heading = element('div', 'course-heading'); heading.append(element('h2', '', course.name));
   if (item.local) { const favorite = action(item.favorite ? '★' : '☆', async () => { await collection.favorite(item.key, !item.favorite); await refresh(); }, 'favorite'); favorite.setAttribute('aria-label', (item.favorite ? 'Unfavorite ' : 'Favorite ') + course.name); favorite.setAttribute('aria-pressed', String(item.favorite)); heading.append(favorite); }
   body.append(heading, element('p', '', course.description || 'An editable line from the Course Workshop.'));
-  const tags = element('div', 'course-tags');
-  for (const tag of [course.difficulty?.label || 'Custom', course.stages.length + ' stages', course.stages.reduce((n, stage) => n + (stage[7].length > 1 ? 1 : 0), 0) + ' branches']) tags.append(element('span', '', tag));
+  const tags = element('div', 'course-tags'), flow=courseFlowSummary(course);
+  for (const tag of [course.difficulty?.label || 'Custom', course.stages.length + ' stages', flow.portalFree?'No portals':flow.portalLinks+' portal links'+(flow.freePortals?' + '+flow.freePortals+' standalone':''), course.stages.reduce((n, stage) => n + (stage[7].length > 1 ? 1 : 0), 0) + ' branches']) tags.append(element('span', '', tag));
   body.append(tags);
   const best = cleanRunsAllowed(course) ? bestFor(course, item.key) : null, pb = element('div', 'course-pb' + (best ? '' : ' empty'));
   pb.append(element('span', '', course.runPolicy === 'practice' ? 'Section practice / assisted' : course.mode === 'lab' ? 'LAB / assisted experiments' : best ? 'Clean PB · ' + formatDuration(best.time) : 'Fresh line · no compatible PB'));
@@ -87,7 +89,9 @@ function render() {
     if (search && ![course.name, course.description, themes[course.theme], course.difficulty?.label].filter(Boolean).join(' ').toLocaleLowerCase().includes(search)) return false;
     if (category === 'saved') return item.local;
     if (category === 'favorites') return item.local && item.favorite;
-    if (category === 'new') return !item.local && !course.legacy && course.mode !== 'lab';
+    if (category === 'new') return !item.local && !item.portalArchive && !course.legacy && course.mode !== 'lab';
+    if (category === 'flow') return courseFlowSummary(course).portalFree && course.mode !== 'lab';
+    if (category === 'archive') return !item.local && item.portalArchive;
     if (category === 'reference') return !item.local && course.legacy;
     if (category === 'technical') return course.mode !== 'lab' && (course.difficulty?.precision >= 4 || course.difficulty?.transfers >= 4 || /advanced|technical|expert/i.test(course.difficulty?.label || ''));
     if (category === 'lab') return course.mode === 'lab';
