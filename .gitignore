@@ -1,0 +1,7 @@
+node_modules/
+dist/
+artifacts/
+.openai/
+*.log
+__pycache__/
+*.pyc

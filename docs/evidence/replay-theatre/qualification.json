@@ -1,0 +1,31 @@
+{
+  "browser": "141.0.7390.37",
+  "scope": "Actual theatre UI, exact in-browser input replay and Chromium/SwiftShader rendering. Camera controls are spectator-only. No physical feel, owner-device performance or Firefox WebGL claim.",
+  "verified": true,
+  "localPB": true,
+  "sessionHandoff": true,
+  "scrubbing": true,
+  "cameraModes": 5,
+  "comparison": true,
+  "incompatibleRejected": true,
+  "tamperRejected": true,
+  "PBStoreUnchanged": true,
+  "portableExport": true,
+  "CSV": true,
+  "compactOverflow": false,
+  "lifecycle": [
+    {
+      "geometries": 10,
+      "textures": 3
+    },
+    {
+      "geometries": 10,
+      "textures": 3
+    },
+    {
+      "geometries": 10,
+      "textures": 3
+    }
+  ],
+  "errors": []
+}

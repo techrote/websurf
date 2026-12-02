@@ -1,59 +1,94 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WebSurf</title><style>body{margin:0;background:#101820;color:white;font:16px monospace}canvas{display:block}#hud{position:absolute;top:16px;left:16px;pointer-events:none;white-space:pre}#menu{position:absolute;bottom:20px;left:20px;background:#18252e;padding:16px}button,select{font:inherit;padding:8px}</style></head><body><div id="hud"></div><div id="menu"><a href="workshop.html" style="color:#80d6e3">Course Workshop</a> · <a href="classic.html" style="color:#80d6e3">Classic Surf</a> · <a href="lab.html" style="color:#80d6e3">Physics Laboratory</a> · <button id="play">Play / capture mouse</button> <button id="reset">Restart</button> <select id="course"><option value="0">Training ridge</option><option value="1">Canyon</option><option value="2">Velocity</option><option value="3">Tenfold Junction</option><option value="4">River Terraces</option><option value="5">Garden Descent</option><option value="6">Machine Drop</option><option value="7">Fruit Chambers</option><option value="8">Vegetable Foundry</option></select> <select id="rate"><option>66</option><option>100</option></select> Hz <label><input type="checkbox" id="routes"> Teleport links</label><br>Hold D on the left face, A on the right face · mouse to steer · Space jump on ground · R restart · Esc release</div><script type="module">
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
-import {accelerate,clip} from './physics.mjs';
-import {sweepBox} from './collision.mjs';
-import {compileScene} from './scene-compiler.mjs';
-import {layouts} from './layouts.mjs';
-import {validate} from './map-schema.mjs';
-import {validateObjects,materials,rampTriangles} from './scene-objects.mjs';
-let custom=null;try{if(new URLSearchParams(location.search).has('workshop')){const d=JSON.parse(localStorage.getItem('websurf-workshop'));if(d.version!==1||!Number.isInteger(d.theme)||d.theme<0||d.theme>5)throw Error('Invalid theme');validate(d.stages);validateObjects(d.objects);custom=d;}}catch(e){alert('Workshop map unavailable: '+e.message);}
-const scene=new T.Scene();scene.background=new T.Color(0x182735);scene.fog=new T.FogExp2(0x182735,.0003);
-const camera=new T.PerspectiveCamera(90,innerWidth/innerHeight,.1,30000),renderer=new T.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);document.body.prepend(renderer.domElement);
-scene.add(new T.HemisphereLight(0xffffff,0x465060,2));const light=new T.DirectionalLight(0xffffff,2);light.position.set(1,3,2);scene.add(light);
-const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ramps=[],walls=[],portals=[],boosters=[],routes=[],course=new T.Group();scene.add(course);
-const textures=new Map();
-function texture(kind){if(textures.has(kind))return textures.get(kind);const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#b9b9b9';g.fillRect(0,0,128,128);for(let y=0;y<128;y+=32)for(let x=0;x<128;x+=32){g.fillStyle=(x+y)%64?'#b0b0b0':'#d0d0d0';g.fillRect(x+1,y+1,30,30);}if(kind==='metal'){g.fillStyle='#777';for(let i=0;i<128;i+=16)g.fillRect(i,0,2,128);}if(kind==='brick'){g.strokeStyle='#777';for(let y=0;y<128;y+=16){g.beginPath();g.moveTo(0,y);g.lineTo(128,y);g.stroke();for(let x=(y%32?16:0);x<128;x+=32)g.strokeRect(x,y,1,16);}}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;textures.set(kind,t);return t;}
-const up=V(0,1,0);
-function ramp(x,z,y,len,width,slope,color,angle=0,bend=0,bank=0){
- const origin=V(x,y,z), positions=[],uv=[],segments=bend||bank?16:1;
- const point=(u,t)=>V(-width*u+bend*Math.sin(Math.PI*t),-width*slope*u+bank*Math.sin(Math.PI*t)*u,-len*t).applyAxisAngle(up,angle).add(origin);
- function tri(a,b,c,ua,ub,uc){let n=b.clone().sub(a).cross(c.clone().sub(a)).normalize();if(n.y<0){[b,c]=[c,b];[ub,uc]=[uc,ub];n.negate();}positions.push(...a.toArray(),...b.toArray(),...c.toArray());uv.push(...ua,...ub,...uc);ramps.push({triangle:new T.Triangle(a,b,c),n,box:new T.Box3().setFromPoints([a,b,c]).expandByScalar(24)});}
- for(let i=0;i<segments;i++){const t=i/segments,q=(i+1)/segments,A=point(1,t),B=point(0,t),C=point(0,q),D=point(1,q),u=Math.abs(width)/128;tri(A,B,C,[u,t*len/128],[0,t*len/128],[0,q*len/128]);tri(A,C,D,[u,t*len/128],[0,q*len/128],[u,q*len/128]);}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshStandardMaterial({color,map:texture('tile'),side:T.DoubleSide}));course.add(m);
-}
-function rampHit(s,p,target,v){if(v.dot(s.n)>=0)return null;const bounds=new T.Box3().setFromPoints([p,target]);if(!bounds.intersectsBox(s.box))return null;const a=p.clone().sub(s.triangle.a).dot(s.n)-16*s.n.y,b=target.clone().sub(s.triangle.a).dot(s.n)-16*s.n.y;if(a<-.08||b>=0)return null;const f=Math.max(0,a/(a-b));const q=p.clone().lerp(target,f).addScaledVector(up,-16);return s.triangle.closestPointToPoint(q,V()).distanceToSquared(q)<.04?f:null;}
-
-let finishBox=null,spawnAngle=0,level=0,finish=-11350,spawn=V(),launch=420,contact='AIR',falls=0;
-const courses=[{name:'Training ridge',count:1,length:5000,gap:0,drop:0,width:900,slope:1.15,speed:450},{name:'Canyon',count:8,length:1250,gap:200,drop:240,width:420,slope:1.5,speed:650},{name:'Velocity',count:6,length:2000,gap:350,drop:350,width:600,slope:1.7,speed:950}];
-const themes=[
-['Tenfold Junction',8,1350,220,180,420,1.66,650,0xb6c8dc,0xa96b4f,0x48556b],
-['River Terraces',5,1700,180,210,550,1.60,600,0x777d43,0x436c73,0x68665b],
-['Garden Descent',6,1150,120,180,350,1.80,500,0x79904e,0xb18a61,0x654535],
-['Machine Drop',5,1850,150,420,500,1.48,800,0xbcc4cc,0x77818a,0x535b64],
-['Fruit Chambers',9,1000,180,150,400,1.33,600,0xd3a536,0x8c4168,0x343e42],
-['Vegetable Foundry',10,1100,160,160,440,1.48,650,0x6f9b54,0xb17a36,0x39443b]];
-for(const [name,count,length,gap,drop,width,slope,speed,left,right,wall] of themes)courses.push({name,count,length,gap,drop,width,slope,speed,left,right,wall});
-function volume(m){return {center:m.position.clone(),half:V(m.geometry.parameters.width/2,m.geometry.parameters.height/2,m.geometry.parameters.depth/2),yaw:m.rotation.y};}
-function sweep(o,a,b,pad=0){const local=q=>q.clone().sub(o.center).applyAxisAngle(up,-o.yaw).toArray();return sweepBox(local(a),local(b),o.half.clone().addScalar(pad).toArray());}
-function block(x,y,z,w,h,d,color,solid=true,angle=0){const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color,map:texture(level===6||level===8?"metal":"brick")}));m.position.set(x,y,z);m.rotation.y=angle;course.add(m);if(solid)walls.push(volume(m));return m;}
-function portal(x,y,z,w,h,d,dest,angle=0){const m=block(x,y,z,w,h,d,0x9367de,false,angle);m.material.transparent=true;m.material.opacity=.28;m.material.map=null;portals.push({box:volume(m),dest});const line=new T.Line(new T.BufferGeometry().setFromPoints([V(x,y,z),V(x,y+180,z).lerp(dest,.5).add(V(0,180,0)),dest]),new T.LineBasicMaterial({color:0xb78cff}));line.visible=document.querySelector("#routes").checked;course.add(line);routes.push(line);}
-function boost(x,y,z,w,h,d,angle=0){const m=block(x,y,z,w,h,d,0xffa044,false,angle);m.material.map=null;m.material.transparent=true;m.material.opacity=.22;boosters.push({box:volume(m),direction:V(0,.12,-1).normalize(),strength:900});}
-function offset(i,c){return level<3?0:Math.sin(i*(level===3?1.8:.8))*c.width*.65;}
-function authored(c){const active=custom&&level===custom.theme+3,compiled=compileScene(active?custom.stages:layouts[level-3],level-3,active?custom.objects||[]:[]);
-for(const o of compiled.objects){if(o.kind==='ramp'){const positions=[],uv=[];for(const t of o.triangles){let [a,b,c]=t.map(q=>V(...q));let n=b.clone().sub(a).cross(c.clone().sub(a)).normalize();if(n.y<0){[b,c]=[c,b];n.negate();}for(const q of [a,b,c]){positions.push(...q.toArray());uv.push(q.x/128,q.z/128);}ramps.push({triangle:new T.Triangle(a,b,c),n,box:new T.Box3().setFromPoints([a,b,c]).expandByScalar(24)});}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();course.add(new T.Mesh(g,new T.MeshStandardMaterial({color:o.color,map:texture('tile'),side:T.DoubleSide})));}else if(o.kind==='teleport'){portal(...o.pos,...o.size,V(...o.dest),(o.yaw||0)*Math.PI/180);portals.at(-1).angle=o.arrival*Math.PI/180;}else if(o.kind==='booster'){boost(...o.pos,...o.size,(o.yaw||0)*Math.PI/180);boosters.at(-1).direction.applyAxisAngle(up,o.yaw*Math.PI/180);}else if(o.kind==='finish'){finishBox=new T.Box3().setFromCenterAndSize(V(...o.pos),V(...o.size));const m=block(...o.pos,...o.size,o.color,false);m.material.transparent=true;m.material.opacity=.15;}else block(...o.pos,...o.size,o.color,true,(o.yaw||0)*Math.PI/180);}
-spawn.set(...compiled.spawn);spawnAngle=compiled.yaw*Math.PI/180;launch=c.speed;falls=0;reset();}
-function build(){for(const obj of [...course.children]){course.remove(obj);obj.geometry.dispose();obj.material.dispose();}ramps.length=walls.length=portals.length=boosters.length=routes.length=0;const c=courses[level];finishBox=null;spawnAngle=0;if(level>=3){authored(c);return;}for(let i=0;i<c.count;i++){const z=-i*(c.length+c.gap),y=600-i*c.drop; const x=offset(i,c);
-ramp(x,z,y,c.length,c.width,c.slope,c.left||0xd5a65d);ramp(x,z,y,c.length,-c.width,-c.slope,c.right||0x42acbc);
-if(level>=3){const floor=y-c.width*c.slope-120; if(i%3===1)boost(x,y-c.width*c.slope*.35,z-c.length*.4,c.width*2,c.width*c.slope+180,220); for(const side of [-1,1]){if(level===5||level===8||level===3)for(let j=1;j<=3;j++)block(x+side*(c.width+100),floor+300,z-j*c.length/4,80,600,80,c.wall); if(level===4)block(x+side*(c.width+240),floor-90,z-c.length/2,280,100,c.length,0x467f89,false); }
-if(level!==6){block(x-c.width-65,floor+200,z-c.length/2,32,400,c.length,c.wall);block(x+c.width+65,floor+200,z-c.length/2,32,400,c.length,c.wall);}
-if(level>=7&&i%2===0)block(x,y+380,z-c.length/2,c.width*2+160,32,c.length,c.wall);
-if(i<c.count-1){portal(x,y-c.width*c.slope*.45,z-c.length+75,c.width*2,c.width*c.slope+180,100,V(offset(i+1,c)-c.width*.2,y-c.drop-c.width*.2*c.slope+40,z-c.length-c.gap-45));}
-block(x,floor-30,z-c.length/2,c.width*2+160,20,c.length,c.wall,false);
-}}finish=-(c.count-1)*(c.length+c.gap)-c.length+100;spawn.set(-c.width*.2,600-c.width*.2*c.slope+72,-40);launch=c.speed;falls=0;reset();}
-const p=V(),v=V();let checkpoint=null,assisted=false,yaw=0,pitch=0,t=0,best=0,done=false,teleports=0,cooldown=0;const keys=new Set();function reset(){checkpoint=null;assisted=false;p.copy(spawn);v.set(0,0,-launch).applyAxisAngle(V(0,1,0),spawnAngle);yaw=spawnAngle;pitch=t=0;done=false;teleports=0;cooldown=0;contact='AIR';best=Number(localStorage.getItem('websurf-best-'+(custom&&level===custom.theme+3?'custom-'+JSON.stringify([custom.stages,custom.objects||[]]):level)+'-'+document.querySelector('#rate').value)||0);}if(custom){level=custom.theme+3;document.querySelector('#course').value=level;}build();
-function tick(dt){if(done)return;t+=dt;const f=V(-Math.sin(yaw),0,-Math.cos(yaw)),r=V(Math.cos(yaw),0,-Math.sin(yaw));const w=V().addScaledVector(f,(keys.has('KeyW')?1:0)-(keys.has('KeyS')?1:0)).addScaledVector(r,(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0));const grounded=contact==='GROUND';if(grounded){const speed=Math.hypot(v.x,v.z);if(speed>0){const factor=Math.max(0,speed-Math.max(speed,100)*4*dt)/speed;v.x*=factor;v.z*=factor;}if(keys.has('Space'))v.y=270;}if(w.lengthSq()){w.normalize();v.fromArray(accelerate(v.toArray(),w.toArray(),grounded?250:30,(grounded?10:150)*250*dt));}v.y-=400*dt;v.clampScalar(-3500,3500);contact='AIR';let remaining=dt;const segments=[];
-for(let iteration=0;iteration<5&&remaining>1e-7;iteration++){const target=p.clone().addScaledVector(v,remaining);let hit=null,first=1;for(const s of ramps){const f=rampHit(s,p,target,v);if(f!==null&&f<=first){first=f;hit=s;}}for(const box of walls){const h=sweep(box,p,target,16);if(h&&h.axis>=0&&h.enter<=first){const n=V();n.setComponent(h.axis,h.sign);n.applyAxisAngle(up,box.yaw);if(v.dot(n)<0){first=h.enter;hit={n};}}}if(!hit){segments.push([p.clone(),target.clone()]);p.copy(target);break;}const start=p.clone();p.addScaledVector(v,remaining*first);segments.push([start,p.clone()]);p.addScaledVector(hit.n,.001);v.fromArray(clip(v.toArray(),hit.n.toArray()));remaining*=1-first;contact=hit.n.y>.7?'GROUND':hit.n.y>.02?'SURF':'WALL';}v.y-=400*dt;v.clampScalar(-3500,3500);
-for(const b of boosters)if(segments.some(([a,z])=>sweep(b.box,a,z)))v.addScaledVector(b.direction,b.strength*dt);cooldown=Math.max(0,cooldown-dt);if(!cooldown)for(const portal of portals){if(segments.some(([a,z])=>sweep(portal.box,a,z))){p.copy(portal.dest);if(portal.angle!==undefined){const speed=Math.hypot(v.x,v.z);v.set(-Math.sin(portal.angle)*speed,0,-Math.cos(portal.angle)*speed);yaw=portal.angle;}cooldown=.35;teleports++;checkpoint={p:p.clone(),v:v.clone(),yaw};break;}}if(p.y<(level>=3?-4500:-3200)){falls++;if(checkpoint){p.copy(checkpoint.p);v.copy(checkpoint.v);yaw=checkpoint.yaw;contact='AIR';cooldown=.35;assisted=true;}else reset();}if(finishBox?finishBox.containsPoint(p):p.z<=finish&&Math.abs(p.x-offset(courses[level].count-1,courses[level]))<courses[level].width&&p.y>600-(courses[level].count-1)*courses[level].drop-courses[level].width*courses[level].slope-150){done=true;if(assisted)return;best=best?Math.min(best,t):t;localStorage.setItem('websurf-best-'+(custom&&level===custom.theme+3?'custom-'+JSON.stringify([custom.stages,custom.objects||[]]):level)+'-'+document.querySelector('#rate').value,String(best));}}
-document.addEventListener('keydown',e=>{keys.add(e.code);if(e.code==='KeyR')reset()});document.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.002;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*.002));}});document.querySelector('#play').onclick=()=>renderer.domElement.requestPointerLock();document.querySelector('#reset').onclick=reset;document.querySelector('#course').onchange=e=>{level=Number(e.target.value);build();};document.querySelector('#rate').onchange=reset;document.querySelector("#routes").onchange=e=>routes.forEach(o=>o.visible=e.target.checked);document.addEventListener('pointerlockchange',()=>{keys.clear();document.querySelector('#menu').style.display=document.pointerLockElement?'none':'block';});window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-let last=performance.now(),acc=0,frameMs=0,simMs=0;function frame(now){requestAnimationFrame(frame);frameMs=frameMs*.95+Math.min(1000,now-last)*.05;const simStart=performance.now();const dt=1/Number(document.querySelector('#rate').value);if(document.pointerLockElement===renderer.domElement){acc+=Math.min(.1,(now-last)/1000);while(acc>=dt){tick(dt);acc-=dt;}}else acc=0;simMs=simMs*.95+(performance.now()-simStart)*.05;last=now;camera.position.copy(p);camera.rotation.set(pitch,yaw,0,'YXZ');document.querySelector('#hud').textContent='WEBSURF / 013 · '+courses[level].name+'\n'+contact+' · Falls '+falls+' · Teleports '+teleports+'\nFrame '+frameMs.toFixed(1)+' ms · Sim '+simMs.toFixed(2)+' ms\nSpeed '+Math.round(Math.hypot(v.x,v.z))+' u/s\nTime '+t.toFixed(2)+' s'+(assisted?'\nCHECKPOINT RUN · unranked':'')+(done?'\nFINISH · R to retry':'')+(best?'\nBest '+best.toFixed(2):'');renderer.render(scene,camera);window.__websurfRendered={calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,courseChildren:course.children.length,camera:camera.position.toArray()};}if(new URLSearchParams(location.search).has('test'))window.websurfTest={select(i){level=i;document.querySelector('#course').value=i;build()},step(n=1){for(let i=0;i<n;i++)tick(1/66);return {position:p.toArray(),velocity:v.toArray(),teleports,falls,done,triangles:ramps.length}},renderState(){return window.__websurfRendered},reset};requestAnimationFrame(frame);
-</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111d2c">
+  <meta name="description" content="Follow the face. Carry your momentum. A browser-native surf game, course foundry and movement laboratory.">
+  <title>WebSurf — Follow the line</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="game.css">
+</head>
+<body>
+  <div id="world" aria-label="First-person surf course"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <header class="masthead">
+    <a class="brand" href="index.html" aria-label="WebSurf home"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M2 22 13 5l8 13L30 4l8 18M2 27h36"/></svg><span>WEB<span class="brand-light">SURF</span><small>FOLLOW THE LINE</small></span></a>
+    <nav aria-label="Tools"><a id="workshop-link" href="workshop.html">Course Workshop <span>↗</span></a><a href="lab.html">Physics Lab <span>↗</span></a><a href="evaluator.html">Evaluator</a><button id="fullscreen" class="quiet" title="Toggle fullscreen">⛶ <span>Fullscreen</span></button></nav>
+  </header>
+  <div id="course-caption"><span class="eyebrow">REFERENCE COURSE</span><strong id="caption-name">Training ridge</strong></div>
+  <section class="timing hud" aria-label="Run timing">
+    <span id="run-state" class="status-badge">READY</span><div id="time">0.000</div><div id="pb">Personal best —</div>
+  </section>
+  <div id="split-toast" role="status" aria-live="polite"></div>
+  <div class="reticle" aria-hidden="true"></div>
+  <section class="speed-panel hud" aria-label="Movement">
+    <div class="eyebrow"><span id="contact">AIR</span><span id="surface"></span></div>
+    <div class="speed-number"><span id="speed">450</span><small>u/s</small><span id="speed-gain"></span></div>
+    <div class="speed-bar"><i id="speed-fill"></i></div>
+    <div class="speed-meta"><span id="route-progress">0 splits</span><span id="ghost-status">No PB ghost yet</span></div>
+    <div id="movement-event" role="status" aria-live="polite"></div>
+  </section>
+  <aside id="telemetry" class="hud"><span id="frame-metric">— ms / frame</span><span id="sim-metric">— ms / tick</span><span id="geometry-metric">— candidates</span><span id="run-counts">0 falls · 0 teleports</span></aside>
+  <div id="ride-help">ESC pause <span>·</span> <span id="restart-key">R</span> restart</div>
+  <main id="menu" aria-label="Ride setup">
+    <div class="menu-heading"><span class="eyebrow">THE MOVEMENT IS THE GAME</span><span id="catalog-count" class="count-tag">18 courses</span></div>
+    <h1 id="menu-title">Find your flow.</h1>
+    <p id="menu-description">Follow the face. Carry your momentum. Chase your own line.</p>
+    <label class="course-label" for="course">CHOOSE A COURSE</label><select id="course" aria-label="Course"></select>
+    <div id="course-info"></div><p id="course-description"></p>
+    <div class="course-actions"><button id="edit-course" class="text-button">Edit this course ↗</button><button id="overview" class="text-button">Course overview</button><a href="collection.html">Course collection ↗</a><a id="watch-example" href="replay-theatre.html" hidden>Watch an example line ↗</a></div>
+    <div class="ride-options">
+      <label>Tick rate <select id="rate"><option value="66">66 Hz</option><option value="100">100 Hz</option></select></label>
+      <label>Ghost <select id="ghost"><option value="pb">Personal best</option><option value="previous">Previous run</option><option value="off">Off</option></select></label>
+      <label class="check"><input id="routes" type="checkbox"> Route links</label>
+    </div>
+    <section id="target-line" hidden aria-label="Selected target line"><strong id="target-label">Target line</strong><p id="target-description" role="status" aria-live="polite"></p><progress id="target-progress" hidden max="1" value="0" aria-label="Target verification"></progress><div class="data-actions"><button id="cancel-target" hidden>Cancel check</button><button id="remove-target" hidden>Remove target</button><a href="replay-theatre.html">Replay theatre ↗</a></div></section>
+    <div class="primary-actions"><button id="play" disabled>Loading course…</button><button id="reset" title="Start a fresh run">↻ Restart</button><button id="view-result" hidden>View result</button></div>
+    <div id="controls-help"><kbd>A</kbd><kbd>D</kbd> strafe into the face <span>·</span> mouse to steer <span>·</span> <kbd>SPACE</kbd> ground jump</div>
+    <details id="practice-options"><summary>Practice a section <span>+</span></summary><div class="practice-grid"><label>Entry<select id="practice-stage" aria-label="Practice stage"></select></label><label>Face<select id="practice-face"><option value="1">Left</option><option value="-1">Right</option></select></label><label>Speed / u/s<input id="practice-speed" type="number" min="0" max="2000" step="10" value="650"></label></div><div class="data-actions"><button id="start-practice">Practice section →</button><button id="return-course" hidden>Return to full course</button></div><p class="fine-print">Choose an entry and repeat a transfer. Section practice is assisted and cannot replace a clean PB.</p></details>
+    <details id="options"><summary>Comfort, audio &amp; controls <span>+</span></summary>
+      <div class="settings-grid">
+        <label>Sensitivity <output id="sensitivity-value"></output><input id="sensitivity" type="range" min="0.0002" max="0.01" step="0.0001"></label>
+        <label>Field of view <output id="fov-value"></output><input id="fov" type="range" min="65" max="115" step="1"></label>
+        <label>Effect intensity <output id="effects-value"></output><input id="effects" type="range" min="0" max="1" step="0.05"></label>
+        <label>HUD scale <output id="hudScale-value"></output><input id="hudScale" type="range" min="0.75" max="1.6" step="0.05"></label>
+        <label>Render density <output id="pixelRatio-value"></output><input id="pixelRatio" type="range" min="0.75" max="2" step="0.25"></label>
+        <label>Master volume <output id="volume-value"></output><input id="volume" type="range" min="0" max="1" step="0.05"></label>
+        <label>Wind mix <output id="windVolume-value"></output><input id="windVolume" type="range" min="0" max="1" step="0.05"></label>
+        <label>Contact mix <output id="contactVolume-value"></output><input id="contactVolume" type="range" min="0" max="1" step="0.05"></label>
+        <label>Event mix <output id="eventVolume-value"></output><input id="eventVolume" type="range" min="0" max="1" step="0.05"></label>
+        <label class="check"><input id="reducedMotion" type="checkbox"> Reduced motion</label>
+        <label class="check"><input id="interpolateMovement" type="checkbox"> Smooth movement rendering</label>
+        <label class="check"><input id="audio" type="checkbox"> Procedural audio</label>
+      </div>
+      <div id="keymap" aria-label="Key bindings"></div>
+      <p class="fine-print">Click a binding, then press a key. Presentation settings leave physics unchanged. Pausing an active run marks it assisted.</p>
+      <div class="data-actions"><button id="inspect-attempt" disabled>Inspect this attempt</button><button id="watch-pb" disabled>Watch PB</button><button id="export-records">Export PBs</button><button id="clear-pb">Reset this PB</button><label class="file-button" for="replay-import">Import ghost<input id="replay-import" type="file" accept=".json,application/json"></label></div>
+      <div id="ghost-import-check" class="verification-box" hidden><p id="ghost-import-status" role="status" aria-live="polite"></p><progress id="ghost-import-progress" max="1" value="0" aria-label="Imported ghost verification"></progress><button id="cancel-ghost-import">Cancel import</button></div>
+      <p class="fine-print"><a id="recent-attempts" href="replay-theatre.html">Recent attempts &amp; replays ↗</a> <span id="attempt-status" role="status" aria-live="polite">Finished and restarted lines stay in this browser, within a bounded recent history.</span></p>
+      <div class="data-actions course-save-actions"><button id="keep-course">Keep this course</button><button id="share-course">Share course link</button><a href="classic.html">Design lineage</a></div>
+      <label id="game-share" hidden>Course link<input id="game-share-url" readonly aria-label="Shareable course link"></label>
+    </details>
+    <p id="notice" role="status" aria-live="polite"></p>
+    <div class="candidate-note">SURF RENAISSANCE <span>·</span> OWNER EVALUATION CANDIDATE</div>
+  </main>
+  <section id="results" hidden aria-label="Run result">
+    <div class="eyebrow" id="result-kind">FINISH</div><h2 id="result-title">Line complete.</h2>
+    <div id="result-time"></div><p id="result-description"></p><div id="result-stats"></div>
+    <div id="finish-verification" class="verification-box" hidden><p id="finish-progress-label" role="status" aria-live="polite">Checking recorded inputs…</p><progress id="finish-progress" max="1" value="0" aria-label="Finish verification"></progress><button id="cancel-finish-check">Cancel check · keep recording</button></div>
+    <canvas id="speed-chart" aria-label="Horizontal speed over the run"></canvas><div id="split-list"></div><p id="loss-summary"></p>
+    <div class="primary-actions"><button id="retry">Ride again ↗</button><button id="analyse-run">Replay &amp; analyse</button><button id="close-results">Courses</button></div>
+    <div class="data-actions"><button id="export-replay">Export inputs</button><button id="export-bundle">Export run + course</button></div>
+    <p id="result-attempt-status" class="fine-print" role="status" aria-live="polite"></p>
+  </section>
+  <noscript>WebSurf requires JavaScript and a desktop browser with WebGL. All game assets are included locally.</noscript>
+  <script type="module">
+    import('./game.mjs').catch(error => {
+      document.getElementById('notice').textContent = 'WebSurf could not start: ' + error.message + '. Check WebGL support and serve this folder over HTTP.';
+      document.getElementById('play').textContent = 'Unable to start';
+      console.error(error);
+    });
+  </script>
+</body>
+</html>

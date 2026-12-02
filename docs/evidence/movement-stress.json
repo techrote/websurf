@@ -1,0 +1,76 @@
+{
+  "physicsVersion": "websurf-surf-renaissance-1",
+  "runtime": "v24.22.3",
+  "scope": "Cloud-host Node simulation only. No renderer, browser frame-time, input-latency or owner-device claim. Timing has no CI pass threshold.",
+  "specimen": {
+    "seed": "surf-renaissance-001",
+    "stages": 64,
+    "authoredObjects": 128,
+    "compiledObjects": 384,
+    "triangles": 4096,
+    "movingObjects": 16,
+    "compileMs": 13.400661000000014
+  },
+  "rates": [
+    {
+      "hz": 66,
+      "measuredTicks": 3800,
+      "warmupTicks": 200,
+      "initializeMs": 100.69721999999999,
+      "simulationMs": {
+        "mean": 0.5689938952631557,
+        "p50": 0.23400500000002467,
+        "p95": 1.4335140000000592,
+        "p99": 6.640702000000033,
+        "max": 51.44330500000001
+      },
+      "collisions": {
+        "records": 4224,
+        "staticRecords": 4208,
+        "dynamicRecords": 16,
+        "meanCandidates": 32.7585,
+        "maxCandidates": 88,
+        "maxContacts": 3,
+        "budgetHits": 0
+      },
+      "memory": {
+        "rssBytes": 70447104,
+        "heapUsedBytes": 16686512,
+        "rssDelta": 24379392,
+        "heapDelta": 5020840
+      },
+      "finite": true,
+      "invalid": false
+    },
+    {
+      "hz": 100,
+      "measuredTicks": 3800,
+      "warmupTicks": 200,
+      "initializeMs": 25.22426399999995,
+      "simulationMs": {
+        "mean": 0.2992682831579027,
+        "p50": 0.22361000000000786,
+        "p95": 0.46822100000008504,
+        "p99": 1.3225000000002183,
+        "max": 25.855587000000014
+      },
+      "collisions": {
+        "records": 4224,
+        "staticRecords": 4208,
+        "dynamicRecords": 16,
+        "meanCandidates": 30.79775,
+        "maxCandidates": 88,
+        "maxContacts": 3,
+        "budgetHits": 0
+      },
+      "memory": {
+        "rssBytes": 76750848,
+        "heapUsedBytes": 16996112,
+        "rssDelta": 6303744,
+        "heapDelta": 141888
+      },
+      "finite": true,
+      "invalid": false
+    }
+  ]
+}

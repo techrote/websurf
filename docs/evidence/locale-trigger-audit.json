@@ -1,0 +1,2206 @@
+{
+  "generated": "2026-12-01T06:53:03.248Z",
+  "physicsVersion": "websurf-surf-renaissance-4",
+  "scope": "Same Node and ICU, different default process locales. Validated ASCII IDs only; this demonstrates a current identity omission without changing physics.",
+  "status": "REPRODUCED",
+  "sourceSHA256": {
+    "simulation.mjs": "ba8773229c70718e74237d4f89e9f57e7c03ac8e9671e6ea58527dc842814e5b",
+    "scene-objects.mjs": "0d1d984a5814dbba31f00059c45779af02f9f90a311898a1ee3de4ab4b137659",
+    "run-system.mjs": "727bc15dd4db2ce6867e0081d2de335367efa26f1aa6c03324fc9201d2b403b4"
+  },
+  "runs": [
+    {
+      "requestedLocale": "en_US.UTF-8",
+      "node": "v24.22.3",
+      "icu": "78.3",
+      "collation": {
+        "locale": "en-US",
+        "usage": "sort",
+        "sensitivity": "variant",
+        "ignorePunctuation": false,
+        "collation": "default",
+        "numeric": false,
+        "caseFirst": "false"
+      },
+      "unicodeRejection": "Object IDs must be unique simple names",
+      "rows": [
+        {
+          "ids": [
+            "a",
+            "A"
+          ],
+          "kind": "teleport",
+          "hz": 66,
+          "validated": true,
+          "documentSHA256": "930668c93c37ea4c1ef00154abeeb333fd002ed7995eccad12816aedc336a737",
+          "currentIdentity": "surf2-e42cd3e6af2302aa",
+          "proposedCollationIdentity": "surf2-96757179c7e1f49d",
+          "events": [
+            {
+              "type": "teleport",
+              "tick": 1,
+              "id": "object:a",
+              "label": "teleport",
+              "policy": "preserve",
+              "position": [
+                -1000,
+                100,
+                0
+              ]
+            },
+            {
+              "type": "checkpoint",
+              "tick": 1,
+              "id": "object:a",
+              "label": "teleport",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            -1000,
+            100,
+            0
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "a",
+            "A"
+          ],
+          "kind": "teleport",
+          "hz": 100,
+          "validated": true,
+          "documentSHA256": "930668c93c37ea4c1ef00154abeeb333fd002ed7995eccad12816aedc336a737",
+          "currentIdentity": "surf2-7f0fa4db99265baf",
+          "proposedCollationIdentity": "surf2-bea0f6c254452a66",
+          "events": [
+            {
+              "type": "teleport",
+              "tick": 1,
+              "id": "object:a",
+              "label": "teleport",
+              "policy": "preserve",
+              "position": [
+                -1000,
+                100,
+                0
+              ]
+            },
+            {
+              "type": "checkpoint",
+              "tick": 1,
+              "id": "object:a",
+              "label": "teleport",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            -1000,
+            100,
+            0
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "a",
+            "A"
+          ],
+          "kind": "split",
+          "hz": 66,
+          "validated": true,
+          "documentSHA256": "7632e248e107e1b109855b66657079abe7c84df47caac3a12a1d0df7509bfe76",
+          "currentIdentity": "surf2-16edee1642855812",
+          "proposedCollationIdentity": "surf2-b8dc2ee9dc03b495",
+          "events": [
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:a",
+              "label": "split",
+              "speed": 2000
+            },
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:A",
+              "label": "split",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            0,
+            100,
+            -30.303030303030305
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "a",
+            "A"
+          ],
+          "kind": "split",
+          "hz": 100,
+          "validated": true,
+          "documentSHA256": "7632e248e107e1b109855b66657079abe7c84df47caac3a12a1d0df7509bfe76",
+          "currentIdentity": "surf2-65600f4bbbe82067",
+          "proposedCollationIdentity": "surf2-b2c60d52cc57b6ae",
+          "events": [
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:a",
+              "label": "split",
+              "speed": 2000
+            },
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:A",
+              "label": "split",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            0,
+            100,
+            -20
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "i",
+            "I"
+          ],
+          "kind": "teleport",
+          "hz": 66,
+          "validated": true,
+          "documentSHA256": "49c27fa89afd15f16449acfa35d6e2e7f0e5933544ded2e84166d6e258cf5d08",
+          "currentIdentity": "surf2-bb07bf81fbb9477d",
+          "proposedCollationIdentity": "surf2-dda019fe5621fbfa",
+          "events": [
+            {
+              "type": "teleport",
+              "tick": 1,
+              "id": "object:i",
+              "label": "teleport",
+              "policy": "preserve",
+              "position": [
+                -1000,
+                100,
+                0
+              ]
+            },
+            {
+              "type": "checkpoint",
+              "tick": 1,
+              "id": "object:i",
+              "label": "teleport",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            -1000,
+            100,
+            0
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "i",
+            "I"
+          ],
+          "kind": "teleport",
+          "hz": 100,
+          "validated": true,
+          "documentSHA256": "49c27fa89afd15f16449acfa35d6e2e7f0e5933544ded2e84166d6e258cf5d08",
+          "currentIdentity": "surf2-ff50e4422123c376",
+          "proposedCollationIdentity": "surf2-2e909c1fa1da8883",
+          "events": [
+            {
+              "type": "teleport",
+              "tick": 1,
+              "id": "object:i",
+              "label": "teleport",
+              "policy": "preserve",
+              "position": [
+                -1000,
+                100,
+                0
+              ]
+            },
+            {
+              "type": "checkpoint",
+              "tick": 1,
+              "id": "object:i",
+              "label": "teleport",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            -1000,
+            100,
+            0
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "i",
+            "I"
+          ],
+          "kind": "split",
+          "hz": 66,
+          "validated": true,
+          "documentSHA256": "3ef7f5a2f59c6b50929cc43dd535b1afe4d45181144daf203d7f10f0642ccb95",
+          "currentIdentity": "surf2-17406cc827570a34",
+          "proposedCollationIdentity": "surf2-bb5cc6637e55f6bf",
+          "events": [
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:i",
+              "label": "split",
+              "speed": 2000
+            },
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:I",
+              "label": "split",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            0,
+            100,
+            -30.303030303030305
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "i",
+            "I"
+          ],
+          "kind": "split",
+          "hz": 100,
+          "validated": true,
+          "documentSHA256": "3ef7f5a2f59c6b50929cc43dd535b1afe4d45181144daf203d7f10f0642ccb95",
+          "currentIdentity": "surf2-04736b819d9412bd",
+          "proposedCollationIdentity": "surf2-b2ed25f843209e04",
+          "events": [
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:i",
+              "label": "split",
+              "speed": 2000
+            },
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:I",
+              "label": "split",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            0,
+            100,
+            -20
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        }
+      ]
+    },
+    {
+      "requestedLocale": "sv_SE.UTF-8",
+      "node": "v24.22.3",
+      "icu": "78.3",
+      "collation": {
+        "locale": "sv-SE",
+        "usage": "sort",
+        "sensitivity": "variant",
+        "ignorePunctuation": false,
+        "collation": "default",
+        "numeric": false,
+        "caseFirst": "false"
+      },
+      "unicodeRejection": "Object IDs must be unique simple names",
+      "rows": [
+        {
+          "ids": [
+            "a",
+            "A"
+          ],
+          "kind": "teleport",
+          "hz": 66,
+          "validated": true,
+          "documentSHA256": "930668c93c37ea4c1ef00154abeeb333fd002ed7995eccad12816aedc336a737",
+          "currentIdentity": "surf2-e42cd3e6af2302aa",
+          "proposedCollationIdentity": "surf2-f577d4b217c44e5e",
+          "events": [
+            {
+              "type": "teleport",
+              "tick": 1,
+              "id": "object:a",
+              "label": "teleport",
+              "policy": "preserve",
+              "position": [
+                -1000,
+                100,
+                0
+              ]
+            },
+            {
+              "type": "checkpoint",
+              "tick": 1,
+              "id": "object:a",
+              "label": "teleport",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            -1000,
+            100,
+            0
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "a",
+            "A"
+          ],
+          "kind": "teleport",
+          "hz": 100,
+          "validated": true,
+          "documentSHA256": "930668c93c37ea4c1ef00154abeeb333fd002ed7995eccad12816aedc336a737",
+          "currentIdentity": "surf2-7f0fa4db99265baf",
+          "proposedCollationIdentity": "surf2-1e8cf90e9e3fab0a",
+          "events": [
+            {
+              "type": "teleport",
+              "tick": 1,
+              "id": "object:a",
+              "label": "teleport",
+              "policy": "preserve",
+              "position": [
+                -1000,
+                100,
+                0
+              ]
+            },
+            {
+              "type": "checkpoint",
+              "tick": 1,
+              "id": "object:a",
+              "label": "teleport",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            -1000,
+            100,
+            0
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "a",
+            "A"
+          ],
+          "kind": "split",
+          "hz": 66,
+          "validated": true,
+          "documentSHA256": "7632e248e107e1b109855b66657079abe7c84df47caac3a12a1d0df7509bfe76",
+          "currentIdentity": "surf2-16edee1642855812",
+          "proposedCollationIdentity": "surf2-00016e82f7b796c6",
+          "events": [
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:a",
+              "label": "split",
+              "speed": 2000
+            },
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:A",
+              "label": "split",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            0,
+            100,
+            -30.303030303030305
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "a",
+            "A"
+          ],
+          "kind": "split",
+          "hz": 100,
+          "validated": true,
+          "documentSHA256": "7632e248e107e1b109855b66657079abe7c84df47caac3a12a1d0df7509bfe76",
+          "currentIdentity": "surf2-65600f4bbbe82067",
+          "proposedCollationIdentity": "surf2-5df86bbef75e20d2",
+          "events": [
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:a",
+              "label": "split",
+              "speed": 2000
+            },
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:A",
+              "label": "split",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            0,
+            100,
+            -20
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "i",
+            "I"
+          ],
+          "kind": "teleport",
+          "hz": 66,
+          "validated": true,
+          "documentSHA256": "49c27fa89afd15f16449acfa35d6e2e7f0e5933544ded2e84166d6e258cf5d08",
+          "currentIdentity": "surf2-bb07bf81fbb9477d",
+          "proposedCollationIdentity": "surf2-b913d7d96bcd930d",
+          "events": [
+            {
+              "type": "teleport",
+              "tick": 1,
+              "id": "object:i",
+              "label": "teleport",
+              "policy": "preserve",
+              "position": [
+                -1000,
+                100,
+                0
+              ]
+            },
+            {
+              "type": "checkpoint",
+              "tick": 1,
+              "id": "object:i",
+              "label": "teleport",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            -1000,
+            100,
+            0
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "i",
+            "I"
+          ],
+          "kind": "teleport",
+          "hz": 100,
+          "validated": true,
+          "documentSHA256": "49c27fa89afd15f16449acfa35d6e2e7f0e5933544ded2e84166d6e258cf5d08",
+          "currentIdentity": "surf2-ff50e4422123c376",
+          "proposedCollationIdentity": "surf2-9b3d1bff88baf27b",
+          "events": [
+            {
+              "type": "teleport",
+              "tick": 1,
+              "id": "object:i",
+              "label": "teleport",
+              "policy": "preserve",
+              "position": [
+                -1000,
+                100,
+                0
+              ]
+            },
+            {
+              "type": "checkpoint",
+              "tick": 1,
+              "id": "object:i",
+              "label": "teleport",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            -1000,
+            100,
+            0
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "i",
+            "I"
+          ],
+          "kind": "split",
+          "hz": 66,
+          "validated": true,
+          "documentSHA256": "3ef7f5a2f59c6b50929cc43dd535b1afe4d45181144daf203d7f10f0642ccb95",
+          "currentIdentity": "surf2-17406cc827570a34",
+          "proposedCollationIdentity": "surf2-4ba891287ae39b2c",
+          "events": [
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:i",
+              "label": "split",
+              "speed": 2000
+            },
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:I",
+              "label": "split",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            0,
+            100,
+            -30.303030303030305
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "i",
+            "I"
+          ],
+          "kind": "split",
+          "hz": 100,
+          "validated": true,
+          "documentSHA256": "3ef7f5a2f59c6b50929cc43dd535b1afe4d45181144daf203d7f10f0642ccb95",
+          "currentIdentity": "surf2-04736b819d9412bd",
+          "proposedCollationIdentity": "surf2-d8b528c45db506c8",
+          "events": [
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:i",
+              "label": "split",
+              "speed": 2000
+            },
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:I",
+              "label": "split",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            0,
+            100,
+            -20
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        }
+      ]
+    },
+    {
+      "requestedLocale": "da_DK.UTF-8",
+      "node": "v24.22.3",
+      "icu": "78.3",
+      "collation": {
+        "locale": "da-DK",
+        "usage": "sort",
+        "sensitivity": "variant",
+        "ignorePunctuation": false,
+        "collation": "default",
+        "numeric": false,
+        "caseFirst": "upper"
+      },
+      "unicodeRejection": "Object IDs must be unique simple names",
+      "rows": [
+        {
+          "ids": [
+            "a",
+            "A"
+          ],
+          "kind": "teleport",
+          "hz": 66,
+          "validated": true,
+          "documentSHA256": "930668c93c37ea4c1ef00154abeeb333fd002ed7995eccad12816aedc336a737",
+          "currentIdentity": "surf2-e42cd3e6af2302aa",
+          "proposedCollationIdentity": "surf2-a8ecc2c66d433c8a",
+          "events": [
+            {
+              "type": "teleport",
+              "tick": 1,
+              "id": "object:A",
+              "label": "teleport",
+              "policy": "preserve",
+              "position": [
+                1000,
+                100,
+                0
+              ]
+            },
+            {
+              "type": "checkpoint",
+              "tick": 1,
+              "id": "object:A",
+              "label": "teleport",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            1000,
+            100,
+            0
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "a",
+            "A"
+          ],
+          "kind": "teleport",
+          "hz": 100,
+          "validated": true,
+          "documentSHA256": "930668c93c37ea4c1ef00154abeeb333fd002ed7995eccad12816aedc336a737",
+          "currentIdentity": "surf2-7f0fa4db99265baf",
+          "proposedCollationIdentity": "surf2-524bc5841e4dd5c0",
+          "events": [
+            {
+              "type": "teleport",
+              "tick": 1,
+              "id": "object:A",
+              "label": "teleport",
+              "policy": "preserve",
+              "position": [
+                1000,
+                100,
+                0
+              ]
+            },
+            {
+              "type": "checkpoint",
+              "tick": 1,
+              "id": "object:A",
+              "label": "teleport",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            1000,
+            100,
+            0
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "a",
+            "A"
+          ],
+          "kind": "split",
+          "hz": 66,
+          "validated": true,
+          "documentSHA256": "7632e248e107e1b109855b66657079abe7c84df47caac3a12a1d0df7509bfe76",
+          "currentIdentity": "surf2-16edee1642855812",
+          "proposedCollationIdentity": "surf2-8df4f6960eb2b162",
+          "events": [
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:A",
+              "label": "split",
+              "speed": 2000
+            },
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:a",
+              "label": "split",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            0,
+            100,
+            -30.303030303030305
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "a",
+            "A"
+          ],
+          "kind": "split",
+          "hz": 100,
+          "validated": true,
+          "documentSHA256": "7632e248e107e1b109855b66657079abe7c84df47caac3a12a1d0df7509bfe76",
+          "currentIdentity": "surf2-65600f4bbbe82067",
+          "proposedCollationIdentity": "surf2-995c38f4a097b838",
+          "events": [
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:A",
+              "label": "split",
+              "speed": 2000
+            },
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:a",
+              "label": "split",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            0,
+            100,
+            -20
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "i",
+            "I"
+          ],
+          "kind": "teleport",
+          "hz": 66,
+          "validated": true,
+          "documentSHA256": "49c27fa89afd15f16449acfa35d6e2e7f0e5933544ded2e84166d6e258cf5d08",
+          "currentIdentity": "surf2-bb07bf81fbb9477d",
+          "proposedCollationIdentity": "surf2-e85ef745b5fa80f1",
+          "events": [
+            {
+              "type": "teleport",
+              "tick": 1,
+              "id": "object:I",
+              "label": "teleport",
+              "policy": "preserve",
+              "position": [
+                1000,
+                100,
+                0
+              ]
+            },
+            {
+              "type": "checkpoint",
+              "tick": 1,
+              "id": "object:I",
+              "label": "teleport",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            1000,
+            100,
+            0
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "i",
+            "I"
+          ],
+          "kind": "teleport",
+          "hz": 100,
+          "validated": true,
+          "documentSHA256": "49c27fa89afd15f16449acfa35d6e2e7f0e5933544ded2e84166d6e258cf5d08",
+          "currentIdentity": "surf2-ff50e4422123c376",
+          "proposedCollationIdentity": "surf2-b950e14db3ec2f99",
+          "events": [
+            {
+              "type": "teleport",
+              "tick": 1,
+              "id": "object:I",
+              "label": "teleport",
+              "policy": "preserve",
+              "position": [
+                1000,
+                100,
+                0
+              ]
+            },
+            {
+              "type": "checkpoint",
+              "tick": 1,
+              "id": "object:I",
+              "label": "teleport",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            1000,
+            100,
+            0
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "i",
+            "I"
+          ],
+          "kind": "split",
+          "hz": 66,
+          "validated": true,
+          "documentSHA256": "3ef7f5a2f59c6b50929cc43dd535b1afe4d45181144daf203d7f10f0642ccb95",
+          "currentIdentity": "surf2-17406cc827570a34",
+          "proposedCollationIdentity": "surf2-7e0a7ec4b7bbe290",
+          "events": [
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:I",
+              "label": "split",
+              "speed": 2000
+            },
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:i",
+              "label": "split",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            0,
+            100,
+            -30.303030303030305
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "i",
+            "I"
+          ],
+          "kind": "split",
+          "hz": 100,
+          "validated": true,
+          "documentSHA256": "3ef7f5a2f59c6b50929cc43dd535b1afe4d45181144daf203d7f10f0642ccb95",
+          "currentIdentity": "surf2-04736b819d9412bd",
+          "proposedCollationIdentity": "surf2-86f8bfc2ffd52436",
+          "events": [
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:I",
+              "label": "split",
+              "speed": 2000
+            },
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:i",
+              "label": "split",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            0,
+            100,
+            -20
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        }
+      ]
+    },
+    {
+      "requestedLocale": "tr_TR.UTF-8",
+      "node": "v24.22.3",
+      "icu": "78.3",
+      "collation": {
+        "locale": "tr-TR",
+        "usage": "sort",
+        "sensitivity": "variant",
+        "ignorePunctuation": false,
+        "collation": "default",
+        "numeric": false,
+        "caseFirst": "false"
+      },
+      "unicodeRejection": "Object IDs must be unique simple names",
+      "rows": [
+        {
+          "ids": [
+            "a",
+            "A"
+          ],
+          "kind": "teleport",
+          "hz": 66,
+          "validated": true,
+          "documentSHA256": "930668c93c37ea4c1ef00154abeeb333fd002ed7995eccad12816aedc336a737",
+          "currentIdentity": "surf2-e42cd3e6af2302aa",
+          "proposedCollationIdentity": "surf2-26ee19b0ab35b7f4",
+          "events": [
+            {
+              "type": "teleport",
+              "tick": 1,
+              "id": "object:a",
+              "label": "teleport",
+              "policy": "preserve",
+              "position": [
+                -1000,
+                100,
+                0
+              ]
+            },
+            {
+              "type": "checkpoint",
+              "tick": 1,
+              "id": "object:a",
+              "label": "teleport",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            -1000,
+            100,
+            0
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "a",
+            "A"
+          ],
+          "kind": "teleport",
+          "hz": 100,
+          "validated": true,
+          "documentSHA256": "930668c93c37ea4c1ef00154abeeb333fd002ed7995eccad12816aedc336a737",
+          "currentIdentity": "surf2-7f0fa4db99265baf",
+          "proposedCollationIdentity": "surf2-f339b7b039100654",
+          "events": [
+            {
+              "type": "teleport",
+              "tick": 1,
+              "id": "object:a",
+              "label": "teleport",
+              "policy": "preserve",
+              "position": [
+                -1000,
+                100,
+                0
+              ]
+            },
+            {
+              "type": "checkpoint",
+              "tick": 1,
+              "id": "object:a",
+              "label": "teleport",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            -1000,
+            100,
+            0
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "a",
+            "A"
+          ],
+          "kind": "split",
+          "hz": 66,
+          "validated": true,
+          "documentSHA256": "7632e248e107e1b109855b66657079abe7c84df47caac3a12a1d0df7509bfe76",
+          "currentIdentity": "surf2-16edee1642855812",
+          "proposedCollationIdentity": "surf2-27557c4018bf800c",
+          "events": [
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:a",
+              "label": "split",
+              "speed": 2000
+            },
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:A",
+              "label": "split",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            0,
+            100,
+            -30.303030303030305
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "a",
+            "A"
+          ],
+          "kind": "split",
+          "hz": 100,
+          "validated": true,
+          "documentSHA256": "7632e248e107e1b109855b66657079abe7c84df47caac3a12a1d0df7509bfe76",
+          "currentIdentity": "surf2-65600f4bbbe82067",
+          "proposedCollationIdentity": "surf2-95615220080ea80c",
+          "events": [
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:a",
+              "label": "split",
+              "speed": 2000
+            },
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:A",
+              "label": "split",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            0,
+            100,
+            -20
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "i",
+            "I"
+          ],
+          "kind": "teleport",
+          "hz": 66,
+          "validated": true,
+          "documentSHA256": "49c27fa89afd15f16449acfa35d6e2e7f0e5933544ded2e84166d6e258cf5d08",
+          "currentIdentity": "surf2-bb07bf81fbb9477d",
+          "proposedCollationIdentity": "surf2-706ed963ac84f05f",
+          "events": [
+            {
+              "type": "teleport",
+              "tick": 1,
+              "id": "object:I",
+              "label": "teleport",
+              "policy": "preserve",
+              "position": [
+                1000,
+                100,
+                0
+              ]
+            },
+            {
+              "type": "checkpoint",
+              "tick": 1,
+              "id": "object:I",
+              "label": "teleport",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            1000,
+            100,
+            0
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "i",
+            "I"
+          ],
+          "kind": "teleport",
+          "hz": 100,
+          "validated": true,
+          "documentSHA256": "49c27fa89afd15f16449acfa35d6e2e7f0e5933544ded2e84166d6e258cf5d08",
+          "currentIdentity": "surf2-ff50e4422123c376",
+          "proposedCollationIdentity": "surf2-b896491d15005ea1",
+          "events": [
+            {
+              "type": "teleport",
+              "tick": 1,
+              "id": "object:I",
+              "label": "teleport",
+              "policy": "preserve",
+              "position": [
+                1000,
+                100,
+                0
+              ]
+            },
+            {
+              "type": "checkpoint",
+              "tick": 1,
+              "id": "object:I",
+              "label": "teleport",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            1000,
+            100,
+            0
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "i",
+            "I"
+          ],
+          "kind": "split",
+          "hz": 66,
+          "validated": true,
+          "documentSHA256": "3ef7f5a2f59c6b50929cc43dd535b1afe4d45181144daf203d7f10f0642ccb95",
+          "currentIdentity": "surf2-17406cc827570a34",
+          "proposedCollationIdentity": "surf2-6f983a8ea4ea0d4a",
+          "events": [
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:I",
+              "label": "split",
+              "speed": 2000
+            },
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:i",
+              "label": "split",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            0,
+            100,
+            -30.303030303030305
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "i",
+            "I"
+          ],
+          "kind": "split",
+          "hz": 100,
+          "validated": true,
+          "documentSHA256": "3ef7f5a2f59c6b50929cc43dd535b1afe4d45181144daf203d7f10f0642ccb95",
+          "currentIdentity": "surf2-04736b819d9412bd",
+          "proposedCollationIdentity": "surf2-cd51c8a6fece6cb2",
+          "events": [
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:I",
+              "label": "split",
+              "speed": 2000
+            },
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:i",
+              "label": "split",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            0,
+            100,
+            -20
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        }
+      ]
+    },
+    {
+      "requestedLocale": "de_DE.UTF-8",
+      "node": "v24.22.3",
+      "icu": "78.3",
+      "collation": {
+        "locale": "de-DE",
+        "usage": "sort",
+        "sensitivity": "variant",
+        "ignorePunctuation": false,
+        "collation": "default",
+        "numeric": false,
+        "caseFirst": "false"
+      },
+      "unicodeRejection": "Object IDs must be unique simple names",
+      "rows": [
+        {
+          "ids": [
+            "a",
+            "A"
+          ],
+          "kind": "teleport",
+          "hz": 66,
+          "validated": true,
+          "documentSHA256": "930668c93c37ea4c1ef00154abeeb333fd002ed7995eccad12816aedc336a737",
+          "currentIdentity": "surf2-e42cd3e6af2302aa",
+          "proposedCollationIdentity": "surf2-a489fcc6b43469ca",
+          "events": [
+            {
+              "type": "teleport",
+              "tick": 1,
+              "id": "object:a",
+              "label": "teleport",
+              "policy": "preserve",
+              "position": [
+                -1000,
+                100,
+                0
+              ]
+            },
+            {
+              "type": "checkpoint",
+              "tick": 1,
+              "id": "object:a",
+              "label": "teleport",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            -1000,
+            100,
+            0
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "a",
+            "A"
+          ],
+          "kind": "teleport",
+          "hz": 100,
+          "validated": true,
+          "documentSHA256": "930668c93c37ea4c1ef00154abeeb333fd002ed7995eccad12816aedc336a737",
+          "currentIdentity": "surf2-7f0fa4db99265baf",
+          "proposedCollationIdentity": "surf2-82d2ffca210e0276",
+          "events": [
+            {
+              "type": "teleport",
+              "tick": 1,
+              "id": "object:a",
+              "label": "teleport",
+              "policy": "preserve",
+              "position": [
+                -1000,
+                100,
+                0
+              ]
+            },
+            {
+              "type": "checkpoint",
+              "tick": 1,
+              "id": "object:a",
+              "label": "teleport",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            -1000,
+            100,
+            0
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "a",
+            "A"
+          ],
+          "kind": "split",
+          "hz": 66,
+          "validated": true,
+          "documentSHA256": "7632e248e107e1b109855b66657079abe7c84df47caac3a12a1d0df7509bfe76",
+          "currentIdentity": "surf2-16edee1642855812",
+          "proposedCollationIdentity": "surf2-86c20316ee383d42",
+          "events": [
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:a",
+              "label": "split",
+              "speed": 2000
+            },
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:A",
+              "label": "split",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            0,
+            100,
+            -30.303030303030305
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "a",
+            "A"
+          ],
+          "kind": "split",
+          "hz": 100,
+          "validated": true,
+          "documentSHA256": "7632e248e107e1b109855b66657079abe7c84df47caac3a12a1d0df7509bfe76",
+          "currentIdentity": "surf2-65600f4bbbe82067",
+          "proposedCollationIdentity": "surf2-400280fa7c95bbae",
+          "events": [
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:a",
+              "label": "split",
+              "speed": 2000
+            },
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:A",
+              "label": "split",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            0,
+            100,
+            -20
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "i",
+            "I"
+          ],
+          "kind": "teleport",
+          "hz": 66,
+          "validated": true,
+          "documentSHA256": "49c27fa89afd15f16449acfa35d6e2e7f0e5933544ded2e84166d6e258cf5d08",
+          "currentIdentity": "surf2-bb07bf81fbb9477d",
+          "proposedCollationIdentity": "surf2-036cb5a10516936d",
+          "events": [
+            {
+              "type": "teleport",
+              "tick": 1,
+              "id": "object:i",
+              "label": "teleport",
+              "policy": "preserve",
+              "position": [
+                -1000,
+                100,
+                0
+              ]
+            },
+            {
+              "type": "checkpoint",
+              "tick": 1,
+              "id": "object:i",
+              "label": "teleport",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            -1000,
+            100,
+            0
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "i",
+            "I"
+          ],
+          "kind": "teleport",
+          "hz": 100,
+          "validated": true,
+          "documentSHA256": "49c27fa89afd15f16449acfa35d6e2e7f0e5933544ded2e84166d6e258cf5d08",
+          "currentIdentity": "surf2-ff50e4422123c376",
+          "proposedCollationIdentity": "surf2-eb96be67e5885d03",
+          "events": [
+            {
+              "type": "teleport",
+              "tick": 1,
+              "id": "object:i",
+              "label": "teleport",
+              "policy": "preserve",
+              "position": [
+                -1000,
+                100,
+                0
+              ]
+            },
+            {
+              "type": "checkpoint",
+              "tick": 1,
+              "id": "object:i",
+              "label": "teleport",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            -1000,
+            100,
+            0
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "i",
+            "I"
+          ],
+          "kind": "split",
+          "hz": 66,
+          "validated": true,
+          "documentSHA256": "3ef7f5a2f59c6b50929cc43dd535b1afe4d45181144daf203d7f10f0642ccb95",
+          "currentIdentity": "surf2-17406cc827570a34",
+          "proposedCollationIdentity": "surf2-a31ba3b03913064c",
+          "events": [
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:i",
+              "label": "split",
+              "speed": 2000
+            },
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:I",
+              "label": "split",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            0,
+            100,
+            -30.303030303030305
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "i",
+            "I"
+          ],
+          "kind": "split",
+          "hz": 100,
+          "validated": true,
+          "documentSHA256": "3ef7f5a2f59c6b50929cc43dd535b1afe4d45181144daf203d7f10f0642ccb95",
+          "currentIdentity": "surf2-04736b819d9412bd",
+          "proposedCollationIdentity": "surf2-26250194311ce548",
+          "events": [
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:i",
+              "label": "split",
+              "speed": 2000
+            },
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:I",
+              "label": "split",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            0,
+            100,
+            -20
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        }
+      ]
+    },
+    {
+      "requestedLocale": "ja_JP.UTF-8",
+      "node": "v24.22.3",
+      "icu": "78.3",
+      "collation": {
+        "locale": "ja-JP",
+        "usage": "sort",
+        "sensitivity": "variant",
+        "ignorePunctuation": false,
+        "collation": "default",
+        "numeric": false,
+        "caseFirst": "false"
+      },
+      "unicodeRejection": "Object IDs must be unique simple names",
+      "rows": [
+        {
+          "ids": [
+            "a",
+            "A"
+          ],
+          "kind": "teleport",
+          "hz": 66,
+          "validated": true,
+          "documentSHA256": "930668c93c37ea4c1ef00154abeeb333fd002ed7995eccad12816aedc336a737",
+          "currentIdentity": "surf2-e42cd3e6af2302aa",
+          "proposedCollationIdentity": "surf2-6b3555db200b647f",
+          "events": [
+            {
+              "type": "teleport",
+              "tick": 1,
+              "id": "object:a",
+              "label": "teleport",
+              "policy": "preserve",
+              "position": [
+                -1000,
+                100,
+                0
+              ]
+            },
+            {
+              "type": "checkpoint",
+              "tick": 1,
+              "id": "object:a",
+              "label": "teleport",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            -1000,
+            100,
+            0
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "a",
+            "A"
+          ],
+          "kind": "teleport",
+          "hz": 100,
+          "validated": true,
+          "documentSHA256": "930668c93c37ea4c1ef00154abeeb333fd002ed7995eccad12816aedc336a737",
+          "currentIdentity": "surf2-7f0fa4db99265baf",
+          "proposedCollationIdentity": "surf2-163ce432a079c5ce",
+          "events": [
+            {
+              "type": "teleport",
+              "tick": 1,
+              "id": "object:a",
+              "label": "teleport",
+              "policy": "preserve",
+              "position": [
+                -1000,
+                100,
+                0
+              ]
+            },
+            {
+              "type": "checkpoint",
+              "tick": 1,
+              "id": "object:a",
+              "label": "teleport",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            -1000,
+            100,
+            0
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "a",
+            "A"
+          ],
+          "kind": "split",
+          "hz": 66,
+          "validated": true,
+          "documentSHA256": "7632e248e107e1b109855b66657079abe7c84df47caac3a12a1d0df7509bfe76",
+          "currentIdentity": "surf2-16edee1642855812",
+          "proposedCollationIdentity": "surf2-ae2ed42bd3f257d7",
+          "events": [
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:a",
+              "label": "split",
+              "speed": 2000
+            },
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:A",
+              "label": "split",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            0,
+            100,
+            -30.303030303030305
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "a",
+            "A"
+          ],
+          "kind": "split",
+          "hz": 100,
+          "validated": true,
+          "documentSHA256": "7632e248e107e1b109855b66657079abe7c84df47caac3a12a1d0df7509bfe76",
+          "currentIdentity": "surf2-65600f4bbbe82067",
+          "proposedCollationIdentity": "surf2-3c177ac2e64cdea6",
+          "events": [
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:a",
+              "label": "split",
+              "speed": 2000
+            },
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:A",
+              "label": "split",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            0,
+            100,
+            -20
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "i",
+            "I"
+          ],
+          "kind": "teleport",
+          "hz": 66,
+          "validated": true,
+          "documentSHA256": "49c27fa89afd15f16449acfa35d6e2e7f0e5933544ded2e84166d6e258cf5d08",
+          "currentIdentity": "surf2-bb07bf81fbb9477d",
+          "proposedCollationIdentity": "surf2-b09c09648c60eaa0",
+          "events": [
+            {
+              "type": "teleport",
+              "tick": 1,
+              "id": "object:i",
+              "label": "teleport",
+              "policy": "preserve",
+              "position": [
+                -1000,
+                100,
+                0
+              ]
+            },
+            {
+              "type": "checkpoint",
+              "tick": 1,
+              "id": "object:i",
+              "label": "teleport",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            -1000,
+            100,
+            0
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "i",
+            "I"
+          ],
+          "kind": "teleport",
+          "hz": 100,
+          "validated": true,
+          "documentSHA256": "49c27fa89afd15f16449acfa35d6e2e7f0e5933544ded2e84166d6e258cf5d08",
+          "currentIdentity": "surf2-ff50e4422123c376",
+          "proposedCollationIdentity": "surf2-7d7e531f055e482b",
+          "events": [
+            {
+              "type": "teleport",
+              "tick": 1,
+              "id": "object:i",
+              "label": "teleport",
+              "policy": "preserve",
+              "position": [
+                -1000,
+                100,
+                0
+              ]
+            },
+            {
+              "type": "checkpoint",
+              "tick": 1,
+              "id": "object:i",
+              "label": "teleport",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            -1000,
+            100,
+            0
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "i",
+            "I"
+          ],
+          "kind": "split",
+          "hz": 66,
+          "validated": true,
+          "documentSHA256": "3ef7f5a2f59c6b50929cc43dd535b1afe4d45181144daf203d7f10f0642ccb95",
+          "currentIdentity": "surf2-17406cc827570a34",
+          "proposedCollationIdentity": "surf2-6b1316ade6f73559",
+          "events": [
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:i",
+              "label": "split",
+              "speed": 2000
+            },
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:I",
+              "label": "split",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            0,
+            100,
+            -30.303030303030305
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        },
+        {
+          "ids": [
+            "i",
+            "I"
+          ],
+          "kind": "split",
+          "hz": 100,
+          "validated": true,
+          "documentSHA256": "3ef7f5a2f59c6b50929cc43dd535b1afe4d45181144daf203d7f10f0642ccb95",
+          "currentIdentity": "surf2-04736b819d9412bd",
+          "proposedCollationIdentity": "surf2-37a84c5479939808",
+          "events": [
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:i",
+              "label": "split",
+              "speed": 2000
+            },
+            {
+              "type": "split",
+              "tick": 1,
+              "id": "object:I",
+              "label": "split",
+              "speed": 2000
+            }
+          ],
+          "position": [
+            0,
+            100,
+            -20
+          ],
+          "velocity": [
+            0,
+            0,
+            -2000
+          ],
+          "invalid": false
+        }
+      ]
+    }
+  ],
+  "englishVersusDanish": [
+    {
+      "kind": "teleport",
+      "hz": 66,
+      "ids": [
+        "a",
+        "A"
+      ],
+      "sameCurrentIdentity": true,
+      "sameEvents": false,
+      "samePosition": false,
+      "proposedIdentitySeparates": true
+    },
+    {
+      "kind": "teleport",
+      "hz": 100,
+      "ids": [
+        "a",
+        "A"
+      ],
+      "sameCurrentIdentity": true,
+      "sameEvents": false,
+      "samePosition": false,
+      "proposedIdentitySeparates": true
+    },
+    {
+      "kind": "split",
+      "hz": 66,
+      "ids": [
+        "a",
+        "A"
+      ],
+      "sameCurrentIdentity": true,
+      "sameEvents": false,
+      "samePosition": true,
+      "proposedIdentitySeparates": true
+    },
+    {
+      "kind": "split",
+      "hz": 100,
+      "ids": [
+        "a",
+        "A"
+      ],
+      "sameCurrentIdentity": true,
+      "sameEvents": false,
+      "samePosition": true,
+      "proposedIdentitySeparates": true
+    },
+    {
+      "kind": "teleport",
+      "hz": 66,
+      "ids": [
+        "i",
+        "I"
+      ],
+      "sameCurrentIdentity": true,
+      "sameEvents": false,
+      "samePosition": false,
+      "proposedIdentitySeparates": true
+    },
+    {
+      "kind": "teleport",
+      "hz": 100,
+      "ids": [
+        "i",
+        "I"
+      ],
+      "sameCurrentIdentity": true,
+      "sameEvents": false,
+      "samePosition": false,
+      "proposedIdentitySeparates": true
+    },
+    {
+      "kind": "split",
+      "hz": 66,
+      "ids": [
+        "i",
+        "I"
+      ],
+      "sameCurrentIdentity": true,
+      "sameEvents": false,
+      "samePosition": true,
+      "proposedIdentitySeparates": true
+    },
+    {
+      "kind": "split",
+      "hz": 100,
+      "ids": [
+        "i",
+        "I"
+      ],
+      "sameCurrentIdentity": true,
+      "sameEvents": false,
+      "samePosition": true,
+      "proposedIdentitySeparates": true
+    }
+  ],
+  "limitation": "Resolved collation partitions the observed locale difference. It does not prove cross-engine numerical equivalence or identical ICU implementations; strict replay verification remains required."
+}

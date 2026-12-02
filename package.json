@@ -1,0 +1,26 @@
+{
+  "name": "websurf",
+  "version": "0.17.0-renaissance.4",
+  "private": true,
+  "type": "module",
+  "description": "A fixed-tick browser surf game, course foundry and movement laboratory",
+  "scripts": {
+    "dev": "node tools/serve.mjs",
+    "start": "node tools/serve.mjs",
+    "test": "node tools/test-node.mjs",
+    "test:browser": "node browser.test.mjs",
+    "test:workshop": "node tests/workshop-browser.mjs",
+    "test:product": "node product-runtime-browser.test.mjs",
+    "test:firefox": "node cross-engine-browser.test.mjs",
+    "test:lab": "node lab-browser.test.mjs",
+    "test:witnesses": "node tools/movement-witness.mjs",
+    "test:modules": "node module-browser.test.mjs",
+    "test:performance": "node performance-browser.test.mjs",
+    "build": "node tools/build.mjs",
+    "check:bundle": "node tools/check-bundle.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.56.1"
+  },
+  "engines": { "node": ">=22" }
+}

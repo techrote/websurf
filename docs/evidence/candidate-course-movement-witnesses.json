@@ -1,0 +1,1056 @@
+{
+  "physicsVersion": "websurf-surf-renaissance-3",
+  "generated": "2026-12-01T04:05:05.464Z",
+  "scope": "Synthetic input-only full-route reachability through the actual fixed-tick movement and collision. No state injection, finish injection or hidden teleports. This is not human play, subjective feel, latency, visual quality or owner acceptance.",
+  "controllerNotes": "Historical normal-feedback policies remain unchanged. Additional portal branches use bounded perpendicular air-strafe steering toward the authored face. Connected courses use local monotonic geometric lookahead with ordinary strafe inputs; each result records the selected guidance parameters. Helix retains finite tangent lookahead; Tidal Bowl uses channel-forward input. Optional contact traces only observe physical stage transfer and never alter movement. Every finite authored start-to-finish path in the selected bounded catalog is checked independently at both rates.",
+  "timingNote": "Host Node timing includes opt-in contact trace capture, excludes controller computation and rendering, and is not a browser or owner-device frame-rate claim.",
+  "coverage": [
+    {
+      "course": "loom",
+      "legacy": false,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "spiral-atrium",
+      "legacy": false,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "braid-junction",
+      "legacy": false,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          3,
+          4
+        ],
+        [
+          0,
+          2,
+          3,
+          4
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 2,
+          "totalRoutes": 2,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 2,
+          "totalRoutes": 2,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "counterweight",
+      "legacy": false,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "course": "springwell",
+      "legacy": false,
+      "authoredRoutes": [
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      "rates": [
+        {
+          "hz": 66,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        },
+        {
+          "hz": 100,
+          "qualifiedRoutes": 1,
+          "totalRoutes": 1,
+          "status": "PASS"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "course": "loom",
+      "name": "Loom",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 300,
+        "lookaheadTime": 0,
+        "faceFraction": 0.25,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 574,
+      "seconds": 8.696969696969697,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 96
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 241
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 350
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 445
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 535
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
+      "traceOmitted": 0,
+      "peakSpeed": 1948.7761674862481,
+      "contacts": 257,
+      "contactPlanePeak": 2,
+      "candidatePeak": 24,
+      "candidateMean": 6.270034843205575,
+      "hostNodeMeanTracedSimulationMs": 0.1010367456445987,
+      "courseSHA256": "2b1fca21a8a9b3f0c6a11edfa971b5b00406c0072beb92b83bf9c99d146c69cc",
+      "inputSHA256": "e127ef8f589141eacb2d024c3939e32e1569c66d63073868753c486e5c236273",
+      "finalStateSHA256": "7f84921ac14fe36b3ee23023a0b74e36fcaa3f0888a2abd7816a0ae75d36e7cb"
+    },
+    {
+      "course": "loom",
+      "name": "Loom",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 300,
+        "lookaheadTime": 0,
+        "faceFraction": 0.25,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 847,
+      "seconds": 8.47,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 144
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 357
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 518
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 658
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 790
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
+      "traceOmitted": 0,
+      "peakSpeed": 2009.6352804838389,
+      "contacts": 256,
+      "contactPlanePeak": 2,
+      "candidatePeak": 24,
+      "candidateMean": 5.446280991735537,
+      "hostNodeMeanTracedSimulationMs": 0.044963102715465796,
+      "courseSHA256": "2b1fca21a8a9b3f0c6a11edfa971b5b00406c0072beb92b83bf9c99d146c69cc",
+      "inputSHA256": "abdccc9c7d19506b4adace209ee392d2539d077e8e7505d91c3b5b4be0c17348",
+      "finalStateSHA256": "c4e9a45044d2e695234bbc4ef7a1b3f401cf2adb06eed46bed52263a93af8887"
+    },
+    {
+      "course": "spiral-atrium",
+      "name": "Spiral Atrium",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 800,
+        "lookaheadTime": 0,
+        "faceFraction": 0.25,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 672,
+      "seconds": 10.181818181818182,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 130
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 305
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 438
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 553
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 642
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
+      "traceOmitted": 0,
+      "peakSpeed": 2100.1871117448836,
+      "contacts": 315,
+      "contactPlanePeak": 1,
+      "candidatePeak": 21,
+      "candidateMean": 5.995535714285714,
+      "hostNodeMeanTracedSimulationMs": 0.037228714285713185,
+      "courseSHA256": "bfd82fb187da7ff356711557e6da4415d46ff6193c2de540b4bb5aaf1243cbbe",
+      "inputSHA256": "075babb74750df5822d0b813a18972f6ab0bd5829115f9730c4fd9ffb3a8db9c",
+      "finalStateSHA256": "f3cfb72269f1c3012078f4d0da6ebae2de1654eb8951fa64dfbb3d465b4bb798"
+    },
+    {
+      "course": "spiral-atrium",
+      "name": "Spiral Atrium",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 800,
+        "lookaheadTime": 0,
+        "faceFraction": 0.25,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 985,
+      "seconds": 9.85,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 194
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 449
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 643
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 810
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 944
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
+      "traceOmitted": 0,
+      "peakSpeed": 2184.8449391710196,
+      "contacts": 342,
+      "contactPlanePeak": 1,
+      "candidatePeak": 21,
+      "candidateMean": 5.285279187817259,
+      "hostNodeMeanTracedSimulationMs": 0.029419440609136625,
+      "courseSHA256": "bfd82fb187da7ff356711557e6da4415d46ff6193c2de540b4bb5aaf1243cbbe",
+      "inputSHA256": "b5f0c26eeadef9a54f05f7010884c94c2790fe9475cd01162e0ae9923d33fc79",
+      "finalStateSHA256": "a5b32f046801e7cc96502e01f3cdd7c7fe66af12e933da8e5da52673074d4376"
+    },
+    {
+      "course": "braid-junction",
+      "name": "Braid Junction",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 800,
+        "lookaheadTime": 0,
+        "faceFraction": 0.1,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 493,
+      "seconds": 7.46969696969697,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 89
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 272
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 382
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 458
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
+      "traceOmitted": 0,
+      "peakSpeed": 1980.611778063292,
+      "contacts": 239,
+      "contactPlanePeak": 1,
+      "candidatePeak": 21,
+      "candidateMean": 4.9614604462474645,
+      "hostNodeMeanTracedSimulationMs": 0.04043234482758671,
+      "courseSHA256": "546a6e7e2c3a84266f282bfad2ad1f0909d93efa3bdcd48337a990f254efd7e6",
+      "inputSHA256": "8b132a8ad15e6088bb1db64e58ac4ae6fccbe382fad17d1324091fef00dae0ac",
+      "finalStateSHA256": "12ff71f6369e50b97ed4e151aad70ff878289f330e87f88d24f8309659ee89dc"
+    },
+    {
+      "course": "braid-junction",
+      "name": "Braid Junction",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 600,
+        "lookaheadTime": 0,
+        "faceFraction": 0.5,
+        "side": -1,
+        "samples": 64
+      },
+      "requestedRoute": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "finish": true,
+      "ticks": 496,
+      "seconds": 7.515151515151516,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 143
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 299
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 413
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 473
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [
+        {
+          "type": "boost",
+          "tick": 315,
+          "id": "object:braid-express-boost",
+          "label": "Express momentum"
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 2421.582775663787,
+      "contacts": 307,
+      "contactPlanePeak": 1,
+      "candidatePeak": 34,
+      "candidateMean": 5.669354838709677,
+      "hostNodeMeanTracedSimulationMs": 0.038446508064516986,
+      "courseSHA256": "546a6e7e2c3a84266f282bfad2ad1f0909d93efa3bdcd48337a990f254efd7e6",
+      "inputSHA256": "e28f50e5d004a5e88bd1027885d5678b80f4c79eb62bdb2b5524fc770a822e97",
+      "finalStateSHA256": "4f784bbe1b547bb1b2c67da118baa7044e0e2b12354699498f8e2cfe3de99c3d"
+    },
+    {
+      "course": "braid-junction",
+      "name": "Braid Junction",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 800,
+        "lookaheadTime": 0,
+        "faceFraction": 0.1,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 738,
+      "seconds": 7.38,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 134
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 402
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 584
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 693
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [],
+      "traceOmitted": 0,
+      "peakSpeed": 2128.71011905637,
+      "contacts": 277,
+      "contactPlanePeak": 2,
+      "candidatePeak": 21,
+      "candidateMean": 4.047425474254743,
+      "hostNodeMeanTracedSimulationMs": 0.029381050135501227,
+      "courseSHA256": "546a6e7e2c3a84266f282bfad2ad1f0909d93efa3bdcd48337a990f254efd7e6",
+      "inputSHA256": "438f55b5c18943467f0fdd0a37614116cb660b722b46d4108bde5c53975c0cc5",
+      "finalStateSHA256": "0e93192747c301184d79d364e421e597ab7d8ccb2602da050adc3c9eccd691f0"
+    },
+    {
+      "course": "braid-junction",
+      "name": "Braid Junction",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 600,
+        "lookaheadTime": 0,
+        "faceFraction": 0.5,
+        "side": -1,
+        "samples": 64
+      },
+      "requestedRoute": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "finish": true,
+      "ticks": 742,
+      "seconds": 7.42,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 231
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 448
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 619
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 708
+        }
+      ],
+      "mechanismContacts": [],
+      "mechanismEvents": [
+        {
+          "type": "boost",
+          "tick": 472,
+          "id": "object:braid-express-boost",
+          "label": "Express momentum"
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 2444.1468280815748,
+      "contacts": 308,
+      "contactPlanePeak": 2,
+      "candidatePeak": 24,
+      "candidateMean": 4.653638814016173,
+      "hostNodeMeanTracedSimulationMs": 0.032362095687332074,
+      "courseSHA256": "546a6e7e2c3a84266f282bfad2ad1f0909d93efa3bdcd48337a990f254efd7e6",
+      "inputSHA256": "00e6b9d025d14ee8959d875f8ff2e679f3800a3bf44d08599dd4d24379751f4f",
+      "finalStateSHA256": "a829da039c20ad4af259ada632fcb50e7d17a02428091fd359902b923e9fd44f"
+    },
+    {
+      "course": "counterweight",
+      "name": "Counterweight",
+      "hz": 66,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 300,
+        "lookaheadTime": 0,
+        "faceFraction": 0.25,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 631,
+      "seconds": 9.56060606060606,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 73
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 207
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 318
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 396
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 578
+        }
+      ],
+      "mechanismContacts": [
+        "object:counterweight-flywheel"
+      ],
+      "mechanismEvents": [
+        {
+          "type": "boost",
+          "tick": 562,
+          "id": "object:counterweight-pulse",
+          "label": "Outflow pulse"
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 1748.5102538102042,
+      "contacts": 500,
+      "contactPlanePeak": 2,
+      "candidatePeak": 621,
+      "candidateMean": 129.28209191759112,
+      "hostNodeMeanTracedSimulationMs": 0.2606476608557836,
+      "courseSHA256": "04c0257b2f025daa08b8fe2eb68214ef190bff404063c50e9cfe2a5d16cc96e7",
+      "inputSHA256": "ffba8ab7c5bf72eb7064efa1a24e448725531c1a9c7218baa2daa4ab555e58eb",
+      "finalStateSHA256": "1a044eac8f77e3cf405c7f9abddb9e6fd13942ef4fe067fa81d21bf785202d34"
+    },
+    {
+      "course": "counterweight",
+      "name": "Counterweight",
+      "hz": 100,
+      "mode": "standard",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 300,
+        "lookaheadTime": 0,
+        "faceFraction": 0.25,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 952,
+      "seconds": 9.52,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 110
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 308
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 472
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 588
+        },
+        {
+          "id": "stage:4:split",
+          "tick": 874
+        }
+      ],
+      "mechanismContacts": [
+        "object:counterweight-flywheel"
+      ],
+      "mechanismEvents": [
+        {
+          "type": "boost",
+          "tick": 850,
+          "id": "object:counterweight-pulse",
+          "label": "Outflow pulse"
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 1794.6969521837823,
+      "contacts": 478,
+      "contactPlanePeak": 2,
+      "candidatePeak": 490,
+      "candidateMean": 108.36869747899159,
+      "hostNodeMeanTracedSimulationMs": 0.30212966386554585,
+      "courseSHA256": "04c0257b2f025daa08b8fe2eb68214ef190bff404063c50e9cfe2a5d16cc96e7",
+      "inputSHA256": "7ebee2926dcd2e0d71cfe38670b1f6216cc9c0282cf6f23a8fb21597dce88d97",
+      "finalStateSHA256": "705f40692d80589478a40d91d4ba87fd75d5c8b820d58a6a08d00d7aa4283bac"
+    },
+    {
+      "course": "springwell",
+      "name": "Springwell",
+      "hz": 66,
+      "mode": "lab",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 600,
+        "lookaheadTime": 0,
+        "faceFraction": 0.25,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 559,
+      "seconds": 8.46969696969697,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 94
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 373
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 468
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 536
+        }
+      ],
+      "mechanismContacts": [
+        "object:springwell-bounce"
+      ],
+      "mechanismEvents": [
+        {
+          "type": "boost",
+          "tick": 103,
+          "id": "object:springwell-approach",
+          "label": "Approach pulse"
+        },
+        {
+          "type": "bounce",
+          "tick": 235,
+          "id": "object:springwell-bounce",
+          "label": "Bounce receiver",
+          "speed": 1309.3167690186235
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 2173.23538319193,
+      "contacts": 164,
+      "contactPlanePeak": 1,
+      "candidatePeak": 36,
+      "candidateMean": 4.803220035778176,
+      "hostNodeMeanTracedSimulationMs": 0.07894390518783641,
+      "courseSHA256": "ffbcb46b6717a242b2456493d9dd3a4124564e9a304de0e8e5d1de8a662faf10",
+      "inputSHA256": "5482a3deb5c93c1692c4abaf66004e9077f5915978ef158e12ee0a728cef299b",
+      "finalStateSHA256": "0d5c56263130941a84a94591b21cf3e6e89c50ed91412b9560fc2131ab786126"
+    },
+    {
+      "course": "springwell",
+      "name": "Springwell",
+      "hz": 100,
+      "mode": "lab",
+      "legacy": false,
+      "controller": "physical-route-air-strafe",
+      "controllerParameters": {
+        "lookahead": 600,
+        "lookaheadTime": 0,
+        "faceFraction": 0.25,
+        "side": 1,
+        "samples": 64
+      },
+      "requestedRoute": null,
+      "finish": true,
+      "ticks": 836,
+      "seconds": 8.36,
+      "falls": 0,
+      "assisted": false,
+      "invalid": false,
+      "teleports": 0,
+      "route": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "portals": [],
+      "physicalStages": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 141
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 555
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 695
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 799
+        }
+      ],
+      "mechanismContacts": [
+        "object:springwell-bounce"
+      ],
+      "mechanismEvents": [
+        {
+          "type": "boost",
+          "tick": 153,
+          "id": "object:springwell-approach",
+          "label": "Approach pulse"
+        },
+        {
+          "type": "bounce",
+          "tick": 350,
+          "id": "object:springwell-bounce",
+          "label": "Bounce receiver",
+          "speed": 1307.615849055996
+        }
+      ],
+      "traceOmitted": 0,
+      "peakSpeed": 2142.895341583816,
+      "contacts": 161,
+      "contactPlanePeak": 1,
+      "candidatePeak": 30,
+      "candidateMean": 3.909090909090909,
+      "hostNodeMeanTracedSimulationMs": 0.045812832535883,
+      "courseSHA256": "ffbcb46b6717a242b2456493d9dd3a4124564e9a304de0e8e5d1de8a662faf10",
+      "inputSHA256": "8417eca4c5e41b08722f3c356ed84521124551173e34fb9fc3ddce4ea0ed5be8",
+      "finalStateSHA256": "e3fe4160b9c0247d82ec027659705a8f4e18ff6f00b77f02f88426d063fe2110"
+    }
+  ],
+  "courseCount": 5,
+  "routeCount": 6,
+  "witnessCount": 12,
+  "status": "PASS"
+}

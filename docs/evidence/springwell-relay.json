@@ -1,0 +1,325 @@
+{
+  "version": 1,
+  "at": "2026-12-01T04:11:34.984Z",
+  "status": "PASS",
+  "physicsVersion": "websurf-surf-renaissance-3",
+  "scope": "An ordinary-input witness and exact-input control for the authored LAB relay. This establishes the bounce mechanism in these two bounded specimens. It does not prove global impossibility without the mechanism, human completion, subjective feel or owner-device performance.",
+  "results": [
+    {
+      "course": "springwell",
+      "hz": 66,
+      "physicsVersion": "websurf-surf-renaissance-3",
+      "controller": {
+        "lookahead": 600,
+        "faceFraction": 0.25,
+        "side": 1
+      },
+      "route": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "ticks": 559,
+      "seconds": 8.46969696969697,
+      "clean": true,
+      "falls": 0,
+      "invalid": false,
+      "teleports": 0,
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 94
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 373
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 468
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 536
+        }
+      ],
+      "contacts": [
+        {
+          "stage": 0,
+          "tick": 38,
+          "position": [
+            -162.54403680194835,
+            2109.9568860534714,
+            -415.80249670601745
+          ],
+          "incoming": [
+            -0.8560270497278921,
+            -454.5454545454546,
+            -675.7952849922007
+          ]
+        },
+        {
+          "stage": 1,
+          "tick": 407,
+          "position": [
+            -185.99130276235522,
+            722.4019277587047,
+            -8618.064995786344
+          ],
+          "incoming": [
+            11.967520555464308,
+            -775.5317158298519,
+            -1680.7145189829125
+          ]
+        },
+        {
+          "stage": 2,
+          "tick": 429,
+          "position": [
+            -236.90262611155475,
+            544.24339630706,
+            -9201.137415477811
+          ],
+          "incoming": [
+            -58.38378677058412,
+            -500.6882059164501,
+            -1834.171395410842
+          ]
+        },
+        {
+          "stage": 3,
+          "tick": 512,
+          "position": [
+            414.9702477726883,
+            -119.44910262302685,
+            -11543.325682919522
+          ],
+          "incoming": [
+            1135.0144935191245,
+            -607.9595972886884,
+            -1745.0505869772041
+          ]
+        }
+      ],
+      "bounces": [
+        {
+          "tick": 235,
+          "id": "object:springwell-bounce",
+          "position": [
+            -212.89998531788623,
+            16,
+            -4291.827274099373
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "incoming": [
+            -48.3107568775824,
+            -1540.3726694336747,
+            -1633.3433768311304
+          ],
+          "outgoing": [
+            -48.3107568775824,
+            1309.3167690186235,
+            -1633.3433768311304
+          ]
+        }
+      ],
+      "entryClearance": {
+        "tick": 319,
+        "lateral": -221.5804307108373,
+        "withinWidth": true,
+        "footHeight": 1027.978849385947,
+        "surfaceHeight": 945.1825046825371,
+        "margin": 82.79634470340977
+      },
+      "peakSpeed": 2241.284904620635,
+      "peakAfterBounce": 1096.4858191557332,
+      "traceOmitted": 0,
+      "courseSHA256": "7b98a18e7fd4f07c5492d759b79c7df297ced1a2556de2c01a2ecf2ec45ee1cc",
+      "inputSHA256": "2d082c8e71c833800bf2daedf523d55af166801b410d4870f2251b667342fb86",
+      "finalStateSHA256": "0d5c56263130941a84a94591b21cf3e6e89c50ed91412b9560fc2131ab786126",
+      "replayStateExact": true,
+      "control": {
+        "change": "springwell-bounce surface: bounce → grip",
+        "inputSequenceExact": true,
+        "geometryAndSettingsExact": true,
+        "ticks": 559,
+        "finished": false,
+        "falls": 0,
+        "invalid": false,
+        "splits": [
+          "stage:0:split"
+        ],
+        "peakHeightAfterImpact": 16.001000000000005,
+        "finalPosition": [
+          343.7813980998629,
+          16.001,
+          -4361.693929322776
+        ],
+        "finalStateSHA256": "edd740f280c9f26736844c78a281fb2267aa0a1ec9c91123d2fbb6b806c72034"
+      }
+    },
+    {
+      "course": "springwell",
+      "hz": 100,
+      "physicsVersion": "websurf-surf-renaissance-3",
+      "controller": {
+        "lookahead": 600,
+        "faceFraction": 0.25,
+        "side": 1
+      },
+      "route": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "ticks": 836,
+      "seconds": 8.36,
+      "clean": true,
+      "falls": 0,
+      "invalid": false,
+      "teleports": 0,
+      "splits": [
+        {
+          "id": "stage:0:split",
+          "tick": 141
+        },
+        {
+          "id": "stage:1:split",
+          "tick": 555
+        },
+        {
+          "id": "stage:2:split",
+          "tick": 695
+        },
+        {
+          "id": "stage:3:split",
+          "tick": 799
+        }
+      ],
+      "contacts": [
+        {
+          "stage": 0,
+          "tick": 57,
+          "position": [
+            -162.07148263674043,
+            2109.1238312498444,
+            -420.7858457982374
+          ],
+          "incoming": [
+            -31.20009950764605,
+            -452,
+            -687.6238461475228
+          ]
+        },
+        {
+          "stage": 1,
+          "tick": 610,
+          "position": [
+            -184.95516765483154,
+            710.1904839245285,
+            -8694.94791292465
+          ],
+          "incoming": [
+            41.21005291408545,
+            -772.384150944004,
+            -1730.585105783636
+          ]
+        },
+        {
+          "stage": 2,
+          "tick": 638,
+          "position": [
+            -211.80185905367446,
+            574.9627429710067,
+            -9216.61451434173
+          ],
+          "incoming": [
+            40.45395301595706,
+            -373.6761351954368,
+            -1888.2362459006117
+          ]
+        },
+        {
+          "stage": 3,
+          "tick": 788,
+          "position": [
+            825.1068552446734,
+            5.443962380368318,
+            -11967.838257597854
+          ],
+          "incoming": [
+            768.8660574301713,
+            -805.7409424754885,
+            -1862.738809663978
+          ]
+        }
+      ],
+      "bounces": [
+        {
+          "tick": 350,
+          "id": "object:springwell-bounce",
+          "position": [
+            -212.6355760035785,
+            16.000000000000004,
+            -4298.066201450499
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "incoming": [
+            -19.202181474909185,
+            -1538.3715871247014,
+            -1662.0031146324425
+          ],
+          "outgoing": [
+            -19.202181474909185,
+            1307.615849055996,
+            -1662.0031146324425
+          ]
+        }
+      ],
+      "entryClearance": {
+        "tick": 476,
+        "lateral": -221.45606108127834,
+        "withinWidth": true,
+        "footHeight": 1006.2314429159399,
+        "surfaceHeight": 945.3255297565299,
+        "margin": 60.90591315940992
+      },
+      "peakSpeed": 2261.8618976844964,
+      "peakAfterBounce": 1079.6014927927167,
+      "traceOmitted": 0,
+      "courseSHA256": "7b98a18e7fd4f07c5492d759b79c7df297ced1a2556de2c01a2ecf2ec45ee1cc",
+      "inputSHA256": "b5fccbb7d4b14da84f884aa7afdae94884b5abbb68f7a0c454089e9d32b6b5c5",
+      "finalStateSHA256": "e3fe4160b9c0247d82ec027659705a8f4e18ff6f00b77f02f88426d063fe2110",
+      "replayStateExact": true,
+      "control": {
+        "change": "springwell-bounce surface: bounce → grip",
+        "inputSequenceExact": true,
+        "geometryAndSettingsExact": true,
+        "ticks": 836,
+        "finished": false,
+        "falls": 0,
+        "invalid": false,
+        "splits": [
+          "stage:0:split"
+        ],
+        "peakHeightAfterImpact": 16.001000000000005,
+        "finalPosition": [
+          159.2818370746705,
+          16.000999999999998,
+          -4426.024566754523
+        ],
+        "finalStateSHA256": "9e2b143630ccee0b8135f0470d0632637e3c53806d58dba516038589ec7c5e00"
+      }
+    }
+  ]
+}

@@ -1,0 +1,2298 @@
+{
+  "physicsVersion": "websurf-surf-renaissance-3",
+  "generated": "2026-12-01T05:00:27.388Z",
+  "scope": "One-tick causal-order specimens with explicit initial velocity; no course-completion or human-feel claim.",
+  "sourceSHA256": {
+    "physics.mjs": "c86d8744ee63dcaebcbd47db2e03bff38d369a3f55599aca6497eda1522d942d",
+    "collision.mjs": "ac2436af7cc7520f9dcaf6d91f570ec72cf0f1ffd958cab7f11b54c5f345b76d",
+    "simulation.mjs": "5e4ead0f4d1328c049a13bc0a8e1101d184bf7cbc6d2f44398f7da6b746fa5de"
+  },
+  "results": [
+    {
+      "id": "portal-before-wall",
+      "hz": 66,
+      "scene": {
+        "objects": [
+          {
+            "kind": "teleport",
+            "id": "portal",
+            "pos": [
+              0,
+              100,
+              -8
+            ],
+            "size": [
+              100,
+              100,
+              2
+            ],
+            "yaw": 0,
+            "dest": [
+              1000,
+              100,
+              0
+            ],
+            "arrival": 0,
+            "velocityPolicy": "preserve",
+            "checkpoint": false
+          },
+          {
+            "kind": "wall",
+            "id": "later-wall",
+            "pos": [
+              0,
+              100,
+              -40
+            ],
+            "size": [
+              100,
+              100,
+              2
+            ],
+            "yaw": 0
+          }
+        ],
+        "spawn": [
+          0,
+          100,
+          0
+        ],
+        "yaw": 0,
+        "killY": -10000
+      },
+      "initialVelocity": [
+        0,
+        0,
+        -3500
+      ],
+      "expected": {
+        "velocity": [
+          0,
+          0,
+          -3500
+        ],
+        "terminal": "teleport",
+        "noLaterSourceContacts": true
+      },
+      "observed": {
+        "position": [
+          1000,
+          100,
+          0
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ],
+        "done": false,
+        "teleports": 1,
+        "falls": 0,
+        "invalid": false,
+        "events": [
+          {
+            "type": "teleport",
+            "tick": 1,
+            "id": "portal",
+            "label": "portal",
+            "policy": "preserve",
+            "position": [
+              1000,
+              100,
+              0
+            ]
+          }
+        ],
+        "trace": {
+          "contacts": [
+            {
+              "tick": 1,
+              "time": 0.006571428571428572,
+              "id": "later-wall",
+              "kind": "wall",
+              "surface": "surf",
+              "position": [
+                0,
+                100,
+                -23
+              ],
+              "normal": [
+                0,
+                0,
+                1
+              ],
+              "incoming": [
+                0,
+                0,
+                -3500
+              ],
+              "outgoing": [
+                0,
+                0,
+                0
+              ],
+              "bodyVelocity": [
+                0,
+                0,
+                0
+              ],
+              "response": "clip",
+              "separating": false
+            }
+          ],
+          "segments": [
+            {
+              "a": [
+                0,
+                100,
+                0
+              ],
+              "b": [
+                0,
+                100,
+                -23
+              ],
+              "t0": 0,
+              "t1": 0.006571428571428572
+            },
+            {
+              "a": [
+                0,
+                100,
+                -22.999
+              ],
+              "b": [
+                0,
+                100,
+                -22.999
+              ],
+              "t0": 0.006571428571428572,
+              "t1": 0.015151515151515152
+            }
+          ],
+          "triggers": [
+            {
+              "tick": 1,
+              "time": 0.002,
+              "id": "portal",
+              "kind": "teleport",
+              "position": [
+                0,
+                100,
+                -7
+              ],
+              "velocity": [
+                0,
+                0,
+                -3500
+              ],
+              "occupancy": 0
+            }
+          ],
+          "discontinuities": [
+            {
+              "type": "teleport",
+              "id": "portal",
+              "tick": 1,
+              "position": [
+                1000,
+                100,
+                0
+              ]
+            }
+          ],
+          "omitted": {
+            "contacts": 0,
+            "segments": 0,
+            "triggers": 0
+          }
+        }
+      },
+      "velocityError": 3500,
+      "laterSourceContacts": 1
+    },
+    {
+      "id": "portal-before-bounce",
+      "hz": 66,
+      "scene": {
+        "objects": [
+          {
+            "kind": "teleport",
+            "id": "portal",
+            "pos": [
+              0,
+              100,
+              -8
+            ],
+            "size": [
+              100,
+              100,
+              2
+            ],
+            "yaw": 0,
+            "dest": [
+              1000,
+              100,
+              0
+            ],
+            "arrival": 0,
+            "velocityPolicy": "preserve",
+            "checkpoint": false
+          },
+          {
+            "kind": "wall",
+            "id": "later-wall",
+            "pos": [
+              0,
+              100,
+              -40
+            ],
+            "size": [
+              100,
+              100,
+              2
+            ],
+            "yaw": 0,
+            "surface": "bounce"
+          }
+        ],
+        "spawn": [
+          0,
+          100,
+          0
+        ],
+        "yaw": 0,
+        "killY": -10000
+      },
+      "initialVelocity": [
+        0,
+        0,
+        -3500
+      ],
+      "expected": {
+        "velocity": [
+          0,
+          0,
+          -3500
+        ],
+        "terminal": "teleport",
+        "noLaterSourceContacts": true
+      },
+      "observed": {
+        "position": [
+          1000,
+          100,
+          0
+        ],
+        "velocity": [
+          0,
+          0,
+          1400
+        ],
+        "done": false,
+        "teleports": 1,
+        "falls": 0,
+        "invalid": false,
+        "events": [
+          {
+            "type": "bounce",
+            "tick": 1,
+            "id": "later-wall",
+            "label": "later-wall",
+            "speed": 1400
+          },
+          {
+            "type": "teleport",
+            "tick": 1,
+            "id": "portal",
+            "label": "portal",
+            "policy": "preserve",
+            "position": [
+              1000,
+              100,
+              0
+            ]
+          }
+        ],
+        "trace": {
+          "contacts": [
+            {
+              "tick": 1,
+              "time": 0.006571428571428572,
+              "id": "later-wall",
+              "kind": "wall",
+              "surface": "bounce",
+              "position": [
+                0,
+                100,
+                -23
+              ],
+              "normal": [
+                0,
+                0,
+                1
+              ],
+              "incoming": [
+                0,
+                0,
+                -3500
+              ],
+              "outgoing": [
+                0,
+                0,
+                1400
+              ],
+              "bodyVelocity": [
+                0,
+                0,
+                0
+              ],
+              "response": "bounce",
+              "separating": true
+            }
+          ],
+          "segments": [
+            {
+              "a": [
+                0,
+                100,
+                0
+              ],
+              "b": [
+                0,
+                100,
+                -23
+              ],
+              "t0": 0,
+              "t1": 0.006571428571428572
+            },
+            {
+              "a": [
+                0,
+                100,
+                -22.999
+              ],
+              "b": [
+                0,
+                100,
+                -10.986878787878787
+              ],
+              "t0": 0.006571428571428572,
+              "t1": 0.015151515151515152
+            }
+          ],
+          "triggers": [
+            {
+              "tick": 1,
+              "time": 0.002,
+              "id": "portal",
+              "kind": "teleport",
+              "position": [
+                0,
+                100,
+                -7
+              ],
+              "velocity": [
+                0,
+                0,
+                -3500
+              ],
+              "occupancy": 0
+            }
+          ],
+          "discontinuities": [
+            {
+              "type": "teleport",
+              "id": "portal",
+              "tick": 1,
+              "position": [
+                1000,
+                100,
+                0
+              ]
+            }
+          ],
+          "omitted": {
+            "contacts": 0,
+            "segments": 0,
+            "triggers": 0
+          }
+        }
+      },
+      "velocityError": 4900,
+      "laterSourceContacts": 1
+    },
+    {
+      "id": "portal-before-void-surface",
+      "hz": 66,
+      "scene": {
+        "objects": [
+          {
+            "kind": "teleport",
+            "id": "portal",
+            "pos": [
+              0,
+              100,
+              -8
+            ],
+            "size": [
+              100,
+              100,
+              2
+            ],
+            "yaw": 0,
+            "dest": [
+              1000,
+              100,
+              0
+            ],
+            "arrival": 0,
+            "velocityPolicy": "preserve",
+            "checkpoint": false
+          },
+          {
+            "kind": "wall",
+            "id": "later-wall",
+            "pos": [
+              0,
+              100,
+              -40
+            ],
+            "size": [
+              100,
+              100,
+              2
+            ],
+            "yaw": 0,
+            "surface": "void"
+          }
+        ],
+        "spawn": [
+          0,
+          100,
+          0
+        ],
+        "yaw": 0,
+        "killY": -10000
+      },
+      "initialVelocity": [
+        0,
+        0,
+        -3500
+      ],
+      "expected": {
+        "velocity": [
+          0,
+          0,
+          -3500
+        ],
+        "terminal": "teleport",
+        "noLaterSourceContacts": true
+      },
+      "observed": {
+        "position": [
+          0,
+          100,
+          0
+        ],
+        "velocity": [
+          0,
+          0,
+          -3500
+        ],
+        "done": false,
+        "teleports": 0,
+        "falls": 1,
+        "invalid": false,
+        "events": [
+          {
+            "type": "fall",
+            "tick": 1,
+            "id": "void-surface",
+            "label": "void-surface",
+            "reason": "void-surface"
+          },
+          {
+            "type": "recover",
+            "tick": 1,
+            "id": "spawn",
+            "label": "spawn",
+            "checkpoint": false
+          }
+        ],
+        "trace": {
+          "contacts": [
+            {
+              "tick": 1,
+              "time": 0.006571428571428572,
+              "id": "later-wall",
+              "kind": "wall",
+              "surface": "void",
+              "position": [
+                0,
+                100,
+                -23
+              ],
+              "normal": [
+                0,
+                0,
+                1
+              ],
+              "incoming": [
+                0,
+                0,
+                -3500
+              ],
+              "outgoing": [
+                0,
+                0,
+                -3500
+              ],
+              "bodyVelocity": [
+                0,
+                0,
+                0
+              ],
+              "response": "void",
+              "separating": false
+            }
+          ],
+          "segments": [
+            {
+              "a": [
+                0,
+                100,
+                0
+              ],
+              "b": [
+                0,
+                100,
+                -23
+              ],
+              "t0": 0,
+              "t1": 0.006571428571428572
+            }
+          ],
+          "triggers": [],
+          "discontinuities": [
+            {
+              "type": "recover",
+              "id": "spawn",
+              "tick": 1,
+              "position": [
+                0,
+                100,
+                0
+              ]
+            }
+          ],
+          "omitted": {
+            "contacts": 0,
+            "segments": 0,
+            "triggers": 0
+          }
+        }
+      },
+      "velocityError": 0,
+      "laterSourceContacts": 0
+    },
+    {
+      "id": "portal-before-crusher",
+      "hz": 66,
+      "scene": {
+        "objects": [
+          {
+            "kind": "teleport",
+            "id": "portal",
+            "pos": [
+              0,
+              100,
+              -8
+            ],
+            "size": [
+              100,
+              100,
+              2
+            ],
+            "yaw": 0,
+            "dest": [
+              1000,
+              100,
+              0
+            ],
+            "arrival": 0,
+            "velocityPolicy": "preserve",
+            "checkpoint": false
+          },
+          {
+            "kind": "wall",
+            "id": "crusher--1",
+            "pos": [
+              -25,
+              100,
+              -40
+            ],
+            "size": [
+              2,
+              200,
+              160
+            ],
+            "yaw": 0,
+            "motion": {
+              "type": "oscillate",
+              "axis": [
+                1,
+                0,
+                0
+              ],
+              "amplitude": 100,
+              "period": 0.5,
+              "phase": 0,
+              "rotation": 0
+            }
+          },
+          {
+            "kind": "wall",
+            "id": "crusher-1",
+            "pos": [
+              25,
+              100,
+              -40
+            ],
+            "size": [
+              2,
+              200,
+              160
+            ],
+            "yaw": 0,
+            "motion": {
+              "type": "oscillate",
+              "axis": [
+                -1,
+                0,
+                0
+              ],
+              "amplitude": 100,
+              "period": 0.5,
+              "phase": 0,
+              "rotation": 0
+            }
+          }
+        ],
+        "spawn": [
+          0,
+          100,
+          0
+        ],
+        "yaw": 0,
+        "killY": -10000
+      },
+      "initialVelocity": [
+        0,
+        0,
+        -3500
+      ],
+      "expected": {
+        "velocity": [
+          0,
+          0,
+          -3500
+        ],
+        "terminal": "teleport",
+        "noLaterSourceContacts": true
+      },
+      "observed": {
+        "position": [
+          0,
+          100,
+          0
+        ],
+        "velocity": [
+          0,
+          0,
+          -3500
+        ],
+        "done": false,
+        "teleports": 0,
+        "falls": 1,
+        "invalid": false,
+        "events": [
+          {
+            "type": "crush",
+            "tick": 1,
+            "id": "crusher--1",
+            "label": "crusher--1"
+          },
+          {
+            "type": "fall",
+            "tick": 1,
+            "id": "crushed",
+            "label": "crushed",
+            "reason": "crushed"
+          },
+          {
+            "type": "recover",
+            "tick": 1,
+            "id": "spawn",
+            "label": "spawn",
+            "checkpoint": false
+          }
+        ],
+        "trace": {
+          "contacts": [
+            {
+              "tick": 1,
+              "time": 0.006375824040152724,
+              "id": "crusher--1",
+              "kind": "wall",
+              "surface": "surf",
+              "position": [
+                0,
+                100,
+                -22.315384140534533
+              ],
+              "normal": [
+                1,
+                0,
+                0
+              ],
+              "incoming": [
+                0,
+                0,
+                -3500
+              ],
+              "outgoing": [
+                1252.6058098294025,
+                0,
+                -3500
+              ],
+              "bodyVelocity": [
+                1252.6058098294025,
+                0,
+                0
+              ],
+              "response": "crush",
+              "separating": false
+            }
+          ],
+          "segments": [
+            {
+              "a": [
+                0,
+                100,
+                0
+              ],
+              "b": [
+                0,
+                100,
+                -22.315384140534533
+              ],
+              "t0": 0,
+              "t1": 0.006375824040152724
+            }
+          ],
+          "triggers": [],
+          "discontinuities": [
+            {
+              "type": "recover",
+              "id": "spawn",
+              "tick": 1,
+              "position": [
+                0,
+                100,
+                0
+              ]
+            }
+          ],
+          "omitted": {
+            "contacts": 0,
+            "segments": 0,
+            "triggers": 0
+          }
+        }
+      },
+      "velocityError": 0,
+      "laterSourceContacts": 0
+    },
+    {
+      "id": "finish-before-wall",
+      "hz": 66,
+      "scene": {
+        "objects": [
+          {
+            "kind": "finish",
+            "id": "finish",
+            "pos": [
+              0,
+              100,
+              -8
+            ],
+            "size": [
+              100,
+              100,
+              2
+            ],
+            "yaw": 0
+          },
+          {
+            "kind": "wall",
+            "id": "later-wall",
+            "pos": [
+              0,
+              100,
+              -40
+            ],
+            "size": [
+              100,
+              100,
+              2
+            ],
+            "yaw": 0
+          }
+        ],
+        "spawn": [
+          0,
+          100,
+          0
+        ],
+        "yaw": 0,
+        "killY": -10000
+      },
+      "initialVelocity": [
+        0,
+        0,
+        -3500
+      ],
+      "expected": {
+        "velocity": [
+          0,
+          0,
+          -3500
+        ],
+        "terminal": "finish",
+        "noLaterSourceContacts": true
+      },
+      "observed": {
+        "position": [
+          0,
+          100,
+          -22.999
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ],
+        "done": true,
+        "teleports": 0,
+        "falls": 0,
+        "invalid": false,
+        "events": [
+          {
+            "type": "finish",
+            "tick": 1,
+            "id": "finish",
+            "label": "finish",
+            "speed": 0
+          }
+        ],
+        "trace": {
+          "contacts": [
+            {
+              "tick": 1,
+              "time": 0.006571428571428572,
+              "id": "later-wall",
+              "kind": "wall",
+              "surface": "surf",
+              "position": [
+                0,
+                100,
+                -23
+              ],
+              "normal": [
+                0,
+                0,
+                1
+              ],
+              "incoming": [
+                0,
+                0,
+                -3500
+              ],
+              "outgoing": [
+                0,
+                0,
+                0
+              ],
+              "bodyVelocity": [
+                0,
+                0,
+                0
+              ],
+              "response": "clip",
+              "separating": false
+            }
+          ],
+          "segments": [
+            {
+              "a": [
+                0,
+                100,
+                0
+              ],
+              "b": [
+                0,
+                100,
+                -23
+              ],
+              "t0": 0,
+              "t1": 0.006571428571428572
+            },
+            {
+              "a": [
+                0,
+                100,
+                -22.999
+              ],
+              "b": [
+                0,
+                100,
+                -22.999
+              ],
+              "t0": 0.006571428571428572,
+              "t1": 0.015151515151515152
+            }
+          ],
+          "triggers": [
+            {
+              "tick": 1,
+              "time": 0.002,
+              "id": "finish",
+              "kind": "finish",
+              "position": [
+                0,
+                100,
+                -7
+              ],
+              "velocity": [
+                0,
+                0,
+                -3500
+              ],
+              "occupancy": 0
+            }
+          ],
+          "discontinuities": [],
+          "omitted": {
+            "contacts": 0,
+            "segments": 0,
+            "triggers": 0
+          }
+        }
+      },
+      "velocityError": 3500,
+      "laterSourceContacts": 1
+    },
+    {
+      "id": "moving-portal-orientation",
+      "hz": 66,
+      "scene": {
+        "objects": [
+          {
+            "kind": "teleport",
+            "id": "portal",
+            "pos": [
+              0,
+              100,
+              -30
+            ],
+            "size": [
+              400,
+              200,
+              2
+            ],
+            "yaw": 0,
+            "dest": [
+              1000,
+              100,
+              0
+            ],
+            "arrival": 90,
+            "velocityPolicy": "rotate",
+            "checkpoint": false,
+            "motion": {
+              "type": "rotate",
+              "axis": [
+                0,
+                0,
+                0
+              ],
+              "amplitude": 0,
+              "period": 2,
+              "phase": 0.125,
+              "rotation": 360
+            }
+          }
+        ],
+        "spawn": [
+          0,
+          100,
+          0
+        ],
+        "yaw": 0,
+        "killY": -10000
+      },
+      "initialVelocity": [
+        0,
+        0,
+        -3500
+      ],
+      "expected": {
+        "velocity": [
+          -2410.5399610742265,
+          0,
+          -2537.577012834146
+        ],
+        "terminal": "teleport",
+        "noLaterSourceContacts": true
+      },
+      "observed": {
+        "position": [
+          1000,
+          100,
+          0
+        ],
+        "velocity": [
+          -2354.3113079543837,
+          0,
+          -2589.8297753400934
+        ],
+        "done": false,
+        "teleports": 1,
+        "falls": 0,
+        "invalid": false,
+        "events": [
+          {
+            "type": "teleport",
+            "tick": 1,
+            "id": "portal",
+            "label": "portal",
+            "policy": "rotate",
+            "position": [
+              1000,
+              100,
+              0
+            ]
+          }
+        ],
+        "trace": {
+          "contacts": [],
+          "segments": [
+            {
+              "a": [
+                0,
+                100,
+                0
+              ],
+              "b": [
+                0,
+                100,
+                -26.515151515151516
+              ],
+              "t0": 0,
+              "t1": 0.007575757575757576
+            },
+            {
+              "a": [
+                0,
+                100,
+                -26.515151515151516
+              ],
+              "b": [
+                0,
+                100,
+                -53.03030303030303
+              ],
+              "t0": 0.007575757575757576,
+              "t1": 0.015151515151515152
+            }
+          ],
+          "triggers": [
+            {
+              "tick": 1,
+              "time": 0.008170435049362984,
+              "id": "portal",
+              "kind": "teleport",
+              "position": [
+                0,
+                100,
+                -28.596522672770448
+              ],
+              "velocity": [
+                0,
+                0,
+                -3500
+              ],
+              "occupancy": 0
+            }
+          ],
+          "discontinuities": [
+            {
+              "type": "teleport",
+              "id": "portal",
+              "tick": 1,
+              "position": [
+                1000,
+                100,
+                0
+              ]
+            }
+          ],
+          "omitted": {
+            "contacts": 0,
+            "segments": 0,
+            "triggers": 0
+          }
+        }
+      },
+      "velocityError": 76.75944646214278,
+      "laterSourceContacts": 0
+    },
+    {
+      "id": "portal-before-wall",
+      "hz": 100,
+      "scene": {
+        "objects": [
+          {
+            "kind": "teleport",
+            "id": "portal",
+            "pos": [
+              0,
+              100,
+              -8
+            ],
+            "size": [
+              100,
+              100,
+              2
+            ],
+            "yaw": 0,
+            "dest": [
+              1000,
+              100,
+              0
+            ],
+            "arrival": 0,
+            "velocityPolicy": "preserve",
+            "checkpoint": false
+          },
+          {
+            "kind": "wall",
+            "id": "later-wall",
+            "pos": [
+              0,
+              100,
+              -40
+            ],
+            "size": [
+              100,
+              100,
+              2
+            ],
+            "yaw": 0
+          }
+        ],
+        "spawn": [
+          0,
+          100,
+          0
+        ],
+        "yaw": 0,
+        "killY": -10000
+      },
+      "initialVelocity": [
+        0,
+        0,
+        -3500
+      ],
+      "expected": {
+        "velocity": [
+          0,
+          0,
+          -3500
+        ],
+        "terminal": "teleport",
+        "noLaterSourceContacts": true
+      },
+      "observed": {
+        "position": [
+          1000,
+          100,
+          0
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ],
+        "done": false,
+        "teleports": 1,
+        "falls": 0,
+        "invalid": false,
+        "events": [
+          {
+            "type": "teleport",
+            "tick": 1,
+            "id": "portal",
+            "label": "portal",
+            "policy": "preserve",
+            "position": [
+              1000,
+              100,
+              0
+            ]
+          }
+        ],
+        "trace": {
+          "contacts": [
+            {
+              "tick": 1,
+              "time": 0.006571428571428572,
+              "id": "later-wall",
+              "kind": "wall",
+              "surface": "surf",
+              "position": [
+                0,
+                100,
+                -23
+              ],
+              "normal": [
+                0,
+                0,
+                1
+              ],
+              "incoming": [
+                0,
+                0,
+                -3500
+              ],
+              "outgoing": [
+                0,
+                0,
+                0
+              ],
+              "bodyVelocity": [
+                0,
+                0,
+                0
+              ],
+              "response": "clip",
+              "separating": false
+            }
+          ],
+          "segments": [
+            {
+              "a": [
+                0,
+                100,
+                0
+              ],
+              "b": [
+                0,
+                100,
+                -23
+              ],
+              "t0": 0,
+              "t1": 0.006571428571428572
+            },
+            {
+              "a": [
+                0,
+                100,
+                -22.999
+              ],
+              "b": [
+                0,
+                100,
+                -22.999
+              ],
+              "t0": 0.006571428571428572,
+              "t1": 0.01
+            }
+          ],
+          "triggers": [
+            {
+              "tick": 1,
+              "time": 0.002,
+              "id": "portal",
+              "kind": "teleport",
+              "position": [
+                0,
+                100,
+                -7
+              ],
+              "velocity": [
+                0,
+                0,
+                -3500
+              ],
+              "occupancy": 0
+            }
+          ],
+          "discontinuities": [
+            {
+              "type": "teleport",
+              "id": "portal",
+              "tick": 1,
+              "position": [
+                1000,
+                100,
+                0
+              ]
+            }
+          ],
+          "omitted": {
+            "contacts": 0,
+            "segments": 0,
+            "triggers": 0
+          }
+        }
+      },
+      "velocityError": 3500,
+      "laterSourceContacts": 1
+    },
+    {
+      "id": "portal-before-bounce",
+      "hz": 100,
+      "scene": {
+        "objects": [
+          {
+            "kind": "teleport",
+            "id": "portal",
+            "pos": [
+              0,
+              100,
+              -8
+            ],
+            "size": [
+              100,
+              100,
+              2
+            ],
+            "yaw": 0,
+            "dest": [
+              1000,
+              100,
+              0
+            ],
+            "arrival": 0,
+            "velocityPolicy": "preserve",
+            "checkpoint": false
+          },
+          {
+            "kind": "wall",
+            "id": "later-wall",
+            "pos": [
+              0,
+              100,
+              -40
+            ],
+            "size": [
+              100,
+              100,
+              2
+            ],
+            "yaw": 0,
+            "surface": "bounce"
+          }
+        ],
+        "spawn": [
+          0,
+          100,
+          0
+        ],
+        "yaw": 0,
+        "killY": -10000
+      },
+      "initialVelocity": [
+        0,
+        0,
+        -3500
+      ],
+      "expected": {
+        "velocity": [
+          0,
+          0,
+          -3500
+        ],
+        "terminal": "teleport",
+        "noLaterSourceContacts": true
+      },
+      "observed": {
+        "position": [
+          1000,
+          100,
+          0
+        ],
+        "velocity": [
+          0,
+          0,
+          1400
+        ],
+        "done": false,
+        "teleports": 1,
+        "falls": 0,
+        "invalid": false,
+        "events": [
+          {
+            "type": "bounce",
+            "tick": 1,
+            "id": "later-wall",
+            "label": "later-wall",
+            "speed": 1400
+          },
+          {
+            "type": "teleport",
+            "tick": 1,
+            "id": "portal",
+            "label": "portal",
+            "policy": "preserve",
+            "position": [
+              1000,
+              100,
+              0
+            ]
+          }
+        ],
+        "trace": {
+          "contacts": [
+            {
+              "tick": 1,
+              "time": 0.006571428571428572,
+              "id": "later-wall",
+              "kind": "wall",
+              "surface": "bounce",
+              "position": [
+                0,
+                100,
+                -23
+              ],
+              "normal": [
+                0,
+                0,
+                1
+              ],
+              "incoming": [
+                0,
+                0,
+                -3500
+              ],
+              "outgoing": [
+                0,
+                0,
+                1400
+              ],
+              "bodyVelocity": [
+                0,
+                0,
+                0
+              ],
+              "response": "bounce",
+              "separating": true
+            }
+          ],
+          "segments": [
+            {
+              "a": [
+                0,
+                100,
+                0
+              ],
+              "b": [
+                0,
+                100,
+                -23
+              ],
+              "t0": 0,
+              "t1": 0.006571428571428572
+            },
+            {
+              "a": [
+                0,
+                100,
+                -22.999
+              ],
+              "b": [
+                0,
+                100,
+                -18.198999999999998
+              ],
+              "t0": 0.006571428571428572,
+              "t1": 0.01
+            }
+          ],
+          "triggers": [
+            {
+              "tick": 1,
+              "time": 0.002,
+              "id": "portal",
+              "kind": "teleport",
+              "position": [
+                0,
+                100,
+                -7
+              ],
+              "velocity": [
+                0,
+                0,
+                -3500
+              ],
+              "occupancy": 0
+            }
+          ],
+          "discontinuities": [
+            {
+              "type": "teleport",
+              "id": "portal",
+              "tick": 1,
+              "position": [
+                1000,
+                100,
+                0
+              ]
+            }
+          ],
+          "omitted": {
+            "contacts": 0,
+            "segments": 0,
+            "triggers": 0
+          }
+        }
+      },
+      "velocityError": 4900,
+      "laterSourceContacts": 1
+    },
+    {
+      "id": "portal-before-void-surface",
+      "hz": 100,
+      "scene": {
+        "objects": [
+          {
+            "kind": "teleport",
+            "id": "portal",
+            "pos": [
+              0,
+              100,
+              -8
+            ],
+            "size": [
+              100,
+              100,
+              2
+            ],
+            "yaw": 0,
+            "dest": [
+              1000,
+              100,
+              0
+            ],
+            "arrival": 0,
+            "velocityPolicy": "preserve",
+            "checkpoint": false
+          },
+          {
+            "kind": "wall",
+            "id": "later-wall",
+            "pos": [
+              0,
+              100,
+              -40
+            ],
+            "size": [
+              100,
+              100,
+              2
+            ],
+            "yaw": 0,
+            "surface": "void"
+          }
+        ],
+        "spawn": [
+          0,
+          100,
+          0
+        ],
+        "yaw": 0,
+        "killY": -10000
+      },
+      "initialVelocity": [
+        0,
+        0,
+        -3500
+      ],
+      "expected": {
+        "velocity": [
+          0,
+          0,
+          -3500
+        ],
+        "terminal": "teleport",
+        "noLaterSourceContacts": true
+      },
+      "observed": {
+        "position": [
+          0,
+          100,
+          0
+        ],
+        "velocity": [
+          0,
+          0,
+          -3500
+        ],
+        "done": false,
+        "teleports": 0,
+        "falls": 1,
+        "invalid": false,
+        "events": [
+          {
+            "type": "fall",
+            "tick": 1,
+            "id": "void-surface",
+            "label": "void-surface",
+            "reason": "void-surface"
+          },
+          {
+            "type": "recover",
+            "tick": 1,
+            "id": "spawn",
+            "label": "spawn",
+            "checkpoint": false
+          }
+        ],
+        "trace": {
+          "contacts": [
+            {
+              "tick": 1,
+              "time": 0.006571428571428572,
+              "id": "later-wall",
+              "kind": "wall",
+              "surface": "void",
+              "position": [
+                0,
+                100,
+                -23
+              ],
+              "normal": [
+                0,
+                0,
+                1
+              ],
+              "incoming": [
+                0,
+                0,
+                -3500
+              ],
+              "outgoing": [
+                0,
+                0,
+                -3500
+              ],
+              "bodyVelocity": [
+                0,
+                0,
+                0
+              ],
+              "response": "void",
+              "separating": false
+            }
+          ],
+          "segments": [
+            {
+              "a": [
+                0,
+                100,
+                0
+              ],
+              "b": [
+                0,
+                100,
+                -23
+              ],
+              "t0": 0,
+              "t1": 0.006571428571428572
+            }
+          ],
+          "triggers": [],
+          "discontinuities": [
+            {
+              "type": "recover",
+              "id": "spawn",
+              "tick": 1,
+              "position": [
+                0,
+                100,
+                0
+              ]
+            }
+          ],
+          "omitted": {
+            "contacts": 0,
+            "segments": 0,
+            "triggers": 0
+          }
+        }
+      },
+      "velocityError": 0,
+      "laterSourceContacts": 0
+    },
+    {
+      "id": "portal-before-crusher",
+      "hz": 100,
+      "scene": {
+        "objects": [
+          {
+            "kind": "teleport",
+            "id": "portal",
+            "pos": [
+              0,
+              100,
+              -8
+            ],
+            "size": [
+              100,
+              100,
+              2
+            ],
+            "yaw": 0,
+            "dest": [
+              1000,
+              100,
+              0
+            ],
+            "arrival": 0,
+            "velocityPolicy": "preserve",
+            "checkpoint": false
+          },
+          {
+            "kind": "wall",
+            "id": "crusher--1",
+            "pos": [
+              -25,
+              100,
+              -40
+            ],
+            "size": [
+              2,
+              200,
+              160
+            ],
+            "yaw": 0,
+            "motion": {
+              "type": "oscillate",
+              "axis": [
+                1,
+                0,
+                0
+              ],
+              "amplitude": 100,
+              "period": 0.5,
+              "phase": 0,
+              "rotation": 0
+            }
+          },
+          {
+            "kind": "wall",
+            "id": "crusher-1",
+            "pos": [
+              25,
+              100,
+              -40
+            ],
+            "size": [
+              2,
+              200,
+              160
+            ],
+            "yaw": 0,
+            "motion": {
+              "type": "oscillate",
+              "axis": [
+                -1,
+                0,
+                0
+              ],
+              "amplitude": 100,
+              "period": 0.5,
+              "phase": 0,
+              "rotation": 0
+            }
+          }
+        ],
+        "spawn": [
+          0,
+          100,
+          0
+        ],
+        "yaw": 0,
+        "killY": -10000
+      },
+      "initialVelocity": [
+        0,
+        0,
+        -3500
+      ],
+      "expected": {
+        "velocity": [
+          0,
+          0,
+          -3500
+        ],
+        "terminal": "teleport",
+        "noLaterSourceContacts": true
+      },
+      "observed": {
+        "position": [
+          0,
+          100,
+          0
+        ],
+        "velocity": [
+          0,
+          0,
+          -3500
+        ],
+        "done": false,
+        "teleports": 0,
+        "falls": 1,
+        "invalid": false,
+        "events": [
+          {
+            "type": "crush",
+            "tick": 1,
+            "id": "crusher--1",
+            "label": "crusher--1"
+          },
+          {
+            "type": "fall",
+            "tick": 1,
+            "id": "crushed",
+            "label": "crushed",
+            "reason": "crushed"
+          },
+          {
+            "type": "recover",
+            "tick": 1,
+            "id": "spawn",
+            "label": "spawn",
+            "checkpoint": false
+          }
+        ],
+        "trace": {
+          "contacts": [
+            {
+              "tick": 1,
+              "time": 0.006382983804447581,
+              "id": "crusher--1",
+              "kind": "wall",
+              "surface": "surf",
+              "position": [
+                0,
+                100,
+                -22.34044331556653
+              ],
+              "normal": [
+                1,
+                0,
+                0
+              ],
+              "incoming": [
+                0,
+                0,
+                -3500
+              ],
+              "outgoing": [
+                1252.5967557740103,
+                0,
+                -3500
+              ],
+              "bodyVelocity": [
+                1252.5967557740103,
+                0,
+                0
+              ],
+              "response": "crush",
+              "separating": false
+            }
+          ],
+          "segments": [
+            {
+              "a": [
+                0,
+                100,
+                0
+              ],
+              "b": [
+                0,
+                100,
+                -22.34044331556653
+              ],
+              "t0": 0,
+              "t1": 0.006382983804447581
+            }
+          ],
+          "triggers": [],
+          "discontinuities": [
+            {
+              "type": "recover",
+              "id": "spawn",
+              "tick": 1,
+              "position": [
+                0,
+                100,
+                0
+              ]
+            }
+          ],
+          "omitted": {
+            "contacts": 0,
+            "segments": 0,
+            "triggers": 0
+          }
+        }
+      },
+      "velocityError": 0,
+      "laterSourceContacts": 0
+    },
+    {
+      "id": "finish-before-wall",
+      "hz": 100,
+      "scene": {
+        "objects": [
+          {
+            "kind": "finish",
+            "id": "finish",
+            "pos": [
+              0,
+              100,
+              -8
+            ],
+            "size": [
+              100,
+              100,
+              2
+            ],
+            "yaw": 0
+          },
+          {
+            "kind": "wall",
+            "id": "later-wall",
+            "pos": [
+              0,
+              100,
+              -40
+            ],
+            "size": [
+              100,
+              100,
+              2
+            ],
+            "yaw": 0
+          }
+        ],
+        "spawn": [
+          0,
+          100,
+          0
+        ],
+        "yaw": 0,
+        "killY": -10000
+      },
+      "initialVelocity": [
+        0,
+        0,
+        -3500
+      ],
+      "expected": {
+        "velocity": [
+          0,
+          0,
+          -3500
+        ],
+        "terminal": "finish",
+        "noLaterSourceContacts": true
+      },
+      "observed": {
+        "position": [
+          0,
+          100,
+          -22.999
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ],
+        "done": true,
+        "teleports": 0,
+        "falls": 0,
+        "invalid": false,
+        "events": [
+          {
+            "type": "finish",
+            "tick": 1,
+            "id": "finish",
+            "label": "finish",
+            "speed": 0
+          }
+        ],
+        "trace": {
+          "contacts": [
+            {
+              "tick": 1,
+              "time": 0.006571428571428572,
+              "id": "later-wall",
+              "kind": "wall",
+              "surface": "surf",
+              "position": [
+                0,
+                100,
+                -23
+              ],
+              "normal": [
+                0,
+                0,
+                1
+              ],
+              "incoming": [
+                0,
+                0,
+                -3500
+              ],
+              "outgoing": [
+                0,
+                0,
+                0
+              ],
+              "bodyVelocity": [
+                0,
+                0,
+                0
+              ],
+              "response": "clip",
+              "separating": false
+            }
+          ],
+          "segments": [
+            {
+              "a": [
+                0,
+                100,
+                0
+              ],
+              "b": [
+                0,
+                100,
+                -23
+              ],
+              "t0": 0,
+              "t1": 0.006571428571428572
+            },
+            {
+              "a": [
+                0,
+                100,
+                -22.999
+              ],
+              "b": [
+                0,
+                100,
+                -22.999
+              ],
+              "t0": 0.006571428571428572,
+              "t1": 0.01
+            }
+          ],
+          "triggers": [
+            {
+              "tick": 1,
+              "time": 0.002,
+              "id": "finish",
+              "kind": "finish",
+              "position": [
+                0,
+                100,
+                -7
+              ],
+              "velocity": [
+                0,
+                0,
+                -3500
+              ],
+              "occupancy": 0
+            }
+          ],
+          "discontinuities": [],
+          "omitted": {
+            "contacts": 0,
+            "segments": 0,
+            "triggers": 0
+          }
+        }
+      },
+      "velocityError": 3500,
+      "laterSourceContacts": 1
+    },
+    {
+      "id": "moving-portal-orientation",
+      "hz": 100,
+      "scene": {
+        "objects": [
+          {
+            "kind": "teleport",
+            "id": "portal",
+            "pos": [
+              0,
+              100,
+              -30
+            ],
+            "size": [
+              400,
+              200,
+              2
+            ],
+            "yaw": 0,
+            "dest": [
+              1000,
+              100,
+              0
+            ],
+            "arrival": 90,
+            "velocityPolicy": "rotate",
+            "checkpoint": false,
+            "motion": {
+              "type": "rotate",
+              "axis": [
+                0,
+                0,
+                0
+              ],
+              "amplitude": 0,
+              "period": 2,
+              "phase": 0.125,
+              "rotation": 360
+            }
+          }
+        ],
+        "spawn": [
+          0,
+          100,
+          0
+        ],
+        "yaw": 0,
+        "killY": -10000
+      },
+      "initialVelocity": [
+        0,
+        0,
+        -3500
+      ],
+      "expected": {
+        "velocity": [
+          -2410.2662854771784,
+          0,
+          -2537.8369595173062
+        ],
+        "terminal": "teleport",
+        "noLaterSourceContacts": true
+      },
+      "observed": {
+        "position": [
+          1000,
+          100,
+          0
+        ],
+        "velocity": [
+          -2395.91487075041,
+          0,
+          -2551.3901959749405
+        ],
+        "done": false,
+        "teleports": 1,
+        "falls": 0,
+        "invalid": false,
+        "events": [
+          {
+            "type": "teleport",
+            "tick": 1,
+            "id": "portal",
+            "label": "portal",
+            "policy": "rotate",
+            "position": [
+              1000,
+              100,
+              0
+            ]
+          }
+        ],
+        "trace": {
+          "contacts": [],
+          "segments": [
+            {
+              "a": [
+                0,
+                100,
+                0
+              ],
+              "b": [
+                0,
+                100,
+                -35
+              ],
+              "t0": 0,
+              "t1": 0.01
+            }
+          ],
+          "triggers": [
+            {
+              "tick": 1,
+              "time": 0.008204762750921036,
+              "id": "portal",
+              "kind": "teleport",
+              "position": [
+                0,
+                100,
+                -28.716669628223627
+              ],
+              "velocity": [
+                0,
+                0,
+                -3500
+              ],
+              "occupancy": 0
+            }
+          ],
+          "discontinuities": [
+            {
+              "type": "teleport",
+              "id": "portal",
+              "tick": 1,
+              "position": [
+                1000,
+                100,
+                0
+              ]
+            }
+          ],
+          "omitted": {
+            "contacts": 0,
+            "segments": 0,
+            "triggers": 0
+          }
+        }
+      },
+      "velocityError": 19.739638373998897,
+      "laterSourceContacts": 0
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "browser": "141.0.7390.37",
+  "scope": "Actual theatre UI, exact in-browser input replay and Chromium/SwiftShader rendering. Camera controls are spectator-only. No physical feel, owner-device performance or Firefox WebGL claim.",
+  "verified": true,
+  "localPB": true,
+  "sessionHandoff": true,
+  "attemptDeepLink": true,
+  "groupedAttemptPicker": true,
+  "unfinishedPlayback": true,
+  "assistedContextPreserved": true,
+  "localPBReference": true,
+  "originalCourseRecoveredFromAttempt": true,
+  "attemptExport": true,
+  "attemptRemoval": true,
+  "historyReturn": true,
+  "scrubbing": true,
+  "cameraModes": 5,
+  "comparison": true,
+  "incompatibleRejected": true,
+  "rejectedImportRetainsIdentity": true,
+  "validInvalidValidImport": true,
+  "latestFileRequestWins": true,
+  "pendingFileReadCancellation": true,
+  "loadGenerationWaits": true,
+  "tamperRejected": true,
+  "PBStoreUnchanged": true,
+  "portableExport": true,
+  "CSV": true,
+  "contactInspection": {
+    "status": "ready",
+    "centerTick": 50,
+    "fromTick": 34,
+    "toTick": 65,
+    "rows": 32,
+    "selectedTick": 50,
+    "contacts": 1,
+    "overlay": false,
+    "working": false
+  },
+  "contactOverlay": {
+    "visible": true,
+    "contacts": 1,
+    "segments": 2,
+    "lines": 11,
+    "omittedContacts": 0,
+    "omittedSegments": 0
+  },
+  "contactJSON": true,
+  "contactCSV": true,
+  "contactCancellation": true,
+  "compactOverflow": false,
+  "lifecycle": [
+    {
+      "geometries": 13,
+      "textures": 3
+    },
+    {
+      "geometries": 13,
+      "textures": 3
+    },
+    {
+      "geometries": 13,
+      "textures": 3
+    }
+  ],
+  "errors": []
+}

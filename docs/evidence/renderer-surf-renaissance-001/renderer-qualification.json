@@ -1,0 +1,494 @@
+{
+  "rows": [
+    {
+      "id": "training-ridge",
+      "calls": 7,
+      "triangles": 30,
+      "courseChildren": 6,
+      "objects": 3,
+      "geometryTriangles": 16,
+      "dynamicObjects": 0,
+      "geometries": 6,
+      "textures": 2,
+      "width": 1440,
+      "height": 900,
+      "pixelRatio": 1,
+      "camera": [
+        1979.7376738546598,
+        2925.3856581314717,
+        112.153875224898
+      ]
+    },
+    {
+      "id": "canyon",
+      "calls": 7,
+      "triangles": 58,
+      "courseChildren": 6,
+      "objects": 17,
+      "geometryTriangles": 44,
+      "dynamicObjects": 0,
+      "geometries": 6,
+      "textures": 2,
+      "width": 1440,
+      "height": 900,
+      "pixelRatio": 1,
+      "camera": [
+        4215.752956572184,
+        5255.962439683589,
+        -137.54818230059027
+      ]
+    },
+    {
+      "id": "velocity",
+      "calls": 7,
+      "triangles": 50,
+      "courseChildren": 6,
+      "objects": 13,
+      "geometryTriangles": 36,
+      "dynamicObjects": 0,
+      "geometries": 6,
+      "textures": 2,
+      "width": 1440,
+      "height": 900,
+      "pixelRatio": 1,
+      "camera": [
+        5086.127039114883,
+        6244.565332104004,
+        -164.13793450119738
+      ]
+    },
+    {
+      "id": "tenfold-junction",
+      "calls": 12,
+      "triangles": 426,
+      "courseChildren": 10,
+      "objects": 37,
+      "geometryTriangles": 364,
+      "dynamicObjects": 0,
+      "geometries": 10,
+      "textures": 3,
+      "width": 1440,
+      "height": 900,
+      "pixelRatio": 1,
+      "camera": [
+        2721.3782003135275,
+        3813.182321670264,
+        1323.4647125447582
+      ]
+    },
+    {
+      "id": "river-terraces",
+      "calls": 13,
+      "triangles": 518,
+      "courseChildren": 11,
+      "objects": 30,
+      "geometryTriangles": 480,
+      "dynamicObjects": 0,
+      "geometries": 11,
+      "textures": 3,
+      "width": 1440,
+      "height": 900,
+      "pixelRatio": 1,
+      "camera": [
+        4649.47203888412,
+        4254.4427867531185,
+        422.6011649935872
+      ]
+    },
+    {
+      "id": "garden-descent",
+      "calls": 13,
+      "triangles": 690,
+      "courseChildren": 11,
+      "objects": 40,
+      "geometryTriangles": 640,
+      "dynamicObjects": 0,
+      "geometries": 11,
+      "textures": 3,
+      "width": 1440,
+      "height": 900,
+      "pixelRatio": 1,
+      "camera": [
+        3806.210597632666,
+        3088.8202744898144,
+        3217.9167607653235
+      ]
+    },
+    {
+      "id": "machine-drop",
+      "calls": 15,
+      "triangles": 374,
+      "courseChildren": 12,
+      "objects": 30,
+      "geometryTriangles": 300,
+      "dynamicObjects": 0,
+      "geometries": 12,
+      "textures": 3,
+      "width": 1440,
+      "height": 900,
+      "pixelRatio": 1,
+      "camera": [
+        2101.460610522984,
+        3098.603871901497,
+        502.1794400251715
+      ]
+    },
+    {
+      "id": "fruit-chambers",
+      "calls": 12,
+      "triangles": 474,
+      "courseChildren": 10,
+      "objects": 41,
+      "geometryTriangles": 412,
+      "dynamicObjects": 0,
+      "geometries": 10,
+      "textures": 3,
+      "width": 1440,
+      "height": 900,
+      "pixelRatio": 1,
+      "camera": [
+        2648.3933906721863,
+        3617.129709266926,
+        1628.4357238035795
+      ]
+    },
+    {
+      "id": "vegetable-foundry",
+      "calls": 15,
+      "triangles": 1006,
+      "courseChildren": 12,
+      "objects": 56,
+      "geometryTriangles": 872,
+      "dynamicObjects": 0,
+      "geometries": 12,
+      "textures": 3,
+      "width": 1440,
+      "height": 900,
+      "pixelRatio": 1,
+      "camera": [
+        4283.088593776706,
+        4113.317491356536,
+        1392.0266167887094
+      ]
+    },
+    {
+      "id": "glass-river",
+      "calls": 22,
+      "triangles": 732,
+      "courseChildren": 19,
+      "objects": 17,
+      "geometryTriangles": 620,
+      "dynamicObjects": 0,
+      "geometries": 12,
+      "textures": 10,
+      "width": 1440,
+      "height": 900,
+      "pixelRatio": 1,
+      "camera": [
+        5131.79309101478,
+        6757.517046439799,
+        97.57421731116756
+      ]
+    },
+    {
+      "id": "cathedral",
+      "calls": 29,
+      "triangles": 1328,
+      "courseChildren": 25,
+      "objects": 57,
+      "geometryTriangles": 1140,
+      "dynamicObjects": 0,
+      "geometries": 16,
+      "textures": 12,
+      "width": 1440,
+      "height": 900,
+      "pixelRatio": 1,
+      "camera": [
+        7334.91980835689,
+        10334.57069737068,
+        2268.7278436544893
+      ]
+    },
+    {
+      "id": "switchyard",
+      "calls": 31,
+      "triangles": 1606,
+      "courseChildren": 26,
+      "objects": 77,
+      "geometryTriangles": 1332,
+      "dynamicObjects": 0,
+      "geometries": 16,
+      "textures": 13,
+      "width": 1440,
+      "height": 900,
+      "pixelRatio": 1,
+      "camera": [
+        5601.279024105557,
+        7912.042732318916,
+        1090.9727185057045
+      ]
+    },
+    {
+      "id": "momentum-garden",
+      "calls": 30,
+      "triangles": 1032,
+      "courseChildren": 25,
+      "objects": 26,
+      "geometryTriangles": 832,
+      "dynamicObjects": 0,
+      "geometries": 16,
+      "textures": 12,
+      "width": 1440,
+      "height": 900,
+      "pixelRatio": 1,
+      "camera": [
+        4940.985879975905,
+        7382.4004585711355,
+        1105.107551121093
+      ]
+    },
+    {
+      "id": "helix",
+      "calls": 23,
+      "triangles": 908,
+      "courseChildren": 19,
+      "objects": 19,
+      "geometryTriangles": 760,
+      "dynamicObjects": 0,
+      "geometries": 12,
+      "textures": 10,
+      "width": 1440,
+      "height": 900,
+      "pixelRatio": 1,
+      "camera": [
+        5728.649431901418,
+        7948.626204789296,
+        2243.890048358424
+      ]
+    },
+    {
+      "id": "needle",
+      "calls": 22,
+      "triangles": 918,
+      "courseChildren": 18,
+      "objects": 21,
+      "geometryTriangles": 772,
+      "dynamicObjects": 0,
+      "geometries": 12,
+      "textures": 9,
+      "width": 1440,
+      "height": 900,
+      "pixelRatio": 1,
+      "camera": [
+        4258.366877596345,
+        5822.328620956296,
+        399.12076962039373
+      ]
+    },
+    {
+      "id": "foundry-ii",
+      "calls": 36,
+      "triangles": 1152,
+      "courseChildren": 26,
+      "objects": 48,
+      "geometryTriangles": 992,
+      "dynamicObjects": 5,
+      "geometries": 24,
+      "textures": 10,
+      "width": 1440,
+      "height": 900,
+      "pixelRatio": 1,
+      "camera": [
+        5767.213290530731,
+        7877.517685958481,
+        1245.6918016605568
+      ]
+    },
+    {
+      "id": "tidal-bowl",
+      "calls": 26,
+      "triangles": 3312,
+      "courseChildren": 21,
+      "objects": 16,
+      "geometryTriangles": 3192,
+      "dynamicObjects": 0,
+      "geometries": 16,
+      "textures": 8,
+      "width": 1440,
+      "height": 900,
+      "pixelRatio": 1,
+      "camera": [
+        3480.075759534543,
+        6548.796661734174,
+        513.286851840825
+      ]
+    },
+    {
+      "id": "pendulum",
+      "calls": 27,
+      "triangles": 666,
+      "courseChildren": 21,
+      "objects": 17,
+      "geometryTriangles": 558,
+      "dynamicObjects": 2,
+      "geometries": 18,
+      "textures": 8,
+      "width": 1440,
+      "height": 900,
+      "pixelRatio": 1,
+      "camera": [
+        4700.769478871914,
+        6830.589731668891,
+        1255.5601590258757
+      ]
+    }
+  ],
+  "lifecycle": [
+    {
+      "calls": 7,
+      "triangles": 30,
+      "courseChildren": 6,
+      "objects": 3,
+      "geometryTriangles": 16,
+      "dynamicObjects": 0,
+      "geometries": 6,
+      "textures": 3,
+      "width": 1440,
+      "height": 900,
+      "pixelRatio": 1,
+      "camera": [
+        -180,
+        465,
+        -40
+      ]
+    },
+    {
+      "calls": 7,
+      "triangles": 30,
+      "courseChildren": 6,
+      "objects": 3,
+      "geometryTriangles": 16,
+      "dynamicObjects": 0,
+      "geometries": 6,
+      "textures": 3,
+      "width": 1440,
+      "height": 900,
+      "pixelRatio": 1,
+      "camera": [
+        -180,
+        465,
+        -40
+      ]
+    },
+    {
+      "calls": 7,
+      "triangles": 30,
+      "courseChildren": 6,
+      "objects": 3,
+      "geometryTriangles": 16,
+      "dynamicObjects": 0,
+      "geometries": 6,
+      "textures": 3,
+      "width": 1440,
+      "height": 900,
+      "pixelRatio": 1,
+      "camera": [
+        -180,
+        465,
+        -40
+      ]
+    }
+  ],
+  "poses": [
+    {
+      "id": "object:sliding-gate",
+      "actual": [
+        620,
+        1860,
+        -1250
+      ],
+      "expected": [
+        620,
+        1860,
+        -1250
+      ],
+      "yaw": 0,
+      "expectedYaw": 0
+    },
+    {
+      "id": "object:press-head",
+      "actual": [
+        -2940,
+        1231.8221983093763,
+        -4300
+      ],
+      "expected": [
+        -2940,
+        1231.8221983093763,
+        -4300
+      ],
+      "yaw": 0,
+      "expectedYaw": 0
+    },
+    {
+      "id": "object:rotor",
+      "actual": [
+        2820,
+        -180,
+        -7200
+      ],
+      "expected": [
+        2820,
+        -180,
+        -7200
+      ],
+      "yaw": 0.6544984694978736,
+      "expectedYaw": 0.6544984694978736
+    },
+    {
+      "id": "object:lift",
+      "actual": [
+        1000,
+        -1669.8062264195162,
+        -10200
+      ],
+      "expected": [
+        1000,
+        -1669.8062264195162,
+        -10200
+      ],
+      "yaw": 0,
+      "expectedYaw": 0
+    },
+    {
+      "id": "object:moving-boost",
+      "actual": [
+        249.44088369076357,
+        -1500,
+        -10800
+      ],
+      "expected": [
+        249.44088369076357,
+        -1500,
+        -10800
+      ],
+      "yaw": 0,
+      "expectedYaw": 0
+    }
+  ],
+  "camera": {
+    "actual": [
+      -123.24700692882607,
+      2061.3846153846152,
+      -40
+    ],
+    "expected": [
+      -123.24700692882607,
+      2061.3846153846152,
+      -40
+    ],
+    "reducedMotionFov": 95,
+    "speedFov": 97.61818181818182
+  },
+  "pixelColors": 79
+}

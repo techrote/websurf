@@ -1,0 +1,60 @@
+import {getCourse,compileCourse} from './courses.mjs';
+import {createSimulation,PHYSICS_VERSION} from './simulation.mjs';
+import {makeRunIdentity} from './run-system.mjs';
+import {ReplayRecorder,verifyReplayAsync} from './replay.mjs';
+import {makeReplayBundle} from './replay-session.mjs';
+import {createRoutePursuit,courseGuidanceOptions} from './route-guidance.mjs';
+
+export const DEMONSTRATION_IDS=Object.freeze(['loom','spiral-atrium','braid-junction','counterweight','springwell','meridian','spillway']);
+export const DEMONSTRATION_LIMITS=Object.freeze({seconds:60,chunkTicks:256,sliceMs:8});
+
+/** Curated authored routes. Arbitrary imported courses cannot silently become a
+ * demonstrated line just by copying one of these course IDs. */
+export function demonstrationCatalog() {
+  return DEMONSTRATION_IDS.map(id=>{const course=getCourse(id);return {id,name:course.name,mode:course.mode,routes:course.design.routes.map(route=>({name:route.name,stages:[...route.stages]}))};});
+}
+
+/** Produce one local, bounded ordinary-input recording, then verify every input.
+ * No RunTracker or storage is instantiated. The context always says assisted
+ * controller demonstration, including on standard courses with no physical falls.
+ * A caller may show/compare the resulting replay; it is never a PB submission. */
+export async function buildCourseDemonstration(courseId,{hz=66,routeIndex=0,numericRuntime=globalThis.navigator?.userAgent||'Node demonstration',signal,onProgress=()=>{},schedule=()=>new Promise(resolve=>setTimeout(resolve,0))}={}) {
+  if(!DEMONSTRATION_IDS.includes(courseId))throw Error('This course has no curated example line.');
+  if(![66,100].includes(hz))throw Error('Example lines support 66 or 100 Hz.');
+  if(typeof numericRuntime!=='string'||numericRuntime.length>2048)throw Error('Invalid runtime identity.');
+  const course=getCourse(courseId),route=course.design.routes[routeIndex];
+  if(!Number.isInteger(routeIndex)||!route)throw Error('Choose an authored example route.');
+  const cancelled=()=>({ok:false,cancelled:true,bundle:null,reason:'Example line creation cancelled.'});
+  if(signal?.aborted)return cancelled();
+  const compiled=compileCourse(course),options={hz,launch:compiled.launch,gravity:800,killY:compiled.killY};
+  const identity=makeRunIdentity({course,courseId:course.id,physicsVersion:PHYSICS_VERSION,hz,settings:{...options,numericRuntime}});
+  const sim=createSimulation(compiled,{...options,trace:true}),controller=createRoutePursuit(course,route.stages,courseGuidanceOptions(course,route.stages));
+  const recorder=new ReplayRecorder(identity,{initialState:sim.state}),physicalStages=new Set(),splits=[];
+  const clock=()=>globalThis.performance?.now?.()??Date.now(),maximum=hz*DEMONSTRATION_LIMITS.seconds;
+  onProgress({phase:'recording',tick:0,total:maximum,seconds:0,fraction:0});
+  while(!sim.state.done&&sim.state.tick<maximum) {
+    if(signal?.aborted)return cancelled();
+    const started=clock();
+    for(let count=0;count<DEMONSTRATION_LIMITS.chunkTicks&&!sim.state.done&&sim.state.tick<maximum;count++) {
+      const input=controller.input(sim.state);sim.step(input);recorder.record(input,sim.state);
+      if(sim.state.invalid||sim.state.falls||sim.state.assisted)return {ok:false,bundle:null,reason:'The example controller did not keep a valid continuous line in this runtime. Try riding the course directly.',tick:sim.state.tick};
+      for(const contact of sim.state.trace.contacts){const match=/^stage:(\d+):/.exec(contact.id);if(match)physicalStages.add(Number(match[1]));}
+      for(const event of sim.state.events)if(event.type==='split')splits.push(event.id);
+      if(Object.values(sim.state.trace.omitted).some(value=>value>0))return {ok:false,bundle:null,reason:'Example contact observations exceeded their bounded recording budget.'};
+      if(count%16===15&&clock()-started>=DEMONSTRATION_LIMITS.sliceMs)break;
+    }
+    onProgress({phase:'recording',tick:sim.state.tick,total:maximum,seconds:sim.state.tick/hz,fraction:sim.state.tick/maximum});
+    await schedule();
+  }
+  if(signal?.aborted)return cancelled();
+  if(!sim.state.done)return {ok:false,bundle:null,reason:'The example did not finish within its 60-second simulation budget.'};
+  const expectedSplits=route.stages.filter(stage=>course.stageProperties[stage].split).map(stage=>'stage:'+stage+':split');
+  if(sim.state.teleports||JSON.stringify([...physicalStages])!==JSON.stringify(route.stages)||JSON.stringify(splits)!==JSON.stringify(expectedSplits))return {ok:false,bundle:null,reason:'The example did not follow every physical section and split of its authored route.'};
+  const replay=recorder.finish(sim.state);
+  const verification=await verifyReplayAsync(replay,()=>createSimulation(compiled,options),identity,{signal,schedule,chunkTicks:DEMONSTRATION_LIMITS.chunkTicks,sliceMs:DEMONSTRATION_LIMITS.sliceMs,onProgress(progress){onProgress({...progress,phase:'verifying',seconds:progress.tick/hz});}});
+  if(signal?.aborted)return cancelled();
+  if(!verification.ok)return {ok:false,cancelled:Boolean(verification.cancelled),bundle:null,verification,reason:verification.reason};
+  const context={label:course.name+' / '+route.name+' / example line',status:'assisted',source:'Controller demonstration',reason:'Locally generated ordinary-input example. It is a learning reference, not a human run or a competitive personal best.'};
+  return {ok:true,bundle:makeReplayBundle({course,replay,context}),verification,route:{name:route.name,stages:[...route.stages]},
+    provenance:{kind:'controller-demonstration',version:1,physicsVersion:PHYSICS_VERSION,hz,parameters:{...controller.settings},physicalStages:[...physicalStages],splits,competitiveEligibility:'never-submitted'}};
+}

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111d2c">
+  <title>Course collection — WebSurf</title><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="collection.css">
+</head>
+<body>
+  <header><a class="brand" href="index.html"><img src="icon.svg" alt="" width="36" height="36"><span>WEBSURF<small>FOLLOW THE LINE</small></span></a><nav aria-label="Tools"><a href="index.html">Ride</a><a href="workshop.html">Workshop</a><a href="replay-theatre.html">Replay theatre</a><a href="lab.html">Physics Lab</a></nav></header>
+  <main>
+    <section class="intro"><div><p class="eyebrow">COURSES / YOUR LOCAL FOUNDRY</p><h1>A line worth keeping.</h1><p>Find your next descent. Keep the courses you build. Send someone a line to chase.</p></div><div class="collection-stats"><strong id="collection-count">Loading…</strong><span id="collection-storage">Local courses stay in this browser.</span></div></section>
+    <section class="collection-tools" aria-label="Collection actions"><div><label class="button primary" for="course-import">Import courses <span>＋</span><input id="course-import" type="file" accept=".json,application/json" multiple></label><button id="export-collection">Export saved collection</button><a class="button" href="workshop.html">Build a course →</a></div><span>Drop course JSON files anywhere on this page.</span></section>
+    <p id="storage-warning" class="warning" role="status"></p><p id="collection-message" role="status" aria-live="polite"></p>
+    <div class="filters"><label><span class="eyebrow">FIND YOUR LINE</span><input id="search" type="search" placeholder="Search courses, themes, descriptions…" autocomplete="off"></label><label><span class="eyebrow">SHOW</span><select id="category"><option value="all">All courses</option><option value="new">New lines</option><option value="technical">Technical / advanced</option><option value="lab">Experimental LAB</option><option value="reference">Original references</option><option value="saved">Your saved courses</option><option value="favorites">Saved favorites</option></select></label><label><span class="eyebrow">PB AT</span><select id="rate"><option value="66">66 Hz</option><option value="100">100 Hz</option></select></label></div>
+    <div class="grid-caption"><span id="visible-count"></span><span>Geometry previews · white entry / mint exit</span></div>
+    <section id="course-grid" aria-label="Courses"></section><section id="empty" hidden><h2>No lines here yet.</h2><p>Try another search, save a course from the Workshop, or import a JSON file.</p></section>
+    <div id="undo-bar" hidden>Course removed from your collection. <button id="undo-remove">Undo remove</button></div>
+    <footer><span>Files and share links use the same editable course format. No account or upload.</span><a href="evaluator.html">Owner evaluator ↗</a></footer>
+  </main>
+  <dialog id="share-dialog"><form method="dialog"><button class="dialog-close" aria-label="Close share dialog">×</button></form><p class="eyebrow">SHARE A LINE</p><h2 id="share-title"></h2><p>The complete course is in this link. Opening it leaves the recipient’s saved drafts unchanged.</p><label for="share-url">Course link</label><textarea id="share-url" rows="4" readonly></textarea><div class="dialog-actions"><button id="copy-link" class="primary">Copy link</button><button id="download-shared">Download JSON</button></div><p id="share-message" role="status"></p></dialog>
+  <div id="drop-overlay" hidden>Drop course JSON to add it to your collection.</div>
+  <script type="module" src="collection.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,1226 @@
+{
+  "generated": "2026-12-01T05:27:37.886Z",
+  "referenceCommit": "710e57c8526d36a9030072df69c6d401f3067981",
+  "referencePhysicsVersion": "websurf-surf-renaissance-3",
+  "physicsVersion": "websurf-surf-renaissance-4",
+  "referenceSourceSHA256": {
+    "physics.mjs": "c86d8744ee63dcaebcbd47db2e03bff38d369a3f55599aca6497eda1522d942d",
+    "collision.mjs": "ac2436af7cc7520f9dcaf6d91f570ec72cf0f1ffd958cab7f11b54c5f345b76d",
+    "simulation.mjs": "5e4ead0f4d1328c049a13bc0a8e1101d184bf7cbc6d2f44398f7da6b746fa5de"
+  },
+  "sourceSHA256": {
+    "physics.mjs": "c86d8744ee63dcaebcbd47db2e03bff38d369a3f55599aca6497eda1522d942d",
+    "collision.mjs": "ac2436af7cc7520f9dcaf6d91f570ec72cf0f1ffd958cab7f11b54c5f345b76d",
+    "simulation.mjs": "a6959bc3e8ba10938b6fdb69197d7df31f5b705efda4333dcb4ee1327a822daf"
+  },
+  "host": {
+    "runtime": "v24.22.3",
+    "platform": "linux",
+    "architecture": "x64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "logicalCPUs": 9,
+    "loadAtStart": [
+      0.01,
+      0.16,
+      0.31
+    ],
+    "loadAtEnd": [
+      0.29,
+      0.21,
+      0.32
+    ]
+  },
+  "scope": "Observational cloud-host Node simulation comparison. Same compiled geometry, stored ordinary input sequence and explicit reset schedule are used for each version. Trace capture and rendering are disabled. There is no timing acceptance threshold or owner-device/frame-rate claim.",
+  "method": {
+    "passes": 3,
+    "order": "v3/v4, v4/v3, v3/v4 within each specimen/rate",
+    "ticksPerPass": 4000,
+    "warmupTicksPerPass": 200,
+    "timed": "Only sim.step(input); scene/world creation, state assertions, input lookup and reset are outside the timed window.",
+    "limits": "Wall-clock samples include host scheduling, JIT and garbage collection. Small sub-millisecond ratios are sensitive to these effects. Geometry is shared but intended contact-semantic changes may alter candidate/contact counts."
+  },
+  "specimens": [
+    {
+      "id": "sparse-stress",
+      "description": "Existing 64-stage/128-object stress map. Same reference-recorded ordinary normal-feedback inputs for both versions.",
+      "authored": {
+        "stages": 64,
+        "objects": 128,
+        "seed": "surf-renaissance-001"
+      },
+      "world": {
+        "objects": 384,
+        "triangles": 4096,
+        "movingObjects": 16,
+        "triggers": 128,
+        "terminalVolumes": 64
+      },
+      "compiledSHA256": "dcaa7f34f4e271e234431d2f4e20e32d10f6c734f1c93cb3c2998026c5e5ee57",
+      "rates": [
+        {
+          "hz": 66,
+          "inputSHA256": "d1de91003e095c82f46f69be645a71eb0cd524a99103fb871977ba2d5efb13bf",
+          "resetScheduleSHA256": "f7c99b2369d3df4ef1611d2d2edea8c6099d33539f556bf0089d73dab83841fa",
+          "versions": [
+            {
+              "label": "v3",
+              "physicsVersion": "websurf-surf-renaissance-3",
+              "passes": [
+                {
+                  "pass": 1,
+                  "initializeMs": 20.96670499999982,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.2600835373684174,
+                    "p50": 0.2519720000000234,
+                    "p95": 0.4406890000000203,
+                    "p99": 0.7045780000003106,
+                    "max": 5.450702000000092
+                  },
+                  "collisions": {
+                    "meanCandidates": 32.865,
+                    "maxCandidates": 72,
+                    "meanContacts": 0.7157894736842105,
+                    "maxContacts": 2,
+                    "maxContactPlanes": 2,
+                    "records": 4224
+                  },
+                  "explicitResets": 0,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "38b7130d6560e38a2985f437feaeaa6c07647bcd0a825d39e2365ff3e67dd768"
+                },
+                {
+                  "pass": 2,
+                  "initializeMs": 22.532333000000108,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.23532072052630992,
+                    "p50": 0.24100600000019767,
+                    "p95": 0.4114259999996648,
+                    "p99": 0.5641820000000735,
+                    "max": 2.243225000000166
+                  },
+                  "collisions": {
+                    "meanCandidates": 32.865,
+                    "maxCandidates": 72,
+                    "meanContacts": 0.7157894736842105,
+                    "maxContacts": 2,
+                    "maxContactPlanes": 2,
+                    "records": 4224
+                  },
+                  "explicitResets": 0,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "38b7130d6560e38a2985f437feaeaa6c07647bcd0a825d39e2365ff3e67dd768"
+                },
+                {
+                  "pass": 3,
+                  "initializeMs": 20.103642999999465,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.2225041571052725,
+                    "p50": 0.23829100000057224,
+                    "p95": 0.3797000000004118,
+                    "p99": 0.49567000000024564,
+                    "max": 4.15922799999953
+                  },
+                  "collisions": {
+                    "meanCandidates": 32.865,
+                    "maxCandidates": 72,
+                    "meanContacts": 0.7157894736842105,
+                    "maxContacts": 2,
+                    "maxContactPlanes": 2,
+                    "records": 4224
+                  },
+                  "explicitResets": 0,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "38b7130d6560e38a2985f437feaeaa6c07647bcd0a825d39e2365ff3e67dd768"
+                }
+              ],
+              "aggregateSimulationMs": {
+                "mean": 0.23930280499999934,
+                "p50": 0.24258800000006886,
+                "p95": 0.4128289999998742,
+                "p99": 0.5707109999998465,
+                "max": 5.450702000000092
+              }
+            },
+            {
+              "label": "v4",
+              "physicsVersion": "websurf-surf-renaissance-4",
+              "passes": [
+                {
+                  "pass": 1,
+                  "initializeMs": 36.347068000000036,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.3462219476315795,
+                    "p50": 0.3085949999999684,
+                    "p95": 0.705410000000029,
+                    "p99": 1.618855000000167,
+                    "max": 3.984671000000162
+                  },
+                  "collisions": {
+                    "meanCandidates": 32.865,
+                    "maxCandidates": 72,
+                    "meanContacts": 0.7157894736842105,
+                    "maxContacts": 2,
+                    "maxContactPlanes": 2,
+                    "records": 4224
+                  },
+                  "explicitResets": 0,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "38b7130d6560e38a2985f437feaeaa6c07647bcd0a825d39e2365ff3e67dd768"
+                },
+                {
+                  "pass": 2,
+                  "initializeMs": 24.863327000000027,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.3087192828947376,
+                    "p50": 0.3064910000002783,
+                    "p95": 0.591881999999714,
+                    "p99": 0.8138189999999668,
+                    "max": 4.572116999999707
+                  },
+                  "collisions": {
+                    "meanCandidates": 32.865,
+                    "maxCandidates": 72,
+                    "meanContacts": 0.7157894736842105,
+                    "maxContacts": 2,
+                    "maxContactPlanes": 2,
+                    "records": 4224
+                  },
+                  "explicitResets": 0,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "38b7130d6560e38a2985f437feaeaa6c07647bcd0a825d39e2365ff3e67dd768"
+                },
+                {
+                  "pass": 3,
+                  "initializeMs": 17.02571700000044,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.2883583544736937,
+                    "p50": 0.30191500000000815,
+                    "p95": 0.5230309999997189,
+                    "p99": 0.7218939999993381,
+                    "max": 4.538692000000083
+                  },
+                  "collisions": {
+                    "meanCandidates": 32.865,
+                    "maxCandidates": 72,
+                    "meanContacts": 0.7157894736842105,
+                    "maxContacts": 2,
+                    "maxContactPlanes": 2,
+                    "records": 4224
+                  },
+                  "explicitResets": 0,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "38b7130d6560e38a2985f437feaeaa6c07647bcd0a825d39e2365ff3e67dd768"
+                }
+              ],
+              "aggregateSimulationMs": {
+                "mean": 0.3144331950000036,
+                "p50": 0.3049799999998868,
+                "p95": 0.6042710000001534,
+                "p99": 1.0722599999999147,
+                "max": 4.572116999999707
+              }
+            }
+          ],
+          "v4OverV3": {
+            "p50": 1.257193265948028,
+            "p95": 1.463731956815867,
+            "mean": 1.3139553253460796
+          }
+        },
+        {
+          "hz": 100,
+          "inputSHA256": "2a564fa45bb46aa39397cd90074f8eaef59e2b03c0436acd58f04caad476c9a4",
+          "resetScheduleSHA256": "f7c99b2369d3df4ef1611d2d2edea8c6099d33539f556bf0089d73dab83841fa",
+          "versions": [
+            {
+              "label": "v3",
+              "physicsVersion": "websurf-surf-renaissance-3",
+              "passes": [
+                {
+                  "pass": 1,
+                  "initializeMs": 22.126643000001422,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.22576019078947243,
+                    "p50": 0.2378500000013446,
+                    "p95": 0.3908659999997326,
+                    "p99": 0.5968790000006265,
+                    "max": 2.6523080000006303
+                  },
+                  "collisions": {
+                    "meanCandidates": 31.027631578947368,
+                    "maxCandidates": 88,
+                    "meanContacts": 0.6331578947368421,
+                    "maxContacts": 3,
+                    "maxContactPlanes": 2,
+                    "records": 4224
+                  },
+                  "explicitResets": 0,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "6ecac37ba72ed680dc10bb6f24f40e9e4b861de243ca87a4301e450cb0d6c3f8"
+                },
+                {
+                  "pass": 2,
+                  "initializeMs": 16.722641000000294,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.24241598657891938,
+                    "p50": 0.23920299999917916,
+                    "p95": 0.39046500000040396,
+                    "p99": 1.2257770000014716,
+                    "max": 4.265264999999999
+                  },
+                  "collisions": {
+                    "meanCandidates": 31.027631578947368,
+                    "maxCandidates": 88,
+                    "meanContacts": 0.6331578947368421,
+                    "maxContacts": 3,
+                    "maxContactPlanes": 2,
+                    "records": 4224
+                  },
+                  "explicitResets": 0,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "6ecac37ba72ed680dc10bb6f24f40e9e4b861de243ca87a4301e450cb0d6c3f8"
+                },
+                {
+                  "pass": 3,
+                  "initializeMs": 15.910104000000501,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.220267806842098,
+                    "p50": 0.23767100000077335,
+                    "p95": 0.38894299999992654,
+                    "p99": 0.5894090000001597,
+                    "max": 1.2336680000007618
+                  },
+                  "collisions": {
+                    "meanCandidates": 31.027631578947368,
+                    "maxCandidates": 88,
+                    "meanContacts": 0.6331578947368421,
+                    "maxContacts": 3,
+                    "maxContactPlanes": 2,
+                    "records": 4224
+                  },
+                  "explicitResets": 0,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "6ecac37ba72ed680dc10bb6f24f40e9e4b861de243ca87a4301e450cb0d6c3f8"
+                }
+              ],
+              "aggregateSimulationMs": {
+                "mean": 0.22948132807016328,
+                "p50": 0.23820100000011735,
+                "p95": 0.38962399999945774,
+                "p99": 0.6610139999993407,
+                "max": 4.265264999999999
+              }
+            },
+            {
+              "label": "v4",
+              "physicsVersion": "websurf-surf-renaissance-4",
+              "passes": [
+                {
+                  "pass": 1,
+                  "initializeMs": 21.274779000001217,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.2773224536842109,
+                    "p50": 0.2979190000005474,
+                    "p95": 0.5184129999997822,
+                    "p99": 0.7803399999993417,
+                    "max": 3.0143019999995886
+                  },
+                  "collisions": {
+                    "meanCandidates": 31.027631578947368,
+                    "maxCandidates": 88,
+                    "meanContacts": 0.6331578947368421,
+                    "maxContacts": 3,
+                    "maxContactPlanes": 2,
+                    "records": 4224
+                  },
+                  "explicitResets": 0,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "6ecac37ba72ed680dc10bb6f24f40e9e4b861de243ca87a4301e450cb0d6c3f8"
+                },
+                {
+                  "pass": 2,
+                  "initializeMs": 21.119230000000243,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.2641087255263138,
+                    "p50": 0.29725800000051095,
+                    "p95": 0.49729300000035437,
+                    "p99": 0.6418259999991278,
+                    "max": 0.9998630000009143
+                  },
+                  "collisions": {
+                    "meanCandidates": 31.027631578947368,
+                    "maxCandidates": 88,
+                    "meanContacts": 0.6331578947368421,
+                    "maxContacts": 3,
+                    "maxContactPlanes": 2,
+                    "records": 4224
+                  },
+                  "explicitResets": 0,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "6ecac37ba72ed680dc10bb6f24f40e9e4b861de243ca87a4301e450cb0d6c3f8"
+                },
+                {
+                  "pass": 3,
+                  "initializeMs": 22.750443999999334,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.25851980157892906,
+                    "p50": 0.29693699999916134,
+                    "p95": 0.4761609999986831,
+                    "p99": 0.6304789999994682,
+                    "max": 1.0881740000004356
+                  },
+                  "collisions": {
+                    "meanCandidates": 31.027631578947368,
+                    "maxCandidates": 88,
+                    "meanContacts": 0.6331578947368421,
+                    "maxContacts": 3,
+                    "maxContactPlanes": 2,
+                    "records": 4224
+                  },
+                  "explicitResets": 0,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "6ecac37ba72ed680dc10bb6f24f40e9e4b861de243ca87a4301e450cb0d6c3f8"
+                }
+              ],
+              "aggregateSimulationMs": {
+                "mean": 0.26665032692981794,
+                "p50": 0.2973180000008142,
+                "p95": 0.4942579999988084,
+                "p99": 0.6688460000004852,
+                "max": 3.0143019999995886
+              }
+            }
+          ],
+          "v4OverV3": {
+            "p50": 1.2481811579324509,
+            "p95": 1.2685512186094703,
+            "mean": 1.1619695997588542
+          }
+        }
+      ]
+    },
+    {
+      "id": "canyon-static",
+      "description": "Unmodified original Canyon: static geometry and one finish volume. Full ordinary-input runs repeat after finish.",
+      "authored": {
+        "course": "canyon"
+      },
+      "world": {
+        "objects": 17,
+        "triangles": 32,
+        "movingObjects": 0,
+        "triggers": 1,
+        "terminalVolumes": 1
+      },
+      "compiledSHA256": "96dad6c360d5ecdd6aa55ef78e87bfd0fadaa5f3862a38bbafb2333f3bb55acb",
+      "rates": [
+        {
+          "hz": 66,
+          "inputSHA256": "5d490704481e79130efa735fc9400850febd6829b2717d618d051f9187e46a02",
+          "resetScheduleSHA256": "0a6e64f508ae3ce5f5abde0059bcb1903eb98588325eda5446e8951d33741bc2",
+          "versions": [
+            {
+              "label": "v3",
+              "physicsVersion": "websurf-surf-renaissance-3",
+              "passes": [
+                {
+                  "pass": 1,
+                  "initializeMs": 0.20665399999961664,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.01557331763158369,
+                    "p50": 0.017665999999735504,
+                    "p95": 0.022773999999117223,
+                    "p99": 0.05026399999951536,
+                    "max": 1.0875519999990502
+                  },
+                  "collisions": {
+                    "meanCandidates": 3.5957894736842104,
+                    "maxCandidates": 8,
+                    "meanContacts": 0.658157894736842,
+                    "maxContacts": 1,
+                    "maxContactPlanes": 1,
+                    "records": 32
+                  },
+                  "explicitResets": 3,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "f2d75d331fdb2fef0d58f751e0f805cb96d9831a68feca5223213ae51cb5b798"
+                },
+                {
+                  "pass": 2,
+                  "initializeMs": 0.18582400000013877,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.015502801578948396,
+                    "p50": 0.01692399999956251,
+                    "p95": 0.023785000001225853,
+                    "p99": 0.05121599999984028,
+                    "max": 1.2868760000001203
+                  },
+                  "collisions": {
+                    "meanCandidates": 3.5957894736842104,
+                    "maxCandidates": 8,
+                    "meanContacts": 0.658157894736842,
+                    "maxContacts": 1,
+                    "maxContactPlanes": 1,
+                    "records": 32
+                  },
+                  "explicitResets": 3,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "f2d75d331fdb2fef0d58f751e0f805cb96d9831a68feca5223213ae51cb5b798"
+                },
+                {
+                  "pass": 3,
+                  "initializeMs": 0.10489400000005844,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.017129276578950196,
+                    "p50": 0.01724599999943166,
+                    "p95": 0.026178000000072643,
+                    "p99": 0.06762999999955355,
+                    "max": 0.9139869999999064
+                  },
+                  "collisions": {
+                    "meanCandidates": 3.5957894736842104,
+                    "maxCandidates": 8,
+                    "meanContacts": 0.658157894736842,
+                    "maxContacts": 1,
+                    "maxContactPlanes": 1,
+                    "records": 32
+                  },
+                  "explicitResets": 3,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "f2d75d331fdb2fef0d58f751e0f805cb96d9831a68feca5223213ae51cb5b798"
+                }
+              ],
+              "aggregateSimulationMs": {
+                "mean": 0.01606846526316076,
+                "p50": 0.017234999999345746,
+                "p95": 0.02328500000112399,
+                "p99": 0.05414999999993597,
+                "max": 1.2868760000001203
+              }
+            },
+            {
+              "label": "v4",
+              "physicsVersion": "websurf-surf-renaissance-4",
+              "passes": [
+                {
+                  "pass": 1,
+                  "initializeMs": 0.27164000000084343,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.019064060263179656,
+                    "p50": 0.020610999999917112,
+                    "p95": 0.030393999999432708,
+                    "p99": 0.0781650000008085,
+                    "max": 0.7777659999992466
+                  },
+                  "collisions": {
+                    "meanCandidates": 3.5957894736842104,
+                    "maxCandidates": 8,
+                    "meanContacts": 0.658157894736842,
+                    "maxContacts": 1,
+                    "maxContactPlanes": 1,
+                    "records": 32
+                  },
+                  "explicitResets": 3,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "f2d75d331fdb2fef0d58f751e0f805cb96d9831a68feca5223213ae51cb5b798"
+                },
+                {
+                  "pass": 2,
+                  "initializeMs": 0.15321599999879254,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.01935194210525735,
+                    "p50": 0.019608999999036314,
+                    "p95": 0.03969899999901827,
+                    "p99": 0.07160500000100001,
+                    "max": 0.7764840000018012
+                  },
+                  "collisions": {
+                    "meanCandidates": 3.5957894736842104,
+                    "maxCandidates": 8,
+                    "meanContacts": 0.658157894736842,
+                    "maxContacts": 1,
+                    "maxContactPlanes": 1,
+                    "records": 32
+                  },
+                  "explicitResets": 3,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "f2d75d331fdb2fef0d58f751e0f805cb96d9831a68feca5223213ae51cb5b798"
+                },
+                {
+                  "pass": 3,
+                  "initializeMs": 0.1448839999993652,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.019651156052615606,
+                    "p50": 0.018887999998696614,
+                    "p95": 0.03744600000027276,
+                    "p99": 0.11515999999937776,
+                    "max": 0.8888699999988603
+                  },
+                  "collisions": {
+                    "meanCandidates": 3.5957894736842104,
+                    "maxCandidates": 8,
+                    "meanContacts": 0.658157894736842,
+                    "maxContacts": 1,
+                    "maxContactPlanes": 1,
+                    "records": 32
+                  },
+                  "explicitResets": 3,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "f2d75d331fdb2fef0d58f751e0f805cb96d9831a68feca5223213ae51cb5b798"
+                }
+              ],
+              "aggregateSimulationMs": {
+                "mean": 0.019355719473684203,
+                "p50": 0.01962900000035006,
+                "p95": 0.038006000000677886,
+                "p99": 0.09258599999884609,
+                "max": 0.8888699999988603
+              }
+            }
+          ],
+          "v4OverV3": {
+            "p50": 1.1389033943194193,
+            "p95": 1.6322095769312133,
+            "mean": 1.2045779828183056
+          }
+        },
+        {
+          "hz": 100,
+          "inputSHA256": "ca229bc5c4ecd01013fff0b706c6feda0d804e4a13837f7f89740fbcf5e8d26d",
+          "resetScheduleSHA256": "74e6b8efa7ca43a64b1c6b820e0880fe826c04d31772c5fc6d27cb021a7cdd29",
+          "versions": [
+            {
+              "label": "v3",
+              "physicsVersion": "websurf-surf-renaissance-3",
+              "passes": [
+                {
+                  "pass": 1,
+                  "initializeMs": 0.11611100000118313,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.021466022368431845,
+                    "p50": 0.018036999999822,
+                    "p95": 0.03972800000155985,
+                    "p99": 0.08165000000008149,
+                    "max": 1.8589890000002924
+                  },
+                  "collisions": {
+                    "meanCandidates": 3.713157894736842,
+                    "maxCandidates": 8,
+                    "meanContacts": 0.6360526315789473,
+                    "maxContacts": 1,
+                    "maxContactPlanes": 1,
+                    "records": 32
+                  },
+                  "explicitResets": 2,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "764cdcd54fa2cc389eba88cb4ba242ba1557160376ad3ba4c88e1268f3978fbf"
+                },
+                {
+                  "pass": 2,
+                  "initializeMs": 0.26250699999945937,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.015237718421009815,
+                    "p50": 0.01618400000006659,
+                    "p95": 0.025408000001334585,
+                    "p99": 0.07626299999901676,
+                    "max": 0.5794740000019374
+                  },
+                  "collisions": {
+                    "meanCandidates": 3.713157894736842,
+                    "maxCandidates": 8,
+                    "meanContacts": 0.6360526315789473,
+                    "maxContacts": 1,
+                    "maxContactPlanes": 1,
+                    "records": 32
+                  },
+                  "explicitResets": 2,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "764cdcd54fa2cc389eba88cb4ba242ba1557160376ad3ba4c88e1268f3978fbf"
+                },
+                {
+                  "pass": 3,
+                  "initializeMs": 0.10758799999894109,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.014124219999988495,
+                    "p50": 0.015924000002996763,
+                    "p95": 0.021121000001585344,
+                    "p99": 0.04369399999995949,
+                    "max": 0.6313010000012582
+                  },
+                  "collisions": {
+                    "meanCandidates": 3.713157894736842,
+                    "maxCandidates": 8,
+                    "meanContacts": 0.6360526315789473,
+                    "maxContacts": 1,
+                    "maxContactPlanes": 1,
+                    "records": 32
+                  },
+                  "explicitResets": 2,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "764cdcd54fa2cc389eba88cb4ba242ba1557160376ad3ba4c88e1268f3978fbf"
+                }
+              ],
+              "aggregateSimulationMs": {
+                "mean": 0.016942653596476717,
+                "p50": 0.016504999999597203,
+                "p95": 0.03603400000065449,
+                "p99": 0.071936000000278,
+                "max": 1.8589890000002924
+              }
+            },
+            {
+              "label": "v4",
+              "physicsVersion": "websurf-surf-renaissance-4",
+              "passes": [
+                {
+                  "pass": 1,
+                  "initializeMs": 0.20867699999871547,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.01860504131582131,
+                    "p50": 0.01877799999965646,
+                    "p95": 0.030736000000615604,
+                    "p99": 0.0975429999998596,
+                    "max": 0.6921700000002602
+                  },
+                  "collisions": {
+                    "meanCandidates": 3.713157894736842,
+                    "maxCandidates": 8,
+                    "meanContacts": 0.6360526315789473,
+                    "maxContacts": 1,
+                    "maxContactPlanes": 1,
+                    "records": 32
+                  },
+                  "explicitResets": 2,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "764cdcd54fa2cc389eba88cb4ba242ba1557160376ad3ba4c88e1268f3978fbf"
+                },
+                {
+                  "pass": 2,
+                  "initializeMs": 0.13481900000078895,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.026207366052599594,
+                    "p50": 0.018896999999924446,
+                    "p95": 0.04034899999896879,
+                    "p99": 0.06998300000122981,
+                    "max": 3.122009999999136
+                  },
+                  "collisions": {
+                    "meanCandidates": 3.713157894736842,
+                    "maxCandidates": 8,
+                    "meanContacts": 0.6360526315789473,
+                    "maxContacts": 1,
+                    "maxContactPlanes": 1,
+                    "records": 32
+                  },
+                  "explicitResets": 2,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "764cdcd54fa2cc389eba88cb4ba242ba1557160376ad3ba4c88e1268f3978fbf"
+                },
+                {
+                  "pass": 3,
+                  "initializeMs": 0.2565779999968072,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.0158707623684361,
+                    "p50": 0.017665999999735504,
+                    "p95": 0.023273999999219086,
+                    "p99": 0.0751909999999043,
+                    "max": 0.4993660000000091
+                  },
+                  "collisions": {
+                    "meanCandidates": 3.713157894736842,
+                    "maxCandidates": 8,
+                    "meanContacts": 0.6360526315789473,
+                    "maxContacts": 1,
+                    "maxContactPlanes": 1,
+                    "records": 32
+                  },
+                  "explicitResets": 2,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "764cdcd54fa2cc389eba88cb4ba242ba1557160376ad3ba4c88e1268f3978fbf"
+                }
+              ],
+              "aggregateSimulationMs": {
+                "mean": 0.020227723245619,
+                "p50": 0.01833700000133831,
+                "p95": 0.03789599999799975,
+                "p99": 0.08415400000012596,
+                "max": 3.122009999999136
+              }
+            }
+          ],
+          "v4OverV3": {
+            "p50": 1.11099666778466,
+            "p95": 1.0516734194735928,
+            "mean": 1.193893455380887
+          }
+        }
+      ]
+    },
+    {
+      "id": "switchyard-portals",
+      "description": "Unmodified authored Switchyard: static branching surf geometry with eight portals and twenty-one trigger volumes. Full ordinary-input runs repeat after finish.",
+      "authored": {
+        "course": "switchyard"
+      },
+      "world": {
+        "objects": 77,
+        "triangles": 576,
+        "movingObjects": 0,
+        "triggers": 21,
+        "terminalVolumes": 9
+      },
+      "compiledSHA256": "29714ad0df421ec6c539b0b7fe5a13b5708a30837583a5324ade5bbcf7c2d853",
+      "rates": [
+        {
+          "hz": 66,
+          "inputSHA256": "1b7d5de6fa316119af9bd71c012bf45c591f7407be0fc9a4958fd367985824f9",
+          "resetScheduleSHA256": "5be9c673e4312d8f92154d9e6a6d8b98d525fe4d02a7620360b8c845da22b287",
+          "versions": [
+            {
+              "label": "v3",
+              "physicsVersion": "websurf-surf-renaissance-3",
+              "passes": [
+                {
+                  "pass": 1,
+                  "initializeMs": 1.8602410000021337,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.06234655157893365,
+                    "p50": 0.0644350000002305,
+                    "p95": 0.1024409999990894,
+                    "p99": 0.18525299999964773,
+                    "max": 0.8453860000008717
+                  },
+                  "collisions": {
+                    "meanCandidates": 5.071315789473684,
+                    "maxCandidates": 16,
+                    "meanContacts": 0.6744736842105263,
+                    "maxContacts": 2,
+                    "maxContactPlanes": 1,
+                    "records": 618
+                  },
+                  "explicitResets": 6,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "36575e63af64f608251a2c067f22dfd588f54a3b96a7c61a7e47fed35880957e"
+                },
+                {
+                  "pass": 2,
+                  "initializeMs": 2.6058299999967858,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.06476878368417985,
+                    "p50": 0.06403499999942142,
+                    "p95": 0.11683199999970384,
+                    "p99": 0.2227679999996326,
+                    "max": 1.3686870000019553
+                  },
+                  "collisions": {
+                    "meanCandidates": 5.071315789473684,
+                    "maxCandidates": 16,
+                    "meanContacts": 0.6744736842105263,
+                    "maxContacts": 2,
+                    "maxContactPlanes": 1,
+                    "records": 618
+                  },
+                  "explicitResets": 6,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "36575e63af64f608251a2c067f22dfd588f54a3b96a7c61a7e47fed35880957e"
+                },
+                {
+                  "pass": 3,
+                  "initializeMs": 1.935352000000421,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.07310537236842911,
+                    "p50": 0.06439499999760301,
+                    "p95": 0.14967999999862514,
+                    "p99": 0.4080920000014885,
+                    "max": 2.1099690000010014
+                  },
+                  "collisions": {
+                    "meanCandidates": 5.071315789473684,
+                    "maxCandidates": 16,
+                    "meanContacts": 0.6744736842105263,
+                    "maxContacts": 2,
+                    "maxContactPlanes": 1,
+                    "records": 618
+                  },
+                  "explicitResets": 6,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "36575e63af64f608251a2c067f22dfd588f54a3b96a7c61a7e47fed35880957e"
+                }
+              ],
+              "aggregateSimulationMs": {
+                "mean": 0.06674023587718086,
+                "p50": 0.06430399999953806,
+                "p95": 0.1238420000008773,
+                "p99": 0.28249599999981,
+                "max": 2.1099690000010014
+              }
+            },
+            {
+              "label": "v4",
+              "physicsVersion": "websurf-surf-renaissance-4",
+              "passes": [
+                {
+                  "pass": 1,
+                  "initializeMs": 3.146697000000131,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.07656860368417638,
+                    "p50": 0.07639199999903212,
+                    "p95": 0.1498810000011872,
+                    "p99": 0.2637079999985872,
+                    "max": 1.079581000001781
+                  },
+                  "collisions": {
+                    "meanCandidates": 5.071315789473684,
+                    "maxCandidates": 16,
+                    "meanContacts": 0.6744736842105263,
+                    "maxContacts": 2,
+                    "maxContactPlanes": 1,
+                    "records": 618
+                  },
+                  "explicitResets": 6,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "36575e63af64f608251a2c067f22dfd588f54a3b96a7c61a7e47fed35880957e"
+                },
+                {
+                  "pass": 2,
+                  "initializeMs": 3.6526520000006713,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.07765910868422955,
+                    "p50": 0.0757309999971767,
+                    "p95": 0.15930400000070222,
+                    "p99": 0.24705399999947986,
+                    "max": 0.9764990000003309
+                  },
+                  "collisions": {
+                    "meanCandidates": 5.071315789473684,
+                    "maxCandidates": 16,
+                    "meanContacts": 0.6744736842105263,
+                    "maxContacts": 2,
+                    "maxContactPlanes": 1,
+                    "records": 618
+                  },
+                  "explicitResets": 6,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "36575e63af64f608251a2c067f22dfd588f54a3b96a7c61a7e47fed35880957e"
+                },
+                {
+                  "pass": 3,
+                  "initializeMs": 2.2959330000012415,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.06743441999994358,
+                    "p50": 0.07440999999744236,
+                    "p95": 0.10085799999797018,
+                    "p99": 0.17276499999934458,
+                    "max": 1.0521300000000338
+                  },
+                  "collisions": {
+                    "meanCandidates": 5.071315789473684,
+                    "maxCandidates": 16,
+                    "meanContacts": 0.6744736842105263,
+                    "maxContacts": 2,
+                    "maxContactPlanes": 1,
+                    "records": 618
+                  },
+                  "explicitResets": 6,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "36575e63af64f608251a2c067f22dfd588f54a3b96a7c61a7e47fed35880957e"
+                }
+              ],
+              "aggregateSimulationMs": {
+                "mean": 0.07388737745611651,
+                "p50": 0.07535099999950035,
+                "p95": 0.14444300000104704,
+                "p99": 0.22527199999967706,
+                "max": 1.079581000001781
+              }
+            }
+          ],
+          "v4OverV3": {
+            "p50": 1.171793356557005,
+            "p95": 1.1663490576704494,
+            "mean": 1.1070889469448117
+          }
+        },
+        {
+          "hz": 100,
+          "inputSHA256": "5016ebd16d7ed205af03008d4a5897e893d666bf40682a973f68bee4748d2e95",
+          "resetScheduleSHA256": "1596188c5d4f12577675f60715b24ec001fec16da5b55a0fde879041d4c21767",
+          "versions": [
+            {
+              "label": "v3",
+              "physicsVersion": "websurf-surf-renaissance-3",
+              "passes": [
+                {
+                  "pass": 1,
+                  "initializeMs": 3.008542999999918,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.06428960684207548,
+                    "p50": 0.06376400000226567,
+                    "p95": 0.1145490000017162,
+                    "p99": 0.27663700000266545,
+                    "max": 2.6944799999982934
+                  },
+                  "collisions": {
+                    "meanCandidates": 4.7357894736842105,
+                    "maxCandidates": 16,
+                    "meanContacts": 0.613421052631579,
+                    "maxContacts": 2,
+                    "maxContactPlanes": 1,
+                    "records": 618
+                  },
+                  "explicitResets": 4,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "9e4bf6e798a2de87dddc899507df2c6b966f65a242b1ebbcd99126d166be4c67"
+                },
+                {
+                  "pass": 2,
+                  "initializeMs": 3.7700850000001083,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.06547272815787342,
+                    "p50": 0.0683500000013737,
+                    "p95": 0.11839499999769032,
+                    "p99": 0.1911309999995865,
+                    "max": 1.1544409999987693
+                  },
+                  "collisions": {
+                    "meanCandidates": 4.7357894736842105,
+                    "maxCandidates": 16,
+                    "meanContacts": 0.613421052631579,
+                    "maxContacts": 2,
+                    "maxContactPlanes": 1,
+                    "records": 618
+                  },
+                  "explicitResets": 4,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "9e4bf6e798a2de87dddc899507df2c6b966f65a242b1ebbcd99126d166be4c67"
+                },
+                {
+                  "pass": 3,
+                  "initializeMs": 2.9854599999998754,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.06373184236838776,
+                    "p50": 0.06540600000153063,
+                    "p95": 0.11328700000012759,
+                    "p99": 0.2304199999998673,
+                    "max": 2.5882439999986673
+                  },
+                  "collisions": {
+                    "meanCandidates": 4.7357894736842105,
+                    "maxCandidates": 16,
+                    "meanContacts": 0.613421052631579,
+                    "maxContacts": 2,
+                    "maxContactPlanes": 1,
+                    "records": 618
+                  },
+                  "explicitResets": 4,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "9e4bf6e798a2de87dddc899507df2c6b966f65a242b1ebbcd99126d166be4c67"
+                }
+              ],
+              "aggregateSimulationMs": {
+                "mean": 0.06449805912277888,
+                "p50": 0.06560600000011618,
+                "p95": 0.11495899999863468,
+                "p99": 0.22754499999791733,
+                "max": 2.6944799999982934
+              }
+            },
+            {
+              "label": "v4",
+              "physicsVersion": "websurf-surf-renaissance-4",
+              "passes": [
+                {
+                  "pass": 1,
+                  "initializeMs": 2.16584199999852,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.0706602186841634,
+                    "p50": 0.07475099999646773,
+                    "p95": 0.13542900000174996,
+                    "p99": 0.2660520000026736,
+                    "max": 1.805490999999165
+                  },
+                  "collisions": {
+                    "meanCandidates": 4.7357894736842105,
+                    "maxCandidates": 16,
+                    "meanContacts": 0.613421052631579,
+                    "maxContacts": 2,
+                    "maxContactPlanes": 1,
+                    "records": 618
+                  },
+                  "explicitResets": 4,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "9e4bf6e798a2de87dddc899507df2c6b966f65a242b1ebbcd99126d166be4c67"
+                },
+                {
+                  "pass": 2,
+                  "initializeMs": 3.0613310000007914,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.07336101842103648,
+                    "p50": 0.07501000000047497,
+                    "p95": 0.14145900000221445,
+                    "p99": 0.29378300000098534,
+                    "max": 3.447439999999915
+                  },
+                  "collisions": {
+                    "meanCandidates": 4.7357894736842105,
+                    "maxCandidates": 16,
+                    "meanContacts": 0.613421052631579,
+                    "maxContacts": 2,
+                    "maxContactPlanes": 1,
+                    "records": 618
+                  },
+                  "explicitResets": 4,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "9e4bf6e798a2de87dddc899507df2c6b966f65a242b1ebbcd99126d166be4c67"
+                },
+                {
+                  "pass": 3,
+                  "initializeMs": 3.521067999998195,
+                  "measuredTicks": 3800,
+                  "simulationMs": {
+                    "mean": 0.10749163499999045,
+                    "p50": 0.0766829999993206,
+                    "p95": 0.18870800000149757,
+                    "p99": 0.8855949999997392,
+                    "max": 4.299173999999766
+                  },
+                  "collisions": {
+                    "meanCandidates": 4.7357894736842105,
+                    "maxCandidates": 16,
+                    "meanContacts": 0.613421052631579,
+                    "maxContacts": 2,
+                    "maxContactPlanes": 1,
+                    "records": 618
+                  },
+                  "explicitResets": 4,
+                  "falls": 0,
+                  "finite": true,
+                  "invalid": false,
+                  "finalStateSHA256": "9e4bf6e798a2de87dddc899507df2c6b966f65a242b1ebbcd99126d166be4c67"
+                }
+              ],
+              "aggregateSimulationMs": {
+                "mean": 0.08383762403506345,
+                "p50": 0.07527099999788334,
+                "p95": 0.16503299999749288,
+                "p99": 0.3818730000020878,
+                "max": 4.299173999999766
+              }
+            }
+          ],
+          "v4OverV3": {
+            "p50": 1.1473188427544743,
+            "p95": 1.4355813811833167,
+            "mean": 1.29984723843348
+          }
+        }
+      ]
+    }
+  ],
+  "status": "MEASURED"
+}

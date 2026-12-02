@@ -1,0 +1,45 @@
+{
+  "browser": "141.0.7390.37",
+  "scope": "Focused duration-label and import-controls UI check. A genuine authored finish uses ordinary neutral/forward fixed-tick inputs; no player-state injection or fabricated PB. One local file read is controlled to expose the reading/cancel UI. No owner-device latency or physical acceptance claim.",
+  "physics": "websurf-surf-renaissance-4",
+  "observations": {
+    "game": {
+      "ticks": 4299,
+      "hz": 66,
+      "pending": "1:05.136",
+      "result": "1:05.136",
+      "split": "Measured departure / 1:04.000",
+      "chartLabels": [
+        "HORIZONTAL SPEED / u/s",
+        "250 peak",
+        "1:05.14",
+        "HORIZONTAL SPEED / u/s",
+        "250 peak",
+        "1:05.14"
+      ],
+      "verifiedClean": true
+    },
+    "theatre": {
+      "duration": "1:05.136",
+      "total": "1:05.136",
+      "library": "Choose a local recording…Long duration display specimen · finished · 1:05.136 · Dec 1, 06:57 AMduration-display-specimen · 66 Hz · 1:05.136"
+    },
+    "collection": "Clean PB · 1:05.136Watch ↗",
+    "compact": {
+      "width": 390,
+      "height": 844,
+      "importControlVisible": true,
+      "overflow": false,
+      "cancelledReadStayedCancelled": true,
+      "pbUnchanged": true
+    }
+  },
+  "sourceHashes": {
+    "run-system.mjs": "727bc15dd4db2ce6867e0081d2de335367efa26f1aa6c03324fc9201d2b403b4",
+    "game.mjs": "629e15af69426a8ab33a2590d4cfaf6df335834afeea4913db618a894f13956c",
+    "replay-theatre.mjs": "f10bfdd36b8a554c30f5bf386830ae9978d487fa48c504dbceadbc1fb75f4c9b",
+    "replay-recording-library.mjs": "9b69987faa631a00915cd2bf6b751f2596c6e7e02471ba3718886cd45d083e97",
+    "collection.mjs": "c0d22fc03e6f98dccb9520165307bd421aa4c8784edbb14b7fdf4ebbc3428a48"
+  },
+  "errors": []
+}
