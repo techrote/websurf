@@ -13,7 +13,7 @@ export async function createStaticMotionPrototype({observe=false}={}) {
   const directory=await mkdtemp(join(tmpdir(),'websurf-static-motion-')),sourceSHA256={},candidateSHA256={},executedSHA256={reference:{},candidate:{}};
   try {
     for(const version of ['reference','candidate'])await mkdir(join(directory,version));
-    for(const path of ['physics.mjs','collision.mjs','simulation.mjs']) {
+    for(const path of ['physics.mjs','collision.mjs','simulation.mjs','movement-profile.mjs']) {
       const source=await readFile(new URL('../'+path,import.meta.url),'utf8'),candidate=path==='simulation.mjs'?staticMotionSource(source):source;sourceSHA256[path]=hash(source);candidateSHA256[path]=hash(candidate);
       for(const [version,original] of [['reference',source],['candidate',candidate]]) {
         let text=original;if(observe&&path==='simulation.mjs'){text=text.replace('export function sampleMotion(object,time=0) {','export function sampleMotion(object,time=0) {\n  sampleCallCount++;');text+='\nlet sampleCallCount=0;export function resetMotionCalls(){sampleCallCount=0;}export function readMotionCalls(){return sampleCallCount;}\n';}

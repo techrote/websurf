@@ -16,6 +16,7 @@ const currentSource={},referenceSource={};
 for(const path of ['physics.mjs','collision.mjs','simulation.mjs']) {
   const contents=execFileSync('git',['show',referenceCommit+':'+path]);referenceSource[path]=hash(contents);assert.equal(referenceSource[path],baseline.sourceSHA256[path],'Exact preserved '+referenceLabel+' '+path);await writeFile(join(directory,path),contents);currentSource[path]=hash(await readFile(path));
 }
+currentSource['movement-profile.mjs']=hash(await readFile('movement-profile.mjs'));
 const reference=await import(pathToFileURL(join(directory,'simulation.mjs')).href),ticks=4000,warmupTicks=200,passes=3;
 assert.equal(reference.PHYSICS_VERSION,baseline.physicsVersion);
 const percentile=(values,p)=>values[Math.min(values.length-1,Math.floor(values.length*p))];

@@ -1,4 +1,5 @@
 import {accelerate, clip, groundFriction, projectContactVelocity} from './physics.mjs';
+import {CLASSIC_MOVEMENT,validateMovementProfile} from './movement-profile.mjs';
 import {dot, sub, add, scale, normalize, rotateY, sweepBox, triangleRecord, pointInTriangle, triangleEdgeExit, sweepTriangle, createBroadphase, segmentBounds} from './collision.mjs';
 
 // Movement, collision, trigger ordering and motion sampling share this identity.
@@ -60,7 +61,9 @@ export function compileCollisionWorld(compiled) {
 export function createSimulation(compiled,options={}) {
   if(!compiled||!Array.isArray(compiled.objects)||!finite3(compiled.spawn))throw Error('Invalid compiled scene');
   const hz=options.hz??66;if(![66,100].includes(hz))throw Error('Gameplay tick rate must be 66 or 100 Hz');
-  const dt=1/hz,gravity=Number.isFinite(options.gravity)?options.gravity:800,launch=Number.isFinite(options.launch)?options.launch:(Number.isFinite(compiled.launch)?compiled.launch:650),world=compileCollisionWorld(compiled);
+  const movement=options.movementProfile===undefined?CLASSIC_MOVEMENT:validateMovementProfile(options.movementProfile);
+  if(options.movementProfile!==undefined&&options.gravity!==undefined&&options.gravity!==movement.gravity)throw Error('Movement profile gravity mismatch');
+  const dt=1/hz,gravity=options.movementProfile===undefined?(Number.isFinite(options.gravity)?options.gravity:800):movement.gravity,launch=Number.isFinite(options.launch)?options.launch:(Number.isFinite(compiled.launch)?compiled.launch:650),world=compileCollisionWorld(compiled);
   const minGeometryY=Math.min(compiled.spawn[1],...world.records.map(r=>r.min[1])),killY=Number.isFinite(options.killY)?options.killY:(Number.isFinite(compiled.killY)?compiled.killY:minGeometryY-1800);
   // Precompute descriptor-derived work bounds once, including moving trigger volumes.
   const movingObjects=[...new Set([...world.dynamicRecords.map(r=>r.object),...world.triggers.filter(o=>o.motion)])];
@@ -286,11 +289,11 @@ export function createSimulation(compiled,options={}) {
     if(Number.isFinite(input.yaw))state.yaw=input.yaw;if(Number.isFinite(input.pitch))state.pitch=clamp(input.pitch,-1.5,1.5);
     const forward=clamp(Number(input.forward)||0,-1,1),strafe=clamp(Number(input.strafe)||0,-1,1),wish=normalize(add(scale([-Math.sin(state.yaw),0,-Math.cos(state.yaw)],forward),scale([Math.cos(state.yaw),0,-Math.sin(state.yaw)],strafe)));
     const grounded=state.contact==='GROUND',startTime=(state.tick-1)*dt;resolveOverlaps(startTime);let carrierVelocity=null;
-    if(grounded) {const pose=groundBody?sampleMotion(groundBody,startTime):null,bodyVelocity=pose?pointVelocity(state.position,pose):[0,0,0],relative=sub(state.velocity,bodyVelocity),friction=lastSurface==='ice'?.25:lastSurface==='grip'?8:4;carrierVelocity=pose?bodyVelocity:null;state.velocity=add(groundFriction(relative,dt,friction),bodyVelocity);if(input.jump) {state.velocity[1]=270+bodyVelocity[1];state.contact='AIR';groundBody=null;event('jump');}}
+    if(grounded) {const pose=groundBody?sampleMotion(groundBody,startTime):null,bodyVelocity=pose?pointVelocity(state.position,pose):[0,0,0],relative=sub(state.velocity,bodyVelocity),friction=lastSurface==='ice'?.25:lastSurface==='grip'?8:4;carrierVelocity=pose?bodyVelocity:null;state.velocity=add(groundFriction(relative,dt,friction*movement.groundFrictionScale),bodyVelocity);if(input.jump) {state.velocity[1]=movement.jumpImpulse+bodyVelocity[1];state.contact='AIR';groundBody=null;event('jump');}}
     if(dot(wish,wish)>0) {
       // Ground friction and control share the carrier frame. World-space projection
       // otherwise prevents walking along any platform already moving above 250 u/s.
-      const velocity=carrierVelocity?sub(state.velocity,carrierVelocity):state.velocity,result=accelerate(velocity,wish,grounded?250:30,(grounded?(lastSurface==='grip'?16:10):150)*250*dt);
+      const velocity=carrierVelocity?sub(state.velocity,carrierVelocity):state.velocity,result=accelerate(velocity,wish,grounded?250:movement.airSpeedCap,(grounded?(lastSurface==='grip'?movement.groundAcceleration*1.6:movement.groundAcceleration):movement.airAcceleration)*250*dt);
       state.velocity=carrierVelocity?add(result,carrierVelocity):result;
     }
     let gravityScale=1;for(const o of world.triggers)if(compiled.mode==='lab'&&o.kind==='gravity'&&volumeSweep(o,state.position,state.position,startTime,startTime))gravityScale=clamp(o.gravityScale??o.gravity??1,-2,3);state.gravityScale=gravityScale;
@@ -313,5 +316,5 @@ export function createSimulation(compiled,options={}) {
     if(tracing)state.trace.discontinuities=state.events.filter(e=>e.type==='teleport'||e.type==='recover').map(e=>({type:e.type,id:e.id,tick:e.tick,position:[...(e.position||state.position)]}));return state;
   }
   function setState(patch) {if((patch.position&&!finite3(patch.position))||(patch.velocity&&!finite3(patch.velocity)))throw Error('State vectors must be finite');for(const k of ['position','velocity','yaw','pitch','contact','normal','surface'])if(patch[k]!==undefined)state[k]=Array.isArray(patch[k])?[...patch[k]]:patch[k];return state;}
-  reset();return {state,step,reset,setState,world,settings:Object.freeze({hz,dt,launch,gravity,killY,physicsVersion:PHYSICS_VERSION})};
+  reset();return {state,step,reset,setState,world,settings:Object.freeze({hz,dt,launch,gravity,killY,physicsVersion:PHYSICS_VERSION,...(options.movementProfile===undefined?{}:{movementProfile:movement})})};
 }

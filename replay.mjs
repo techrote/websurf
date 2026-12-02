@@ -1,4 +1,5 @@
 /** Compact fixed-tick input replays. Ghost samples are a visual aid, never physics. */
+import { validateMovementProfile,isClassicMovement } from './movement-profile.mjs';
 export const REPLAY_VERSION = 1;
 export const REPLAY_LIMITS = Object.freeze({ seconds: 900, bytes: 3_000_000, checkpoints: 1801, samples: 30001, events: 2048 });
 
@@ -32,6 +33,11 @@ export function validateRunIdentity(identity) {
   const i = identity;
   if (!i || i.version !== 2 || typeof i.courseId !== 'string' || i.courseId.length > 100 || typeof i.physicsVersion !== 'string' || !i.physicsVersion || i.physicsVersion.length > 128 || ![66, 100].includes(i.hz) || !/^[a-f0-9]{16}$/.test(i.courseHash) || !/^[a-f0-9]{16}$/.test(i.settingsHash)) throw new Error('Invalid run identity');
   const descriptor = { version: 2, courseId: i.courseId, courseHash: i.courseHash, physicsVersion: i.physicsVersion, hz: i.hz, settingsHash: i.settingsHash };
+  if (i.movementProfile!==undefined) {
+    const profile=validateMovementProfile(i.movementProfile);
+    if(isClassicMovement(profile))throw Error('Classic movement must use its original identity');
+    descriptor.movementProfile=profile;
+  }
   if (i.key !== 'surf2-' + hashData(descriptor)) throw new Error('Run identity does not match its course/physics/settings descriptors');
   return i;
 }

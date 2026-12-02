@@ -45,7 +45,7 @@ function compare(a,b) {
 function replaceOnce(source,from,to){assert.equal(source.split(from).length,2,'Reference patch anchor: '+from);return source.replace(from,to);}
 const directory=await mkdtemp(join(tmpdir(),'websurf-kinematic-reference-')),sourceSHA256={},source={};
 try {
-  for(const path of ['physics.mjs','collision.mjs','simulation.mjs']){source[path]=await readFile(new URL('../'+path,import.meta.url),'utf8');sourceSHA256[path]=hash(source[path]);}
+  for(const path of ['physics.mjs','collision.mjs','simulation.mjs','movement-profile.mjs']){source[path]=await readFile(new URL('../'+path,import.meta.url),'utf8');sourceSHA256[path]=hash(source[path]);}
   const references=[];
   for(const configuration of [{name:'fine-a',rotationSliceDegrees:.125,maxMotionChordError:.001,maxMotionSlices:256},{name:'fine-b',rotationSliceDegrees:.0625,maxMotionChordError:.00025,maxMotionSlices:512}]) {
     const path=join(directory,configuration.name);await mkdir(path);const hashes={};

@@ -8,7 +8,7 @@ import {createSimulation,PHYSICS_VERSION} from '../simulation.mjs';
 const hash=value=>createHash('sha256').update(typeof value==='string'?value:JSON.stringify(value)).digest('hex');
 const baseline=JSON.parse(await readFile('tests/fixtures/movement-v3-reference.json','utf8'));assert.equal(baseline.physicsVersion,'websurf-surf-renaissance-3');
 const report={generated:new Date().toISOString(),referencePhysicsVersion:baseline.physicsVersion,physicsVersion:PHYSICS_VERSION,scope:'All 62 frozen v3 ordinary-input witnesses applied without extension or adaptation to the current solver. Numerical/finish changes are observed explicitly; this does not make old replays compatible or replace current-version input-only course qualification.',referenceSourceSHA256:baseline.sourceSHA256,sourceSHA256:{},results:[]};
-for(const path of ['physics.mjs','collision.mjs','simulation.mjs'])report.sourceSHA256[path]=hash(await readFile(path,'utf8'));
+for(const path of ['physics.mjs','collision.mjs','simulation.mjs','movement-profile.mjs'])report.sourceSHA256[path]=hash(await readFile(path,'utf8'));
 for(const specimen of baseline.specimens) {
   const document=getCourse(specimen.course),compiled=compileCourse(document),label=specimen.course+' '+specimen.hz+' Hz '+specimen.route.join('→');assert.equal(hash(document),specimen.documentSHA256,label+' authored document unchanged');assert.equal(hash(compiled),specimen.compiledGeometrySHA256,label+' compiled geometry unchanged');
   const sim=createSimulation(compiled,{hz:specimen.hz,trace:true}),wanted=new Map(specimen.checkpoints.map(state=>[state.tick,state])),inputHash=createHash('sha256'),observations=[],events=[];let totalInputs=0;

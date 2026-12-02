@@ -1,6 +1,7 @@
 import { hashData, ReplayRecorder, verifyReplay, verifyReplayAsync, validateReplay, captureState, validateRunIdentity } from './replay.mjs';
 import { SpeedTrace, gateObservationSpeed } from './speed-analysis.mjs';
 import { withTriggerCollation } from './runtime-identity.mjs';
+import { validateMovementProfile,isClassicMovement } from './movement-profile.mjs';
 
 export const RUN_STORAGE_KEY = 'websurf-runs-v2';
 export const RUN_STORE_LIMITS = Object.freeze({ entries: 64, bytes: 4_000_000, replayBytes: 2_000_000 });
@@ -11,6 +12,11 @@ export function makeRunIdentity({ course, courseId, physicsVersion, hz, settings
   if (!course || typeof physicsVersion !== 'string' || !physicsVersion || physicsVersion.length > 128 || ![66, 100].includes(hz)) throw new Error('A course, physics version and supported tick rate are required');
   const descriptor = { version: 2, courseId: String(courseId || course.id || course.name || 'custom').slice(0, 100),
     courseHash: hashData(course), physicsVersion, hz, settingsHash: hashData(withTriggerCollation(settings)) };
+  if(settings.movementProfile!==undefined) {
+    const profile=validateMovementProfile(settings.movementProfile);
+    if(isClassicMovement(profile)||settings.gravity!==profile.gravity)throw Error('Non-canonical movement profile settings');
+    descriptor.movementProfile=profile;
+  }
   return Object.freeze({ ...descriptor, key: 'surf2-' + hashData(descriptor) });
 }
 
