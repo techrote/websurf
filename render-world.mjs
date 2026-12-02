@@ -1,4 +1,6 @@
 import * as T from './vendor/three.module.js';
+import {effectivePixelRatio} from './graphics-config.mjs';
+import {createDepthOfField} from './depth-of-field.mjs';
 import { sampleMotion, transformPoint } from './simulation.mjs';
 import { signalGlyph, signalGateCorners, signalLabelPresentation, getWorldTheme } from './world-presentation.mjs';
 import { createWorldAtmosphere } from './world-atmosphere.mjs';
@@ -13,10 +15,11 @@ const v3 = a => new T.Vector3(...a);
 const up = new T.Vector3(0, 1, 0);
 
 /** Browser-only Three.js view of pure compiled geometry. Physics never reads these meshes. */
-export function createWorldRenderer({ container = document.body, pixelRatio = 1.5, antialias = true } = {}) {
+export function createWorldRenderer({ container = document.body, pixelRatio = 1.5, resolutionScale = 1, antialias = true } = {}) {
   const renderer = new T.WebGLRenderer({ antialias, powerPreference: 'high-performance' });
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.28;
+  const dof=createDepthOfField(renderer);
   renderer.domElement.id = 'surf-canvas'; renderer.domElement.setAttribute('aria-label', 'WebSurf 3D course');
   renderer.domElement.tabIndex = 0; renderer.domElement.style.display = 'block';
   renderer.domElement.style.width = '100%'; renderer.domElement.style.height = '100%';
@@ -29,7 +32,7 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
   const world = new T.Group(), routeGroup = new T.Group(); scene.add(world, routeGroup);
   const atmosphere = createWorldAtmosphere(scene);
   const materials = new Map(), textures = new Map();
-  let ratio = clamp(pixelRatio, 0.75, 2), width = 0, height = 0, dynamic = [], routeDynamic = [], source = null;
+  let ratio = clamp(pixelRatio, 0.75, 2), scale=resolutionScale, width = 0, height = 0, dynamic = [], routeDynamic = [], source = null;
   let bounds = new T.Box3(), center = new T.Vector3(), overviewRadius = 5000, totalObjects = 0, totalTriangles = 0, loadMs = 0, labelCount = 0, attributeBytes = 0, lightGateCount = 0;
   const allocated = new Set(), labelTextures = new Set(), signalLabels = [];
   const labelPosition = new T.Vector3(), labelViewPosition = new T.Vector3();
@@ -230,7 +233,7 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
   function resize() {
     const rect = container === document.body ? { width: innerWidth, height: innerHeight } : container.getBoundingClientRect();
     const w = Math.max(1, Math.floor(rect.width)), h = Math.max(1, Math.floor(rect.height));
-    const actualRatio = Math.min(globalThis.devicePixelRatio || 1, ratio);
+    const actualRatio = effectivePixelRatio(globalThis.devicePixelRatio || 1,ratio,scale);
     if (w !== width || h !== height || renderer.getPixelRatio() !== actualRatio) {
       width = w; height = h; renderer.setPixelRatio(actualRatio); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
     }
@@ -291,20 +294,21 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
       sprite.visible = presentation.visible; sprite.material.opacity = presentation.opacity;
       sprite.scale.set(presentation.width,presentation.height,1); sprite.userData.projectedLabel = presentation;
     }
-    renderer.render(scene, camera);
+    dof.render(scene, camera, options);
   }
   function stats() {
-    return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ...atmosphere.stats(), loadMs, labelCount, visibleLabels:signalLabels.filter(label=>label.visible).length, geometryAttributeBytes: attributeBytes, shaderPrograms: renderer.info.programs?.length || 0,
+    return { ...dof.counts(), ...atmosphere.stats(), loadMs, labelCount, visibleLabels:signalLabels.filter(label=>label.visible).length, geometryAttributeBytes: attributeBytes, shaderPrograms: renderer.info.programs?.length || 0,
       courseChildren: world.children.length, objects: totalObjects, geometryTriangles: totalTriangles, lightGateCount,
       dynamicObjects: dynamic.length, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
-      width, height, pixelRatio: renderer.getPixelRatio(), camera: camera.position.toArray(), ghost:{visible:ghostGroup.visible,distance:ghostDistance,fade:ghostFade}, inspection:{visible:contactOverlay.visible,...overlayCounts} };
+      width, height, bufferWidth:renderer.domElement.width, bufferHeight:renderer.domElement.height, dof:dof.status(), pixelRatio: renderer.getPixelRatio(), camera: camera.position.toArray(), ghost:{visible:ghostGroup.visible,distance:ghostDistance,fade:ghostFade}, inspection:{visible:contactOverlay.visible,...overlayCounts} };
   }
   function setPixelRatio(value) { ratio = clamp(Number(value) || 1, 0.75, 2); resize(); }
+  function setResolutionSettings(cap, nextScale) { ratio=clamp(Number(cap)||1,.75,2);scale=clamp(Number(nextScale)||1,.5,1.5);resize(); }
   function dispose() {
-    clearWorld(); atmosphere.dispose(); for (const m of materials.values()) m.dispose(); for (const t of textures.values()) t.dispose();
+    dof.dispose();clearWorld(); atmosphere.dispose(); for (const m of materials.values()) m.dispose(); for (const t of textures.values()) t.dispose();
     ghostGeometry.dispose(); ghostMaterial.dispose(); actorMaterial.dispose(); arrowGeometry.dispose(); arrowMaterial.dispose();
     contactGeometry.dispose();contactMaterial.dispose();
     renderer.dispose(); renderer.domElement.remove();
   }
-  resize(); return { renderer, camera, scene, canvas: renderer.domElement, load, render, resize, setPixelRatio, stats, dispose };
+  resize(); return { renderer, camera, scene, canvas: renderer.domElement, load, render, resize, setPixelRatio, setResolutionSettings, stats, dispose };
 }
