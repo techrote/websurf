@@ -1,0 +1,33 @@
+{
+  "startedAt": "2026-12-02T19:34:25.137Z",
+  "scope": "Hosted Firefox capability probes only. No owner Firefox/TITAN RTX qualification.",
+  "results": [
+    {
+      "version": "142.0.1",
+      "preferences": {},
+      "runtime": "Mozilla/5.0 (X11; Linux x86_64; rv:142.0) Gecko/20100101 Firefox/142.0",
+      "secureContext": true,
+      "webgl2": false,
+      "renderer": null,
+      "pixel": null,
+      "webgpu": false,
+      "adapter": null,
+      "reason": "navigator.gpu unavailable"
+    },
+    {
+      "version": "142.0.1",
+      "preferences": {
+        "webgl.force-enabled": true,
+        "gfx.webrender.software": true
+      },
+      "runtime": "Mozilla/5.0 (X11; Linux x86_64; rv:142.0) Gecko/20100101 Firefox/142.0",
+      "secureContext": true,
+      "webgl2": false,
+      "renderer": null,
+      "pixel": null,
+      "webgpu": false,
+      "adapter": null,
+      "reason": "navigator.gpu unavailable"
+    }
+  ]
+}

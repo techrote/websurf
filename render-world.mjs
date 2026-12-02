@@ -3,6 +3,8 @@ import { sampleMotion, transformPoint } from './simulation.mjs';
 import { signalGlyph, signalGateCorners, signalLabelPresentation, getWorldTheme } from './world-presentation.mjs';
 import { createWorldAtmosphere } from './world-atmosphere.mjs';
 import { contactOverlayLines, CONTACT_OVERLAY_LIMITS } from './contact-overlay.mjs';
+import { createBackendTransition, rendererMode, createFrameHistory } from './renderer-policy.mjs';
+import { normaliseXenoProfile, getXenoQuality } from './xenofx-profile.mjs';
 
 const RAD = Math.PI / 180;
 const TRIGGERS = new Set(['teleport', 'booster', 'checkpoint', 'split', 'finish', 'void', 'gravity']);
@@ -13,8 +15,13 @@ const v3 = a => new T.Vector3(...a);
 const up = new T.Vector3(0, 1, 0);
 
 /** Browser-only Three.js view of pure compiled geometry. Physics never reads these meshes. */
-export function createWorldRenderer({ container = document.body, pixelRatio = 1.5, antialias = true } = {}) {
-  const renderer = new T.WebGLRenderer({ antialias, powerPreference: 'high-performance' });
+export function createWorldRenderer({ container = document.body, pixelRatio = 1.5, antialias = true, backend = 'webgl' } = {}) {
+  let renderer = new T.WebGLRenderer({ antialias, powerPreference: 'high-performance' });
+  const transition = createBackendTransition(backend), canvasListeners = new Set(), cpuHistory = createFrameHistory();
+  let disposed = false, glEffects = null, environmentProfile = null, environmentOptions = {}, environmentError = '';
+  let environmentGeneration = 0, environmentReady = Promise.resolve(), effectInstallation = null, historyGeneration = 0, historyReason = 'initial';
+  let previousEnvironmentTime = null, previousExternalGeneration = null, previousQualityKey = '';
+  let lastState = null, lastOptions = {}, contextLost = false;
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.28;
   renderer.domElement.id = 'surf-canvas'; renderer.domElement.setAttribute('aria-label', 'WebSurf 3D course');
@@ -64,6 +71,7 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
         '#include <opaque_fragment>\nif (!gl_FrontFacing) gl_FragColor.rgb = mix(vec3(0.012, 0.024, 0.038), gl_FragColor.rgb, 0.24);'); };
       m.customProgramCacheKey = () => 'websurf-readable-ramp-reverse-1';
     }
+    m.userData.websurfKind = kind;
     materials.set(key, m); return m;
   }
   function keep(geometry) { allocated.add(geometry); return geometry; }
@@ -74,7 +82,7 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
     for (const t of labelTextures) t.dispose(); labelTextures.clear();
     signalLabels.length = 0;
     contactOverlay.visible = false; activeContactRow = null; overlayCounts = {contacts:0,segments:0,lines:0,omittedContacts:0,omittedSegments:0};
-    dynamic = []; routeDynamic = []; source = null;
+    dynamic = []; routeDynamic = []; source = null; renderer.clearScene?.();
   }
   function geometryFor(o, pivot = [0, 0, 0]) {
     if (o.kind === 'ramp') {
@@ -133,7 +141,7 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
   }
   function load(compiled, metadata = {}) {
     const started = performance.now();
-    clearWorld(); source = compiled; totalObjects = compiled.objects.length; totalTriangles = 0; lightGateCount = 0;
+    clearWorld(); resetHistory('course-change'); source = compiled; totalObjects = compiled.objects.length; totalTriangles = 0; lightGateCount = 0;
     const batches = new Map(), edgeBatches = new Map(); let labels = 0;
     const priority = { finish: 0, split: 1, checkpoint: 2 };
     const labelCandidates = new Set(compiled.objects.filter(o => Object.hasOwn(priority, o.kind)).sort((a, b) => priority[a.kind] - priority[b.kind]).slice(0, 18));
@@ -233,9 +241,13 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
     const actualRatio = Math.min(globalThis.devicePixelRatio || 1, ratio);
     if (w !== width || h !== height || renderer.getPixelRatio() !== actualRatio) {
       width = w; height = h; renderer.setPixelRatio(actualRatio); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+      glEffects?.resize?.(renderer.domElement.width, renderer.domElement.height); resetHistory('resize');
     }
   }
   function render(state, options = {}) {
+    if (disposed || contextLost) return {submitted: false, reason: disposed ? 'disposed' : 'context-lost'};
+    lastState = state; lastOptions = options;
+    const started = performance.now();
     resize(); atmosphere.setEnabled(options.atmosphere !== false); const time = state.time ?? state.tick / (state.hz || 66);
     updateContactOverlay(options.inspection || null);
     for (const item of dynamic) applyMotion(item, time);
@@ -291,20 +303,151 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
       sprite.visible = presentation.visible; sprite.material.opacity = presentation.opacity;
       sprite.scale.set(presentation.width,presentation.height,1); sprite.userData.projectedLabel = presentation;
     }
-    renderer.render(scene, camera);
+    const environmentalTime = Number.isFinite(options.environmentTime) ? options.environmentTime : performance.now() / 1000;
+    if (previousEnvironmentTime !== null && environmentalTime < previousEnvironmentTime) resetHistory('clock-reversal');
+    previousEnvironmentTime = environmentalTime;
+    if (options.environmentGeneration !== undefined && options.environmentGeneration !== previousExternalGeneration) {
+      previousExternalGeneration = options.environmentGeneration; resetHistory('external-discontinuity');
+    }
+    const quality = options.environmentQuality || environmentOptions.quality || (environmentProfile ? getXenoQuality(environmentProfile) : null);
+    const qualityKey = quality ? JSON.stringify(quality) : '';
+    if (qualityKey !== previousQualityKey && environmentProfile) {
+      previousQualityKey = qualityKey; environmentOptions = {...environmentOptions, quality};
+      glEffects?.setProfile?.(environmentProfile, {...environmentOptions, quality}); renderer.setEnvironment?.(environmentProfile, {...environmentOptions, quality});
+    }
+    try {
+      if (renderer.isWebGPUWorldDriver) { const result = renderer.render(scene, camera, {time: environmentalTime, atmosphere: options.atmosphere !== false}); if (!result.submitted) return result; }
+      else if (glEffects && environmentProfile?.enabled && !environmentError) glEffects.render(scene, camera, {time: environmentalTime, quality, generation: historyGeneration});
+      else renderer.render(scene, camera);
+    } catch (error) {
+      if (renderer.isWebGPUWorldDriver) recoverWebGL(error);
+      else if (glEffects) { environmentError = error.message; glEffects.dispose(); glEffects = null; renderer.render(scene, camera); }
+      else throw error;
+    }
+    cpuHistory.record(performance.now() - started);
+    return {submitted: true};
   }
   function stats() {
-    return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ...atmosphere.stats(), loadMs, labelCount, visibleLabels:signalLabels.filter(label=>label.visible).length, geometryAttributeBytes: attributeBytes, shaderPrograms: renderer.info.programs?.length || 0,
+    const backendStats = renderer.stats?.(), effectStats = glEffects?.stats?.() || backendStats?.effects || null;
+    return { ...transition.snapshot(), environment: {id: environmentProfile?.id || 'classic', enabled: Boolean(environmentProfile?.enabled), error: environmentError, generation: environmentGeneration, historyGeneration, historyReason, quality: environmentOptions.quality || null, effects: effectStats}, cpuRenderStatisticsRefreshMs: 250, cpuRender: cpuHistory.snapshot({minimumIntervalMs: 250}), backend: backendStats || {actualAntialias: renderer.getContext().getContextAttributes()?.antialias, gpuTiming: {available: false, reason: 'WebGL GPU timer not exposed'}}, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ...atmosphere.stats(), loadMs, labelCount, visibleLabels:signalLabels.filter(label=>label.visible).length, geometryAttributeBytes: attributeBytes, shaderPrograms: renderer.info.programs?.length || 0,
       courseChildren: world.children.length, objects: totalObjects, geometryTriangles: totalTriangles, lightGateCount,
       dynamicObjects: dynamic.length, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
       width, height, pixelRatio: renderer.getPixelRatio(), camera: camera.position.toArray(), ghost:{visible:ghostGroup.visible,distance:ghostDistance,fade:ghostFade}, inspection:{visible:contactOverlay.visible,...overlayCounts} };
   }
   function setPixelRatio(value) { ratio = clamp(Number(value) || 1, 0.75, 2); resize(); }
+  function resetHistory(reason = 'camera-cut') {
+    historyGeneration++; historyReason = reason;
+    glEffects?.invalidate?.(reason); renderer.resetHistory?.(reason);
+  }
+  function prepareCanvas(canvas) {
+    canvas.id = 'surf-canvas'; canvas.setAttribute('aria-label', 'WebSurf 3D course'); canvas.tabIndex = 0;
+    canvas.style.display = 'block'; canvas.style.width = '100%'; canvas.style.height = '100%';
+  }
+  function createWebGLDriver() {
+    const next = new T.WebGLRenderer({antialias, powerPreference: 'high-performance'});
+    next.outputColorSpace = T.SRGBColorSpace; next.toneMapping = T.ACESFilmicToneMapping; next.toneMappingExposure = 1.28; return next;
+  }
+  function environmentEnabled() { return Boolean(environmentProfile?.enabled && environmentProfile.intensity > 0 && environmentProfile.quality !== 'classic'); }
+  async function installEnvironment(target) {
+    if (!environmentEnabled()) {
+      if (target === renderer) { glEffects?.dispose(); glEffects = null; }
+      target.setEffects?.(null); target.setEnvironment?.(null); return;
+    }
+    if (effectInstallation?.target === target) return effectInstallation.promise;
+    const installation = {target, promise: null}; effectInstallation = installation;
+    installation.promise = (async () => {
+      if (target.isWebGPUWorldDriver) {
+        const {createWebGPUXenoEffects} = await import('./xenofx-webgpu.mjs');
+        if (disposed || target !== renderer || !environmentEnabled()) return;
+        const fx = await createWebGPUXenoEffects({device: target.device, format: target.format, depthFormat: target.depthFormat});
+        if (disposed || target !== renderer || !environmentEnabled() || effectInstallation !== installation) { fx.dispose(); return; }
+        target.setEffects(fx); target.setEnvironment(environmentProfile, environmentOptions);
+      } else {
+        const {createWebGLXenoEffects} = await import('./xenofx-webgl.mjs');
+        if (disposed || target !== renderer || !environmentEnabled()) return;
+        glEffects?.dispose(); glEffects = createWebGLXenoEffects({renderer: target, scene, camera});
+        glEffects.setProfile(environmentProfile, environmentOptions); glEffects.resize?.(target.domElement.width, target.domElement.height);
+      }
+      resetHistory('environment-ready');
+    })().finally(() => { if (effectInstallation === installation) effectInstallation = null; });
+    return installation.promise;
+  }
+  function setEnvironment(profile, options = {}) {
+    if (disposed) return Promise.resolve();
+    environmentProfile = profile ? normaliseXenoProfile(profile) : null;
+    environmentOptions = {...options, quality: options.quality || (environmentProfile ? getXenoQuality(environmentProfile) : null)};
+    environmentError = ''; if (!options.continuous) previousQualityKey = ''; if (!options.continuous) resetHistory('profile-change');
+    const target = renderer, generation = ++environmentGeneration;
+    const enabled = environmentEnabled();
+    if (glEffects && !target.isWebGPUWorldDriver && enabled) {
+      glEffects.setProfile(environmentProfile, environmentOptions); environmentReady = Promise.resolve();
+    } else if (target.isWebGPUWorldDriver && target.stats().effects && enabled) {
+      target.setEnvironment(environmentProfile, environmentOptions); environmentReady = Promise.resolve();
+    } else environmentReady = installEnvironment(target).catch(error => {
+      if (target === renderer && generation === environmentGeneration && !disposed) { environmentError = error.message; target.setEffects?.(null); glEffects?.dispose(); glEffects = null; }
+    });
+    return environmentReady;
+  }
+  function bindContextRecovery(target) {
+    if (target.isWebGPUWorldDriver) return;
+    target.domElement.addEventListener('webglcontextlost', event => {
+      event.preventDefault(); if (renderer === target && !disposed) { contextLost = true; recoverWebGL(Error('WebGL context was lost.')); }
+    });
+  }
+  function swapRenderer(next) {
+    const old = renderer, oldCanvas = old.domElement, canvas = next.domElement;
+    if (document.pointerLockElement === oldCanvas) document.exitPointerLock();
+    glEffects?.dispose(); glEffects = null; environmentGeneration++;
+    prepareCanvas(canvas); renderer = next; contextLost = false;
+    const actualRatio = Math.min(globalThis.devicePixelRatio || 1, ratio); next.setPixelRatio(actualRatio); next.setSize(width || 1, height || 1, false);
+    if (oldCanvas.parentNode) oldCanvas.replaceWith(canvas); else container.prepend(canvas);
+    old.dispose(); oldCanvas.remove();
+    for (const callback of canvasListeners) { try { callback(canvas, oldCanvas); } catch (error) { console.warn('WebSurf canvas listener:', error); } }
+    bindContextRecovery(next);
+    resetHistory('renderer-switch');
+    if (environmentProfile) setEnvironment(environmentProfile, environmentOptions);
+  }
+  async function setBackend(value = 'auto') {
+    const mode = rendererMode(value), token = transition.begin(mode);
+    if (disposed) return stats();
+    if (mode === 'webgl') {
+      if (renderer.isWebGPUWorldDriver || contextLost) {
+        try { const next = createWebGLDriver(); if (!transition.current(token)) { next.dispose(); return stats(); } swapRenderer(next); }
+        catch (error) { transition.finish(token, renderer.isWebGPUWorldDriver ? 'webgpu' : 'webgl', error.message); return stats(); }
+      }
+      transition.finish(token, 'webgl'); return stats();
+    }
+    if (renderer.isWebGPUWorldDriver) { transition.finish(token, 'webgpu'); return stats(); }
+    let candidate;
+    try {
+      const {createWebGPUWorldDriver} = await import('./webgpu-world.mjs');
+      if (!transition.current(token)) return stats();
+      candidate = await createWebGPUWorldDriver({antialias, onFatal: error => { if (renderer === candidate) recoverWebGL(error); }});
+      if (!transition.current(token)) { candidate.dispose(); return stats(); }
+      candidate.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, ratio)); candidate.setSize(width || 1, height || 1, false);
+      if (lastState) { candidate.render(scene, camera, {time: lastOptions.environmentTime || 0, atmosphere: lastOptions.atmosphere !== false}); await candidate.readyForReview(); }
+      if (!transition.current(token)) { candidate.dispose(); return stats(); }
+      swapRenderer(candidate); transition.finish(token, 'webgpu'); await environmentReady; return stats();
+    } catch (error) {
+      candidate?.dispose(); if (!transition.current(token)) return stats();
+      transition.finish(token, renderer.isWebGPUWorldDriver ? 'webgpu' : 'webgl', error.message); return stats();
+    }
+  }
+  function recoverWebGL(error) {
+    if (disposed) return;
+    const mode = transition.snapshot().requestedBackend, token = transition.begin(mode);
+    try { swapRenderer(createWebGLDriver()); transition.finish(token, 'webgl', error.message); }
+    catch (fallbackError) { transition.finish(token, renderer.isWebGPUWorldDriver ? 'webgpu' : 'webgl', error.message + ' Fallback failed: ' + fallbackError.message); }
+  }
   function dispose() {
+    if (disposed) return; disposed = true; transition.dispose(); environmentGeneration++;
+    glEffects?.dispose(); glEffects = null; canvasListeners.clear();
     clearWorld(); atmosphere.dispose(); for (const m of materials.values()) m.dispose(); for (const t of textures.values()) t.dispose();
     ghostGeometry.dispose(); ghostMaterial.dispose(); actorMaterial.dispose(); arrowGeometry.dispose(); arrowMaterial.dispose();
     contactGeometry.dispose();contactMaterial.dispose();
     renderer.dispose(); renderer.domElement.remove();
   }
-  resize(); return { renderer, camera, scene, canvas: renderer.domElement, load, render, resize, setPixelRatio, stats, dispose };
+  bindContextRecovery(renderer); resize();
+  const ready = rendererMode(backend) === 'webgl' ? Promise.resolve(stats()) : setBackend(backend);
+  return { get renderer() { return renderer; }, camera, scene, get canvas() { return renderer.domElement; }, load, render, resize, setPixelRatio, stats, dispose, ready, setBackend, setEnvironment, resetHistory, get environmentReady() { return environmentReady; }, onCanvasChange(callback) { canvasListeners.add(callback); return () => canvasListeners.delete(callback); } };
 }

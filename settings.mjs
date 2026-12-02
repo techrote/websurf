@@ -4,7 +4,7 @@ import { CLASSIC_MOVEMENT, normaliseMovementProfile } from './movement-profile.m
 export const SETTINGS_KEY = 'websurf-settings-v2';
 export const DEFAULT_KEYS = Object.freeze({ forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', restart: 'KeyR' });
 export const DEFAULT_SETTINGS = Object.freeze({ version: 2, tickRate: 66, movementProfile: CLASSIC_MOVEMENT, sensitivity: 0.002, fov: 90, reducedMotion: false, interpolateMovement: true,
-  effects: 0.55, hudScale: 1, fpsLimit: 0, frameScheduler: 'refresh', cameraHeightOffset: 0, fogStrength: 1, antialias: true, audio: false, volume: 0.28, windVolume: 1, contactVolume: 1, eventVolume: 1, ghost: 'pb', pixelRatio: 1.5, keymap: DEFAULT_KEYS });
+  effects: 0.55, hudScale: 1, fpsLimit: 0, frameScheduler: 'refresh', rendererBackend: 'auto', cameraHeightOffset: 0, fogStrength: 1, antialias: true, audio: false, volume: 0.28, windVolume: 1, contactVolume: 1, eventVolume: 1, ghost: 'pb', pixelRatio: 1.5, keymap: DEFAULT_KEYS });
 const allowedCode = code => typeof code === 'string' && /^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Space|ShiftLeft|ShiftRight|ControlLeft|ControlRight)$/.test(code);
 const clamp = (value, low, high, fallback) => Number.isFinite(value) ? Math.max(low, Math.min(high, value)) : fallback;
 function defaultStorage() { try { return globalThis.localStorage || null; } catch { return null; } }
@@ -28,6 +28,7 @@ export function normaliseSettings(value = {}) {
     effects: clamp(s.effects, 0, 1, DEFAULT_SETTINGS.effects), hudScale: clamp(s.hudScale, 0.75, 1.6, DEFAULT_SETTINGS.hudScale),
     fpsLimit: FRAME_LIMITS.includes(s.fpsLimit) ? s.fpsLimit : DEFAULT_SETTINGS.fpsLimit,
     frameScheduler: s.frameScheduler === 'timer' ? 'timer' : 'refresh',
+    rendererBackend: ['auto', 'webgl', 'webgpu'].includes(s.rendererBackend) ? s.rendererBackend : DEFAULT_SETTINGS.rendererBackend,
     cameraHeightOffset: clamp(s.cameraHeightOffset, -48, 96, DEFAULT_SETTINGS.cameraHeightOffset),
     fogStrength: clamp(s.fogStrength, 0, 2, DEFAULT_SETTINGS.fogStrength),
     antialias: typeof s.antialias === 'boolean' ? s.antialias : DEFAULT_SETTINGS.antialias,
