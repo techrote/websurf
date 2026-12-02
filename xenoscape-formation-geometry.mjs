@@ -3,7 +3,7 @@
  * indexed BufferGeometry in both rendering backends, never collision objects.
  * XenoField supplies their material/atmosphere treatment, not this geometry.
  */
-export const XENOSCAPE_FORMATION_TYPES=Object.freeze(['membrane','spire','basalt','arch','terrace','crystal']);
+export const XENOSCAPE_FORMATION_TYPES=Object.freeze(['membrane','cell-tower','spire','basalt','arch','terrace','crystal']);
 
 function meshBuilder() {
   const positions=[],indices=[];
@@ -31,11 +31,14 @@ function meshBuilder() {
   return {vertex,triangle,quad,box,tube,finish};
 }
 
-function membrane(mesh) {
+function membrane(mesh,wrapped=false) {
   // Unequal pores and a low-frequency warp create scalloped sheets. Front/back
   // skins and pore walls preserve depth when the rider passes behind a sheet.
   const radius=.12,rows=6,columns=5;
-  const point=(x,y,z)=>mesh.vertex(x+.028*Math.sin(y*13),y+.018*Math.sin(x*17+y*4),z+.075*Math.sin(x*7+y*3)+.035*Math.cos(y*11));
+  const point=(x,y,z)=>{
+    if(wrapped){const angle=-x/(columns*Math.sqrt(3)*radius)*Math.PI*2+.035*Math.sin(y*11),r=.38+z+.03*Math.sin(y*9+angle*2);return mesh.vertex(Math.cos(angle)*r,y+.014*Math.sin(angle*3+y*4),Math.sin(angle)*r);}
+    return mesh.vertex(x+.028*Math.sin(y*13),y+.018*Math.sin(x*17+y*4),z+.075*Math.sin(x*7+y*3)+.035*Math.cos(y*11));
+  };
   for(let row=0;row<rows;row++)for(let column=0;column<columns;column++) {
     const cx=(column+(row%2)*.5)*Math.sqrt(3)*radius,cy=row*radius*1.5,phase=(row*17+column*31)*.371;
     const rings=[[],[],[],[]];
@@ -99,7 +102,7 @@ function crystal(mesh) {
   }
 }
 
-const factories={membrane,spire,basalt,arch,terrace,crystal};
+const factories={membrane,'cell-tower':mesh=>membrane(mesh,true),spire,basalt,arch,terrace,crystal};
 export function buildXenoscapeFormation(type) {
   if(!Object.hasOwn(factories,type))throw Error('Unknown Xenoscape formation: '+type);
   const mesh=meshBuilder();factories[type](mesh);return mesh.finish(type);

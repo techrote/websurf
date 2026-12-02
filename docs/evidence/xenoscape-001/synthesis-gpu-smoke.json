@@ -44,18 +44,30 @@
           "skyHz": 4,
           "skyWidth": 512,
           "skyHeight": 256,
+          "skyMipCount": 10,
+          "materialAtlas": true,
+          "atlasBytes": 174760,
           "materialDetail": 0.35,
           "feedback": false,
           "bloom": true,
           "cacheBytes": 552960,
-          "skyBytes": 2097152,
-          "estimatedBytes": 2772992,
+          "skyBytes": 2796208,
+          "estimatedBytes": 3646808,
           "budgetBytes": 50331648,
           "allocationLimited": false,
-          "signature": "128:96:32:24:24:24:512:0:1"
+          "signature": "128:96:32:24:24:24:512:10:1:0:1"
         },
         "activePasses": [
           "SkySynth generation",
+          "Sky radiance mip 1",
+          "Sky radiance mip 2",
+          "Sky radiance mip 3",
+          "Sky radiance mip 4",
+          "Sky radiance mip 5",
+          "Sky radiance mip 6",
+          "Sky radiance mip 7",
+          "Sky radiance mip 8",
+          "Sky radiance mip 9",
           "Cloud density",
           "Volume density",
           "Volume cached light",
@@ -70,11 +82,14 @@
         "densityGenerations": 1,
         "lightingUpdates": 1,
         "skyGenerations": 1,
-        "allocations": 15,
+        "allocations": 16,
         "releases": 0,
-        "ownedResources": 16,
+        "ownedResources": 17,
         "retiringResources": 0,
         "cacheFormat": "rgba16float",
+        "materialAtlas": true,
+        "materialAtlasBytes": 174760,
+        "skyMipCount": 10,
         "cloudCache": 24,
         "volumeCache": 24,
         "history": {
@@ -87,7 +102,7 @@
         "lastError": null,
         "limitations": [
           "Conservative temporal reconstruction disabled; artistic feedback is sky-only with foreground rejection",
-          "Noixtur atlas reinterpreted as procedural world material"
+          "Noixtur source atlas and Fresnel reflections use WebSurf triplanar mapping; native radiance is one frame delayed"
         ]
       }
     },
@@ -128,15 +143,18 @@
           "skyHz": 4,
           "skyWidth": 512,
           "skyHeight": 256,
+          "skyMipCount": 10,
+          "materialAtlas": true,
+          "atlasBytes": 174760,
           "materialDetail": 0.35,
           "feedback": false,
           "bloom": true,
           "cacheBytes": 552960,
-          "skyBytes": 2097152,
-          "estimatedBytes": 2772992,
+          "skyBytes": 2796208,
+          "estimatedBytes": 3646808,
           "budgetBytes": 50331648,
           "allocationLimited": false,
-          "signature": "128:96:32:24:24:24:512:0:1"
+          "signature": "128:96:32:24:24:24:512:10:1:0:1"
         },
         "activePasses": [
           "World volume raymarch",
@@ -150,11 +168,14 @@
         "densityGenerations": 1,
         "lightingUpdates": 1,
         "skyGenerations": 1,
-        "allocations": 15,
+        "allocations": 16,
         "releases": 0,
-        "ownedResources": 16,
+        "ownedResources": 17,
         "retiringResources": 0,
         "cacheFormat": "rgba16float",
+        "materialAtlas": true,
+        "materialAtlasBytes": 174760,
+        "skyMipCount": 10,
         "cloudCache": 24,
         "volumeCache": 24,
         "history": {
@@ -167,7 +188,7 @@
         "lastError": null,
         "limitations": [
           "Conservative temporal reconstruction disabled; artistic feedback is sky-only with foreground rejection",
-          "Noixtur atlas reinterpreted as procedural world material"
+          "Noixtur source atlas and Fresnel reflections use WebSurf triplanar mapping; native radiance is one frame delayed"
         ]
       }
     },
@@ -208,18 +229,30 @@
           "skyHz": 4,
           "skyWidth": 512,
           "skyHeight": 256,
+          "skyMipCount": 10,
+          "materialAtlas": true,
+          "atlasBytes": 174760,
           "materialDetail": 0.35,
           "feedback": false,
           "bloom": true,
           "cacheBytes": 552960,
-          "skyBytes": 2097152,
-          "estimatedBytes": 2772992,
+          "skyBytes": 2796208,
+          "estimatedBytes": 3646808,
           "budgetBytes": 50331648,
           "allocationLimited": false,
-          "signature": "128:96:32:24:24:24:512:0:1"
+          "signature": "128:96:32:24:24:24:512:10:1:0:1"
         },
         "activePasses": [
           "SkySynth generation",
+          "Sky radiance mip 1",
+          "Sky radiance mip 2",
+          "Sky radiance mip 3",
+          "Sky radiance mip 4",
+          "Sky radiance mip 5",
+          "Sky radiance mip 6",
+          "Sky radiance mip 7",
+          "Sky radiance mip 8",
+          "Sky radiance mip 9",
           "Cloud density",
           "Volume density",
           "Volume cached light",
@@ -234,11 +267,14 @@
         "densityGenerations": 2,
         "lightingUpdates": 2,
         "skyGenerations": 2,
-        "allocations": 15,
+        "allocations": 16,
         "releases": 0,
-        "ownedResources": 16,
+        "ownedResources": 17,
         "retiringResources": 0,
         "cacheFormat": "rgba16float",
+        "materialAtlas": true,
+        "materialAtlasBytes": 174760,
+        "skyMipCount": 10,
         "cloudCache": 24,
         "volumeCache": 24,
         "history": {
@@ -251,7 +287,7 @@
         "lastError": null,
         "limitations": [
           "Conservative temporal reconstruction disabled; artistic feedback is sky-only with foreground rejection",
-          "Noixtur atlas reinterpreted as procedural world material"
+          "Noixtur source atlas and Fresnel reflections use WebSurf triplanar mapping; native radiance is one frame delayed"
         ]
       }
     },
@@ -292,18 +328,30 @@
           "skyHz": 8,
           "skyWidth": 512,
           "skyHeight": 256,
+          "skyMipCount": 10,
+          "materialAtlas": true,
+          "atlasBytes": 174760,
           "materialDetail": 0.4,
           "feedback": true,
           "bloom": true,
           "cacheBytes": 0,
-          "skyBytes": 2097152,
-          "estimatedBytes": 2404352,
+          "skyBytes": 2796208,
+          "estimatedBytes": 3278168,
           "budgetBytes": 100663296,
           "allocationLimited": false,
-          "signature": "128:96:64:48:0:0:512:1:1"
+          "signature": "128:96:64:48:0:0:512:10:1:1:1"
         },
         "activePasses": [
           "SkySynth generation",
+          "Sky radiance mip 1",
+          "Sky radiance mip 2",
+          "Sky radiance mip 3",
+          "Sky radiance mip 4",
+          "Sky radiance mip 5",
+          "Sky radiance mip 6",
+          "Sky radiance mip 7",
+          "Sky radiance mip 8",
+          "Sky radiance mip 9",
           "Depth-aware composition",
           "Artistic sky feedback",
           "Signed bloom mask",
@@ -315,11 +363,14 @@
         "densityGenerations": 2,
         "lightingUpdates": 2,
         "skyGenerations": 3,
-        "allocations": 20,
+        "allocations": 21,
         "releases": 10,
-        "ownedResources": 11,
+        "ownedResources": 12,
         "retiringResources": 0,
         "cacheFormat": "rgba16float",
+        "materialAtlas": true,
+        "materialAtlasBytes": 174760,
+        "skyMipCount": 10,
         "cloudCache": 0,
         "volumeCache": 0,
         "history": {
@@ -332,7 +383,7 @@
         "lastError": null,
         "limitations": [
           "Conservative temporal reconstruction disabled; artistic feedback is sky-only with foreground rejection",
-          "Noixtur atlas reinterpreted as procedural world material"
+          "Noixtur source atlas and Fresnel reflections use WebSurf triplanar mapping; native radiance is one frame delayed"
         ]
       }
     },
@@ -373,15 +424,18 @@
           "skyHz": 8,
           "skyWidth": 512,
           "skyHeight": 256,
+          "skyMipCount": 10,
+          "materialAtlas": true,
+          "atlasBytes": 174760,
           "materialDetail": 0.4,
           "feedback": true,
           "bloom": true,
           "cacheBytes": 0,
-          "skyBytes": 2097152,
-          "estimatedBytes": 2404352,
+          "skyBytes": 2796208,
+          "estimatedBytes": 3278168,
           "budgetBytes": 100663296,
           "allocationLimited": false,
-          "signature": "128:96:64:48:0:0:512:1:1"
+          "signature": "128:96:64:48:0:0:512:10:1:1:1"
         },
         "activePasses": [
           "Depth-aware composition",
@@ -395,11 +449,14 @@
         "densityGenerations": 2,
         "lightingUpdates": 2,
         "skyGenerations": 3,
-        "allocations": 20,
+        "allocations": 21,
         "releases": 10,
-        "ownedResources": 11,
+        "ownedResources": 12,
         "retiringResources": 0,
         "cacheFormat": "rgba16float",
+        "materialAtlas": true,
+        "materialAtlasBytes": 174760,
+        "skyMipCount": 10,
         "cloudCache": 0,
         "volumeCache": 0,
         "history": {
@@ -412,7 +469,7 @@
         "lastError": null,
         "limitations": [
           "Conservative temporal reconstruction disabled; artistic feedback is sky-only with foreground rejection",
-          "Noixtur atlas reinterpreted as procedural world material"
+          "Noixtur source atlas and Fresnel reflections use WebSurf triplanar mapping; native radiance is one frame delayed"
         ]
       }
     },
@@ -453,15 +510,18 @@
           "skyHz": 8,
           "skyWidth": 512,
           "skyHeight": 256,
+          "skyMipCount": 10,
+          "materialAtlas": true,
+          "atlasBytes": 174760,
           "materialDetail": 0.4,
           "feedback": true,
           "bloom": true,
           "cacheBytes": 0,
-          "skyBytes": 2097152,
-          "estimatedBytes": 2404352,
+          "skyBytes": 2796208,
+          "estimatedBytes": 3278168,
           "budgetBytes": 100663296,
           "allocationLimited": false,
-          "signature": "128:96:64:48:0:0:512:1:1"
+          "signature": "128:96:64:48:0:0:512:10:1:1:1"
         },
         "activePasses": [
           "Depth-aware composition",
@@ -475,11 +535,14 @@
         "densityGenerations": 2,
         "lightingUpdates": 2,
         "skyGenerations": 3,
-        "allocations": 20,
+        "allocations": 21,
         "releases": 10,
-        "ownedResources": 11,
+        "ownedResources": 12,
         "retiringResources": 0,
         "cacheFormat": "rgba16float",
+        "materialAtlas": true,
+        "materialAtlasBytes": 174760,
+        "skyMipCount": 10,
         "cloudCache": 0,
         "volumeCache": 0,
         "history": {
@@ -492,7 +555,7 @@
         "lastError": null,
         "limitations": [
           "Conservative temporal reconstruction disabled; artistic feedback is sky-only with foreground rejection",
-          "Noixtur atlas reinterpreted as procedural world material"
+          "Noixtur source atlas and Fresnel reflections use WebSurf triplanar mapping; native radiance is one frame delayed"
         ]
       }
     }
@@ -537,6 +600,9 @@
       "skyHz": 0,
       "skyWidth": 0,
       "skyHeight": 0,
+      "skyMipCount": 1,
+      "materialAtlas": false,
+      "atlasBytes": 0,
       "materialDetail": 0,
       "feedback": false,
       "bloom": false,
@@ -545,18 +611,21 @@
       "estimatedBytes": 0,
       "budgetBytes": 0,
       "allocationLimited": false,
-      "signature": "128:96:32:24:0:0:0:0:0"
+      "signature": "128:96:32:24:0:0:0:1:0:0:0"
     },
     "activePasses": [],
     "cloudGenerations": 2,
     "densityGenerations": 2,
     "lightingUpdates": 2,
     "skyGenerations": 3,
-    "allocations": 20,
-    "releases": 17,
+    "allocations": 21,
+    "releases": 18,
     "ownedResources": 4,
     "retiringResources": 0,
     "cacheFormat": "rgba16float",
+    "materialAtlas": false,
+    "materialAtlasBytes": 0,
+    "skyMipCount": 1,
     "cloudCache": 0,
     "volumeCache": 0,
     "history": {
@@ -569,7 +638,7 @@
     "lastError": null,
     "limitations": [
       "Conservative temporal reconstruction disabled; artistic feedback is sky-only with foreground rejection",
-      "Noixtur atlas reinterpreted as procedural world material"
+      "Noixtur source atlas and Fresnel reflections use WebSurf triplanar mapping; native radiance is one frame delayed"
     ]
   },
   "resumed": true,
@@ -607,18 +676,30 @@
       "skyHz": 8,
       "skyWidth": 512,
       "skyHeight": 256,
+      "skyMipCount": 10,
+      "materialAtlas": true,
+      "atlasBytes": 174760,
       "materialDetail": 0.4,
       "feedback": true,
       "bloom": true,
       "cacheBytes": 0,
-      "skyBytes": 2097152,
-      "estimatedBytes": 2404352,
+      "skyBytes": 2796208,
+      "estimatedBytes": 3278168,
       "budgetBytes": 100663296,
       "allocationLimited": false,
-      "signature": "128:96:64:48:0:0:512:1:1"
+      "signature": "128:96:64:48:0:0:512:10:1:1:1"
     },
     "activePasses": [
       "SkySynth generation",
+      "Sky radiance mip 1",
+      "Sky radiance mip 2",
+      "Sky radiance mip 3",
+      "Sky radiance mip 4",
+      "Sky radiance mip 5",
+      "Sky radiance mip 6",
+      "Sky radiance mip 7",
+      "Sky radiance mip 8",
+      "Sky radiance mip 9",
       "Depth-aware composition",
       "Artistic sky feedback",
       "Signed bloom mask",
@@ -630,11 +711,14 @@
     "densityGenerations": 2,
     "lightingUpdates": 2,
     "skyGenerations": 4,
-    "allocations": 27,
-    "releases": 17,
-    "ownedResources": 11,
+    "allocations": 29,
+    "releases": 18,
+    "ownedResources": 12,
     "retiringResources": 0,
     "cacheFormat": "rgba16float",
+    "materialAtlas": true,
+    "materialAtlasBytes": 174760,
+    "skyMipCount": 10,
     "cloudCache": 0,
     "volumeCache": 0,
     "history": {
@@ -647,7 +731,7 @@
     "lastError": null,
     "limitations": [
       "Conservative temporal reconstruction disabled; artistic feedback is sky-only with foreground rejection",
-      "Noixtur atlas reinterpreted as procedural world material"
+      "Noixtur source atlas and Fresnel reflections use WebSurf triplanar mapping; native radiance is one frame delayed"
     ]
   },
   "errors": [],

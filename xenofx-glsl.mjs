@@ -68,8 +68,9 @@ void main(){float lon=(vUv.x-.5)*6.283185307,lat=(1.0-vUv.y)*3.141592654;vec3 rd
 export const VOLUME_RAY_GLSL = GLSL_PARAMS + `
 uniform sampler2D sceneDepth;uniform sampler3D cloudA;uniform sampler3D cloudB;uniform sampler3D volumeA;uniform sampler3D volumeB;
 layout(location=0) out vec4 outColor;layout(location=1) out vec4 outDepth;
-float cloudAt(vec3 uv){if(any(lessThan(uv,vec3(0.0)))||any(greaterThan(uv,vec3(1.0))))return 0.0;return mix(textureLod(cloudA,uv,0.0).r,textureLod(cloudB,uv,0.0).r,xp[14].x);}
-vec4 volumeAt(vec3 uv){if(xp[19].w>.5)uv=fract(uv);else if(any(lessThan(uv,vec3(0.0)))||any(greaterThan(uv,vec3(1.0))))return vec4(0.0);return mix(textureLod(volumeA,uv,0.0),textureLod(volumeB,uv,0.0),xp[20].w);}
+float boxFade(vec3 uv,float width){if(width<=0.0)return 1.0;vec3 e=min(uv,1.0-uv);return smoothstep(0.0,width,min(e.x,min(e.y,e.z)));}
+float cloudAt(vec3 uv){if(any(lessThan(uv,vec3(0.0)))||any(greaterThan(uv,vec3(1.0))))return 0.0;return mix(textureLod(cloudA,uv,0.0).r,textureLod(cloudB,uv,0.0).r,xp[14].x)*boxFade(uv,xp[35].z);}
+vec4 volumeAt(vec3 uv){if(xp[19].w>.5)uv=fract(uv);else if(any(lessThan(uv,vec3(0.0)))||any(greaterThan(uv,vec3(1.0))))return vec4(0.0);return mix(textureLod(volumeA,uv,0.0),textureLod(volumeB,uv,0.0),xp[20].w)*vec4(xp[19].w>.5?1.0:boxFade(uv,xp[35].w),1.0,1.0,1.0);}
 float cloudLight(vec3 uv){int count=int(xp[13].w);vec3 step=xp[9].xyz*.15/vec3(9.0,xp[11].w,9.0);float shadow=0.0;for(int i=1;i<=8;i++){if(i>count)break;shadow+=cloudAt(uv+step*float(i))*.15;}return exp(-min(80.0,shadow*xp[11].y));}
 float hg(float c,float g){float g2=g*g;return (1.0-g2)/(12.56636*pow(max(1e-4,1.0+g2-2.0*g*c),1.5));}
 void main(){outColor=vec4(0.0);outDepth=vec4(xp[3].w,0,0,1);vec3 ro=xp[0].xyz,rd=cameraRay(vUv);float dep=texture(sceneDepth,vUv).r,sceneD=metricDepth(dep,rd);bool hasCloud=xp[14].w>.5,hasVolume=xp[15].w>.5;
@@ -98,6 +99,4 @@ void main(){vec3 c=texture(source,vUv).rgb;vec4 spread=texture(bloom,vUv);c=(c+s
 export const FEEDBACK_GLSL = GLSL_PARAMS + `uniform sampler2D source;uniform sampler2D previous;uniform sampler2D sceneDepth;out vec4 outColor;
 void main(){vec3 cur=texture(source,vUv).rgb;float dep=texture(sceneDepth,vUv).r;if(dep<1.0){outColor=vec4(cur,0.0);return;}float dt=xp[26].w;vec2 oldUV=vUv+sin(vUv.yx*17.0+xp[0].w)*xp[26].y*dt;float valid=xp[26].z;if(any(lessThan(oldUV,vec2(0.0)))||any(greaterThan(oldUV,vec2(1.0))))valid=0.0;vec4 old=texture(previous,clamp(oldUV,vec2(0.0),vec2(1.0)));float decay=pow(max(.001,xp[26].x),dt*60.0),weight=sat(xp[25].w)*old.a*valid;vec3 echo=max(cur,old.rgb*decay);outColor=vec4(min(mix(cur,echo,weight),vec3(60000.0)),1.0);}`;
 
-export const GLSL_MATERIAL_FUNCTIONS = `
-vec3 xenoMaterial(vec3 base,vec3 world,vec3 normal,vec3 view,float rideable){int style=int(floor(xp[22].x+.5));if(style==0||xp[4].w<=0.0)return base;float scale=max(.01,xp[22].y)/max(1.0,xp[27].z);vec3 p=world*scale+xp[23].www*.013;float distance=length(xp[0].xyz-world),detail=clamp(xp[22].z,0.0,xp[28].z)*(1.0-smoothstep(xp[27].z*6.0,xp[27].z*35.0,distance)),a=xenoPerlin(p),b=xenoPerlin(p*3.17+vec3(7.1,3.2,1.9)),n=clamp((mix(a,b,detail*.18)-.5)*xp[23].z+.5,0.0,1.0),veins=pow(1.0-abs(b*2.0-1.0),12.0)*xp[23].y,facing=abs(dot(normalize(normal),normalize(view)));vec3 spectral=.5+.5*cos(vec3(0.0,2.094,4.188)+(n*5.0+facing*4.0+xp[0].w*.03)),c=base*(.6+n*.8);if(style==2)c=mix(c,spectral*(.4+n),xp[22].w*.7);if(style==3)c+=xp[20].rgb*veins*xp[23].x*2.0;if(style==4)c=base*(.18+n*.3)+spectral*veins*xp[23].x;if(style==5)c=mix(base,vec3(.83,.86,.88),.45)*(.72+n*.4);if(style==6){vec3 q=fract(world*scale*.7);float grid=1.0-smoothstep(.015,.04,min(q.x,min(q.y,q.z)));c=base*(.35+n*.4)+xp[20].rgb*grid*xp[23].x;}c+=spectral*pow(1.0-facing,3.0)*xp[22].w*.2;float strength=clamp(xp[4].w*(rideable>.5?.35:.75),0.0,rideable>.5?.35:1.0);return mix(base,c,strength);}
-`;
+export { GLSL_MATERIAL_FUNCTIONS } from './xenofx-materials.mjs';

@@ -39,15 +39,18 @@
           "skyHz": 4,
           "skyWidth": 512,
           "skyHeight": 256,
+          "skyMipCount": 10,
+          "materialAtlas": true,
+          "atlasBytes": 174760,
           "materialDetail": 0.35,
           "feedback": false,
           "bloom": true,
           "cacheBytes": 552960,
-          "skyBytes": 2097152,
-          "estimatedBytes": 5818112,
+          "skyBytes": 2796208,
+          "estimatedBytes": 6691928,
           "budgetBytes": 50331648,
           "allocationLimited": false,
-          "signature": "480:300:120:75:24:24:512:0:1"
+          "signature": "480:300:120:75:24:24:512:10:1:0:1"
         },
         "activePasses": [
           "SkySynth generation",
@@ -70,13 +73,16 @@
         "densityGenerations": 1,
         "lightingUpdates": 1,
         "skyGenerations": 1,
-        "allocations": 12,
+        "allocations": 13,
         "releases": 0,
-        "ownedResources": 15,
+        "ownedResources": 16,
         "cloudCache": 24,
         "volumeCache": 24,
         "cacheFormat": "rgba16float",
-        "cpuEncodeMs": 520.7999999998137,
+        "materialAtlas": true,
+        "materialAtlasBytes": 174760,
+        "skyMipCount": 10,
+        "cpuEncodeMs": 481.60000000009313,
         "gpuTimings": null,
         "history": {
           "valid": false,
@@ -130,15 +136,18 @@
           "skyHz": 4,
           "skyWidth": 512,
           "skyHeight": 256,
+          "skyMipCount": 10,
+          "materialAtlas": true,
+          "atlasBytes": 174760,
           "materialDetail": 0.35,
           "feedback": false,
           "bloom": true,
           "cacheBytes": 552960,
-          "skyBytes": 2097152,
-          "estimatedBytes": 5818112,
+          "skyBytes": 2796208,
+          "estimatedBytes": 6691928,
           "budgetBytes": 50331648,
           "allocationLimited": false,
-          "signature": "480:300:120:75:24:24:512:0:1"
+          "signature": "480:300:120:75:24:24:512:10:1:0:1"
         },
         "activePasses": [
           "Foreground",
@@ -153,13 +162,16 @@
         "densityGenerations": 1,
         "lightingUpdates": 1,
         "skyGenerations": 1,
-        "allocations": 12,
+        "allocations": 13,
         "releases": 0,
-        "ownedResources": 15,
+        "ownedResources": 16,
         "cloudCache": 24,
         "volumeCache": 24,
         "cacheFormat": "rgba16float",
-        "cpuEncodeMs": 1.1000000000931323,
+        "materialAtlas": true,
+        "materialAtlasBytes": 174760,
+        "skyMipCount": 10,
+        "cpuEncodeMs": 0.7999999998137355,
         "gpuTimings": null,
         "history": {
           "valid": false,
@@ -213,15 +225,18 @@
           "skyHz": 4,
           "skyWidth": 512,
           "skyHeight": 256,
+          "skyMipCount": 10,
+          "materialAtlas": true,
+          "atlasBytes": 174760,
           "materialDetail": 0.35,
           "feedback": false,
           "bloom": true,
           "cacheBytes": 552960,
-          "skyBytes": 2097152,
-          "estimatedBytes": 5818112,
+          "skyBytes": 2796208,
+          "estimatedBytes": 6691928,
           "budgetBytes": 50331648,
           "allocationLimited": false,
-          "signature": "480:300:120:75:24:24:512:0:1"
+          "signature": "480:300:120:75:24:24:512:10:1:0:1"
         },
         "activePasses": [
           "SkySynth generation",
@@ -241,13 +256,16 @@
         "densityGenerations": 2,
         "lightingUpdates": 2,
         "skyGenerations": 2,
-        "allocations": 12,
+        "allocations": 13,
         "releases": 0,
-        "ownedResources": 15,
+        "ownedResources": 16,
         "cloudCache": 24,
         "volumeCache": 24,
         "cacheFormat": "rgba16float",
-        "cpuEncodeMs": 3.6999999997206032,
+        "materialAtlas": true,
+        "materialAtlasBytes": 174760,
+        "skyMipCount": 10,
+        "cpuEncodeMs": 14.200000000186265,
         "gpuTimings": null,
         "history": {
           "valid": false,
@@ -301,15 +319,18 @@
           "skyHz": 8,
           "skyWidth": 512,
           "skyHeight": 256,
+          "skyMipCount": 10,
+          "materialAtlas": true,
+          "atlasBytes": 174760,
           "materialDetail": 0.4,
           "feedback": true,
           "bloom": true,
           "cacheBytes": 0,
-          "skyBytes": 2097152,
-          "estimatedBytes": 7425152,
+          "skyBytes": 2796208,
+          "estimatedBytes": 8298968,
           "budgetBytes": 100663296,
           "allocationLimited": false,
-          "signature": "480:300:240:150:0:0:512:1:1"
+          "signature": "480:300:240:150:0:0:512:10:1:1:1"
         },
         "activePasses": [
           "SkySynth generation",
@@ -325,13 +346,16 @@
         "densityGenerations": 2,
         "lightingUpdates": 2,
         "skyGenerations": 3,
-        "allocations": 18,
+        "allocations": 19,
         "releases": 10,
-        "ownedResources": 11,
+        "ownedResources": 12,
         "cloudCache": 0,
         "volumeCache": 0,
         "cacheFormat": "rgba16float",
-        "cpuEncodeMs": 63.1999999997206,
+        "materialAtlas": true,
+        "materialAtlasBytes": 174760,
+        "skyMipCount": 10,
+        "cpuEncodeMs": 77.29999999981374,
         "gpuTimings": null,
         "history": {
           "valid": true,
@@ -385,15 +409,18 @@
           "skyHz": 8,
           "skyWidth": 512,
           "skyHeight": 256,
+          "skyMipCount": 10,
+          "materialAtlas": true,
+          "atlasBytes": 174760,
           "materialDetail": 0.4,
           "feedback": true,
           "bloom": true,
           "cacheBytes": 0,
-          "skyBytes": 2097152,
-          "estimatedBytes": 7425152,
+          "skyBytes": 2796208,
+          "estimatedBytes": 8298968,
           "budgetBytes": 100663296,
           "allocationLimited": false,
-          "signature": "480:300:240:150:0:0:512:1:1"
+          "signature": "480:300:240:150:0:0:512:10:1:1:1"
         },
         "activePasses": [
           "Foreground",
@@ -408,13 +435,16 @@
         "densityGenerations": 2,
         "lightingUpdates": 2,
         "skyGenerations": 3,
-        "allocations": 18,
+        "allocations": 19,
         "releases": 10,
-        "ownedResources": 11,
+        "ownedResources": 12,
         "cloudCache": 0,
         "volumeCache": 0,
         "cacheFormat": "rgba16float",
-        "cpuEncodeMs": 0.7000000001862645,
+        "materialAtlas": true,
+        "materialAtlasBytes": 174760,
+        "skyMipCount": 10,
+        "cpuEncodeMs": 3.5,
         "gpuTimings": null,
         "history": {
           "valid": true,
@@ -468,15 +498,18 @@
           "skyHz": 8,
           "skyWidth": 512,
           "skyHeight": 256,
+          "skyMipCount": 10,
+          "materialAtlas": true,
+          "atlasBytes": 174760,
           "materialDetail": 0.4,
           "feedback": true,
           "bloom": true,
           "cacheBytes": 0,
-          "skyBytes": 2097152,
-          "estimatedBytes": 7425152,
+          "skyBytes": 2796208,
+          "estimatedBytes": 8298968,
           "budgetBytes": 100663296,
           "allocationLimited": false,
-          "signature": "480:300:240:150:0:0:512:1:1"
+          "signature": "480:300:240:150:0:0:512:10:1:1:1"
         },
         "activePasses": [
           "Foreground",
@@ -491,13 +524,16 @@
         "densityGenerations": 2,
         "lightingUpdates": 2,
         "skyGenerations": 3,
-        "allocations": 18,
+        "allocations": 19,
         "releases": 10,
-        "ownedResources": 11,
+        "ownedResources": 12,
         "cloudCache": 0,
         "volumeCache": 0,
         "cacheFormat": "rgba16float",
-        "cpuEncodeMs": 0.3000000002793968,
+        "materialAtlas": true,
+        "materialAtlasBytes": 174760,
+        "skyMipCount": 10,
+        "cpuEncodeMs": 2.599999999627471,
         "gpuTimings": null,
         "history": {
           "valid": true,
@@ -526,8 +562,8 @@
   "pixels": {
     "min": 31,
     "max": 232,
-    "mean": 132.10056018518517,
-    "colors": 123
+    "mean": 132.00933564814815,
+    "colors": 110
   },
   "glError": 0,
   "stats": {
@@ -566,15 +602,18 @@
       "skyHz": 8,
       "skyWidth": 512,
       "skyHeight": 256,
+      "skyMipCount": 10,
+      "materialAtlas": true,
+      "atlasBytes": 174760,
       "materialDetail": 0.4,
       "feedback": true,
       "bloom": true,
       "cacheBytes": 0,
-      "skyBytes": 2097152,
-      "estimatedBytes": 7425152,
+      "skyBytes": 2796208,
+      "estimatedBytes": 8298968,
       "budgetBytes": 100663296,
       "allocationLimited": false,
-      "signature": "480:300:240:150:0:0:512:1:1"
+      "signature": "480:300:240:150:0:0:512:10:1:1:1"
     },
     "activePasses": [
       "Foreground",
@@ -589,13 +628,16 @@
     "densityGenerations": 2,
     "lightingUpdates": 2,
     "skyGenerations": 3,
-    "allocations": 18,
+    "allocations": 19,
     "releases": 10,
-    "ownedResources": 11,
+    "ownedResources": 12,
     "cloudCache": 0,
     "volumeCache": 0,
     "cacheFormat": "rgba16float",
-    "cpuEncodeMs": 0.3000000002793968,
+    "materialAtlas": true,
+    "materialAtlasBytes": 174760,
+    "skyMipCount": 10,
+    "cpuEncodeMs": 2.599999999627471,
     "gpuTimings": null,
     "history": {
       "valid": true,
@@ -609,6 +651,132 @@
       "conservative temporal reconstruction disabled"
     ]
   },
+  "replacements": {
+    "baselineHooks": 2,
+    "rows": [
+      {
+        "active": 3,
+        "afterDispose": 2,
+        "restored": true
+      },
+      {
+        "active": 3,
+        "afterDispose": 2,
+        "restored": true
+      },
+      {
+        "active": 3,
+        "afterDispose": 2,
+        "restored": true
+      },
+      {
+        "active": 3,
+        "afterDispose": 2,
+        "restored": true
+      },
+      {
+        "active": 3,
+        "afterDispose": 2,
+        "restored": true
+      },
+      {
+        "active": 3,
+        "afterDispose": 2,
+        "restored": true
+      },
+      {
+        "active": 3,
+        "afterDispose": 2,
+        "restored": true
+      },
+      {
+        "active": 3,
+        "afterDispose": 2,
+        "restored": true
+      },
+      {
+        "active": 3,
+        "afterDispose": 2,
+        "restored": true
+      },
+      {
+        "active": 3,
+        "afterDispose": 2,
+        "restored": true
+      },
+      {
+        "active": 3,
+        "afterDispose": 2,
+        "restored": true
+      },
+      {
+        "active": 3,
+        "afterDispose": 2,
+        "restored": true
+      },
+      {
+        "active": 3,
+        "afterDispose": 2,
+        "restored": true
+      },
+      {
+        "active": 3,
+        "afterDispose": 2,
+        "restored": true
+      },
+      {
+        "active": 3,
+        "afterDispose": 2,
+        "restored": true
+      },
+      {
+        "active": 3,
+        "afterDispose": 2,
+        "restored": true
+      },
+      {
+        "active": 3,
+        "afterDispose": 2,
+        "restored": true
+      },
+      {
+        "active": 3,
+        "afterDispose": 2,
+        "restored": true
+      },
+      {
+        "active": 3,
+        "afterDispose": 2,
+        "restored": true
+      },
+      {
+        "active": 3,
+        "afterDispose": 2,
+        "restored": true
+      },
+      {
+        "active": 3,
+        "afterDispose": 2,
+        "restored": true
+      },
+      {
+        "active": 3,
+        "afterDispose": 2,
+        "restored": true
+      },
+      {
+        "active": 3,
+        "afterDispose": 2,
+        "restored": true
+      },
+      {
+        "active": 3,
+        "afterDispose": 2,
+        "restored": true
+      }
+    ],
+    "remaining": 2
+  },
   "lifecycle": {
     "disabled": false,
     "disabledStats": {
@@ -618,7 +786,7 @@
       "failed": false,
       "lastError": null,
       "donorRevision": "e6bdf5e741a69976be81066329cecda4cd6e20f6",
-      "frames": 6,
+      "frames": 31,
       "plan": {
         "enabled": false,
         "backend": "webgl",
@@ -647,6 +815,9 @@
         "skyHz": 0,
         "skyWidth": 0,
         "skyHeight": 0,
+        "skyMipCount": 1,
+        "materialAtlas": false,
+        "atlasBytes": 0,
         "materialDetail": 0,
         "feedback": false,
         "bloom": false,
@@ -655,28 +826,31 @@
         "estimatedBytes": 0,
         "budgetBytes": 0,
         "allocationLimited": false,
-        "signature": "480:300:120:75:0:0:0:0:0"
+        "signature": "480:300:120:75:0:0:0:1:0:0:0"
       },
       "activePasses": [],
       "cloudGenerations": 2,
       "densityGenerations": 2,
       "lightingUpdates": 2,
-      "skyGenerations": 3,
-      "allocations": 18,
-      "releases": 18,
+      "skyGenerations": 4,
+      "allocations": 23,
+      "releases": 23,
       "ownedResources": 3,
       "cloudCache": 0,
       "volumeCache": 0,
       "cacheFormat": "rgba16float",
-      "cpuEncodeMs": 0.3000000002793968,
+      "materialAtlas": false,
+      "materialAtlasBytes": 0,
+      "skyMipCount": 1,
+      "cpuEncodeMs": 57.299999999813735,
       "gpuTimings": null,
       "history": {
         "valid": false,
         "age": 0,
-        "resets": 7,
+        "resets": 33,
         "lastReset": "profile change"
       },
-      "materialHooks": 2,
+      "materialHooks": 0,
       "limitations": [
         "WebGL slice dispatch overhead differs from WebGPU compute",
         "conservative temporal reconstruction disabled"

@@ -19,6 +19,7 @@ import {openAttemptLibrary, captureAttempt} from './attempt-library.mjs';
 import {DEMONSTRATION_IDS} from './course-demonstration.mjs';
 import {readRaceReplay, verifyRaceReplay} from './replay-race.mjs';
 import {createXenoSession} from './xenofx-session.mjs';
+import {distribution} from './xenofx-runtime.mjs';
 import {createXenoscapeLandmarks} from './xenoscape-landmarks.mjs';
 import {XENOSCAPE_PRESETS, getXenoscapePreset} from './xenoscape-catalogue.mjs';
 import {getXenoscapeCourseVisuals, sampleXenoscapeRegion} from './xenoscape-course-visuals.mjs';
@@ -44,7 +45,7 @@ let practiceBase = null;
 let lookYaw = 0, lookPitch = 0, overview = false, rebinding = null;
 let accumulator = 0, last = performance.now(), frameAverage = 16.67, tickAverage = 0;
 let latestSplit = '', splitUntil = 0, resultShown = false, movementFeedback;
-let renderStats = {}, frameSamples = [], simulationSamples = [];
+let renderStats = {}, frameSamples = [], simulationSamples = [], cpuFrameSamples = [];
 const renderPacer = createRenderPacer(), frameMeter = createFrameMeter(performance.now());
 let rates = {callbackHz: 0, submissionHz: 0, tickHz: 0}, lastHUD = -Infinity;
 let startupWarning = '';
@@ -61,6 +62,7 @@ const notice = text => { $('notice').textContent = text || ''; };
 const xeno = createXenoSession({container: $('xenofx-editor'), world, presets: XENOSCAPE_PRESETS,
   getPreset: getXenoscapePreset, getCourseVisuals: getXenoscapeCourseVisuals, sampleRegion: sampleXenoscapeRegion,
   backend: requestedBackend, onDecorations: descriptors => decorations.load(descriptors),
+  getPresentationContext: () => ({physics:PHYSICS_VERSION,simulationHz:identity?.hz,pacing:{...rates,fpsLimit:settings.fpsLimit,scheduler:settings.frameScheduler},cpuCallbackWorkMs:distribution(cpuFrameSamples),simulationTickWorkMs:distribution(simulationSamples),settings:{pixelRatio:settings.pixelRatio,antialias:settings.antialias,fov:settings.fov,sensitivity:settings.sensitivity,reducedMotion:settings.reducedMotion,interpolateMovement:settings.interpolateMovement},runStatus:run?.snapshot().status}),
   onBackend: async mode => { pause('Renderer changed during the run'); settings.rendererBackend = mode; preferencesChanged(); xeno.invalidate('renderer-switch'); const result = await world.setBackend(mode); updateContextStatus(); return {reason: result.backendReason || ('Active renderer: ' + result.activeBackend)}; }});
 if (query.has('environment')) { const selected = getXenoscapePreset(query.get('environment')); if (selected) xeno.setProfile(selected, {persist: false}); }
 if (query.has('quality')) { const profile = xeno.editor.profile; profile.quality = query.get('quality'); xeno.setProfile(profile, {persist: false}); }
@@ -460,6 +462,7 @@ function scheduleFrame() {
 }
 
 function frame(now) {
+  const cpuStarted = performance.now();
   // RAF timestamps may briefly precede a timer timestamp when modes switch.
   now = Math.max(now, last);
   scheduleFrame();
@@ -487,6 +490,7 @@ function frame(now) {
   }
   rates = frameMeter.observe(now, submitted, steps);
   if (now - lastHUD >= 50) { lastHUD = now; updateHUD(); }
+  cpuFrameSamples.push(performance.now()-cpuStarted);if(cpuFrameSamples.length>1200)cpuFrameSamples.shift();
 }
 
 function preferencesChanged() {
@@ -841,7 +845,7 @@ if (query.has('test')) {
     replay() { return JSON.parse(run.exportReplay()); },
     ghostImport() { return structuredClone({status:document.body.dataset.ghostImportStatus,generation:ghostImportGeneration,settledGeneration:ghostImportSettledGeneration,progress:ghostImport?.progress || null,selected:$('ghost').value,importedIdentity:importedReplay?.identity || null,importedTicks:importedReplay?.ticks || 0}); },
     target() { return structuredClone({status:document.body.dataset.raceStatus,available:!!raceTarget,selected:$('ghost').value === 'target',identity:raceTarget?.identity || null,description:raceTarget?.description || '',source:raceTarget?.source || '',context:raceTarget?.context || null,hz:raceTarget?.hz || null,duration:raceTarget?.duration || null,ghost:ghostTrack?.atTick(sim.state.tick) || null}); },
-    metrics() { return {frameMs: [...frameSamples], simulationMs: [...simulationSamples], renderer: world.stats(), xenofx: xeno.snapshot(), decorations: decorations.stats(), physics: PHYSICS_VERSION, hz: identity.hz, pacing: {...rates, fpsLimit: settings.fpsLimit, scheduler: settings.frameScheduler}}; },
+    metrics() { return {frameMs: [...frameSamples], cpuFrameMs:[...cpuFrameSamples], simulationMs: [...simulationSamples], renderer: world.stats(), xenofx: xeno.snapshot(), decorations: decorations.stats(), physics: PHYSICS_VERSION, hz: identity.hz, pacing: {...rates, fpsLimit: settings.fpsLimit, scheduler: settings.frameScheduler}}; },
     async backend(mode) { const result = await world.setBackend(mode); xeno.invalidate('renderer-switch'); return result; },
     async environment(value) { const profile = typeof value === 'string' ? getXenoscapePreset(value) : value; xeno.setProfile(profile, {persist: false}); await world.environmentReady; world.render(sim.state, renderOptions()); return xeno.snapshot(); },
     async whenEnvironmentReady() { await world.ready; await world.environmentReady; return world.stats(); }

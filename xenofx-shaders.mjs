@@ -15,7 +15,7 @@ export const XENO_UNIFORM_LAYOUT = Object.freeze({
   volumeDensityShape:17, volumeSourcesWarp:18, volumeOptics:19, volumeColorBlend:20,
   skyWave:21, material:22, materialDetailsSeed:23, optics:24, effects:25,
   history:26, cacheTime:27, quality:28, skyShape:29, cloudDepth:30,
-  previousCamera:31,
+  noixtur:31, noixturTintPattern:32, fresnel:33, materialSampling:34, materialSky:35,
 });
 const f = (x,d=0) => Number.isFinite(Number(x)) ? Number(x) : d;
 const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
@@ -58,9 +58,14 @@ export function packXenoParams(profile = {}, frame = {}, plan = {}, state = {}, 
   put(25,[f(optics.density,.5),f(optics.distortion),f(temporal.feedback),f(temporal.persistence,.8)]);
   put(26,[f(temporal.decay,.94),f(temporal.warp),state.historyValid?1:0,clamp(f(frame.delta,1/60),0,.1)]);
   put(27,[time*f(cloud.windSpeed,.15),time,worldScale,volume.invert?1:0]);
-  put(28,[plan.cloudEdge||0,plan.volumeEdge||0,plan.materialDetail||0,f(frame.debug)]);
+  put(28,[plan.cloudEdge||0,plan.volumeEdge||0,plan.materialDetail||0,({depth:1,volume:2}[profile.debugView]??f(frame.debug))]);
   put(29,[skyFamily===1?1.8:skyFamily===4?2.7:.6,skyFamily===1?2.4:1.6,1,0]);
-  put(30,[Math.max(0,f(cloud.depthSoftness,.15))*worldScale,f(state.skyBlend,1),0,0]);
+  put(30,[Math.max(0,f(cloud.depthSoftness,.15))*worldScale,f(state.skyBlend,1),f(state.materialSkyIndex),state.skyReady?1:0]);
+  put(31,[f(material.amount,.35),Math.max(.001,f(material.scale,1)),f(material.contrast,1),f(material.drift)]);
+  put(32,[...rgb(material.tint,[.75,.85,1]),Math.max(0,['perlin','billow','ridge','weave'].indexOf(material.pattern))]);
+  put(33,[.04,.96,.65,f(material.reflection,.25)]);
+  put(34,[f(material.roughness,.55),Math.max(0,['multiply','overlay','soft-light','screen'].indexOf(material.blend)),state.atlasReady?1:0,f(state.materialSkyBlend,1)]);
+  put(35,[Math.max(0,(plan.skyMipCount||1)-1),0,clamp(f(cloud.edgeFade,.08),0,.25),clamp(f(volume.edgeFade,.08),0,.25)]);
   return target;
 }
 
@@ -156,8 +161,9 @@ export const VOLUME_RAY_WGSL = WGSL_PARAMS + /*wgsl*/`
 @group(0) @binding(4) var cloudB:texture_3d<f32>;
 @group(0) @binding(5) var volumeA:texture_3d<f32>;
 @group(0) @binding(6) var volumeB:texture_3d<f32>;
-fn cloudAt(uv:vec3f)->f32 {if(any(uv<vec3f(0.0))||any(uv>vec3f(1.0))){return 0.0;}return mix(textureSampleLevel(cloudA,linearSampler,uv,0.0).r,textureSampleLevel(cloudB,linearSampler,uv,0.0).r,xp.p[14].x);}
-fn volumeAt(uv0:vec3f)->vec4f {var uv=uv0;if(xp.p[19].w>.5){uv=fract(uv);}else if(any(uv<vec3f(0.0))||any(uv>vec3f(1.0))){return vec4f(0.0);}return mix(textureSampleLevel(volumeA,linearSampler,uv,0.0),textureSampleLevel(volumeB,linearSampler,uv,0.0),xp.p[20].w);}
+fn boxFade(uv:vec3f,width:f32)->f32 {if(width<=0.0){return 1.0;}let e=min(uv,1.0-uv);return smoothstep(0.0,width,min(e.x,min(e.y,e.z)));}
+fn cloudAt(uv:vec3f)->f32 {if(any(uv<vec3f(0.0))||any(uv>vec3f(1.0))){return 0.0;}return mix(textureSampleLevel(cloudA,linearSampler,uv,0.0).r,textureSampleLevel(cloudB,linearSampler,uv,0.0).r,xp.p[14].x)*boxFade(uv,xp.p[35].z);}
+fn volumeAt(uv0:vec3f)->vec4f {var uv=uv0;if(xp.p[19].w>.5){uv=fract(uv);}else if(any(uv<vec3f(0.0))||any(uv>vec3f(1.0))){return vec4f(0.0);}return mix(textureSampleLevel(volumeA,linearSampler,uv,0.0),textureSampleLevel(volumeB,linearSampler,uv,0.0),xp.p[20].w)*vec4f(select(boxFade(uv,xp.p[35].w),1.0,xp.p[19].w>.5),1.0,1.0,1.0);}
 fn cloudLight(uv:vec3f)->f32 {let count=i32(xp.p[13].w);let step=xp.p[9].xyz*.15/vec3f(9.0,xp.p[11].w,9.0);var shadow=0.0;for(var i=1;i<=8;i++){if(i>count){break;}shadow+=cloudAt(uv+step*f32(i))*.15;}return exp(-min(80.0,shadow*xp.p[11].y));}
 fn hg(c:f32,g:f32)->f32 {let g2=g*g;return (1.0-g2)/(12.56636*pow(max(1e-4,1.0+g2-2.0*g*c),1.5));}
 struct RayOut { @location(0) radiance:vec4f, @location(1) depth:f32 };
@@ -252,28 +258,7 @@ export const FEEDBACK_WGSL = WGSL_PARAMS + /*wgsl*/`
 }
 `;
 
-/** Noixtur contrast/multichannel detail adapted to world-space procedural inputs.
- * A material reinterpretation, not the donor's imported detail atlas.
- * Rideable surfaces retain their source texture and at least 65% source colour.
- */
-export const WGSL_MATERIAL_FUNCTIONS = /*wgsl*/`
-fn xenoMaterial(base:vec3f,world:vec3f,normal:vec3f,view:vec3f,rideable:f32)->vec3f {
- let style=i32(round(xp.p[22].x));if(style==0||xp.p[4].w<=0.0){return base;}
- let scale=max(.01,xp.p[22].y)/max(1.0,xp.p[27].z);let p=world*scale+xp.p[23].www*.013;
- let distance=length(xp.p[0].xyz-world);let detail=clamp(xp.p[22].z,0.0,xp.p[28].z)*(1.0-smoothstep(xp.p[27].z*6.0,xp.p[27].z*35.0,distance));
- let a=perlin(p);let b=perlin(p*3.17+vec3f(7.1,3.2,1.9));let n=sat((mix(a,b,detail*.18)-.5)*xp.p[23].z+.5);
- let veins=pow(1.0-abs(b*2.0-1.0),12.0)*xp.p[23].y;let facing=abs(dot(normalize(normal),normalize(view)));
- let spectral=.5+.5*cos(vec3f(0.0,2.094,4.188)+(n*5.0+facing*4.0+xp.p[0].w*.03));var c=base*(.6+n*.8);
- if(style==2){c=mix(c,spectral*(.4+n),xp.p[22].w*.7);}
- if(style==3){c+=xp.p[20].rgb*veins*xp.p[23].x*2.0;}
- if(style==4){c=base*(.18+n*.3)+spectral*veins*xp.p[23].x;}
- if(style==5){c=mix(base,vec3f(.83,.86,.88),.45)*(.72+n*.4);}
- if(style==6){let q=fract(world*scale*.7);let grid=1.0-smoothstep(.015,.04,min(q.x,min(q.y,q.z)));c=base*(.35+n*.4)+xp.p[20].rgb*grid*xp.p[23].x;}
- c+=spectral*pow(1.0-facing,3.0)*xp.p[22].w*.2;
- let strength=clamp(xp.p[4].w*select(.75,.35,rideable>.5),0.0,select(1.0,.35,rideable>.5));
- return mix(base,c,strength);
-}
-`;
+export { WGSL_MATERIAL_FUNCTIONS } from './xenofx-materials.mjs';
 
 /** Dedicated cloud graph retained from procedural-cloud-shaders.js, including 4D PCG/Voronoi. */
 export const WGSL_CLOUD_NOISE = /*wgsl*/`
@@ -310,4 +295,14 @@ fn cloudDensity(pos:vec3f)->f32{
  return finalShaped*falloff*densityParam*5.0;
 }
 @compute @workgroup_size(4,4,4) fn main(@builtin(global_invocation_id) gid:vec3u){let dims=textureDimensions(outCache);if(any(gid>=dims)){return;}let uvw=(vec3f(gid)+.5)/vec3f(dims);let h=max(.001,xp.p[11].w);let pos=vec3f((uvw.x-.5)*9.0,uvw.y*h,(uvw.z-.5)*9.0);let d=cloudDensity(pos+vec3f(xp.p[23].w*.013,0.0,xp.p[23].w*.017));textureStore(outCache,vec3i(gid),vec4f(d,0.0,0.0,1.0));}
+`;
+
+/** Low-frequency radiance mip generation; foreground reflections reuse SkySynth. */
+export const SKY_MIP_WGSL = WGSL_PARAMS + /*wgsl*/`
+@group(0) @binding(1) var linearSampler:sampler;
+@group(0) @binding(2) var source:texture_2d<f32>;
+@fragment fn main(v:XenoQuad)->@location(0) vec4f {
+ let px=.5/vec2f(textureDimensions(source));
+ return .25*(textureSampleLevel(source,linearSampler,v.uv+vec2f(-px.x,-px.y),0.0)+textureSampleLevel(source,linearSampler,v.uv+vec2f(px.x,-px.y),0.0)+textureSampleLevel(source,linearSampler,v.uv+vec2f(-px.x,px.y),0.0)+textureSampleLevel(source,linearSampler,v.uv+px,0.0));
+}
 `;

@@ -1,8 +1,9 @@
+import { getNoixturAtlas } from './xenofx-noixtur.mjs';
 import { normaliseXenoProfile } from './xenofx-profile.mjs';
 import { planXenoWorkload, XenoCadence, XenoHistoryState, XENO_DONOR_REVISION } from './xenofx-cache.mjs';
 import { XENO_UNIFORM_BYTES, packXenoParams, SKY_CACHE_WGSL, CLOUD_DENSITY_WGSL,
   VOLUME_DENSITY_WGSL, VOLUME_LIGHT_WGSL, VOLUME_RAY_WGSL, COMPOSITE_WGSL,
-  BLOOM_MASK_WGSL, bloomBlurWGSL, DISPLAY_WGSL, FEEDBACK_WGSL } from './xenofx-shaders.mjs';
+  BLOOM_MASK_WGSL, bloomBlurWGSL, DISPLAY_WGSL, FEEDBACK_WGSL, SKY_MIP_WGSL } from './xenofx-shaders.mjs';
 
 /** Same-device optional environmental graph. The host alone submits commands.
  * Inputs are the foreground's linear HDR colour and its hardware depth32float.
@@ -15,10 +16,12 @@ export async function createWebGPUXenoEffects({device, format = 'bgra8unorm', de
   const uniforms = new Float32Array(XENO_UNIFORM_BYTES / 4);
   const buffer = d.createBuffer({label:'XenoFX presentation parameters',size:XENO_UNIFORM_BYTES,usage:B.UNIFORM|B.COPY_DST});
   const sampler = d.createSampler({label:'XenoFX linear clamped fields',minFilter:'linear',magFilter:'linear',mipmapFilter:'linear',addressModeU:'clamp-to-edge',addressModeV:'clamp-to-edge',addressModeW:'clamp-to-edge'});
+  const detailSampler=d.createSampler({label:'Noixtur periodic mip sampler',minFilter:'linear',magFilter:'linear',mipmapFilter:'linear',addressModeU:'repeat',addressModeV:'repeat'});
+  const skySampler=d.createSampler({label:'SkySynth radiance mip sampler',minFilter:'linear',magFilter:'linear',mipmapFilter:'linear',addressModeU:'repeat',addressModeV:'clamp-to-edge'});
   const retired = new Set(), owned = new Set([buffer]);
   let disposed=false,profile=normaliseXenoProfile(),profileSignature='',inputProfileReference=null,plan=null,width=1,height=1;
   let cloud=[],volume=[],sky=[],ray=null,rayDepth=null,composite=null,bloom=[],feedback=[],cloudIndex=0,volumeIndex=0,skyIndex=0,historyIndex=0;
-  let lastTime=null,frames=0,lastPasses=[],lastError=null,qualityOverride=null,continuousMode=false;
+  let detail=null,materialGeneration=0,materialResourcesCache=null,lastTime=null,frames=0,lastPasses=[],lastError=null,qualityOverride=null,continuousMode=false;
   const clocks={cloud:new XenoCadence(),density:new XenoCadence(),light:new XenoCadence(),sky:new XenoCadence()},history=new XenoHistoryState();
   const counts={cloudGenerations:0,densityGenerations:0,lightingUpdates:0,skyGenerations:0,allocations:0,releases:0};
 
@@ -29,8 +32,8 @@ export async function createWebGPUXenoEffects({device, format = 'bgra8unorm', de
     if(hostRetire){hostRetire(list);for(const item of list)retired.delete(item);counts.releases+=list.length;}
     else d.queue.onSubmittedWorkDone().then(finish,finish);
   }
-  function texture(label,w,h,format='rgba16float',depth=1) {
-    const texture=d.createTexture({label,size:[w,h,depth],dimension:depth>1?'3d':'2d',format,
+  function texture(label,w,h,format='rgba16float',depth=1,mipLevelCount=1) {
+    const texture=d.createTexture({label,size:[w,h,depth],dimension:depth>1?'3d':'2d',format,mipLevelCount,
       usage:U.TEXTURE_BINDING|U.COPY_SRC|U.COPY_DST|(depth>1?U.STORAGE_BINDING:U.RENDER_ATTACHMENT)});
     owned.add(texture);counts.allocations++;return texture;
   }
@@ -44,15 +47,15 @@ export async function createWebGPUXenoEffects({device, format = 'bgra8unorm', de
   d.queue.writeTexture({texture:neutralDepth},new Float32Array([60000]),{bytesPerRow:4,rowsPerImage:1},[1,1,1]);
 
   async function pipeline(label,code,formats,compute=false) {
-    d.pushErrorScope('validation');
+    d.pushErrorScope('validation');let scopeOpen=true;
     try {
       const module=d.createShaderModule({label,code});
       const info=await module.getCompilationInfo();const errors=info.messages.filter(x=>x.type==='error');
       if(errors.length)throw Error(label+': '+errors.map(x=>`${x.lineNum}:${x.linePos} ${x.message}`).join('; '));
       const result=compute?await d.createComputePipelineAsync({label,layout:'auto',compute:{module,entryPoint:'main'}}):
         await d.createRenderPipelineAsync({label,layout:'auto',vertex:{module,entryPoint:'quad'},fragment:{module,entryPoint:'main',targets:formats.map(format=>({format}))},primitive:{topology:'triangle-list'}});
-      const error=await d.popErrorScope();if(error)throw Error(label+': '+error.message);return result;
-    } catch(error) { try{await d.popErrorScope();}catch{}throw error; }
+      scopeOpen=false;const error=await d.popErrorScope();if(error)throw Error(label+': '+error.message);return result;
+    } catch(error) { if(scopeOpen){scopeOpen=false;try{await d.popErrorScope();}catch{}}throw error; }
   }
   let pipelines;
   try {
@@ -60,17 +63,17 @@ export async function createWebGPUXenoEffects({device, format = 'bgra8unorm', de
       ['XenoVolume density',VOLUME_DENSITY_WGSL,[],true],['XenoVolume lighting',VOLUME_LIGHT_WGSL,[],true],
       ['Xenoscape world-volume raymarch',VOLUME_RAY_WGSL,['rgba16float','r32float']],['Xenoscape depth-aware composition',COMPOSITE_WGSL,['rgba16float']],
       ['Xenoscape signed bloom mask',BLOOM_MASK_WGSL,['rgba16float']],['Xenoscape bloom horizontal',bloomBlurWGSL(false),['rgba16float']],
-      ['Xenoscape bloom vertical',bloomBlurWGSL(true),['rgba16float']],['Xenoscape HDR display',DISPLAY_WGSL,[format]],['Xenoscape artistic feedback',FEEDBACK_WGSL,['rgba16float']]];
+      ['Xenoscape bloom vertical',bloomBlurWGSL(true),['rgba16float']],['Xenoscape HDR display',DISPLAY_WGSL,[format]],['Xenoscape artistic feedback',FEEDBACK_WGSL,['rgba16float']],['SkySynth radiance mips',SKY_MIP_WGSL,['rgba16float']]];
     // Sequential error scopes keep pipeline diagnostics tied to the right owner.
     pipelines=[];for(const spec of specs)pipelines.push(await pipeline(...spec));
   } catch(error) {for(const item of owned){try{item.destroy();}catch{}}owned.clear();throw error;}
-  const [skyPipeline,cloudPipeline,densityPipeline,lightPipeline,rayPipeline,compositePipeline,maskPipeline,blurXPipeline,blurYPipeline,displayPipeline,feedbackPipeline]=pipelines;
-  const view3=t=>t.createView({dimension:'3d'}),view=t=>t.createView();
+  const [skyPipeline,cloudPipeline,densityPipeline,lightPipeline,rayPipeline,compositePipeline,maskPipeline,blurXPipeline,blurYPipeline,displayPipeline,feedbackPipeline,mipPipeline]=pipelines;
+  const view3=t=>t.createView({dimension:'3d'}),view=(t,mip)=>t.createView(mip===undefined?undefined:{baseMipLevel:mip,mipLevelCount:1});
   const group=(pipeline,resources)=>d.createBindGroup({label:'XenoFX pass inputs',layout:pipeline.getBindGroupLayout(0),entries:resources.map((resource,binding)=>({binding,resource})).filter(entry=>entry.resource)});
   const ub={buffer};
 
   function releaseScreen() {retire([ray,rayDepth,composite,...bloom,...feedback]);ray=rayDepth=composite=null;bloom=[];feedback=[];historyIndex=0;}
-  function releaseFields() {retire([...cloud,...volume,...sky]);cloud=[];volume=[];sky=[];for(const clock of Object.values(clocks))clock.reset();cloudIndex=volumeIndex=skyIndex=0;}
+  function releaseFields() {retire([...cloud,...volume,...sky,detail]);cloud=[];volume=[];sky=[];detail=null;materialGeneration++;materialResourcesCache=null;for(const clock of Object.values(clocks))clock.reset();cloudIndex=volumeIndex=skyIndex=0;}
   function ensure(next) {
     if(next.enabled&&next.allocationLimited)throw Error('XenoFX optional texture allocation exceeds its bounded budget');
     if(!next.enabled){releaseScreen();releaseFields();plan=next;return;}
@@ -85,9 +88,13 @@ export async function createWebGPUXenoEffects({device, format = 'bgra8unorm', de
     }
     if(!plan||next.cloudEdge!==plan.cloudEdge){retire(cloud);cloud=next.cloudEdge?[volumeTexture('Cloud previous generation',next.cloudEdge),volumeTexture('Cloud current generation',next.cloudEdge)]:[];cloudIndex=0;clocks.cloud.reset();}
     if(!plan||next.volumeEdge!==plan.volumeEdge){retire(volume);volume=next.volumeEdge?[volumeTexture('Volume previous generation',next.volumeEdge),volumeTexture('Volume current generation',next.volumeEdge),volumeTexture('Volume lighting scratch',next.volumeEdge)]:[];volumeIndex=0;clocks.density.reset();clocks.light.reset();}
-    if(!plan||next.skyWidth!==plan.skyWidth){retire(sky);sky=[texture('SkySynth previous generation',next.skyWidth,next.skyHeight),texture('SkySynth current generation',next.skyWidth,next.skyHeight)];skyIndex=0;clocks.sky.reset();}
+    if(!plan||next.skyWidth!==plan.skyWidth||next.skyMipCount!==plan.skyMipCount){retire(sky);sky=[texture('SkySynth previous generation',next.skyWidth,next.skyHeight,'rgba16float',1,next.skyMipCount),texture('SkySynth current generation',next.skyWidth,next.skyHeight,'rgba16float',1,next.skyMipCount)];skyIndex=0;clocks.sky.reset();materialGeneration++;materialResourcesCache=null;}
+    if(next.materialAtlas&&!detail){const levels=getNoixturAtlas();detail=texture('XenoField Noixtur detail atlas',128,128,'rgba16float',1,levels.length);for(let mip=0;mip<levels.length;mip++){const l=levels[mip];d.queue.writeTexture({texture:detail,mipLevel:mip},l.data,{bytesPerRow:l.width*8,rowsPerImage:l.height},[l.width,l.height]);}materialGeneration++;materialResourcesCache=null;}
+    if(!next.materialAtlas&&detail){retire([detail]);detail=null;materialGeneration++;materialResourcesCache=null;}
     plan=next;
   }
+  function materialResources(){if(!materialResourcesCache)materialResourcesCache={generation:materialGeneration,uniformBuffer:buffer,detailView:view(detail||neutralColor),detailSampler,skyViews:[view(sky[0]||neutralColor),view(sky[1]||neutralColor)],skySampler};return materialResourcesCache;}
+  function prepare({width:w=width,height:h=height,quality}={}){if(disposed)throw Error('XenoFX owner is disposed');resize(w,h);ensure(planXenoWorkload(profile,width,height,{maxTextureDimension2D:d.limits.maxTextureDimension2D,maxTextureDimension3D:d.limits.maxTextureDimension3D,quality:quality||qualityOverride||undefined}));return materialResources();}
   function setProfile(value,options={}) {const next=normaliseXenoProfile(value),signature=JSON.stringify(next);inputProfileReference=value;qualityOverride=options.quality||null;continuousMode=options.continuous===true;if(signature!==profileSignature){profile=next;profileSignature=signature;if(!continuousMode)history.invalidate('profile change');}return profile;}
   function resize(w,h) {width=Math.max(1,Math.floor(w));height=Math.max(1,Math.floor(h));}
   function invalidate(reason='explicit') {history.invalidate(reason);lastTime=null;}
@@ -104,7 +111,7 @@ export async function createWebGPUXenoEffects({device, format = 'bgra8unorm', de
     const next=planXenoWorkload(profile,width,height,{maxTextureDimension2D:d.limits.maxTextureDimension2D,maxTextureDimension3D:d.limits.maxTextureDimension3D,quality:quality||qualityOverride||undefined});
     ensure(next);lastPasses=[];if(!plan.enabled)return false;
     const dt=Number.isFinite(delta)?delta:lastTime===null?1/60:Math.max(0,Math.min(.1,time-lastTime));lastTime=time;
-    const paused=profile.animationSpeed===0;
+    const paused=profile.animationSpeed===0,materialSkyIndex=skyIndex,skyReady=clocks.sky.generations>0;
     const cloudSignature=JSON.stringify([profile.clouds.density,profile.clouds.coverage,profile.clouds.scale,profile.clouds.altitude,profile.clouds.detail,profile.clouds.windSpeed,profile.clouds.height,profile.seed]);
     const volumeSignature=JSON.stringify([profile.volume.source,profile.volume.secondary,profile.volume.mix,profile.volume.warp,profile.volume.threshold,profile.volume.softness,profile.volume.power,profile.volume.invert,profile.volume.quantization,profile.seed]);
     const cloudTick=clocks.cloud.sample(time,plan.cloudHz,continuousMode&&clocks.cloud.generations?clocks.cloud.signature:cloudSignature,{paused});
@@ -113,11 +120,11 @@ export async function createWebGPUXenoEffects({device, format = 'bgra8unorm', de
     const skyTick=clocks.sky.sample(time,plan.skyHz,continuousMode&&clocks.sky.generations?clocks.sky.signature:JSON.stringify(profile.sky)+profile.seed,{paused});
     if(cloudTick.due&&cloudTick.generations>1)cloudIndex=1-cloudIndex;if(densityTick.due&&densityTick.generations>1)volumeIndex=1-volumeIndex;if(skyTick.due&&skyTick.generations>1)skyIndex=1-skyIndex;
     const cloudBlend=profile.clouds.cacheSmooth>0?Math.pow(cloudTick.blend,1/(1+profile.clouds.cacheSmooth*4)):1;
-    packXenoParams(profile,{camera,time,delta:dt,width,height,debug},plan,{cloudBlend,volumeBlend:densityTick.blend,skyBlend:skyTick.blend,historyValid:history.valid},uniforms);
+    packXenoParams(profile,{camera,time,delta:dt,width,height,debug},plan,{cloudBlend,volumeBlend:densityTick.blend,skyBlend:skyTick.blend,historyValid:history.valid,atlasReady:Boolean(detail),materialSkyIndex,skyReady,materialSkyBlend:skyTick.due?1:skyTick.blend},uniforms);
     history.observeCamera(uniforms.subarray(0,3),uniforms.subarray(12,15),profile.worldScale);uniforms[26*4+2]=history.valid?1:0;
     if(!plan.bloom){uniforms[24*4]=0;uniforms[24*4+1]=0;}
     d.queue.writeBuffer(buffer,0,uniforms);
-    if(skyTick.due){draw(encoder,skyPipeline,[ub],[view(sky[skyIndex])],'SkySynth generation',timestamp);if(skyTick.generations===1)encoder.copyTextureToTexture({texture:sky[skyIndex]},{texture:sky[1-skyIndex]},[plan.skyWidth,plan.skyHeight]);counts.skyGenerations++;}
+    if(skyTick.due){draw(encoder,skyPipeline,[ub],[view(sky[skyIndex],0)],'SkySynth generation',timestamp);for(let mip=1;mip<plan.skyMipCount;mip++)draw(encoder,mipPipeline,[null,sampler,view(sky[skyIndex],mip-1)],[view(sky[skyIndex],mip)],'Sky radiance mip '+mip,timestamp);if(skyTick.generations===1)encoder.copyTextureToTexture({texture:sky[skyIndex]},{texture:sky[1-skyIndex]},[plan.skyWidth,plan.skyHeight]);counts.skyGenerations++;}
     if(cloudTick.due&&cloud.length){compute(encoder,cloudPipeline,[ub,view3(cloud[cloudIndex])],plan.cloudEdge,'Cloud density',timestamp);if(cloudTick.generations===1)encoder.copyTextureToTexture({texture:cloud[cloudIndex]},{texture:cloud[1-cloudIndex]},[plan.cloudEdge,plan.cloudEdge,plan.cloudEdge]);counts.cloudGenerations++;}
     if(densityTick.due&&volume.length){compute(encoder,densityPipeline,[ub,sampler,view3(volume[1-volumeIndex]),view3(volume[volumeIndex])],plan.volumeEdge,'Volume density',timestamp);counts.densityGenerations++;}
     if(volume.length&&(lightTick.due||densityTick.changed&&densityTick.due)){compute(encoder,lightPipeline,[ub,sampler,view3(volume[volumeIndex]),view3(volume[2])],plan.volumeEdge,'Volume cached light',timestamp);encoder.copyTextureToTexture({texture:volume[2]},{texture:volume[volumeIndex]},[plan.volumeEdge,plan.volumeEdge,plan.volumeEdge]);counts.lightingUpdates++;}
@@ -132,8 +139,8 @@ export async function createWebGPUXenoEffects({device, format = 'bgra8unorm', de
   }
   function stats() {return {backend:'webgpu',ready:!disposed,enabled:plan?.enabled||false,donorRevision:XENO_DONOR_REVISION,frames,plan,
     activePasses:[...lastPasses],...counts,ownedResources:owned.size,retiringResources:retired.size,
-    cacheFormat:'rgba16float',cloudCache:plan?.cloudEdge||0,volumeCache:plan?.volumeEdge||0,
-    history:history.metrics(),gpuTimings:null,lastError,limitations:['Conservative temporal reconstruction disabled; artistic feedback is sky-only with foreground rejection','Noixtur atlas reinterpreted as procedural world material']};}
+    cacheFormat:'rgba16float',materialAtlas:Boolean(detail),materialAtlasBytes:plan?.atlasBytes||0,skyMipCount:plan?.skyMipCount||1,cloudCache:plan?.cloudEdge||0,volumeCache:plan?.volumeEdge||0,
+    history:history.metrics(),gpuTimings:null,lastError,limitations:['Conservative temporal reconstruction disabled; artistic feedback is sky-only with foreground rejection','Noixtur source atlas and Fresnel reflections use WebSurf triplanar mapping; native radiance is one frame delayed']};}
   function dispose() {if(disposed)return;disposed=true;releaseScreen();releaseFields();retire([...owned]);history.invalidate('dispose');}
-  return {setProfile,resize,invalidate,encode,stats,dispose,uniformBuffer:buffer,get enabled(){return profile.enabled&&profile.quality!=='classic';},get profile(){return profile;}};
+  return {setProfile,prepare,resize,invalidate,encode,stats,dispose,uniformBuffer:buffer,get materialResources(){return materialResources();},get enabled(){return profile.enabled&&profile.quality!=='classic';},get profile(){return profile;}};
 }

@@ -14,6 +14,12 @@
     "THIRD_PARTY_NOTICES.md": "f48293ac05d65c471ed98f197d94daa6131b96c693d33eb6ecaf5d0dc690f9e7",
     "docs/V4.4a-ARCHITECTURE.md": "d945fa0a8345564fe2f1ec046d070ad5a762008888c849cc8e5897846ebdd969",
     "docs/V4.4b-PROCEDURAL-CLOUDS.md": "ba959afcbfef1e00a52838723672a42b1efdab8a58fe9678e1799ac8c7ba2294",
-    "docs/V4.4b-VALIDATION.md": "34fb5a709603e1ebd0f487e9d43b0a7d056deea75f3888b752ba82a99f55d5c0"
+    "docs/V4.4b-VALIDATION.md": "34fb5a709603e1ebd0f487e9d43b0a7d056deea75f3888b752ba82a99f55d5c0",
+    "src/render/renderer.js": "fad71cf25f38e7deee275149b0cbba4e80a8e963eb9943fa9d5729fe22b8f8c6",
+    "src/environment/pattern.js": "147b023106be1514f9072a46ec47a24e5e9004715fb8294da231899360cab626"
+  },
+  "fixtures": {
+    "tools/fixtures/xenofield-cloud-density-v44b.wgsl": "Frozen original cloud density module and uniform layout",
+    "tools/fixtures/xenofield-noixtur-v44b.mjs": "Frozen exact detailAtlas / periodic noise / downsample / halfFloat / mipChain functions"
   }
 }

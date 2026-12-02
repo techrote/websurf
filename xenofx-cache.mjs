@@ -2,6 +2,7 @@
  * Donor: techrote/XenoField e6bdf5e741a69976be81066329cecda4cd6e20f6.
  * See docs/xenoscape-001/TRANSPLANTATION.md for provenance and fidelity boundaries.
  */
+import { NOIXTUR_ATLAS_BYTES } from './xenofx-noixtur.mjs';
 import { getXenoQuality, XENO_QUALITY_PLANS } from './xenofx-profile.mjs';
 export const XENO_DONOR_REVISION = 'e6bdf5e741a69976be81066329cecda4cd6e20f6';
 export const XENO_QUALITY_TIERS = XENO_QUALITY_PLANS;
@@ -38,14 +39,17 @@ export function planXenoWorkload(profile = {}, width = 1, height = 1, { maxTextu
   const cloudHz = clouds ? Math.min(tier.densityHz, 60 / Math.max(1, finite(profile.clouds?.cacheInterval, 1))) * factor : 0;
   const densityHz = volume ? Math.min(tier.densityHz, Math.max(.1, finite(profile.volume?.rate, 4))) * factor : 0;
   const lightHz = volume ? Math.min(tier.lightHz, Math.max(.1, finite(profile.volume?.lightRate, 2))) * factor : 0;
-  const skyWidth = enabled ? (requestedQuality === 'competitive' ? 256 : requestedQuality === 'extreme' ? 1024 : 512) : 0;
+  const skyWidth = enabled ? (tier.tier === 'competitive' ? 256 : tier.tier === 'extreme' ? 1024 : 512) : 0;
   const skyHeight = skyWidth / 2;
+  const materialAtlas=enabled&&profile.material?.style!=='classic';
+  const atlasBytes=materialAtlas?NOIXTUR_ATLAS_BYTES:0;
+  const skyMipCount=enabled&&materialAtlas&&finite(profile.material?.reflection,.25)>0?Math.floor(Math.log2(skyWidth))+1:1;
   const feedback = enabled && quality.feedback && profile.temporal?.feedback === true;
   const bloom = enabled && quality.bloom && (finite(profile.optics?.bloom, 0) > 0 || finite(profile.optics?.darkBloom, 0) > 0);
   // GL uses RGBA16F 3D caches too, generated one slice per render pass. The
   // bounded shader approximation changes the density graph, not ownership.
   const cacheBytes = cloudEdge ** 3 * 16 + volumeEdge ** 3 * 24;
-  const skyBytes = skyWidth * skyHeight * 16;
+  let skyBytes=0;for(let mip=0;mip<skyMipCount;mip++)skyBytes+=Math.max(1,skyWidth>>mip)*Math.max(1,skyHeight>>mip)*16;if(!enabled)skyBytes=0;
   // WebGPU foreground HDR/depth belongs to the host. WebGL's optional graph
   // owns that foreground target in addition to its 8-byte composition target.
   const fullBytesPerPixel = enabled ? (backend==='webgl'?20:8) + (feedback ? 16 : 0) : 0;
@@ -53,12 +57,12 @@ export function planXenoWorkload(profile = {}, width = 1, height = 1, { maxTextu
   const usableBytes = budgetBytes * .68;
   const raysBytesPerPixel = clouds || volume ? 16 : 0;
   const conservativePixelCost=fullBytesPerPixel+(bloom?2:0)+raysBytesPerPixel/(rayDivider*rayDivider);
-  const pixelsByMemory=enabled?Math.max(1,(usableBytes-cacheBytes-skyBytes)/Math.max(1,conservativePixelCost)):requestedWidth*requestedHeight;
+  const pixelsByMemory=enabled?Math.max(1,(usableBytes-cacheBytes-skyBytes-atlasBytes)/Math.max(1,conservativePixelCost)):requestedWidth*requestedHeight;
   const screenScale=Math.min(1,Math.sqrt(pixelsByMemory/(requestedWidth*requestedHeight)));
   targetWidth=Math.max(1,Math.floor(requestedWidth*screenScale));targetHeight=Math.max(1,Math.floor(requestedHeight*screenScale));
   rayWidth=Math.max(1,Math.ceil(targetWidth/rayDivider));rayHeight=Math.max(1,Math.ceil(targetHeight/rayDivider));
   const postBytes=bloom?Math.ceil(targetWidth/4)*Math.ceil(targetHeight/4)*16:0;
-  const fixedBytes=cacheBytes+skyBytes+targetWidth*targetHeight*fullBytesPerPixel+postBytes;
+  const fixedBytes=cacheBytes+skyBytes+atlasBytes+targetWidth*targetHeight*fullBytesPerPixel+postBytes;
   if (raysBytesPerPixel && fixedBytes + rayWidth * rayHeight * raysBytesPerPixel > usableBytes) {
     const area = Math.max(1, (usableBytes - fixedBytes) / raysBytesPerPixel);
     const scale = Math.min(1, Math.sqrt(area / (rayWidth * rayHeight)));
@@ -68,10 +72,10 @@ export function planXenoWorkload(profile = {}, width = 1, height = 1, { maxTextu
   return Object.freeze({ enabled, backend, requestedQuality, actualQuality: tier.tier, budgetMs: tier.budgetMs, adaptiveScale: factor,
     width: targetWidth, height: targetHeight, requestedWidth, requestedHeight, screenScale, resolutionLimited:screenScale<.999, rayWidth, rayHeight, rayDivider,
     cloudRequested, cloudEdge, volumeEdge, cloudSteps, volumeSteps, lightSteps,
-    cloudHz, densityHz, lightHz, skyHz: enabled ? tier.skyHz * factor : 0, skyWidth, skyHeight,
+    cloudHz, densityHz, lightHz, skyHz: enabled ? tier.skyHz * factor : 0, skyWidth, skyHeight, skyMipCount, materialAtlas, atlasBytes,
     materialDetail: enabled ? tier.materialDetail : 0, feedback, bloom, cacheBytes, skyBytes,
     estimatedBytes, budgetBytes, allocationLimited: estimatedBytes > usableBytes,
-    signature: [targetWidth, targetHeight, rayWidth, rayHeight, cloudEdge, volumeEdge, skyWidth, feedback ? 1 : 0, bloom ? 1 : 0].join(':') });
+    signature: [targetWidth, targetHeight, rayWidth, rayHeight, cloudEdge, volumeEdge, skyWidth, skyMipCount, materialAtlas?1:0, feedback ? 1 : 0, bloom ? 1 : 0].join(':') });
 }
 
 /** Multi-rate clock. One due update after any stall; never a catch-up loop. */

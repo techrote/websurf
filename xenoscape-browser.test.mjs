@@ -3,7 +3,7 @@ import {spawn, execFileSync} from 'node:child_process';
 import {mkdir, writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {normaliseXenoProfile, exportXenoProfile} from './xenofx-profile.mjs';
-const port = Number(process.env.WEBSURF_XENO_PORT || 4190), requested = process.env.WEBSURF_XENO_BACKEND || 'webgpu';
+const port = Number(process.env.WEBSURF_XENO_PORT || 4190), requested = process.argv.find(arg=>arg.startsWith('--backend='))?.slice(10) || process.env.WEBSURF_XENO_BACKEND || 'webgpu';
 const directory = process.env.WEBSURF_XENO_EVIDENCE || 'artifacts/xenoscape-integration-' + requested;
 const server = spawn(process.execPath, ['tools/serve.mjs', ...(process.env.WEBSURF_STATIC_ROOT ? [process.env.WEBSURF_STATIC_ROOT] : [])], {env: {...process.env, PORT: String(port), HOST: '127.0.0.1'}, stdio: ['ignore', 'pipe', 'pipe']});
 let browser;
@@ -20,7 +20,7 @@ try {
   page.on('pageerror', error => evidence.errors.push(error.message)); page.on('console', event => {if (event.type() === 'error') evidence.errors.push(event.text());});
   await page.route('**/*', route => { const url = new URL(route.request().url()); if (url.hostname === '127.0.0.1') return route.continue(); evidence.externalRequests.push(url.href); return route.abort(); });
   await page.goto(`http://127.0.0.1:${port}/index.html?test=1&renderer=${requested}&environment=classic`);
-  await page.waitForFunction(() => Boolean(window.websurfTest), {timeout: 60000});
+  await page.waitForFunction(() => Boolean(window.websurfTest), null, {timeout: 60000});
   evidence.initial = await page.evaluate(() => websurfTest.whenEnvironmentReady());
   assert.equal(evidence.initial.activeBackend, requested, 'requested hosted backend genuinely initializes');
   assert.equal(await page.locator('#world > canvas').count(), 1);

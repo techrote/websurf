@@ -14,7 +14,8 @@ test('quality tiers respect optional allocation bounds at maximum dimensions',()
 });
 test('disablement eliminates cache work and adaptive quality preserves artistic parameters',()=>{
   const profile=normaliseXenoProfile({enabled:true,quality:'extreme',clouds:{enabled:true,cacheResolution:128,raySteps:192},volume:{enabled:true}}),before=JSON.stringify(profile);
-  const plan=planXenoWorkload(profile,1920,1080,{quality:getXenoQuality(profile,{level:3})});assert.equal(plan.actualQuality,'performance');assert.equal(plan.cloudEdge,24);assert.equal(plan.cloudSteps,16);assert.equal(JSON.stringify(profile),before);
+  const plan=planXenoWorkload(profile,1920,1080,{quality:getXenoQuality(profile,{level:3})});assert.equal(plan.actualQuality,'performance');assert.equal(plan.cloudEdge,24);assert.equal(plan.cloudSteps,16);assert.equal(plan.skyWidth,512);assert.equal(JSON.stringify(profile),before);
+  const competitive=planXenoWorkload(profile,1920,1080,{quality:getXenoQuality(profile,{level:4})});assert.equal(competitive.actualQuality,'competitive');assert.equal(competitive.skyWidth,256);
   const disabled=planXenoWorkload({...profile,enabled:false},1920,1080);assert.equal(disabled.estimatedBytes,0);assert.equal(disabled.cloudHz,0);assert.equal(disabled.cloudSteps,0);assert.equal(disabled.volumeEdge,0);
 });
 test('generation clocks drop stall debt and handle generator edits, pause and rewind',()=>{
@@ -34,6 +35,6 @@ test('artistic history invalidates cuts and explicit lifecycle discontinuities',
   const history=new XenoHistoryState();history.observeCamera([0,0,0],[0,0,-1]);history.complete();history.observeCamera([10,0,0],[0,0,-1]);assert.equal(history.valid,true);history.observeCamera([10,0,0],[1,0,0]);assert.equal(history.valid,false);assert.equal(history.lastReset,'camera discontinuity');history.complete();history.invalidate('respawn');assert.equal(history.age,0);assert.equal(history.lastReset,'respawn');
 });
 test('uniform packing is finite and uses the host environmental clock once',()=>{
-  const profile=normaliseXenoProfile({enabled:true,animationSpeed:4,seed:1291,clouds:{enabled:true,depthSoftness:.2}}),plan=planXenoWorkload(profile,1920,1080),p=packXenoParams(profile,{time:3,width:1920,height:1080},plan);
-  assert.equal(p.length,XENO_UNIFORM_FLOATS);assert.ok(p.every(Number.isFinite));assert.equal(p[3],3);assert.equal(p[30*4],200);assert.equal(p[23*4+3],1291);assert.equal(xenoHash(1291,1,2,3),xenoHash(1291,1,2,3));assert.notEqual(xenoHash(1291,1,2,3),xenoHash(1292,1,2,3));
+  const profile=normaliseXenoProfile({enabled:true,animationSpeed:4,seed:1291,debugView:'volume',clouds:{enabled:true,depthSoftness:.2,lightSteps:0,edgeFade:0}}),plan=planXenoWorkload(profile,1920,1080),p=packXenoParams(profile,{time:3,width:1920,height:1080},plan);
+  assert.equal(p.length,XENO_UNIFORM_FLOATS);assert.ok(p.every(Number.isFinite));assert.equal(p[3],3);assert.equal(p[30*4],200);assert.equal(p[13*4+3],0);assert.equal(p[35*4+2],0);assert.equal(p[28*4+3],2);assert.equal(p[23*4+3],1291);assert.equal(xenoHash(1291,1,2,3),xenoHash(1291,1,2,3));assert.notEqual(xenoHash(1291,1,2,3),xenoHash(1292,1,2,3));
 });

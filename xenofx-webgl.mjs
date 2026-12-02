@@ -1,3 +1,4 @@
+import { getNoixturAtlas } from './xenofx-noixtur.mjs';
 import * as T from './vendor/three.module.js';
 import { normaliseXenoProfile } from './xenofx-profile.mjs';
 import { planXenoWorkload, XenoCadence, XenoHistoryState, XENO_DONOR_REVISION } from './xenofx-cache.mjs';
@@ -7,7 +8,8 @@ import { XENO_VERTEX_GLSL, SKY_CACHE_GLSL, CLOUD_CACHE_GLSL, VOLUME_CACHE_GLSL, 
 
 /** WebGL2 implementation on the existing Three renderer. Foreground is drawn once.
  * Public WebGL3DRenderTarget layer selection supplies GPU-generated 3D caches.
- * No CPU texture generation, private Three internals, external canvas or readback.
+ * Volume fields stay on GPU; the exact donor detail atlas is prepared once on CPU.
+ * No private Three internals, external canvas or readback is used.
  */
 export function createWebGLXenoEffects({renderer,scene:defaultScene,camera:defaultCamera} = {}) {
   if(!renderer?.isWebGLRenderer)throw Error('WebGL XenoFX requires the active Three WebGLRenderer');
@@ -17,7 +19,7 @@ export function createWebGLXenoEffects({renderer,scene:defaultScene,camera:defau
   const owned=new Set(),materials=new Set(),hooks=new Map();
   const clocks={cloud:new XenoCadence(),density:new XenoCadence(),light:new XenoCadence(),sky:new XenoCadence()},history=new XenoHistoryState();
   let profile=normaliseXenoProfile(),signature='',inputProfileReference=null,qualityOverride=null,continuousMode=false,plan=null,width=1,height=1;
-  let cloud=[],volume=[],sky=[],sceneTarget=null,ray=null,composite=null,bloom=[],feedback=[],cloudIndex=0,volumeIndex=0,skyIndex=0,historyIndex=0;
+  let cloud=[],volume=[],sky=[],detail=null,sceneTarget=null,ray=null,composite=null,bloom=[],feedback=[],cloudIndex=0,volumeIndex=0,skyIndex=0,historyIndex=0;
   let disposed=false,failed=false,lastError=null,lastTime=null,frames=0,lastPasses=[],lastCpuMs=0,materialsDirty=true,currentProfiler=null;
   const previousShaderError=renderer.debug.onShaderError;
   function shaderError(gl,program,vertex,fragment){
@@ -36,6 +38,7 @@ export function createWebGLXenoEffects({renderer,scene:defaultScene,camera:defau
     const m=new T.RawShaderMaterial({name,glslVersion:T.GLSL3,vertexShader:XENO_VERTEX_GLSL,fragmentShader,uniforms:{xp:parameterUniform,...extra},depthTest:false,depthWrite:false,blending:T.NoBlending,toneMapped:false});materials.add(m);return m;
   }
   const u=value=>({value});
+  const materialUniforms={xenoDetail:u(neutralColor),xenoSkyA:u(neutralColor),xenoSkyB:u(neutralColor)};
   const skyMaterial=material('XenoFX SkySynth',SKY_CACHE_GLSL);
   const cacheUniforms=()=>({layer:u(0),cacheEdge:u(1),previous:u(neutral3D)});
   const cloudMaterial=material('XenoFX cloud density',CLOUD_CACHE_GLSL,cacheUniforms()),densityMaterial=material('XenoFX volume density',VOLUME_CACHE_GLSL,cacheUniforms()),lightMaterial=material('XenoFX cached illumination',VOLUME_LIGHT_GLSL,cacheUniforms()),copyMaterial=material('XenoFX cache copy',CACHE_COPY_GLSL,cacheUniforms());
@@ -53,10 +56,10 @@ export function createWebGLXenoEffects({renderer,scene:defaultScene,camera:defau
   function volumeTarget(name,n){const target=new T.WebGL3DRenderTarget(n,n,n);target.texture.name=name;target.texture.type=T.HalfFloatType;target.texture.format=T.RGBAFormat;target.texture.minFilter=target.texture.magFilter=T.LinearFilter;target.texture.generateMipmaps=false;target.depthBuffer=false;target.stencilBuffer=false;owned.add(target);counts.allocations++;return target;}
   function release(items){for(const item of items.filter(Boolean)){owned.delete(item);item.dispose();counts.releases++;}}
   function releaseScreen(){release([sceneTarget,ray,composite,...bloom,...feedback]);sceneTarget=ray=composite=null;bloom=[];feedback=[];historyIndex=0;}
-  function releaseFields(){release([...cloud,...volume,...sky]);cloud=[];volume=[];sky=[];for(const clock of Object.values(clocks))clock.reset();cloudIndex=volumeIndex=skyIndex=0;}
+  function releaseFields(){release([...cloud,...volume,...sky,detail]);cloud=[];volume=[];sky=[];detail=null;for(const uniform of Object.values(materialUniforms))uniform.value=neutralColor;for(const clock of Object.values(clocks))clock.reset();cloudIndex=volumeIndex=skyIndex=0;}
   function ensure(next){
     if(next.enabled&&next.allocationLimited)throw Error('XenoFX optional texture allocation exceeds its bounded budget');
-    if(!next.enabled){releaseScreen();releaseFields();plan=next;return;}
+    if(!next.enabled){releaseScreen();releaseFields();if(hooks.size)restoreMaterials();plan=next;return;}
     if(!plan||!sceneTarget||!composite||next.width!==plan.width||next.height!==plan.height||next.rayWidth!==plan.rayWidth||next.rayHeight!==plan.rayHeight||next.bloom!==plan.bloom||next.feedback!==plan.feedback){
       releaseScreen();sceneTarget=target('XenoFX foreground HDR',next.width,next.height,{depth:true});composite=target('XenoFX composition HDR',next.width,next.height);
       if(next.cloudEdge||next.volumeEdge)ray=target('XenoFX radiance and weighted ray depth',next.rayWidth,next.rayHeight,{count:2});
@@ -65,15 +68,18 @@ export function createWebGLXenoEffects({renderer,scene:defaultScene,camera:defau
     }else if(Boolean(ray)!==Boolean(next.cloudEdge||next.volumeEdge)){release([ray]);ray=next.cloudEdge||next.volumeEdge?target('XenoFX radiance and weighted ray depth',next.rayWidth,next.rayHeight,{count:2}):null;}
     if(!plan||next.cloudEdge!==plan.cloudEdge){release(cloud);cloud=next.cloudEdge?[volumeTarget('Cloud previous',next.cloudEdge),volumeTarget('Cloud current',next.cloudEdge)]:[];cloudIndex=0;clocks.cloud.reset();}
     if(!plan||next.volumeEdge!==plan.volumeEdge){release(volume);volume=next.volumeEdge?[volumeTarget('Volume previous',next.volumeEdge),volumeTarget('Volume current',next.volumeEdge),volumeTarget('Volume lighting scratch',next.volumeEdge)]:[];volumeIndex=0;clocks.density.reset();clocks.light.reset();}
-    if(!plan||next.skyWidth!==plan.skyWidth){release(sky);sky=[target('SkySynth previous',next.skyWidth,next.skyHeight),target('SkySynth current',next.skyWidth,next.skyHeight)];skyIndex=0;clocks.sky.reset();}
+    if(!plan||next.skyWidth!==plan.skyWidth||next.skyMipCount!==plan.skyMipCount){release(sky);sky=[target('SkySynth previous',next.skyWidth,next.skyHeight),target('SkySynth current',next.skyWidth,next.skyHeight)];for(const target of sky){target.texture.generateMipmaps=next.skyMipCount>1;target.texture.minFilter=next.skyMipCount>1?T.LinearMipmapLinearFilter:T.LinearFilter;target.texture.wrapS=T.RepeatWrapping;}skyIndex=0;clocks.sky.reset();materialUniforms.xenoSkyA.value=sky[0].texture;materialUniforms.xenoSkyB.value=sky[1].texture;}
+    if(next.materialAtlas&&!detail){const levels=getNoixturAtlas();detail=new T.DataTexture(levels[0].data,128,128,T.RGBAFormat,T.HalfFloatType);detail.name='XenoField Noixtur atlas';detail.mipmaps=levels;detail.generateMipmaps=false;detail.minFilter=T.LinearMipmapLinearFilter;detail.magFilter=T.LinearFilter;detail.wrapS=detail.wrapT=T.RepeatWrapping;detail.needsUpdate=true;owned.add(detail);counts.allocations++;materialUniforms.xenoDetail.value=detail;}
+    if(!next.materialAtlas&&detail){release([detail]);detail=null;materialUniforms.xenoDetail.value=neutralColor;}
     plan=next;
   }
   function measured(name,work){currentProfiler?.begin(name);try{return work();}finally{currentProfiler?.end();}}
   function draw(m,target,name){measured(name,()=>{quad.material=m;renderer.setRenderTarget(target);renderer.render(scene,camera);});lastPasses.push(name);}
   function cache(m,target,n,previous,name){measured(name,()=>{m.uniforms.previous.value=previous?.texture||previous||neutral3D;m.uniforms.cacheEdge.value=n;quad.material=m;for(let slice=0;slice<n;slice++){m.uniforms.layer.value=slice;renderer.setRenderTarget(target,slice);renderer.render(scene,camera);}});lastPasses.push(name);}
-  function hookMaterials(world){world.traverse(object=>{const list=Array.isArray(object.material)?object.material:[object.material];for(const m of list){if(!m||!m.isMeshStandardMaterial&&!m.isMeshLambertMaterial||hooks.has(m))continue;const original=m.onBeforeCompile,originalKey=m.customProgramCacheKey,rideable=m.isMeshStandardMaterial&&m.roughness<.82?1:0;hooks.set(m,{original,originalKey});m.onBeforeCompile=function(shader,...args){original.call(this,shader,...args);shader.uniforms.xp=parameterUniform;shader.vertexShader='varying vec3 vXenoWorld;varying vec3 vXenoNormal;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvXenoWorld=(modelMatrix*vec4(transformed,1.0)).xyz;vXenoNormal=normalize(mat3(modelMatrix)*objectNormal);');shader.fragmentShader='uniform vec4 xp[48];varying vec3 vXenoWorld;varying vec3 vXenoNormal;\n'+GLSL_FIELD_NOISE+GLSL_MATERIAL_FUNCTIONS+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`outgoingLight=xenoMaterial(outgoingLight,vXenoWorld,vXenoNormal,cameraPosition-vXenoWorld,${rideable}.0);\n#include <opaque_fragment>`);};m.customProgramCacheKey=function(){return originalKey.call(this)+'|xenofx-world-material-1';};m.needsUpdate=true;}});materialsDirty=false;}
-  function restoreMaterials(){for(const [m,{original,originalKey}] of hooks){m.onBeforeCompile=original;m.customProgramCacheKey=originalKey;m.needsUpdate=true;}hooks.clear();materialsDirty=true;}
-  function setProfile(value,options={}){const next=normaliseXenoProfile(value),nextSignature=JSON.stringify(next);inputProfileReference=value;qualityOverride=options.quality||null;continuousMode=options.continuous===true;if(nextSignature!==signature){profile=next;signature=nextSignature;if(!continuousMode)history.invalidate('profile change');}if(profile.enabled===false)params[4*4+3]=0;return profile;}
+  function hookMaterials(world){world.traverse(object=>{const list=Array.isArray(object.material)?object.material:[object.material];for(const m of list){if(!m||!m.isMeshStandardMaterial&&!m.isMeshLambertMaterial||hooks.has(m))continue;const original=m.onBeforeCompile,originalKey=m.customProgramCacheKey,rideable=m.isMeshStandardMaterial&&m.roughness<.82?1:0;const onDispose=()=>{restoreMaterial(m);materialsDirty=true;};hooks.set(m,{original,originalKey,onDispose});m.addEventListener('dispose',onDispose);m.onBeforeCompile=function(shader,...args){original.call(this,shader,...args);shader.uniforms.xp=parameterUniform;Object.assign(shader.uniforms,materialUniforms);shader.vertexShader='varying vec3 vXenoWorld;varying vec3 vXenoNormal;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvXenoWorld=(modelMatrix*vec4(transformed,1.0)).xyz;vXenoNormal=inverseTransformDirection(transformedNormal,viewMatrix);');shader.fragmentShader='uniform vec4 xp[48];varying vec3 vXenoWorld;varying vec3 vXenoNormal;\n'+GLSL_FIELD_NOISE+GLSL_MATERIAL_FUNCTIONS+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`outgoingLight=xenoMaterial(outgoingLight,vXenoWorld,vXenoNormal,cameraPosition-vXenoWorld,${rideable}.0);\n#include <opaque_fragment>`);};m.customProgramCacheKey=function(){return originalKey.call(this)+'|xenofx-world-material-2:'+rideable;};m.needsUpdate=true;}});materialsDirty=false;}
+  function restoreMaterial(m){const entry=hooks.get(m);if(!entry)return;m.removeEventListener('dispose',entry.onDispose);m.onBeforeCompile=entry.original;m.customProgramCacheKey=entry.originalKey;m.needsUpdate=true;hooks.delete(m);}
+  function restoreMaterials(){for(const m of hooks.keys())restoreMaterial(m);materialsDirty=true;}
+  function setProfile(value,options={}){const next=normaliseXenoProfile(value),nextSignature=JSON.stringify(next);inputProfileReference=value;qualityOverride=options.quality||null;continuousMode=options.continuous===true;if(nextSignature!==signature){profile=next;signature=nextSignature;materialsDirty=true;if(!continuousMode)history.invalidate('profile change');}if(profile.enabled===false)params[4*4+3]=0;return profile;}
   function resize(w,h){width=Math.max(1,Math.floor(w));height=Math.max(1,Math.floor(h));}
   function invalidate(reason='explicit'){history.invalidate(reason);lastTime=null;materialsDirty=true;failed=false;}
 
@@ -96,7 +102,7 @@ export function createWebGLXenoEffects({renderer,scene:defaultScene,camera:defau
       const ct=clocks.cloud.sample(time,plan.cloudHz,continuousMode&&clocks.cloud.generations?clocks.cloud.signature:cloudSignature,{paused}),vt=clocks.density.sample(time,plan.densityHz,continuousMode&&clocks.density.generations?clocks.density.signature:volumeSignature,{paused}),lt=clocks.light.sample(time,plan.lightHz,continuousMode&&clocks.light.generations?clocks.light.signature:JSON.stringify([profile.sky.sunDirection,profile.volume.absorption]),{paused}),st=clocks.sky.sample(time,plan.skyHz,continuousMode&&clocks.sky.generations?clocks.sky.signature:JSON.stringify(profile.sky)+profile.seed,{paused});
       if(ct.due&&ct.generations>1)cloudIndex=1-cloudIndex;if(vt.due&&vt.generations>1)volumeIndex=1-volumeIndex;if(st.due&&st.generations>1)skyIndex=1-skyIndex;
       const cloudBlend=profile.clouds.cacheSmooth>0?Math.pow(ct.blend,1/(1+profile.clouds.cacheSmooth*4)):1;
-      packXenoParams(profile,{camera:viewCamera,time,delta:dt,width,height,debug:options.debug||0},plan,{cloudBlend,volumeBlend:vt.blend,skyBlend:st.blend,historyValid:history.valid},params);if(!plan.bloom){params[24*4]=0;params[24*4+1]=0;}
+      packXenoParams(profile,{camera:viewCamera,time,delta:dt,width,height,debug:options.debug||0},plan,{cloudBlend,volumeBlend:vt.blend,skyBlend:st.blend,historyValid:history.valid,atlasReady:Boolean(detail),materialSkyIndex:skyIndex,skyReady:true,materialSkyBlend:st.blend},params);if(!plan.bloom){params[24*4]=0;params[24*4+1]=0;}
       history.observeCamera(params.subarray(0,3),params.subarray(12,15),profile.worldScale);params[26*4+2]=history.valid?1:0;
       if(st.due){draw(skyMaterial,sky[skyIndex],'SkySynth generation');if(st.generations===1)draw(skyMaterial,sky[1-skyIndex],'SkySynth initial copy');counts.skyGenerations++;}
       if(ct.due&&cloud.length){cache(cloudMaterial,cloud[cloudIndex],plan.cloudEdge,null,'Cloud density');if(ct.generations===1)cache(copyMaterial,cloud[1-cloudIndex],plan.cloudEdge,cloud[cloudIndex],'Cloud initial copy');counts.cloudGenerations++;}
@@ -113,7 +119,7 @@ export function createWebGLXenoEffects({renderer,scene:defaultScene,camera:defau
     }catch(error){failed=true;lastError=String(error?.message||error);params[4*4+3]=0;return false;}
     finally{currentProfiler=oldProfiler;for(const object of hidden)object.visible=true;world.background=oldBackground;renderer.toneMapping=oldTone;renderer.autoClear=oldAutoClear;renderer.setRenderTarget(oldTarget);if(failed){restoreMaterials();releaseScreen();releaseFields();plan=null;renderer.render(world,viewCamera);}lastCpuMs=performance.now()-started;}
   }
-  function stats(){return{backend:'webgl',ready:!disposed,enabled:plan?.enabled&&!failed||false,failed,lastError,donorRevision:XENO_DONOR_REVISION,frames,plan,activePasses:[...lastPasses],...counts,ownedResources:owned.size,cloudCache:plan?.cloudEdge||0,volumeCache:plan?.volumeEdge||0,cacheFormat:'rgba16float',cpuEncodeMs:lastCpuMs,gpuTimings:null,history:history.metrics(),materialHooks:hooks.size,limitations:['WebGL slice dispatch overhead differs from WebGPU compute','conservative temporal reconstruction disabled']};}
+  function stats(){return{backend:'webgl',ready:!disposed,enabled:plan?.enabled&&!failed||false,failed,lastError,donorRevision:XENO_DONOR_REVISION,frames,plan,activePasses:[...lastPasses],...counts,ownedResources:owned.size,cloudCache:plan?.cloudEdge||0,volumeCache:plan?.volumeEdge||0,cacheFormat:'rgba16float',materialAtlas:Boolean(detail),materialAtlasBytes:plan?.atlasBytes||0,skyMipCount:plan?.skyMipCount||1,cpuEncodeMs:lastCpuMs,gpuTimings:null,history:history.metrics(),materialHooks:hooks.size,limitations:['WebGL slice dispatch overhead differs from WebGPU compute','conservative temporal reconstruction disabled']};}
   function dispose(){if(disposed)return;disposed=true;if(renderer.debug.onShaderError===shaderError)renderer.debug.onShaderError=previousShaderError;restoreMaterials();releaseScreen();releaseFields();release([...owned]);for(const material of materials)material.dispose();materials.clear();geometry.dispose();scene.clear();}
   return{setProfile,render,resize,invalidate,stats,dispose,get enabled(){return profile.enabled&&profile.quality!=='classic'&&!failed;},get profile(){return profile;}};
 }

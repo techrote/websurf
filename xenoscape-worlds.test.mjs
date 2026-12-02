@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {XENOSCAPE_PRESETS,XENOSCAPE_CATALOGUE,getXenoscapePreset} from './xenoscape-catalogue.mjs';
 import {xenoscapeExpeditions,XENOSCAPE_EXPEDITION_IDS} from './xenoscape-expeditions.mjs';
-import {XENOSCAPE_COURSE_VISUALS,getXenoscapeCourseVisuals,sampleXenoscapeRegion,xenoscapePathProgress,validateXenoscapeVisuals} from './xenoscape-course-visuals.mjs';
+import {XENOSCAPE_COURSE_VISUALS,getXenoscapeCourseVisuals,sampleXenoscapeRegion,xenoscapePathProgress,validateXenoscapeVisuals,buildXenoscapePath} from './xenoscape-course-visuals.mjs';
 import {validateXenoProfile,blendXenoProfiles} from './xenofx-profile.mjs';
 import {courses,getCourse,compileCourse} from './courses.mjs';
 import {diagnoseCourse} from './map-schema.mjs';
@@ -25,6 +25,8 @@ test('24 environmental compositions plus Classic validate and differ structurall
   assert.equal(new Set(XENOSCAPE_PRESETS.map(p=>p.sky.family)).size,6);
   assert.equal(new Set(XENOSCAPE_PRESETS.filter(p=>p.volume.enabled).map(p=>p.volume.source)).size,6);
   assert.equal(new Set(XENOSCAPE_PRESETS.map(p=>p.material.style)).size,7);
+  assert.equal(new Set(XENOSCAPE_PRESETS.map(p=>p.material.pattern)).size,4,'four donor Noixtur channel families are authored');
+  assert.equal(new Set(XENOSCAPE_PRESETS.map(p=>p.material.blend)).size,4,'material operators differ across environments');
   assert.equal(getXenoscapePreset('classic').enabled,false);
   assert.throws(()=>getXenoscapePreset('unknown'),/Unknown/);
 });
@@ -32,6 +34,12 @@ test('24 environmental compositions plus Classic validate and differ structurall
 test('Cell Membranes retains the donor artistic control values independently of quality',()=>{
   const clouds=getXenoscapePreset('cellular-heavens').clouds;
   for(const [key,value] of Object.entries({density:4,coverage:1,scale:5.85,altitude:.58,detail:0,windSpeed:.15,raySteps:16,lightSteps:1,shadowDark:20,sunIntensity:20,height:5,cacheResolution:128,cacheInterval:1,cacheSmooth:.95}))assert.equal(clouds[key],value,key);
+});
+
+test('authored sRGB colors enter the HDR contract as linear light',()=>{
+  const horizon=getXenoscapePreset('digital-abyss').sky.horizon;
+  assert.ok(Math.abs(horizon[1]-.04091519690685319)<1e-12,'#39 sRGB channel decodes before HDR synthesis');
+  assert.ok(horizon[0]<.005&&horizon[2]<.07,'dark stellar palettes retain their intended radiance');
 });
 
 test('the original 34 course documents keep their accepted exact content and indices',()=>{
@@ -69,6 +77,14 @@ test('regional sidecars are content-bound, detached, bounded and presentation-on
   function compiledVisualKinds(document){return compileCourse(document).objects.filter(object=>object.id?.includes('landmark'));}
   assert.equal(getXenoscapeCourseVisuals('training-ridge'),null);
   const bad=getXenoscapeCourseVisuals('planetfall');bad.landmarks[0].colliding=true;assert.throws(()=>validateXenoscapeVisuals(bad),/visual-only/);
+});
+
+test('regional document validation rejects malformed path and landmark associations',()=>{
+  for(const mutate of [s=>s.path[0].position[0]=NaN,s=>s.path[2].distance=-1,s=>s.length=Infinity,s=>s.path=[],s=>s.regions[0].at=.1,
+    s=>s.landmarks[0].regionId='missing',s=>s.landmarks[1].id=s.landmarks[0].id,s=>s.landmarks[0].emission=Infinity,s=>s.transitionWidth=1]) {
+    const sidecar=getXenoscapeCourseVisuals('cellular-descent');mutate(sidecar);assert.throws(()=>validateXenoscapeVisuals(sidecar),/Xenoscape|landmark|Landmark/);
+  }
+  for(const summary of courses){const path=buildXenoscapePath(getCourse(summary.id));assert.ok(path.path.length>=2&&Number.isFinite(path.length)&&path.length>0);}
 });
 
 test('spatial progress follows world coordinates and regional transitions are continuous',()=>{

@@ -1,10 +1,20 @@
-# WebSurf — Surf Renaissance
+# WebSurf — Xenoscape Renaissance
 
 **Follow the face. Carry your momentum. Chase your own line.**
 
-WebSurf is a desktop browser surf game, a spatial course Workshop and an inspectable movement laboratory. Its movement remains explicit JavaScript: fixed ticks, projected air acceleration, swept contact and bounded kinematic geometry. Three.js draws the world; it does not simulate the player.
+WebSurf is a desktop browser surf game, a spatial course Workshop and an inspectable movement laboratory. Its movement remains explicit JavaScript: fixed ticks, projected air acceleration, swept contact and bounded kinematic geometry. Presentation uses the pinned Three.js WebGL renderer or an experimental native WebGPU renderer retaining public Three scene and geometry abstractions. Neither renderer simulates the player.
 
-**SURF-RENAISSANCE-001 is a Draft/HOLD candidate.** Cloud qualification is engineering evidence. Physical mouse response, subjective surf feel, owner-device latency, GPU performance and physical Firefox WebGL behavior still require owner evaluation. This branch must not merge automatically.
+**XENOSCAPE-RENAISSANCE-001 is a Draft/HOLD candidate.** Cloud qualification is engineering evidence. Physical mouse response, subjective surf feel, owner-device latency, GPU performance and Windows Firefox rendering still require owner evaluation. This branch must not merge automatically.
+
+## Xenoscape environments
+
+Open **XenoFX** in ride setup to choose Classic or 24 alien environments, change quality, edit atmosphere and materials, and select Auto / WebGL / WebGPU experimental. The active backend is reported separately from the requested one. WebGPU acquires one device and renders foreground colour/depth once; optional synthesis uses the same device. WebGL remains available when an adapter, device, pipeline or optional effect cannot initialize.
+
+XenoField V4.4b supplies the procedural cloud density graph, generalized volume/noise and cached-light architecture, SkySynth equations, Noixtur detail atlas and signed bloom adaptations. Independent visual clocks, persistent caches, bounded raymarching and depth-aware composition keep environmental work outside the fixed-tick simulation. Material controls support unusual surfaces while preserving source surf-face cues. Artistic feedback is explicitly separate from conservative temporal reconstruction.
+
+Profiles save locally and export as versioned JSON. Bind a profile to an exact course, or use **Regional atmosphere & landmarks** to arrange full profiles along its path, preview transitions and place non-colliding formations. The Workshop uses the same controls. Visual documents and seeds do not enter course hashes, movement profiles or competitive identities.
+
+Start with [the Xenoscape owner sequence](docs/xenoscape-001/OWNER-EVALUATION.md). Inspect [the transplantation inventory](docs/xenoscape-001/TRANSPLANTATION.md), [the environmental and expedition catalogue](docs/xenoscape-001/WORLDS-AND-EXPEDITIONS.md) and [the retained artistic review](docs/evidence/xenoscape-visuals/ARTISTIC-REVIEW.md). GPU timing is reported only when actual timestamp/elapsed queries are available; callback and submission rates do not measure physical display presentation.
 
 ## Play locally
 
@@ -40,7 +50,7 @@ FOV, sensitivity, eye-height offset, effect intensity, HUD scale, render density
 
 ## Course portfolio
 
-The catalog now has **34 courses**, including six physical redesign candidates and three long downhill canyon expeditions. The original 25 course documents and their indices remain byte-for-byte semantically unchanged. The menu and collection emphasize portal-free lines; portal-dependent originals are available in the Portal archive with their historical PB/replay identities. Training Ridge, Canyon and Velocity retain physical gaps. Additional worlds explore wide flow, precision, branches, connected profile transitions, shared vertical spaces and deterministic machinery. Three LAB courses keep gravity, moving-face and bounce research separate from standard competition.
+The catalog now has **39 courses**, including five Xenoscape Expeditions, six physical redesign candidates and three earlier downhill canyon expeditions. The accepted 34 course documents and their indices remain semantically unchanged. The menu and collection emphasize portal-free lines; portal-dependent originals are available in the Portal archive with their historical PB/replay identities. Training Ridge, Canyon and Velocity retain physical gaps. Additional worlds explore wide flow, precision, branches, connected profile transitions, shared vertical spaces and deterministic machinery. Three LAB courses keep gravity, moving-face and bounce research separate from standard competition.
 
 | Course | Intended line |
 | --- | --- |
@@ -69,6 +79,11 @@ The catalog now has **34 courses**, including six physical redesign candidates a
 | Redstone Gorge | 55,478 ramp units of continuous sandstone canyon, two sweeping horseshoes |
 | Verdant Watershed | 54,578 ramp units, three airborne transfers and broad river terraces |
 | The Long Rift | 70,017 ramp units, eighteen sections and three vast switchbacks |
+| Cellular Descent | A continuous descent beneath porous canopies and hollow cellular towers |
+| Planetfall | Near-space, ionosphere, cloud deck and alien geology along one physical line |
+| Nebular Gorge | A winding rift with luminous fields and mineral formations |
+| Infinite Cathedral | Repeating monumental architecture through changing regional light |
+| Spectral Watershed | Broad valleys, crystalline terraces and atmospheric watersheds |
 
 Difficulty dimensions describe authored intent, not a measured human skill score. The preceding 25-course baseline had **66 input-only completion witnesses covering 33 finite authored routes at both 66 and 100 Hz**. The added six physical redesigns require fresh exact-head witnesses; historical evidence is not evidence for their changed geometry. Connected-route checks require actual contact with every intended stage, each authored split and zero teleports. A synthetic controller reaching the finish is not proof that a human will enjoy or easily read the line.
 

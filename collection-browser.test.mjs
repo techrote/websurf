@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
-import {mkdir, writeFile} from 'node:fs/promises';
+import {mkdir, writeFile, readFile} from 'node:fs/promises';
 import {chromium, firefox} from 'playwright';
 
 const engine = process.env.WEBSURF_COLLECTION_BROWSER || 'chromium';
@@ -75,7 +75,8 @@ try {
   // Use the collection page's context so both pages share the same local data.
   const player = await page.context().newPage();
   player.on('pageerror', error => errors.push(error.message));
-  await player.route('**/render-world.mjs', route => route.fulfill({contentType: 'text/javascript', body: `export function createWorldRenderer({container}){const canvas=document.createElement('canvas');container.append(canvas);return {canvas,camera:{position:{toArray:()=>[0,0,0]}},load(){},render(){},resize(){},setPixelRatio(){},stats(){return {drawCalls:0,triangles:0,geometries:0,textures:0}},dispose(){canvas.remove()}}}` }));
+  const rendererFixture=await readFile(new URL('./tests/fixtures/canvas-world.mjs',import.meta.url),'utf8');
+  await player.route('**/render-world.mjs', route => route.fulfill({contentType:'text/javascript',body:rendererFixture}));
   const loading = await page.evaluate(async () => {const {openCourseCollection} = await import('./course-collection.mjs'); const collection = await openCourseCollection(); const record = (await collection.list()).find(row => row.course.id === 'glass-river'); collection.close(); localStorage.setItem('websurf-workshop', 'existing draft sentinel'); return {key: record.key, PB: localStorage.getItem('websurf-runs-v2')};});
   await player.goto(origin + '/index.html?local=' + loading.key + '&hz=100&test=1'); await player.waitForFunction(() => window.websurfTest);
   let state = await player.evaluate(() => websurfTest.state()); assert.equal(state.identity.hz, 100); assert.equal(state.identity.courseId, 'glass-river');

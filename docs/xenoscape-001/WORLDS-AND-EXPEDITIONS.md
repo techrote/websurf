@@ -8,6 +8,8 @@ The catalogue contains 24 authored environments plus Classic. They use six sky f
 
 Quality tiers can reduce cache resolution, ray steps and enabled passes. The requested profile is an artistic composition, not a performance guarantee. Artistic temporal feedback is disabled in every supplied preset.
 
+Profile and landmark RGB arrays represent **linear-sRGB light values**. Conventional hexadecimal authoring colors are decoded with the IEC sRGB transfer function before entering the HDR pipeline; display output is encoded only after exposure and tone mapping. Existing numeric profile arrays retain their values. This distinction is visible in dark worlds: treating `#0d3949` as linear channel bytes had incorrectly turned Digital Abyss's dark teal horizon into a bright cyan field.
+
 | Preset | Sky | Clouds | Volume source | Material | Composition |
 | --- | --- | --- | --- | --- | --- |
 | Classic WebSurf | gradient | off | disabled | classic | The accepted WebSurf presentation. Environmental synthesis, procedural materials and artistic feedback are disabled. |
@@ -36,6 +38,37 @@ Quality tiers can reduce cache resolution, ray steps and enabled passes. The req
 | Phase Cathedral | nebula | off | ridge | spectral | Layered spectral surfaces and slowly moving ridge fields reveal a violet sanctuary. Artistic feedback is available in the editor and deliberately disabled here. |
 | Celestial Gardens | aurora | enabled | billow | veins | Soft floating billow formations, organic minerals and a ringed sky create a calm high-altitude garden with enormous open views. |
 
+## Procedural material recipes
+
+Every enabled environment has an authored donor Noixtur channel/operator recipe and a filtered SkySynth reflection response. Detail amount, tint, drift, reflection and roughness stay editable. Rideable faces retain the renderer's bounded material contribution so decorative treatment cannot fully replace their original shaded color. Roughness here controls the filtered environmental reflection; it does not alter the physics surface.
+
+| Environment | Atlas family | Blend operator | Detail amount | Reflection | Reflection roughness |
+| --- | --- | --- | ---: | ---: | ---: |
+| Xenocanyon | ridge | multiply | 0.58 | 0.18 | 0.78 |
+| Void Descent | weave | overlay | 0.42 | 1.05 | 0.24 |
+| Cellular Heavens | perlin | multiply | 0.22 | 0.2 | 0.68 |
+| Gas Giant | billow | multiply | 0.5 | 0.2 | 0.72 |
+| Fractal Wilderness | ridge | overlay | 0.72 | 0.3 | 0.64 |
+| Spectral Ocean | weave | soft-light | 0.58 | 1.4 | 0.18 |
+| Digital Abyss | weave | overlay | 0.85 | 0.45 | 0.4 |
+| Impossible Atmosphere | billow | screen | 0.48 | 0.8 | 0.36 |
+| Solar Corona | ridge | screen | 0.64 | 0.7 | 0.4 |
+| Chromatic Rift | weave | soft-light | 0.62 | 1.25 | 0.2 |
+| Crystal Expanse | ridge | overlay | 0.54 | 1.35 | 0.12 |
+| Obsidian Labyrinth | ridge | multiply | 0.78 | 0.85 | 0.2 |
+| Nebular River | billow | overlay | 0.56 | 0.9 | 0.34 |
+| Infinite Cathedral | perlin | multiply | 0.3 | 0.22 | 0.72 |
+| Alien Monsoon | billow | multiply | 0.56 | 0.8 | 0.15 |
+| Frozen Star | ridge | soft-light | 0.64 | 1.1 | 0.2 |
+| Bioluminescent Ravine | ridge | screen | 0.8 | 0.28 | 0.8 |
+| Porcelain Storm | weave | multiply | 0.2 | 0.35 | 0.55 |
+| Ion Veil | weave | overlay | 0.5 | 1.3 | 0.15 |
+| Voxel Cosmos | weave | multiply | 0.8 | 0.28 | 0.55 |
+| Planetfall | perlin | overlay | 0.32 | 0.65 | 0.35 |
+| Golden Abyss | ridge | screen | 0.65 | 0.85 | 0.3 |
+| Phase Cathedral | weave | soft-light | 0.6 | 1.15 | 0.25 |
+| Celestial Gardens | billow | multiply | 0.46 | 0.45 | 0.6 |
+
 ## Playable expeditions
 
 All five expeditions append after the original 34 course documents. Collision geometry uses the existing version-2 schema, ordinary ramp profiles and physical links. There are no portals, physics changes or hidden transfers. Each course has a single authored route; checkpoint recovery remains assisted.
@@ -56,13 +89,15 @@ Sidecars contain fixed world-space path samples, a profile timeline and noncolli
 
 Region sampling projects presentation position onto a three-dimensional course path. Optional current-stage hints distinguish stacked or neighbouring sections; previews can provide normalized route progress. Smooth transition weights blend numeric parameters. Field-family changes follow the shared profile layer's explicit midpoint switch; two different noise topologies are not claimed to morph continuously. Sampling is stateless, so respawn, course replacement and replay scrubbing cannot retain stale progress.
 
-The five compositions contain 54–99 decorative descriptors with fixed position, size, color and yaw. Six bounded authored mesh families supplement the primitive shapes: porous membrane sheets, bent mineral spires, bundled basalt columns, buttressed arches, terraced masses and crystal fans. Each mesh is reused by type and normalized to a unit box; the largest family has 720 vertices and 1,440 triangles. These are newly authored visual geometry, with their atmospheric and material treatment supplied by the XenoField-derived systems.
+The five compositions contain 54–99 decorative descriptors with fixed position, size, color and yaw. Seven bounded authored mesh families supplement the primitive shapes: porous membrane sheets, hollow cellular towers, bent mineral spires, bundled basalt columns, buttressed arches, terraced masses and crystal fans. Each mesh is reused by type and normalized to a unit box; the largest families have 720 vertices and 1,440 triangles. These are newly authored visual geometry, with their atmospheric and material treatment supplied by the XenoField-derived systems.
 
 A renderer must never register these formations as collision objects. The caller hides them when choosing Classic or disabling scenery. Major structures sit outside or above the authored surf faces; actual visual readability still requires browser and owner inspection. `buildXenoscapePath(document)` exposes the same read-only path construction to custom course atmosphere authoring.
 
 ## Transplantation boundaries
 
 Cellular Heavens preserves XenoField V4.4b VIDEO · CELL MEMBRANES artistic values: Density 4; Coverage 1; Scale 5.85; Altitude 0.58; Detail 0; Wind Speed 0.15; Ray Steps 16; Light Steps 1; Shadow Dark 20; Sun Intensity 20; Cloud Height 5; Cache Res 128; Cache Update 1; Cache Smooth 0.95. The source revision is e6bdf5e741a69976be81066329cecda4cd6e20f6, documented in docs/V4.4b-PROCEDURAL-CLOUDS.md. Effective quality can cap the requested cache and ray allocation.
+
+Rendered review places the default Cellular Heavens cache above the elevated expedition line: center Y 21,500, height 16,000, lower boundary 13,500 world units. The sky sun tint and exposure are adapted for that world scale while the donor artistic cloud values remain intact. Other supplied cloud profiles likewise favor an overhead canopy and bounded local fields. Their placement is editable; being inside a dense reference cloud is an explicit composition choice rather than the initial route state.
 
 Other presets are newly authored WebSurf compositions using transplanted/adapted systems. Fractal Wilderness uses fractal noise rather than geometric fractal collision; Spectral Ocean adds no water simulation; Celestial Gardens adds no biological simulation. Planetfall uses regional atmosphere profiles along a large physical descent rather than orbital physics.
 

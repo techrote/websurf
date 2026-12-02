@@ -8,23 +8,24 @@ export const XENO_FIELDS = Object.freeze(['perlin', 'billow', 'ridge', 'voronoi'
 export const XENO_MATERIALS = Object.freeze(['classic', 'mineral', 'spectral', 'veins', 'obsidian', 'porcelain', 'voxel']);
 export const XENO_DETAIL_PATTERNS = Object.freeze(['perlin', 'billow', 'ridge', 'weave']);
 export const XENO_MATERIAL_BLENDS = Object.freeze(['multiply', 'overlay', 'soft-light', 'screen']);
+export const XENO_DEBUG_VIEWS = Object.freeze(['none','depth','volume']);
 const freeze = value => { if (value && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value); } return value; };
 export const DEFAULT_XENO_PROFILE = freeze({
   format: XENO_PROFILE_FORMAT, version: XENO_PROFILE_VERSION,
   id: 'classic', name: 'Classic WebSurf', description: 'The accepted WebSurf presentation, with environmental synthesis disabled.',
   seed: 41044, enabled: false, intensity: 0.7, animationSpeed: 1, worldScale: 1000,
-  quality: 'balanced', adaptive: false, targetFrameMs: 16.67,
+  quality: 'balanced', adaptive: false, targetFrameMs: 16.67, debugView:'none',
   sky: { family: 'gradient', zenith: [0.035, 0.055, 0.12], horizon: [0.23, 0.38, 0.49], nadir: [0.025, 0.035, 0.055],
     sun: [1, 0.8, 0.5], sunDirection: [0.35, 0.65, -0.5], stars: 0.35, planet: 0, planetSize: 0.18, ring: 0 },
   clouds: { enabled: false, density: 1.4, coverage: 0.45, scale: 1.6, altitude: 0.58, detail: 0.3,
     windSpeed: 0.15, height: 5, position: [0, 2600, 0], size: [60000, 9000, 60000],
     raySteps: 40, lightSteps: 2, shadowDark: 8, sunIntensity: 8,
-    cacheResolution: 48, cacheInterval: 1, cacheSmooth: 0.95, depthSoftness: 0.1 },
+    cacheResolution: 48, cacheInterval: 1, cacheSmooth: 0.95, depthSoftness: 0.1, edgeFade:.08 },
   volume: { enabled: false, source: 'billow', secondary: 'cellular', mix: 0.2, warp: 0.4,
     threshold: 0.45, softness: 0.15, power: 1.2, invert: false, quantization: 0,
     emission: 0.5, absorption: 0.5, density: 0.45, color: [0.12, 0.6, 0.8],
     position: [0, 0, 0], size: [35000, 9000, 35000], repeat: false,
-    rate: 1, lightRate: 0.5, cacheResolution: 32 },
+    rate: 1, lightRate: 0.5, cacheResolution: 32, edgeFade:.08 },
   material: { style: 'classic', scale: 0.5, detail: 0.4, iridescence: 0.3, emission: 0.1, veins: 0.2, contrast: 0.8,
     pattern:'perlin', amount:.35, drift:0, tint:[.75,.85,1], blend:'multiply', reflection:.25, roughness:.55 },
   optics: { bloom: 0.12, darkBloom: 0, exposure: 1, fog: 0.15, density: 0.2, distortion: 0 },
@@ -41,6 +42,7 @@ export const XENO_NUMERIC_BOUNDS = freeze({
   'clouds.shadowDark': [0, 30, 0.1], 'clouds.sunIntensity': [0, 30, 0.1],
   'clouds.cacheResolution': [16, 128, 1], 'clouds.cacheInterval': [1, 1800, 1],
   'clouds.cacheSmooth': [0, 1, 0.01], 'clouds.depthSoftness': [0, 2, 0.01],
+  'clouds.edgeFade': [0, .25, .005], 'volume.edgeFade': [0, .25, .005],
   'volume.mix': [0, 1, 0.01], 'volume.warp': [0, 4, 0.05], 'volume.threshold': [0, 1, 0.01],
   'volume.softness': [0.01, 1, 0.01], 'volume.power': [0.1, 8, 0.1], 'volume.quantization': [0, 64, 1],
   'volume.emission': [0, 8, 0.05], 'volume.absorption': [0, 8, 0.05], 'volume.density': [0, 4, 0.01],
@@ -53,7 +55,7 @@ export const XENO_NUMERIC_BOUNDS = freeze({
   'temporal.persistence': [0, 0.8, 0.01], 'temporal.decay': [0.05, 1, 0.01], 'temporal.warp': [0, 0.03, 0.001],
 });
 const integers = new Set(['seed', 'clouds.raySteps', 'clouds.lightSteps', 'clouds.cacheResolution', 'volume.cacheResolution', 'volume.quantization']);
-const enumFields = { quality: XENO_QUALITIES, 'sky.family': XENO_SKIES, 'volume.source': XENO_FIELDS, 'volume.secondary': XENO_FIELDS, 'material.style': XENO_MATERIALS, 'material.pattern':XENO_DETAIL_PATTERNS, 'material.blend':XENO_MATERIAL_BLENDS };
+const enumFields = { quality: XENO_QUALITIES, debugView:XENO_DEBUG_VIEWS, 'sky.family': XENO_SKIES, 'volume.source': XENO_FIELDS, 'volume.secondary': XENO_FIELDS, 'material.style': XENO_MATERIALS, 'material.pattern':XENO_DETAIL_PATTERNS, 'material.blend':XENO_MATERIAL_BLENDS };
 const colorPaths = new Set(['sky.zenith', 'sky.horizon', 'sky.nadir', 'sky.sun', 'volume.color', 'material.tint']);
 const object = value => value && typeof value === 'object' && !Array.isArray(value);
 const read = (value, path) => path.split('.').reduce((v, key) => v?.[key], value);
@@ -64,8 +66,12 @@ export function setXenoValue(value, path, next) {
   cursor[parts.at(-1)] = next; return value;
 }
 export const getXenoValue = read;
-export function colorToHex(value) { return '#' + value.map(n => Math.round(Math.max(0, Math.min(1, n)) * 255).toString(16).padStart(2, '0')).join(''); }
-export function hexToColor(value) { return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? [1, 3, 5].map(i => parseInt(value.slice(i, i + 2), 16) / 255) : null; }
+// Numeric profile colours are linear-sRGB radiance. HTML colour controls and
+// conventional hex strings use the sRGB transfer function, exactly once.
+export const linearToSrgb = value => {const n=Math.max(0,Math.min(1,value));return n<=.0031308?n*12.92:1.055*n**(1/2.4)-.055;};
+export const srgbToLinear = value => {const n=Math.max(0,Math.min(1,value));return n<=.04045?n/12.92:((n+.055)/1.055)**2.4;};
+export function colorToHex(value) { return '#' + value.map(n => Math.round(linearToSrgb(n) * 255).toString(16).padStart(2, '0')).join(''); }
+export function hexToColor(value) { return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? [1, 3, 5].map(i => srgbToLinear(parseInt(value.slice(i, i + 2), 16) / 255)) : null; }
 
 /** The early flat prototype imports through an explicit migration. */
 export function migrateXenoProfile(value) {

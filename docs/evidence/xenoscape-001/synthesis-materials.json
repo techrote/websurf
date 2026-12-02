@@ -1,0 +1,71 @@
+{
+  "status": "pass",
+  "rows": [
+    {
+      "pattern": "perlin",
+      "minimum": [
+        0.2073974609375,
+        0.3310546875,
+        0.495849609375
+      ],
+      "maximum": [
+        0.501953125,
+        0.63330078125,
+        0.83154296875
+      ],
+      "hash": "e8b0d7e8",
+      "atlasBytes": 174760
+    },
+    {
+      "pattern": "billow",
+      "minimum": [
+        0.199951171875,
+        0.3310546875,
+        0.495849609375
+      ],
+      "maximum": [
+        0.501953125,
+        0.63427734375,
+        0.83154296875
+      ],
+      "hash": "b60e6b2f",
+      "atlasBytes": 174760
+    },
+    {
+      "pattern": "ridge",
+      "minimum": [
+        0.2030029296875,
+        0.3310546875,
+        0.495849609375
+      ],
+      "maximum": [
+        0.501953125,
+        0.63525390625,
+        0.83154296875
+      ],
+      "hash": "29c487b9",
+      "atlasBytes": 174760
+    },
+    {
+      "pattern": "weave",
+      "minimum": [
+        0.2244873046875,
+        0.3310546875,
+        0.495849609375
+      ],
+      "maximum": [
+        0.501953125,
+        0.6123046875,
+        0.83154296875
+      ],
+      "hash": "6f8e67e4",
+      "atlasBytes": 174760
+    }
+  ],
+  "protectedFaces": true,
+  "distinct": 4,
+  "disabledAtlas": false,
+  "errors": [],
+  "consoleErrors": [],
+  "evidenceBoundary": "Actual native WGSL sampling of transplanted multichannel atlas and material blend/Fresnel path on Chromium SwiftShader; 65% linear source-colour retention tested at maximum intensity on rideable faces"
+}

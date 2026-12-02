@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from './vendor/three.module.js';
 import {XENOSCAPE_FORMATION_TYPES,buildXenoscapeFormation,createXenoscapeFormationGeometry} from './xenoscape-formation-geometry.mjs';
 
-test('six visual formation meshes are deterministic, bounded, indexed and nondegenerate',()=>{
+test('seven visual formation meshes are deterministic, bounded, indexed and nondegenerate',()=>{
   const fingerprints=new Set();
   for(const type of XENOSCAPE_FORMATION_TYPES) {
     const a=buildXenoscapeFormation(type),b=buildXenoscapeFormation(type);
@@ -23,5 +23,5 @@ test('six visual formation meshes are deterministic, bounded, indexed and nondeg
     assert.ok(geometry.attributes.normal.array.every(Number.isFinite));
     assert.ok(geometry.boundingSphere.radius<=Math.sqrt(3)/2+.00001);geometry.dispose();
   }
-  assert.equal(fingerprints.size,6);assert.throws(()=>buildXenoscapeFormation('unknown'),/Unknown/);
+  assert.equal(fingerprints.size,7);assert.throws(()=>buildXenoscapeFormation('unknown'),/Unknown/);
 });

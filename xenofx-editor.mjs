@@ -1,4 +1,4 @@
-import {normaliseXenoProfile, XENO_NUMERIC_BOUNDS, XENO_QUALITIES, XENO_SKIES, XENO_FIELDS, XENO_MATERIALS, XENO_DETAIL_PATTERNS, XENO_MATERIAL_BLENDS, setXenoValue, getXenoValue, colorToHex, hexToColor} from './xenofx-profile.mjs';
+import {normaliseXenoProfile, XENO_NUMERIC_BOUNDS, XENO_QUALITIES, XENO_QUALITY_PLANS, XENO_SKIES, XENO_FIELDS, XENO_MATERIALS, XENO_DETAIL_PATTERNS, XENO_MATERIAL_BLENDS, XENO_DEBUG_VIEWS, setXenoValue, getXenoValue, colorToHex, hexToColor} from './xenofx-profile.mjs';
 import {createXenoProfileStore, exportXenoSidecar, parseXenoSidecar} from './xenofx-store.mjs';
 import {BUILD_INFO} from './build-info.mjs';
 const titleCase = value => value.replace(/(^|[- ])\w/g, c => c.toUpperCase());
@@ -57,21 +57,25 @@ export function createXenoEditor({container, presets = [], store = createXenoPro
     const block = node('details', null, 'xeno-section'); block.append(node('summary', title));
     if (explanation) block.append(node('p', explanation, 'xeno-note')); const grid = node('div', null, 'xeno-grid'); block.append(grid); advanced.append(block); return grid;
   }
-  field(basic, 'quality', 'Quality tier', XENO_QUALITIES); field(basic, 'intensity', 'Master intensity'); field(basic, 'animationSpeed', 'Animation speed');
+  const qualityControl=field(basic, 'quality', 'Quality tier', XENO_QUALITIES);
+  for(const option of qualityControl.options)option.textContent=titleCase(option.value)+(option.value==='classic'?' · FX disabled':' · '+XENO_QUALITY_PLANS[option.value].budgetMs+' ms target');
+  field(basic, 'intensity', 'Master intensity'); field(basic, 'animationSpeed', 'Animation speed');
   field(basic, 'sky.family', 'Sky family', XENO_SKIES); field(basic, 'material.style', 'Surface material', XENO_MATERIALS);
   field(basic, 'optics.density', 'Atmospheric density'); field(basic, 'optics.bloom', 'Positive bloom');
   field(basic, 'clouds.enabled', 'Procedural clouds', null, 'checkbox'); field(basic, 'volume.enabled', 'XenoVolume', null, 'checkbox');
-  field(basic, 'adaptive', 'Adaptive environmental quality', null, 'checkbox'); field(basic, 'targetFrameMs', 'Adaptive target / ms', null, 'number');
+  field(basic, 'adaptive', 'Adaptive environmental quality', null, 'checkbox'); field(basic, 'targetFrameMs', 'CPU fallback budget / ms', null, 'number');
   const sky = section('SkySynth & palette');
   for (const [path, label] of [['zenith', 'Zenith'], ['horizon', 'Horizon'], ['nadir', 'Lower sky'], ['sun', 'Sunlight']]) field(sky, 'sky.' + path, label, null, 'color');
   for (const [path, label] of [['stars', 'Star field'], ['planet', 'Planet strength'], ['planetSize', 'Planet radius'], ['ring', 'Planetary rings']]) field(sky, 'sky.' + path, label);
   const clouds = section('Procedural Clouds', 'World-space density. Cache sizes and ray counts are capped by the selected quality tier.');
   for (const [path, label] of [['density', 'Density'], ['coverage', 'Coverage'], ['scale', 'Cell scale'], ['altitude', 'Density altitude'], ['height', 'Formation height'], ['detail', 'Detail'], ['windSpeed', 'Wind speed'], ['shadowDark', 'Shadow depth'], ['sunIntensity', 'Cloud sunlight'], ['cacheSmooth', 'Cache interpolation'], ['depthSoftness', 'Surface softness']]) field(clouds, 'clouds.' + path, label);
   for (const [path, label] of [['raySteps', 'Primary ray steps'], ['lightSteps', 'Lighting steps'], ['cacheResolution', 'Requested cache edge'], ['cacheInterval', 'Cache interval / 60 Hz units']]) field(clouds, 'clouds.' + path, label, null, 'number');
+  field(clouds,'clouds.edgeFade','Cloud boundary fade');
   const volume = section('XenoVolume', 'Independent density and lighting rates. Place a luminous field or regional atmosphere in course coordinates.');
   field(volume, 'volume.source', 'Primary field', XENO_FIELDS); field(volume, 'volume.secondary', 'Secondary field', XENO_FIELDS);
   for (const [path, label] of [['mix', 'Layer blend'], ['warp', 'Coordinate warp'], ['threshold', 'Density threshold'], ['softness', 'Boundary softness'], ['power', 'Density shaping'], ['quantization', 'Voxel quantisation'], ['emission', 'Emission'], ['absorption', 'Absorption'], ['density', 'Volume density'], ['rate', 'Density updates / s'], ['lightRate', 'Light updates / s']]) field(volume, 'volume.' + path, label);
   field(volume, 'volume.color', 'Emission colour', null, 'color'); field(volume, 'volume.invert', 'Invert density', null, 'checkbox'); field(volume, 'volume.repeat', 'Repeat field', null, 'checkbox');
+  field(volume,'volume.edgeFade','Volume boundary fade');
   const materials = section('Procedural surfaces', 'World-space mineral and spectral detail preserves the underlying surf-face cues.');
   for (const [path, label] of [['scale', 'Material scale'], ['detail', 'Detail'], ['iridescence', 'Iridescence'], ['emission', 'Surface emission'], ['veins', 'Mineral veins'], ['contrast', 'Contrast']]) field(materials, 'material.' + path, label);
   field(materials,'material.pattern','Noixtur detail pattern',XENO_DETAIL_PATTERNS);field(materials,'material.blend','Noixtur blend operator',XENO_MATERIAL_BLENDS);
@@ -80,6 +84,7 @@ export function createXenoEditor({container, presets = [], store = createXenoPro
   const optics = section('Optics & experimental feedback', 'Artistic afterimages are opt-in. Camera discontinuities invalidate history; reduced motion restrains animation.');
   for (const [path, label] of [['optics.darkBloom', 'Multiplicative dark bloom'], ['optics.exposure', 'Exposure'], ['optics.fog', 'Depth fog'], ['optics.distortion', 'RGB distortion'], ['temporal.persistence', 'Afterimage persistence'], ['temporal.decay', 'History decay'], ['temporal.warp', 'History warp']]) field(optics, path, label);
   field(optics, 'temporal.feedback', 'Experimental artistic feedback', null, 'checkbox');
+  field(optics,'debugView','Debug view',XENO_DEBUG_VIEWS);
   const placement = section('Placement & reproducibility', 'Positions and extents use course coordinates. The visual seed is independent of simulation randomness.');
   field(placement, 'seed', 'Environmental seed', null, 'number'); field(placement, 'worldScale', 'Procedural world scale / u', null, 'number');
   for (const path of ['clouds.position', 'clouds.size', 'volume.position', 'volume.size', 'sky.sunDirection']) {

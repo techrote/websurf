@@ -1,8 +1,8 @@
 {
   "source": {
-    "commit": "f298743104fe6fc33b0c06c5dd88d90b21b67f2a",
+    "commit": "271da29624215b1e73101854e8fbe21659ff666f",
     "workingTreeDirty": true,
-    "runtimeDigest": "f204597ab5e8aa0fb3342c785091a92204c8d7920cffa6b02ec0e816a5e83000",
+    "runtimeDigest": "cb34fab4b50ef1e954e9c6d4565c05a923ae7fa60b67e5affb855245467a666d",
     "files": {
       "attempt-library-model.mjs": "fbc23e287e58e9161305e03613ab15ad117158a20668e732c552186860725b03",
       "attempt-library.mjs": "fa4197f4cadb84d4d9509d799dcfe3097dc701821c7df691c541e490869709c4",
@@ -50,7 +50,7 @@
       "movement-profile.mjs": "6b87cde6ca36989f55ff433025a2fe281fcd170f650d9223c8553eeb586d01d3",
       "physics.mjs": "c86d8744ee63dcaebcbd47db2e03bff38d369a3f55599aca6497eda1522d942d",
       "presentation.mjs": "38cfa1807dc1022bf72886b5e19a240f4d4af8a392a3a6982203784ee58eb962",
-      "render-world.mjs": "50506fe9f5062ef826a6e0a6ac7e32ccae31cf9858c5839c9b109a9bc77733e6",
+      "render-world.mjs": "b1b862578c03d4a3e7f1f021a8eda07c88459d233fa13f7901573fcff2a69aac",
       "renderer-policy.mjs": "4d55de640abcd792425f668dd8b3bcfb76269978532ec91b1ddd3fc6902375c4",
       "replay-analysis.mjs": "3584008508a51ba2e64a9b93beec47b62883ea79aa4a356fe583a9a202f25569",
       "replay-chart.mjs": "46f90814ef2262fee094b6114dada634f52d4ee05bc8c79f6042372276f0eb1a",
@@ -75,14 +75,16 @@
       "speed-analysis.mjs": "2f544e0971555702c94a6a400aae09cf8eab820f63472592cbf6a403d3cbcbdc",
       "spillway-courses.mjs": "494d9a76caf99d6bbba7e2a327479b3515b3fe7b7e90995b05c3380a7385132a",
       "stage-practice.mjs": "234e991f2e00d37db7780a402a29304c9945fb089b9d32b951592cbfdb8bb95b",
-      "vendor/README.md": "2bbda782147b1d9ba849f4e12df0ffa51f6b8a0e6c6b4f2ba9ecb4880982ac45",
+      "vendor/README.md": "23022308784bb610bc6659cebad41e81e0b266778f9b20530fe3d5c1f66ba324",
       "vendor/THREE-LICENSE.txt": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454",
       "vendor/XENOFIELD-THIRD-PARTY-NOTICES.md": "f48293ac05d65c471ed98f197d94daa6131b96c693d33eb6ecaf5d0dc690f9e7",
       "vendor/three.module.js": "08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7",
+      "webgl-fxaa.mjs": "d9ddff23a7a11572ff1b9f33595ae88dad0195fd52e9f9924108f8e0d810cfb4",
+      "webgl-timing.mjs": "55b7f63ba762057f7a3af878c7f8b03bb55499817feddad00149b2ccd9c75913",
       "webgpu-fxaa.mjs": "d2d8923c8bca90731af06368409a354878feeb606556487fe141a4c61857e6f1",
-      "webgpu-timing.mjs": "29b9b439b51e599877fe8bbbdf39a83e3edef4bd2add27af4f17efb07a373386",
+      "webgpu-timing.mjs": "1aeab79fe0b30262efc52331c2c4ccef0d63f5ab4da333d75bad5cc315b22a5b",
       "webgpu-world-shaders.mjs": "5b2bf9eef4204d95383bec6b2d4d52f040aceaef8f322fbaa683dea21ceef4e9",
-      "webgpu-world.mjs": "d52b854363938f3fb2ec78adba62bcaf3988df8a77330fc1370bf483afe2bba9",
+      "webgpu-world.mjs": "ba50ebe13d4913152a71ad536551adea0c7ea3d708b5431667f5f6c46c7a4c9a",
       "workshop-handles.mjs": "3daf6031b582cdeef6d8530dbc9786781fb49a8d3c52f337d4fdc6fe9a319adf",
       "workshop-model.mjs": "045718b4ad8c175cd53efeb1d08710959cd3243e7556a932431c20f53156e641",
       "workshop-practice-preview.mjs": "ae892fefe8f0e078621424de550e86c30d571d23b177d1d61cda59069295d43a",
@@ -92,17 +94,19 @@
       "workshop.mjs": "2acc18d7b17b415bac5419bcb710480878dabad16be35416f38a088fb8601c15",
       "world-atmosphere.mjs": "d600ec9d37a605d91599043b39240c999ae4af38f3bc4910019da425323dfb33",
       "world-presentation.mjs": "0da0bfea373059c143a278646cb22ff89c57ca61b3c9cefca358f2e5bec69978",
-      "xenofx-cache.mjs": "5fa3fccf79e6326e149eba9bd5d14d0558c74f4a6982895bbd03d369726b333f",
-      "xenofx-glsl.mjs": "edda659b61b8aeb074e8458f3b501054b7a737fe4f050503f45c260ddb221674",
-      "xenofx-profile.mjs": "7b2425ed2c5d4ac417eb6896005a11f946dd56fd996ca7d0d934369018e2bd5c",
+      "xenofx-cache.mjs": "d9f73f35b305a02e7f1189adaf3aa0dce508ffbddd1a6ee8a0551f76dbb1043e",
+      "xenofx-glsl.mjs": "4f63bc2f310c39ddbddfd02bf2cca84b625ebf4f1f28dda23bc48558eed2560e",
+      "xenofx-materials.mjs": "a5a0e2f4165eede81f49aea1b4082c01e3a3cae4a807e8f8ba480c2959ef71f8",
+      "xenofx-noixtur.mjs": "63310f2eae3c8a790d3b71a4ad3c0e1f99b3a4b0de32e7a414ef6b39357e318b",
+      "xenofx-profile.mjs": "6c438f16ec79cc452400435619efcf2e76726705f3b13c0bdedabb1fffe5560a",
       "xenofx-runtime.mjs": "756cc7b11de338b82c4807fb5f2ab557c818dc78f0a480cd0529eae508f76f2c",
-      "xenofx-shaders.mjs": "76f64a98d38e8ca2b396b18eb4991e38de291599a78b7e792b5f9f51d605f028",
+      "xenofx-shaders.mjs": "fb15bc4c3776aa41cb59aa41ca481a2e2868df1e9fc5c146dfac20fedd6d8ef1",
       "xenofx-store.mjs": "200f523a709f03d4eb5808f3837ac82c9f9b6ae31542e2cbd6803c125ad6ea59",
-      "xenofx-webgl.mjs": "141bea2144f2505a5f0f65a7f54e626d5ed8f4f42a27cc1072c8310639c42572",
-      "xenofx-webgpu.mjs": "7d50e4fc137244b2029bd465c8124ec9d7241ec7e721f93186176e0fdae0f42f"
+      "xenofx-webgl.mjs": "35209106bd28e72f72ca411f91f395857d4e2deda16a8e8f35462b3d9a765e80",
+      "xenofx-webgpu.mjs": "dbdfee7798d6816c58039d8d27dd855b09d5e124bf57ccd91c043ab7dec514b9"
     },
     "testFile": "xenoscape-renderer-browser.test.mjs",
-    "testSha256": "56d1e81f438167b1496d7b5af7326db3e23eee7c453521533a5e65100cf78e33"
+    "testSha256": "a45cfbbdcb2b3bf478612ca19d0fd4bbfa1b6f29e5266758a1052a32c5b76cd3"
   },
   "scope": "Hosted Chromium SwiftShader; correctness and lifecycle evidence, not owner GPU performance",
   "cases": [
@@ -376,7 +380,7 @@
       "rows": [
         {
           "geometries": 6,
-          "textures": 5,
+          "textures": 6,
           "geometryBytes": 33704,
           "textureBytes": 262144,
           "retiredBytes": 0,
@@ -384,7 +388,7 @@
         },
         {
           "geometries": 6,
-          "textures": 5,
+          "textures": 6,
           "geometryBytes": 33704,
           "textureBytes": 262144,
           "retiredBytes": 0,
@@ -392,7 +396,7 @@
         },
         {
           "geometries": 6,
-          "textures": 5,
+          "textures": 6,
           "geometryBytes": 33704,
           "textureBytes": 262144,
           "retiredBytes": 0,
@@ -400,7 +404,7 @@
         },
         {
           "geometries": 6,
-          "textures": 5,
+          "textures": 6,
           "geometryBytes": 33704,
           "textureBytes": 262144,
           "retiredBytes": 0,
@@ -417,6 +421,13 @@
       "skipped": 10
     },
     {
+      "name": "coalesced-resize-allocation",
+      "status": "pass",
+      "requests": 120,
+      "allocations": 1,
+      "retiredBytes": 0
+    },
+    {
       "name": "resize-history",
       "status": "pass",
       "resolution": [
@@ -429,6 +440,14 @@
       "status": "pass",
       "passes": [
         "SkySynth generation",
+        "Sky radiance mip 1",
+        "Sky radiance mip 2",
+        "Sky radiance mip 3",
+        "Sky radiance mip 4",
+        "Sky radiance mip 5",
+        "Sky radiance mip 6",
+        "Sky radiance mip 7",
+        "Sky radiance mip 8",
         "Depth-aware composition",
         "XenoFX display"
       ]

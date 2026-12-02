@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DEFAULT_XENO_PROFILE, normaliseXenoProfile, validateXenoProfile, parseXenoProfile, exportXenoProfile, getXenoQuality, blendXenoProfiles} from './xenofx-profile.mjs';
+import {DEFAULT_XENO_PROFILE, normaliseXenoProfile, validateXenoProfile, parseXenoProfile, exportXenoProfile, getXenoQuality, blendXenoProfiles, colorToHex, hexToColor} from './xenofx-profile.mjs';
 import {createXenoProfileStore, exportXenoSidecar, parseXenoSidecar, XENO_STORE_KEY} from './xenofx-store.mjs';
 import {createXenoRuntime, createXenoQualityController, distribution} from './xenofx-runtime.mjs';
 const enabled = normaliseXenoProfile({id: 'nebula', name: 'Nebula', enabled: true, clouds: {enabled: true}, volume: {enabled: true}});
@@ -8,12 +8,17 @@ const memory = () => { const rows = new Map(); return {getItem: key => rows.get(
 
 test('portable XenoFX profiles round trip exactly, normalize colors, and migrate version zero explicitly', () => {
   const profile = validateXenoProfile({...enabled, sky: {...enabled.sky, zenith: '#336699'}});
-  assert.deepEqual(profile.sky.zenith, [.2, .4, .6]);
+  assert.deepEqual(profile.sky.zenith, [.033104766570885055, .13286832155381798, .31854677812509186]);
   assert.deepEqual(parseXenoProfile(exportXenoProfile(profile)), profile);
   const old = {format: 'websurf-xenofx', version: 0, masterIntensity: 1.2, animationRate: .5};
   const migrated = parseXenoProfile(JSON.stringify(old));
   assert.equal(migrated.version, 1); assert.equal(migrated.intensity, 1.2); assert.equal(migrated.animationSpeed, .5);
   assert.equal(DEFAULT_XENO_PROFILE.sky.zenith[0], .035, 'normalisation never mutates frozen defaults');
+});
+test('colour controls round-trip sRGB bytes without relabelling existing linear profile arrays',()=>{
+  for(let i=0;i<256;i++){const h=i.toString(16).padStart(2,'0'),hex='#'+h+h+h;assert.equal(colorToHex(hexToColor(hex)),hex);}
+  assert.equal(colorToHex([0,.21404114048223255,1]),'#0080ff');
+  const linear=[.2,.4,.6];assert.deepEqual(validateXenoProfile({...enabled,sky:{...enabled.sky,zenith:linear}}).sky.zenith,linear);
 });
 test('malformed imports reject versions, unknown fields, poison keys, nonfinite numbers and allocation extremes', () => {
   for (const data of [{...enabled, version: 8}, {...enabled, clouds: {cacheResolution: 8192}}, {...enabled, volume: {size: [1, -1, 2]}},

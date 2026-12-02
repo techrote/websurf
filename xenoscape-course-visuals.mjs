@@ -12,7 +12,7 @@ export const XENOSCAPE_VISUAL_VERSION=1;
 export const XENOSCAPE_LANDMARK_LIMIT=160;
 const clamp=(value,low,high)=>Math.max(low,Math.min(high,value));
 const smooth=t=>t*t*(3-2*t);
-const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);
+const rgb=hex=>[1,3,5].map(i=>{const c=parseInt(hex.slice(i,i+2),16)/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;});
 const freeze=value=>{if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;};
 const definitions={
   'cellular-descent':{defaultPresetId:'cellular-heavens',structure:'membranes',color:'#b8cab2',accent:'#e0ecc2',timeline:[
@@ -37,10 +37,15 @@ export function buildXenoscapePath(document) {
   return {path,length:distance};
 }
 
-function makeLandmarks(document,definition) {
+function makeLandmarks(document,definition,path,length) {
   const landmarks=[],color=rgb(definition.color),accent=rgb(definition.accent);
-  const add=(type,position,size,values={})=>landmarks.push({id:document.id+'-landmark-'+landmarks.length,type,position,size,color:[...color],yaw:0,emission:0,
-    colliding:false,presetId:definition.defaultPresetId,regionId:document.id+'-region-'+Math.min(definition.timeline.length-1,Math.floor((values.stageIndex||0)/document.stages.length*definition.timeline.length)),...values});
+  const stageProgress=document.stages.map((_,stageIndex)=>(path.find(point=>point.stageIndex===stageIndex&&point.t===.5)?.distance||0)/length);
+  const add=(type,position,size,values={})=>{
+    let regionIndex=0;
+    for(let index=1;index<definition.timeline.length;index++)if(definition.timeline[index][0]<=stageProgress[values.stageIndex||0])regionIndex=index;
+    landmarks.push({id:document.id+'-landmark-'+landmarks.length,type,position,size,color:[...color],yaw:0,emission:0,
+      colliding:false,presetId:definition.timeline[regionIndex][1],regionId:document.id+'-region-'+regionIndex,...values});
+  };
   document.stages.forEach((stage,index)=>{
     const properties=document.stageProperties[index],frame=stageFrame(stage,document.theme,properties,.5),a=frame.crossYaw*Math.PI/180;
     const offset=(side,across,above=0,along=0)=>[frame.center[0]+side*Math.cos(a)*across-Math.sin(a)*along,frame.center[1]+above,frame.center[2]-side*Math.sin(a)*across-Math.cos(a)*along];
@@ -51,7 +56,8 @@ function makeLandmarks(document,definition) {
       if(index%2===0)add('torus',offset(1,0,3900),[1800,1800,1800],{yaw,color:[...accent],emission:.08,stageIndex:index});
     } else if(definition.structure==='membranes') {
       for(const side of [-1,1]) {
-        add(index%3===1?'torus':'membrane',offset(side,extent+indexPhase*180,1600),[2600+indexPhase*180,4200+indexPhase*220,1200],{yaw:yaw+side*18,stageIndex:index});
+        const tower=index%3===1;
+        add(tower?'cell-tower':'membrane',offset(side,extent+indexPhase*180,1600),tower?[2100+indexPhase*160,4900+indexPhase*220,2100]:[2600+indexPhase*180,4200+indexPhase*220,1200],{yaw:yaw+side*18,stageIndex:index});
         if(index%2===0)add('terrace',offset(side,extent+1900,3100),[2600,1500,2600],{color:[...accent],stageIndex:index});
       }
     } else if(definition.structure==='crystals') {
@@ -80,7 +86,7 @@ function makeSidecar(document) {
   return {format:XENOSCAPE_VISUAL_FORMAT,version:1,courseId:document.id,courseHash:hashData(document),defaultPresetId:definition.defaultPresetId,
     seed:44000+xenoscapeExpeditions.indexOf(document),path,length,transitionWidth:.075,
     regions:definition.timeline.map(([at,presetId,name],index)=>({id:document.id+'-region-'+index,at,presetId,name})),
-    landmarks:makeLandmarks(document,definition)};
+    landmarks:makeLandmarks(document,definition,path,length)};
 }
 export const XENOSCAPE_COURSE_VISUALS=freeze(Object.fromEntries(xenoscapeExpeditions.map(document=>[document.id,makeSidecar(document)])));
 export function getXenoscapeCourseVisuals(courseId,{courseHash}={}) {
@@ -126,13 +132,31 @@ export function sampleXenoscapeRegion(sidecar,position,options={}) {
 
 export function validateXenoscapeVisuals(sidecar) {
   if(!sidecar||sidecar.format!==XENOSCAPE_VISUAL_FORMAT||sidecar.version!==1)throw Error('Unsupported Xenoscape regional sidecar');
+  if(typeof sidecar.courseId!=='string'||!sidecar.courseId.length||sidecar.courseId.length>128||!/^[a-f0-9]{16}$/i.test(sidecar.courseHash||'')||
+    !Number.isInteger(sidecar.seed)||sidecar.seed<0||sidecar.seed>4294967295||!Number.isFinite(sidecar.transitionWidth)||sidecar.transitionWidth<0||sidecar.transitionWidth>.5)throw Error('Invalid Xenoscape identity or transition bounds');
+  if(!Array.isArray(sidecar.path)||sidecar.path.length<2||sidecar.path.length>8193||!Number.isFinite(sidecar.length)||sidecar.length<=0||sidecar.length>1e8)throw Error('Invalid Xenoscape path');
+  let previousDistance=-1;
+  for(const point of sidecar.path) {
+    if(!Array.isArray(point.position)||point.position.length!==3||!point.position.every(value=>Number.isFinite(value)&&Math.abs(value)<=250000)||
+      !Number.isFinite(point.distance)||point.distance<previousDistance||point.distance<0||!Number.isInteger(point.stageIndex)||point.stageIndex<0||point.stageIndex>1023||
+      !Number.isFinite(point.t)||point.t<0||point.t>1)throw Error('Invalid Xenoscape path sample');
+    previousDistance=point.distance;
+  }
+  if(sidecar.path[0].distance!==0||Math.abs(sidecar.path.at(-1).distance-sidecar.length)>1e-5)throw Error('Inconsistent Xenoscape path length');
   if(!XENOSCAPE_PRESET_IDS.includes(sidecar.defaultPresetId)||!Array.isArray(sidecar.regions)||!sidecar.regions.length||sidecar.regions.length>32)throw Error('Invalid Xenoscape regions');
-  let previous=-1;for(const region of sidecar.regions){if(!Number.isFinite(region.at)||region.at<0||region.at>1||region.at<=previous||!XENOSCAPE_PRESET_IDS.includes(region.presetId)||typeof region.name!=='string'||region.name.length>100)throw Error('Invalid Xenoscape region');previous=region.at;}
+  const regionIds=new Set();let previous=-1;
+  for(const region of sidecar.regions){if(!Number.isFinite(region.at)||region.at<0||region.at>1||region.at<=previous||!XENOSCAPE_PRESET_IDS.includes(region.presetId)||
+    typeof region.name!=='string'||!region.name.length||region.name.length>100||typeof region.id!=='string'||!region.id.length||region.id.length>160||regionIds.has(region.id))throw Error('Invalid Xenoscape region');previous=region.at;regionIds.add(region.id);}
+  if(sidecar.regions[0].at!==0)throw Error('Xenoscape timeline must begin at the route start');
   if(!Array.isArray(sidecar.landmarks)||sidecar.landmarks.length>XENOSCAPE_LANDMARK_LIMIT)throw Error('Invalid Xenoscape landmarks');
+  const landmarkIds=new Set();
   for(const landmark of sidecar.landmarks) {
     if(!['box','sphere','cone','torus','cylinder',...XENOSCAPE_FORMATION_TYPES].includes(landmark.type)||landmark.colliding!==false)throw Error('Landmarks must be supported visual-only geometry');
     for(const key of ['position','size','color'])if(!Array.isArray(landmark[key])||landmark[key].length!==3||!landmark[key].every(Number.isFinite))throw Error('Invalid landmark '+key);
-    if(landmark.position.some(value=>Math.abs(value)>250000)||landmark.size.some(value=>value<1||value>250000)||landmark.color.some(value=>value<0||value>1)||!Number.isFinite(landmark.yaw))throw Error('Landmark values exceed presentation bounds');
+    if(landmark.position.some(value=>Math.abs(value)>250000)||landmark.size.some(value=>value<1||value>250000)||landmark.color.some(value=>value<0||value>1)||!Number.isFinite(landmark.yaw)||
+      !Number.isFinite(landmark.emission)||landmark.emission<0||landmark.emission>4)throw Error('Landmark values exceed presentation bounds');
+    if(typeof landmark.id!=='string'||!landmark.id.length||landmark.id.length>160||landmarkIds.has(landmark.id)||!regionIds.has(landmark.regionId)||!XENOSCAPE_PRESET_IDS.includes(landmark.presetId))throw Error('Invalid landmark association');
+    landmarkIds.add(landmark.id);
   }
   return sidecar;
 }

@@ -7,7 +7,7 @@ import {createXenoCompositionStore, sampleXenoComposition} from './xenoscape-com
 import {createXenoscapeAuthoring} from './xenoscape-authoring.mjs';
 import {buildXenoscapePath, xenoscapePathProgress} from './xenoscape-course-visuals.mjs';
 /** Connect presentation state to a renderer without touching run identity. */
-export function createXenoSession({container, world, presets, getPreset, getCourseVisuals, sampleRegion, backend = 'auto', onBackend, onDecorations = () => {}}) {
+export function createXenoSession({container, world, presets, getPreset, getCourseVisuals, sampleRegion, backend = 'auto', onBackend, onDecorations = () => {}, getPresentationContext = () => null}) {
   const store = createXenoProfileStore(), compositionStore = createXenoCompositionStore(), saved = store.snapshot(), runtime = createXenoRuntime(saved.draft || getPreset('classic'));
   let currentCourse = null, courseHash = null, sidecar = null, composition = null, path = null, lastState = null, previewProgress = null, previewTime = null;
   let regionKey = '', lastRegionAt = -Infinity, lastStatsAt = -Infinity, profileEpoch = 0, editor, authoring;
@@ -28,7 +28,7 @@ export function createXenoSession({container, world, presets, getPreset, getCour
   }
   editor = createXenoEditor({container, presets, store, backend, onBackend, onChange(profile, detail) { regionKey = ''; apply(profile, {reason: detail.reason}); },
     onFollowCourse: followCourse, course: () => currentCourse && ({id: currentCourse.id, hash: courseHash}), onBinding: () => {regionKey = '';}});
-  authoring = createXenoscapeAuthoring({container,presets,profileStore:store,compositionStore,getPreset,getProfile:()=>runtime.profile,
+  authoring = createXenoscapeAuthoring({container,presets,profileStore:store,compositionStore,getPreset:authoredProfile,getProfile:()=>runtime.profile,
     getContext:()=>currentCourse&&({document:currentCourse,courseHash,sidecar,stageIndex:lastState?.stage||0}),
     onApply(value,{persist=false,progress=null}={}) {
       const result = persist ? compositionStore.save(value) : {composition:value}; composition=structuredClone(result.composition);
@@ -74,7 +74,7 @@ export function createXenoSession({container, world, presets, getPreset, getCour
       const actual = stats?.activeBackend || stats?.actualBackend || 'webgl', requested = stats?.requestedBackend || backend;
       editor.setBackend(requested, 'Requested ' + requested + ' · active ' + actual.toUpperCase() + (stats?.backendReason ? ' · ' + stats.backendReason : '') + (stats?.environment?.error ? ' · FX fallback: ' + stats.environment.error : ''));
       const telemetry = document.getElementById('xeno-metric'); if (telemetry) telemetry.textContent = actual.toUpperCase() + ' · ' + runtime.quality().tier + (runtime.profile.enabled ? ' · ' + runtime.profile.name : ' · Classic');
-      editor.setDiagnostics({course: {id: currentCourse?.id, hash: courseHash}, composition:composition&&{name:composition.name,regions:composition.regions.length,landmarks:composition.landmarks.length}, backend: {requested, actual, fallback: stats?.backendReason || null}, environment: stats?.environment, timing: runtime.snapshot(), gpu: stats?.backend?.gpuTiming || {available: false}, presentation: 'Callback and submission counts do not measure physical display presentation.'});
+      editor.setDiagnostics({course: {id: currentCourse?.id, hash: courseHash}, composition:composition&&{name:composition.name,regions:composition.regions.length,landmarks:composition.landmarks.length}, session:getPresentationContext(), backend: {requested, actual, fallback: stats?.backendReason || null}, environment: stats?.environment, timing: runtime.snapshot(), gpu: stats?.backend?.gpuTiming || {available: false}, presentation: 'Callback and submission counts do not measure physical display presentation.'});
     },
     setProfile(profile, {mode = 'global', persist = true} = {}) { const next = normaliseXenoProfile(profile); if (persist) store.select(next, mode); editor.setProfile(next, {mode}); apply(next); return next; }, invalidate,
     snapshot: () => ({...runtime.snapshot(), profile: structuredClone(runtime.profile), courseHash, courseId: currentCourse?.id, mode: editor.mode, profileEpoch, composition:composition&&{name:composition.name,regions:composition.regions.length,landmarks:composition.landmarks.length,previewProgress}}),

@@ -18,7 +18,7 @@ try {
     const color=device.createTexture({size:[w,h],format:'rgba16float',usage:U.TEXTURE_BINDING|U.RENDER_ATTACHMENT}),depth=device.createTexture({size:[w,h],format:'depth32float',usage:U.TEXTURE_BINDING|U.RENDER_ATTACHMENT});
     const target=device.createTexture({size:[w,h],format:'rgba8unorm',usage:U.RENDER_ATTACHMENT|U.COPY_SRC});
     const camera={near:.5,far:60000,fov:90,aspect:w/h,matrixWorld:{elements:[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]}};
-    const profile=normaliseXenoProfile({enabled:true,quality:'performance',sky:{family:'nebula',planet:1,ring:1},clouds:{enabled:true,density:4,coverage:1,scale:5.85,altitude:.58,detail:0,position:[0,1200,-5500],size:[12000,6000,14000]},volume:{enabled:true,source:'cellular',position:[0,0,-5000],size:[12000,8000,14000]},optics:{bloom:.2,darkBloom:.1}});
+    const profile=normaliseXenoProfile({enabled:true,quality:'performance',sky:{family:'nebula',planet:1,ring:1},clouds:{enabled:true,density:4,coverage:1,scale:5.85,altitude:.58,detail:0,position:[0,1200,-5500],size:[12000,6000,14000]},volume:{enabled:true,source:'cellular',position:[0,0,-5000],size:[12000,8000,14000]},material:{style:'spectral',pattern:'weave',reflection:1},optics:{bloom:.2,darkBloom:.1}});
     const feedbackProfile=normaliseXenoProfile({...profile,quality:'balanced',clouds:{...profile.clouds,enabled:false},volume:{...profile.volume,enabled:false},temporal:{feedback:true,persistence:.85,decay:.99,warp:.02}});
     const cases=[];
     for(const [name,time,active] of [['initial',0,profile],['cached',.01,profile],['after-stall',10,profile],['feedback-initial',10.02,feedbackProfile],['feedback-history',10.04,feedbackProfile],['camera-cut',10.06,feedbackProfile]]){

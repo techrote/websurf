@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 
 // Hosted event ordering evidence, never a physical-mouse feel measurement.
@@ -11,13 +11,8 @@ try {
   browser=await chromium.launch({headless:true,args:['--disable-dev-shm-usage','--disable-gpu','--disable-webgl']});
   const page=await browser.newPage({viewport:{width:1280,height:720}}),errors=[];
   page.on('pageerror',error=>errors.push(error.message));
-  await page.route('**/render-world.mjs',route=>route.fulfill({contentType:'application/javascript',body:`
-    export function createWorldRenderer({container}) {
-      const canvas=document.createElement('canvas');canvas.id='surf-canvas';canvas.tabIndex=0;canvas.style.cssText='display:block;width:100%;height:100%';container.prepend(canvas);
-      let position=[0,0,0];const stats=()=>({calls:0,triangles:0,camera:[...position],width:innerWidth,height:innerHeight});
-      return {canvas,camera:{position:{toArray:()=>[...position]}},load(){},render(state){position=[...state.position];},resize(){},setPixelRatio(){},stats,dispose(){canvas.remove();}};
-    }
-  `}));
+  const rendererFixture=await readFile(new URL('./tests/fixtures/canvas-world.mjs',import.meta.url),'utf8');
+  await page.route('**/render-world.mjs',route=>route.fulfill({contentType:'application/javascript',body:rendererFixture}));
   await page.addInitScript(()=>{
     window.captureAudit=[];
     for(const type of ['mousemove','mousedown','mouseup','click','pointerlockchange'])document.addEventListener(type,event=>{

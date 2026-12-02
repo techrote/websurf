@@ -20,6 +20,14 @@ These results motivate testing a true overhead canopy and bounded sidewall place
 
 The simple torus scaffold visible in this campaign is also superseded by authored porous membrane sheets and terraced formations. Those meshes are visual-only; the course documents and their successful witnesses remain unchanged.
 
+### Canopy placement and spatial silhouettes
+
+[Eight placement variants](placement-sweep/index.html), source `2fb7333`, place the cloud lower boundary above the actual elevated camera, or move the field to a bounded lateral region. The true overhead canopy retains the next surf faces and a distinct sky/route separation. Its early/middle ordinary-input traversal capture shows the physical route at speed. The lateral fields are clearer but contribute little from the selected opening view, so the overhead composition was chosen for the default Cellular Heavens profile. The hard lower AABB boundary visible in this intermediate campaign prompted a separate shader sampling taper outside the retained donor cache algorithm.
+
+### Linear-light color diagnosis
+
+[Seven pre-conversion views](before-linear-color/index.html), source `aa4dce4`, retain the result after placement/sculpture improvements but before correcting authored hexadecimal colors. Digital Abyss still had a bright cyan horizon even though its authored hex was dark teal. The cause was a color-space mismatch: sRGB byte values were being passed as linear HDR radiance. Catalogue and landmark hexadecimal colors are now decoded with the IEC sRGB transfer function; the editor performs the inverse conversion when showing color pickers. Numeric RGB profile arrays remain linear and preserve their values. These captures are retained as the matched before state for the corrected catalogue campaign.
+
 ## Reproduction
 
 From a source checkout with the integrated renderer and pinned Playwright installation:

@@ -31,12 +31,13 @@ export function createWebGPUTimer(device, { cadence = 15, maxPasses = 24 } = {})
         const ticks = new BigUint64Array(slot.buffer.getMappedRange()); const last = slot.count - 1;
         if (ticks[0] > 0n && ticks[1] >= ticks[0] && ticks[last] >= ticks[1]) {
           scene.record(Number(ticks[1] - ticks[0]) / 1e6); remainder.record(Number(ticks[last] - ticks[1]) / 1e6); span.record(Number(ticks[last] - ticks[0]) / 1e6); samples++;
-          latest = Object.freeze({sample: samples, sceneMs: Number(ticks[1] - ticks[0]) / 1e6, environmentAndPresentationMs: Number(ticks[last] - ticks[1]) / 1e6, submittedGpuSpanMs: Number(ticks[last] - ticks[0]) / 1e6});
+          const latestPasses = {};
           for (const item of slot.passes) {
             if (item.name === 'GPU span endpoint' || ticks[item.end] < ticks[item.begin]) continue;
             if (!passHistories.has(item.name)) passHistories.set(item.name, createFrameHistory(240));
-            passHistories.get(item.name).record(Number(ticks[item.end] - ticks[item.begin]) / 1e6);
+            const ms = Number(ticks[item.end] - ticks[item.begin]) / 1e6; passHistories.get(item.name).record(ms); latestPasses[item.name] = (latestPasses[item.name] || 0) + ms;
           }
+          latest = Object.freeze({sample: samples, sceneMs: Number(ticks[1] - ticks[0]) / 1e6, environmentAndPresentationMs: Number(ticks[last] - ticks[1]) / 1e6, submittedGpuSpanMs: Number(ticks[last] - ticks[0]) / 1e6, passes: Object.freeze(latestPasses)});
         } else rejected++;
       }).catch(() => { rejected++; }).finally(() => { if (slot.buffer.mapState === 'mapped') slot.buffer.unmap(); slot.busy = false; pending.delete(read); });
       pending.add(read);

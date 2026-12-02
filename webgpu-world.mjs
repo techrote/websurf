@@ -34,12 +34,14 @@ export async function createWebGPUWorldDriver({ canvas = document.createElement(
   let disposed = false, failed = false, ratio = 1, logicalWidth = 1, logicalHeight = 1, allocatedWidth = 0, allocatedHeight = 0;
   let colorTarget, depthTarget, colorView, depthView, aaTarget, aaView, aaGroup, presentGroup, drawBuffer, drawGroup, drawCapacity = 0;
   let geometryBytes = 0, textureBytes = 0, retiredBytes = 0, submitted = 0, completed = 0, skippedSubmissions = 0;
+  let pendingResize = true, targetGenerations = 0;
   let effects = null, effectProfile = null, effectQuality = null, effectError = '', fatalError = null, sceneGeneration = 0, skippedMaterials = 0;
   const geometries = new Map(), textures = new Map(), retirements = new Set(), geometryDisposers = new Map(), textureDisposers = new Map();
   const cpu = createFrameHistory(), intervals = createFrameHistory(); let lastFrame = null;
   const info = { render: { calls: 0, triangles: 0, points: 0, lines: 0, frame: 0 }, memory: { geometries: 0, textures: 0 }, programs: [] };
   const viewProjection = new T.Matrix4(), inverseViewProjection = new T.Matrix4(), normal = new T.Matrix3(), normal4 = new T.Matrix4();
   const frustum = new T.Frustum(), spriteMatrix = new T.Matrix4(), spritePosition = new T.Vector3(), spriteScale = new T.Vector3(), spriteQuaternion = new T.Quaternion();
+  const sortPosition = new T.Vector3(), geometryOrigin = new T.Vector3();
   const spriteGeometry = new T.PlaneGeometry(1, 1), frameData = new Float32Array(FRAME_BYTES / 4);
   let drawData = new Float32Array(0);
   const fatal = error => { if (disposed || failed) return; failed = true; fatalError = error instanceof Error ? error : Error(String(error)); onFatal(fatalError); };
@@ -52,10 +54,24 @@ export async function createWebGPUWorldDriver({ canvas = document.createElement(
     const frameLayout = device.createBindGroupLayout({ label: 'WebSurf camera layout', entries: [{ binding: 0, visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT, buffer: { type: 'uniform', minBindingSize: 192 } }] });
     const objectLayout = device.createBindGroupLayout({ label: 'WebSurf object layout', entries: [{ binding: 0, visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT, buffer: { type: 'uniform', hasDynamicOffset: true, minBindingSize: 176 } }] });
     const textureLayout = device.createBindGroupLayout({ label: 'WebSurf surface texture layout', entries: [{ binding: 0, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float' } }, { binding: 1, visibility: GPUShaderStage.FRAGMENT, sampler: { type: 'filtering' } }] });
-    const xenoLayout = device.createBindGroupLayout({label: 'WebSurf XenoFX material parameters', entries: [{binding: 0, visibility: GPUShaderStage.FRAGMENT, buffer: {type: 'uniform', minBindingSize: 768}}]});
+    const xenoLayout = device.createBindGroupLayout({label: 'WebSurf XenoFX material resources', entries: [
+      {binding: 0, visibility: GPUShaderStage.FRAGMENT, buffer: {type: 'uniform', minBindingSize: 768}},
+      ...[1, 3, 4].map(binding => ({binding, visibility: GPUShaderStage.FRAGMENT, texture: {sampleType: 'float'}})),
+      ...[2, 5].map(binding => ({binding, visibility: GPUShaderStage.FRAGMENT, sampler: {type: 'filtering'}}))
+    ]});
     const neutralXenoBuffer = device.createBuffer({label: 'WebSurf neutral material parameters', size: 768, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST});
-    const neutralXenoGroup = device.createBindGroup({layout: xenoLayout, entries: [{binding: 0, resource: {buffer: neutralXenoBuffer}}]});
-    let xenoGroup = null;
+    const neutralXenoTexture = device.createTexture({label: 'WebSurf neutral material texture', size: [1, 1], format: 'rgba8unorm', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST});
+    device.queue.writeTexture({texture: neutralXenoTexture}, new Uint8Array(4), {bytesPerRow: 4}, [1, 1]);
+    const neutralXenoView = neutralXenoTexture.createView(), neutralXenoSampler = device.createSampler({magFilter: 'linear', minFilter: 'linear'});
+    function materialGroup(resources = {}) {
+      return device.createBindGroup({layout: xenoLayout, entries: [
+        {binding: 0, resource: {buffer: resources.uniformBuffer || neutralXenoBuffer}},
+        {binding: 1, resource: resources.detailView || neutralXenoView}, {binding: 2, resource: resources.detailSampler || neutralXenoSampler},
+        {binding: 3, resource: resources.skyViews?.[0] || neutralXenoView}, {binding: 4, resource: resources.skyViews?.[1] || neutralXenoView},
+        {binding: 5, resource: resources.skySampler || neutralXenoSampler}
+      ]});
+    }
+    const neutralXenoGroup = materialGroup(); let xenoGroup = null, materialGeneration = null;
     const frameBuffer = device.createBuffer({ label: 'WebSurf camera', size: FRAME_BYTES, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     const frameGroup = device.createBindGroup({ layout: frameLayout, entries: [{ binding: 0, resource: { buffer: frameBuffer } }] });
     const pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: [frameLayout, objectLayout, textureLayout, xenoLayout] });
@@ -151,6 +167,7 @@ export async function createWebGPUWorldDriver({ canvas = document.createElement(
     }
     function resize() {
       const dims = renderDimensions(logicalWidth, logicalHeight, ratio, { ...RENDER_LIMITS, maxDimension: Math.min(RENDER_LIMITS.maxDimension, device.limits.maxTextureDimension2D) });
+      pendingResize = false;
       if (allocatedWidth === dims.width && allocatedHeight === dims.height) return dims;
       canvas.width = dims.width; canvas.height = dims.height;
       const nextColor = device.createTexture({ label: 'WebSurf scene HDR color', size: [dims.width, dims.height], format: colorFormat, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING });
@@ -160,6 +177,7 @@ export async function createWebGPUWorldDriver({ canvas = document.createElement(
       if (nextAA) aaGroup = device.createBindGroup({layout: fxaaPipeline.getBindGroupLayout(0), entries: [{binding: 0, resource: aaView}, {binding: 1, resource: aaSampler}]});
       retire(colorTarget, allocatedWidth * allocatedHeight * 8); retire(depthTarget, allocatedWidth * allocatedHeight * 4);
       colorTarget = nextColor; depthTarget = nextDepth; colorView = colorTarget.createView(); depthView = depthTarget.createView(); allocatedWidth = dims.width; allocatedHeight = dims.height;
+      targetGenerations++;
       presentGroup = device.createBindGroup({ layout: presentPipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: colorView }] });
       effects?.resize?.(dims.width, dims.height); effects?.invalidate?.('resize'); return dims;
     }
@@ -168,6 +186,14 @@ export async function createWebGPUWorldDriver({ canvas = document.createElement(
       if (submitted - completed >= 2) { skippedSubmissions++; return {submitted: false, reason: 'gpu-backlog'}; }
       const start = performance.now(); if (lastFrame !== null) intervals.record(start - lastFrame); lastFrame = start;
       resize(); scene.updateMatrixWorld(); camera.updateMatrixWorld();
+      let activeEffects = effects && effectProfile && effectQuality?.enabled !== false && !effectError;
+      if (activeEffects) {
+        try {
+          effects.prepare?.({width: allocatedWidth, height: allocatedHeight, quality: effectQuality});
+          const resources = effects.materialResources;
+          if (resources && (materialGeneration !== resources.generation || !xenoGroup)) { xenoGroup = materialGroup(resources); materialGeneration = resources.generation; }
+        } catch (error) { effectError = error.message; effects.invalidate?.('material-preparation-error'); activeEffects = false; }
+      }
       viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); inverseViewProjection.copy(viewProjection).invert(); frustum.setFromProjectionMatrix(viewProjection);
       frameData.set(viewProjection.elements, 0); frameData.set(inverseViewProjection.elements, 16);
       frameData.set([camera.position.x, camera.position.y, camera.position.z, options.time || 0], 32); frameData.set([allocatedWidth, allocatedHeight, camera.near, camera.far], 36);
@@ -175,18 +201,30 @@ export async function createWebGPUWorldDriver({ canvas = document.createElement(
       frameData.set([fogColor.r, fogColor.g, fogColor.b, scene.fog?.density || 0], 40); frameData.set([-1, 3, 2, 1.28], 44); device.queue.writeBuffer(frameBuffer, 0, frameData);
       const draws = []; skippedMaterials = 0;
       scene.traverseVisible(object => {
-        if (!(object.isMesh || object.isLine || object.isSprite) || object.material?.visible === false) return;
-        if (object.material?.isShaderMaterial || object.material?.isRawShaderMaterial) { if (!object.userData.decorative) skippedMaterials++; return; }
-        const material = Array.isArray(object.material) ? object.material[0] : object.material;
-        if (!material || material.opacity <= 0) return;
+        if (!(object.isMesh || object.isLine || object.isSprite)) return;
+        const objectMaterials = Array.isArray(object.material) ? object.material : [object.material];
+        if (!objectMaterials.some(material => material && material.visible !== false && material.opacity > 0 && !material.isShaderMaterial && !material.isRawShaderMaterial)) {
+          if (!object.userData.decorative && objectMaterials.some(material => material?.isShaderMaterial || material?.isRawShaderMaterial)) skippedMaterials++;
+          return;
+        }
         if (object.frustumCulled && !object.isSprite && !frustum.intersectsObject(object)) return;
         const geometry = object.isSprite ? spriteGeometry : object.geometry, entry = geometryEntry(geometry); if (!entry) return;
-        const start = Math.max(0, geometry.drawRange.start || 0), count = Math.max(0, Math.min(entry.count - start, Number.isFinite(geometry.drawRange.count) ? geometry.drawRange.count : entry.count)); if (!count) return;
+        const drawStart = Math.max(0, geometry.drawRange.start || 0), drawEnd = Math.min(entry.count, drawStart + (Number.isFinite(geometry.drawRange.count) ? geometry.drawRange.count : entry.count));
+        if (drawEnd <= drawStart) return;
         let matrix = object.matrixWorld;
         if (object.isSprite) { object.getWorldPosition(spritePosition); object.getWorldScale(spriteScale); camera.getWorldQuaternion(spriteQuaternion); spriteMatrix.compose(spritePosition, spriteQuaternion, spriteScale); matrix = spriteMatrix.clone(); }
-        draws.push({ object, material, matrix, entry, start, count, texture: textureEntry(material.map), topology: object.isLineSegments ? 'line-list' : object.isLine ? 'line-strip' : 'triangle-list' });
+        const groups = Array.isArray(object.material) ? geometry.groups : [{start: drawStart, count: drawEnd - drawStart, materialIndex: 0}];
+        for (const group of groups) {
+          const material = Array.isArray(object.material) ? object.material[group.materialIndex] : object.material;
+          if (!material || material.visible === false || material.opacity <= 0) continue;
+          if (material.isShaderMaterial || material.isRawShaderMaterial) { if (!object.userData.decorative) skippedMaterials++; continue; }
+          const start = Math.max(drawStart, group.start), count = Math.max(0, Math.min(drawEnd, group.start + group.count) - start); if (!count) continue;
+          const center = geometry.boundingSphere?.center || geometryOrigin;
+          sortPosition.copy(center).applyMatrix4(matrix).applyMatrix4(camera.matrixWorldInverse);
+          draws.push({ object, material, matrix, entry, start, count, cameraDepth: -sortPosition.z, texture: textureEntry(material.map), topology: object.isLineSegments ? 'line-list' : object.isLine ? 'line-strip' : 'triangle-list' });
+        }
       });
-      draws.sort((a, b) => (Number(a.material.transparent) - Number(b.material.transparent)) || a.object.renderOrder - b.object.renderOrder);
+      draws.sort((a, b) => (Number(a.material.transparent) - Number(b.material.transparent)) || a.object.renderOrder - b.object.renderOrder || (a.material.transparent ? b.cameraDepth - a.cameraDepth : a.cameraDepth - b.cameraDepth));
       reserveDraws(draws.length);
       for (let i = 0; i < draws.length; i++) {
         const draw = draws[i], offset = i * OBJECT_BYTES / 4, material = draw.material; drawData.set(draw.matrix.elements, offset);
@@ -198,7 +236,7 @@ export async function createWebGPUWorldDriver({ canvas = document.createElement(
       if (draws.length) device.queue.writeBuffer(drawBuffer, 0, drawData, 0, draws.length * OBJECT_BYTES / 4);
       const encoder = device.createCommandEncoder({ label: 'WebSurf frame ' + submitted }), timing = timer.begin(submitted);
       const pass = encoder.beginRenderPass({ label: 'WebSurf foreground geometry', colorAttachments: [{ view: colorView, clearValue: { r: fogColor.r, g: fogColor.g, b: fogColor.b, a: 1 }, loadOp: 'clear', storeOp: 'store' }], depthStencilAttachment: { view: depthView, depthClearValue: 1, depthLoadOp: 'clear', depthStoreOp: 'store' }, timestampWrites: timer.writes(timing, 0) });
-      pass.setBindGroup(0, frameGroup); const activeEffects = effects && effectProfile && effectQuality?.enabled !== false && !effectError; if (options.atmosphere !== false && !activeEffects) { pass.setPipeline(skyPipeline); pass.draw(3); }
+      pass.setBindGroup(0, frameGroup); if (options.atmosphere !== false && !activeEffects) { pass.setPipeline(skyPipeline); pass.draw(3); }
       pass.setBindGroup(3, activeEffects && xenoGroup ? xenoGroup : neutralXenoGroup);
       info.render.calls = 0; info.render.triangles = 0; info.render.lines = 0;
       for (let i = 0; i < draws.length; i++) {
@@ -224,12 +262,12 @@ export async function createWebGPUWorldDriver({ canvas = document.createElement(
       if (timing) { const marker = encoder.beginRenderPass({ label: 'WebSurf GPU span endpoint', colorAttachments: [{ view: swapView, loadOp: 'load', storeOp: 'store' }], timestampWrites: timer.writes(timing, 1) }); marker.end(); }
       timer.resolve(encoder, timing); device.queue.submit([encoder.finish()]); submitted++; timer.submitted(timing);
       const frontier = submitted; device.queue.onSubmittedWorkDone().then(() => { completed = Math.max(completed, frontier); }).catch(() => {});
-      info.render.frame = submitted; info.memory.geometries = geometries.size; info.memory.textures = textures.size + (antialias ? 4 : 3); cpu.record(performance.now() - start); return {submitted: true};
+      info.render.frame = submitted; info.memory.geometries = geometries.size; info.memory.textures = textures.size + (antialias ? 5 : 4); cpu.record(performance.now() - start); return {submitted: true};
     }
     function stats() {
       return { actualAntialias: Boolean(antialias), antialiasMethod: antialias ? 'FXAA / Three.js r170 WGSL adaptation' : 'off', actualSampleCount: 1, backendImplementation: 'WebSurf native WebGPU / public Three scene adapter', adapter: { vendor: adapter.info?.vendor || '', architecture: adapter.info?.architecture || '', device: adapter.info?.device || '', description: adapter.info?.description || '' },
         submissions: submitted, completedGpuSubmissions: completed, pendingGpuSubmissions: submitted - completed, submissionQueueLimit: 2, skippedSubmissions, physicalPresentationRate: null, statisticsRefreshMs: 250, cpuRender: cpu.snapshot({minimumIntervalMs: 250}), renderIntervals: intervals.snapshot({minimumIntervalMs: 250}), gpuTiming: timer.stats(),
-        renderingResolution: [allocatedWidth, allocatedHeight], sceneGeometryBytes: geometryBytes, surfaceTextureBytes: textureBytes, sceneTargetBytes: allocatedWidth * allocatedHeight * (antialias ? 16 : 12),
+        renderingResolution: [allocatedWidth, allocatedHeight], pendingResize, targetGenerations, sceneGeometryBytes: geometryBytes, surfaceTextureBytes: textureBytes, sceneTargetBytes: allocatedWidth * allocatedHeight * (antialias ? 16 : 12),
         objectUniformBytes: drawCapacity * OBJECT_BYTES, retiredBytes, pendingRetirements: retirements.size, shaderPipelines: pipelines.size + 2 + (antialias ? 1 : 0), skippedMaterials, nativeMaterialModel: 'hemisphere + directional lighting; procedural surfaces and emission; no PBR reflections or normal maps', sceneGeneration, effectError,
         effects: effects?.stats?.() || null };
     }
@@ -239,13 +277,15 @@ export async function createWebGPUWorldDriver({ canvas = document.createElement(
       for (const [texture, listener] of textureDisposers) texture.removeEventListener('dispose', listener); textureDisposers.clear();
       for (const entry of geometries.values()) { entry.vertexBuffer.destroy(); entry.indexBuffer?.destroy(); } geometries.clear();
       for (const entry of textures.values()) entry.texture.destroy(); textures.clear();
-      spriteGeometry.dispose(); colorTarget?.destroy(); depthTarget?.destroy(); aaTarget?.destroy(); white.destroy(); neutralXenoBuffer.destroy(); frameBuffer.destroy(); drawBuffer?.destroy(); context.unconfigure(); device.destroy();
+      spriteGeometry.dispose(); colorTarget?.destroy(); depthTarget?.destroy(); aaTarget?.destroy(); white.destroy(); neutralXenoBuffer.destroy(); neutralXenoTexture.destroy(); frameBuffer.destroy(); drawBuffer?.destroy(); context.unconfigure(); device.destroy();
     }
     resize();
     return { isWebGPUWorldDriver: true, domElement: canvas, device, format, depthFormat, info, capabilities: { getMaxAnisotropy: () => 4 },
-      render, stats, dispose, setPixelRatio(value) { ratio = Number(value) || 1; resize(); }, getPixelRatio: () => ratio,
-      setSize(width, height) { logicalWidth = width; logicalHeight = height; resize(); }, getContext: () => context,
-      setEffects(next) { effects?.dispose?.(); effects = next; effectError = ''; xenoGroup = next?.uniformBuffer ? device.createBindGroup({layout: xenoLayout, entries: [{binding: 0, resource: {buffer: next.uniformBuffer}}]}) : null; effects?.resize?.(allocatedWidth, allocatedHeight); },
+      // Coalesce resizing until an admitted frame; resize storms must not queue
+      // hundreds of retired HDR/depth targets behind unfinished GPU work.
+      render, stats, dispose, setPixelRatio(value) { const next = Number(value) || 1; if (next !== ratio) { ratio = next; pendingResize = true; } }, getPixelRatio: () => ratio,
+      setSize(width, height) { if (width !== logicalWidth || height !== logicalHeight) { logicalWidth = width; logicalHeight = height; pendingResize = true; } }, getContext: () => context,
+      setEffects(next) { effects?.dispose?.(); effects = next; effectError = ''; materialGeneration = null; xenoGroup = next?.uniformBuffer ? materialGroup({uniformBuffer: next.uniformBuffer}) : null; effects?.resize?.(allocatedWidth, allocatedHeight); },
       setEnvironment(profile, options = {}) { effectProfile = profile; effectQuality = options.quality || null; effectError = ''; effects?.setProfile?.(profile, options); },
       resetHistory(reason) { effects?.invalidate?.(reason); },
       clearScene() { sceneGeneration++; for (const geometry of [...geometries.keys()]) releaseGeometry(geometry); for (const texture of [...textures.keys()]) releaseTexture(texture); },
