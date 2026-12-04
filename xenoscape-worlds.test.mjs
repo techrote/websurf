@@ -48,7 +48,9 @@ test('the original 34 course documents keep their accepted exact content and ind
   assert.deepEqual(courses.slice(34).map(c=>c.id),XENOSCAPE_EXPEDITION_IDS);
 });
 
-test('five long expeditions use bounded ordinary geometry, downward grades and zero portals',()=>{
+test('ten long expeditions use bounded ordinary geometry, downward grades and zero portals',()=>{
+  assert.equal(xenoscapeExpeditions.length,10);
+  assert.deepEqual(XENOSCAPE_EXPEDITION_IDS.slice(5),['abyssal-river','cellular-scar','prism-watershed','terminal-cathedral','cloudfall-expanse']);
   for(const document of xenoscapeExpeditions) {
     const result=diagnoseCourse(document),compiled=compileCourse(document);
     assert.equal(result.valid,true,document.id+': '+result.errors.join('; '));

@@ -25,6 +25,11 @@ const definitions={
     [0,'infinite-cathedral','The outer nave'],[.3,'golden-abyss','Golden organ'],[.58,'obsidian-labyrinth','The dark transept'],[.8,'phase-cathedral','The horizon sanctuary']]},
   'spectral-watershed':{defaultPresetId:'spectral-ocean',structure:'watershed',color:'#4e9093',accent:'#a6d6cc',timeline:[
     [0,'frozen-star','Chromatic source'],[.22,'bioluminescent-ravine','Living terraces'],[.5,'crystal-expanse','Crystal floodplain'],[.76,'spectral-ocean','The spectral coast']]},
+  "abyssal-river":{"defaultPresetId":"xenocanyon","structure":"watershed","color":"#506d68","accent":"#a5e8c6","timeline":[[0,"xenocanyon","River source"],[0.26,"bioluminescent-ravine","Living confluence"],[0.58,"nebular-river","Luminous lowland"],[0.84,"spectral-ocean","Open abyss"]]},
+  "cellular-scar":{"defaultPresetId":"cellular-heavens","structure":"membranes","color":"#a9b9a0","accent":"#d3e8b8","timeline":[[0,"cellular-heavens","Fractured rim"],[0.28,"fractal-wilderness","Living galleries"],[0.59,"porcelain-storm","Pale spires"],[0.84,"celestial-gardens","Luminous aperture"]]},
+  "prism-watershed":{"defaultPresetId":"frozen-star","structure":"crystals","color":"#526e9a","accent":"#a1e2f0","timeline":[[0,"frozen-star","Prismatic rim"],[0.24,"crystal-expanse","Crystal valley"],[0.56,"chromatic-rift","Spectral tributaries"],[0.84,"spectral-ocean","Spectral basin"]]},
+  "terminal-cathedral":{"defaultPresetId":"golden-abyss","structure":"cathedral","color":"#817a76","accent":"#dcbf8e","timeline":[[0,"golden-abyss","Outer ruins"],[0.26,"obsidian-labyrinth","Arcades of dusk"],[0.56,"phase-cathedral","Spectral choir"],[0.85,"infinite-cathedral","Terminal light"]]},
+  "cloudfall-expanse":{"defaultPresetId":"planetfall","structure":"planetary","color":"#596c82","accent":"#d5c7a6","timeline":[[0,"planetfall","Above the clouds"],[0.22,"ion-veil","Ion horizon"],[0.44,"gas-giant","Cloud sea"],[0.65,"alien-monsoon","Canyon emergence"],[0.86,"xenocanyon","Clear ground"]]}
 };
 
 export function buildXenoscapePath(document) {
