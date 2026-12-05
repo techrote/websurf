@@ -32,7 +32,7 @@ export function createWebGLXenoEffects({renderer,scene:defaultScene,camera:defau
   const counts={cloudGenerations:0,densityGenerations:0,lightingUpdates:0,skyGenerations:0,allocations:0,releases:0};
   const neutral3D=new T.Data3DTexture(new Uint16Array(4),1,1,1);neutral3D.type=T.HalfFloatType;neutral3D.format=T.RGBAFormat;neutral3D.minFilter=neutral3D.magFilter=T.LinearFilter;neutral3D.unpackAlignment=1;neutral3D.needsUpdate=true;
   const neutralColor=new T.DataTexture(new Uint8Array(4),1,1,T.RGBAFormat);neutralColor.needsUpdate=true;
-  const neutralDepth=new T.DataTexture(new Float32Array([60000]),1,1,T.RedFormat,T.FloatType);neutralDepth.needsUpdate=true;
+  const neutralDepth=new T.DataTexture(new Float32Array([60000,60000]),1,1,T.RGFormat,T.FloatType);neutralDepth.needsUpdate=true;
   owned.add(neutral3D);owned.add(neutralColor);owned.add(neutralDepth);
 
   function material(name,fragmentShader,extra={}) {
@@ -51,7 +51,7 @@ export function createWebGLXenoEffects({renderer,scene:defaultScene,camera:defau
   function target(name,w,h,{depth=false,count=1}={}) {
     const target=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,format:T.RGBAFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:depth,stencilBuffer:false,count});target.texture.name=name;
     if(depth){target.depthTexture=new T.DepthTexture(w,h,T.UnsignedIntType);target.depthTexture.format=T.DepthFormat;target.depthTexture.minFilter=target.depthTexture.magFilter=T.NearestFilter;}
-    if(count===2){target.textures[1].type=T.FloatType;target.textures[1].format=T.RedFormat;target.textures[1].internalFormat='R32F';target.textures[1].minFilter=target.textures[1].magFilter=T.NearestFilter;}
+    if(count===2){target.textures[1].type=T.FloatType;target.textures[1].format=T.RGFormat;target.textures[1].internalFormat='RG32F';target.textures[1].minFilter=target.textures[1].magFilter=T.NearestFilter;}
     owned.add(target);counts.allocations++;return target;
   }
   function volumeTarget(name,n){const target=new T.WebGL3DRenderTarget(n,n,n);target.texture.name=name;target.texture.type=T.HalfFloatType;target.texture.format=T.RGBAFormat;target.texture.minFilter=target.texture.magFilter=T.LinearFilter;target.texture.generateMipmaps=false;target.depthBuffer=false;target.stencilBuffer=false;owned.add(target);counts.allocations++;return target;}

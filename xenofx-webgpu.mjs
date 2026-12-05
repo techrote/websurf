@@ -46,10 +46,10 @@ export async function createWebGPUXenoEffects({device, format = 'bgra8unorm', de
     const texture=d.createTexture({label,size:[n,n,n],dimension:'3d',format:'rgba16float',usage:U.TEXTURE_BINDING|U.STORAGE_BINDING|U.COPY_SRC|U.COPY_DST});
     owned.add(texture);counts.allocations++;return texture;
   }
-  const neutral3D=volumeTexture('XenoFX neutral 3D field',1),neutralColor=texture('XenoFX neutral colour',1,1),neutralDepth=texture('XenoFX neutral ray depth',1,1,'r32float');
+  const neutral3D=volumeTexture('XenoFX neutral 3D field',1),neutralColor=texture('XenoFX neutral colour',1,1),neutralDepth=texture('XenoFX neutral ray depth pair',1,1,'rg32float');
   d.queue.writeTexture({texture:neutral3D},new Uint16Array(4),{bytesPerRow:8,rowsPerImage:1},[1,1,1]);
   d.queue.writeTexture({texture:neutralColor},new Uint16Array(4),{bytesPerRow:8,rowsPerImage:1},[1,1,1]);
-  d.queue.writeTexture({texture:neutralDepth},new Float32Array([60000]),{bytesPerRow:4,rowsPerImage:1},[1,1,1]);
+  d.queue.writeTexture({texture:neutralDepth},new Float32Array([60000,60000]),{bytesPerRow:8,rowsPerImage:1},[1,1,1]);
 
   async function pipeline(label,code,formats,compute=false) {
     d.pushErrorScope('validation');let scopeOpen=true;
@@ -66,7 +66,7 @@ export async function createWebGPUXenoEffects({device, format = 'bgra8unorm', de
   try {
     const specs=[['SkySynth generation',SKY_CACHE_WGSL,['rgba16float']],['Procedural cloud density',CLOUD_DENSITY_WGSL,[],true],
       ['XenoVolume density',VOLUME_DENSITY_WGSL,[],true],['XenoVolume lighting',VOLUME_LIGHT_WGSL,[],true],
-      ['Xenoscape world-volume raymarch',VOLUME_RAY_WGSL,['rgba16float','r32float']],['Xenoscape depth-aware composition',COMPOSITE_WGSL,['rgba16float']],
+      ['Xenoscape world-volume raymarch',VOLUME_RAY_WGSL,['rgba16float','rg32float']],['Xenoscape depth-aware composition',COMPOSITE_WGSL,['rgba16float']],
       ['Xenoscape signed bloom mask',BLOOM_MASK_WGSL,['rgba16float']],['Xenoscape bloom horizontal',bloomBlurWGSL(false),['rgba16float']],
       ['Xenoscape bloom vertical',bloomBlurWGSL(true),['rgba16float']],['Xenoscape HDR display',DISPLAY_WGSL,[format]],['Xenoscape artistic feedback',FEEDBACK_WGSL,['rgba16float']],['SkySynth radiance mips',SKY_MIP_WGSL,['rgba16float']]];
     // Sequential error scopes keep pipeline diagnostics tied to the right owner.
@@ -92,12 +92,12 @@ export async function createWebGPUXenoEffects({device, format = 'bgra8unorm', de
     if(!next.enabled){releaseScreen();releaseFields();plan=next;return;}
     if(!plan||!composite||next.width!==plan.width||next.height!==plan.height||next.rayWidth!==plan.rayWidth||next.rayHeight!==plan.rayHeight||next.bloom!==plan.bloom||next.feedback!==plan.feedback){
       releaseScreen();composite=texture('XenoFX HDR composition',next.width,next.height);
-      if(next.cloudEdge||next.volumeEdge){ray=texture('XenoFX low-resolution radiance',next.rayWidth,next.rayHeight);rayDepth=texture('XenoFX weighted metric depth',next.rayWidth,next.rayHeight,'r32float');}
+      if(next.cloudEdge||next.volumeEdge){ray=texture('XenoFX low-resolution radiance',next.rayWidth,next.rayHeight);rayDepth=texture('XenoFX weighted and scene metric depth',next.rayWidth,next.rayHeight,'rg32float');}
       if(next.bloom){const w=Math.max(1,Math.ceil(next.width/4)),h=Math.max(1,Math.ceil(next.height/4));bloom=[texture('XenoFX bloom A',w,h),texture('XenoFX bloom B',w,h)];}
       if(next.feedback)feedback=[texture('XenoFX artistic history A',next.width,next.height),texture('XenoFX artistic history B',next.width,next.height)];
       history.invalidate('resolution or quality');
     } else if(Boolean(ray)!==Boolean(next.cloudEdge||next.volumeEdge)) {
-      retire([ray,rayDepth]);ray=rayDepth=null;if(next.cloudEdge||next.volumeEdge){ray=texture('XenoFX low-resolution radiance',next.rayWidth,next.rayHeight);rayDepth=texture('XenoFX weighted metric depth',next.rayWidth,next.rayHeight,'r32float');}
+      retire([ray,rayDepth]);ray=rayDepth=null;if(next.cloudEdge||next.volumeEdge){ray=texture('XenoFX low-resolution radiance',next.rayWidth,next.rayHeight);rayDepth=texture('XenoFX weighted and scene metric depth',next.rayWidth,next.rayHeight,'rg32float');}
     }
     if(!plan||next.cloudEdge!==plan.cloudEdge){retire(cloud);cloud=next.cloudEdge?[volumeTexture('Cloud previous generation',next.cloudEdge),volumeTexture('Cloud current generation',next.cloudEdge)]:[];cloudIndex=0;clocks.cloud.reset();}
     if(!plan||next.volumeEdge!==plan.volumeEdge){retire(volume);volume=next.volumeEdge?[volumeTexture('Volume previous generation',next.volumeEdge),volumeTexture('Volume current generation',next.volumeEdge),volumeTexture('Volume lighting scratch',next.volumeEdge)]:[];volumeIndex=0;clocks.density.reset();clocks.light.reset();}
