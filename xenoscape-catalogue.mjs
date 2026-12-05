@@ -124,6 +124,20 @@ const profiles=[
       clouds:cloud({density:1.6,coverage:.52,scale:2.7,detail:.35,windSpeed:.08,position:[0,16500,0],size:[70000,13000,70000]}),
       volume:field('billow','#8ad6a4',{secondary:'cellular',mix:.3,warp:.65,threshold:.68,power:1.5,density:.17,emission:.4,absorption:.4,position:[0,4000,0],size:[60000,13000,60000],rate:.4,lightRate:.2}),
       material:material('veins',{scale:.28,detail:.75,iridescence:.35,veins:.8,emission:.25,contrast:.9}),optics:optics({bloom:.14,fog:.12,density:.15})}),
+  preset('aster-strata','Aster Strata','Warm layered sandstone and dark sediment bands beneath a pale amber sky, with donor-atlas relief confined to reflections.',44101,
+    {sky:sky('gradient','#202d46','#d9aa78','#1e2630',{sun:rgb('#fff0c9'),planet:.4,planetSize:.19,stars:.15}),
+      clouds:cloud({density:.9,coverage:.35,scale:2.1,detail:.12,position:[0,23500,0],size:[80000,9000,80000],cacheInterval:12}),
+      volume:field('ridge','#9c7666',{density:.12,absorption:.35,emission:.1,position:[0,-1400,0],size:[70000,4400,70000]}),
+      material:material('strata',{scale:.68,detail:.85,iridescence:.18,veins:.3,contrast:1.1}),optics:optics({bloom:.08,fog:.15,density:.17})}),
+  preset('living-fault','Living Fault','Dark fractured rock with turquoise mineral fissures, sparse luminous subterranean haze and distant auroral curtains.',44102,
+    {sky:sky('aurora','#091725','#397b80','#07161d',{sun:rgb('#9eead7'),planet:.18,stars:.5}),
+      volume:field('cellular','#48dfac',{secondary:'ridge',mix:.42,threshold:.72,softness:.13,density:.16,emission:.85,absorption:.4,position:[0,-1200,0],size:[75000,5800,75000],rate:.35,lightRate:.2}),
+      material:material('fissure',{scale:.57,detail:.88,iridescence:.4,veins:.75,emission:.85,contrast:1.2}),optics:optics({bloom:.18,fog:.09,density:.12})}),
+  preset('prismatic-obsidian','Prismatic Obsidian','Oblique spectral mineral bands and reflective facets beneath a cool ringed horizon. Fine relief remains a shading effect, not displaced surfaces.',44103,
+    {sky:sky('bands','#201d40','#a8abc8','#17162c',{sun:rgb('#dce3ff'),planet:.6,planetSize:.29,ring:.75,stars:.4}),
+      clouds:cloud({density:.75,coverage:.22,scale:2.8,detail:.12,position:[0,24500,0],size:[85000,8500,85000],cacheInterval:12}),
+      volume:field('voronoi','#ab8ee5',{secondary:'billow',mix:.22,threshold:.71,softness:.1,density:.1,emission:.35,absorption:.3,position:[0,-2000,0],size:[72000,4200,72000]}),
+      material:material('prism',{scale:.55,detail:.82,iridescence:1.45,veins:.2,emission:.12,contrast:.9}),optics:optics({bloom:.12,fog:.1,density:.13})}),
 ];
 
 // Donor Noixtur atlas/operator recipes and filtered SkySynth reflection.
@@ -155,6 +169,9 @@ const finishes={
   'golden-abyss':finish('ridge',.65,'#d8ba79','screen',.85,.3),
   'phase-cathedral':finish('weave',.6,'#aaa8d5','soft-light',1.15,.25,.015),
   'celestial-gardens':finish('billow',.46,'#a1c898','multiply',.45,.6,.01),
+  'aster-strata':finish('ridge',.42,'#c99769','hard-light',.35,.67),
+  'living-fault':finish('weave',.28,'#69d4bc','difference',.42,.58),
+  'prismatic-obsidian':finish('ridge',.24,'#9db6eb','color-dodge',.88,.27),
 };
 for(const profile of profiles)Object.assign(profile.material,finishes[profile.id]);
 

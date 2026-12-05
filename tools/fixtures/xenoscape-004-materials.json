@@ -1,0 +1,98 @@
+[
+  {
+    "id": "aster-strata-isolated",
+    "kind": "Material comparison",
+    "title": "Aster Strata — isolated surface",
+    "preset": "aster-strata",
+    "course": "redstone-gorge",
+    "view": "scenic",
+    "quality": "balanced",
+    "isolation": "material",
+    "freshRenderer": true
+  },
+  {
+    "id": "aster-strata-entry",
+    "kind": "Expedition traversal",
+    "title": "Aster Strata — opening landscape",
+    "preset": "aster-strata",
+    "course": "abyssal-river",
+    "view": "route",
+    "routeFraction": 0.1,
+    "quality": "balanced",
+    "freshRenderer": true
+  },
+  {
+    "id": "aster-strata-middle",
+    "kind": "Expedition traversal",
+    "title": "Aster Strata — middle descent",
+    "preset": "aster-strata",
+    "course": "abyssal-river",
+    "view": "route",
+    "routeFraction": 0.45,
+    "quality": "balanced"
+  },
+  {
+    "id": "living-fault-isolated",
+    "kind": "Material comparison",
+    "title": "Living Fault — isolated surface",
+    "preset": "living-fault",
+    "course": "redstone-gorge",
+    "view": "scenic",
+    "quality": "balanced",
+    "isolation": "material",
+    "freshRenderer": true
+  },
+  {
+    "id": "living-fault-entry",
+    "kind": "Expedition traversal",
+    "title": "Living Fault — opening landscape",
+    "preset": "living-fault",
+    "course": "cellular-scar",
+    "view": "route",
+    "routeFraction": 0.1,
+    "quality": "balanced",
+    "freshRenderer": true
+  },
+  {
+    "id": "living-fault-middle",
+    "kind": "Expedition traversal",
+    "title": "Living Fault — middle descent",
+    "preset": "living-fault",
+    "course": "cellular-scar",
+    "view": "route",
+    "routeFraction": 0.45,
+    "quality": "balanced"
+  },
+  {
+    "id": "prismatic-obsidian-isolated",
+    "kind": "Material comparison",
+    "title": "Prismatic Obsidian — isolated surface",
+    "preset": "prismatic-obsidian",
+    "course": "redstone-gorge",
+    "view": "scenic",
+    "quality": "balanced",
+    "isolation": "material",
+    "freshRenderer": true
+  },
+  {
+    "id": "prismatic-obsidian-entry",
+    "kind": "Expedition traversal",
+    "title": "Prismatic Obsidian — opening landscape",
+    "preset": "prismatic-obsidian",
+    "course": "prism-watershed",
+    "view": "route",
+    "routeFraction": 0.1,
+    "quality": "balanced",
+    "freshRenderer": true
+  },
+  {
+    "id": "prismatic-obsidian-middle",
+    "kind": "Expedition traversal",
+    "title": "Prismatic Obsidian — middle descent",
+    "preset": "prismatic-obsidian",
+    "course": "prism-watershed",
+    "view": "route",
+    "routeFraction": 0.45,
+    "quality": "balanced"
+  }
+]
