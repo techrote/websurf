@@ -12,3 +12,6 @@ Cloud generation also skips the noise graph when the existing bounded shaping ma
 
 ## Boundaries
 No simulation, existing course, replay, material vocabulary or temporal reconstruction change. Actual physical-device frame rate and owner approval remain NOT RUN. This is a separate candidate and must retain the parent's qualification record independently.
+
+## Comparison repair and execution
+Completed pairs may now be reported despite unrelated deadlines, provided exact source, renderer, fixed-clock frame count, warmup, profile, trace and browser-error contracts match. The overall matrix remains incomplete if any required pair is absent. The paired helper has adverse-case tests. Deadline increases from 90 to 240 seconds without reducing the 120 accepted measured frames. A new exact-parent native cloud-kernel laboratory alternates both shader dispatch orders, warms each twice, collects seven matched GPU timestamps if supported and separate CPU completion proxies, and compares every half-float output channel at 16/24-cubed across four specimens. Existing frozen XenoField parity expands to seven specimens. Actual renderer comparisons are on the prior exact PR #10 head, at identical 960x540 software-adapter settings; six visual pairs remain separate. This checkpoint is not qualified until execution evidence exists.

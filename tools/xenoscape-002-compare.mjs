@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import {readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
+import {assessPerformancePair} from './xeno-paired-performance.mjs';
 
 const [kind,root,baseline,candidate]=process.argv.slice(2);
 assert.ok(['performance','visual'].includes(kind));
@@ -27,11 +28,8 @@ if(kind==='performance'){
   assert.equal(before.frames,after.frames);assert.equal(before.warmup,after.warmup);
   for(const id of ids){
     const a=left.get(id),b=right.get(id);
-    const comparable=Boolean(a&&b&&before.status==='MEASURED'&&after.status==='MEASURED'&&a.status==='MEASURED'&&b.status==='MEASURED'&&
-      JSON.stringify(a.spec)===JSON.stringify(b.spec)&&JSON.stringify(a.initial.profile)===JSON.stringify(b.initial.profile)&&
-      JSON.stringify(a.initial.trace)===JSON.stringify(b.initial.trace)&&a.simulationUnchanged&&b.simulationUnchanged&&
-      a.measurement.clock==='accepted-frame-60Hz'&&b.measurement.clock==='accepted-frame-60Hz'&&a.measurement.accepted===b.measurement.accepted);
-    const row={id,status:comparable?'MEASURED':'INCOMPARABLE',beforeStatus:a?.status,afterStatus:b?.status};
+    const {comparable,reason}=assessPerformancePair(before,after,id,a,b);
+    const row={id,status:comparable?'MEASURED':'INCOMPARABLE',reason,beforeStatus:a?.status,afterStatus:b?.status,beforeAccepted:a?.measurement?.accepted??null,afterAccepted:b?.measurement?.accepted??null};
     if(comparable){
       const fields=['callbackMs','submissionIntervalMs','cpuSubmissionMs','observerMs','gpuSceneMs','gpuEnvironmentAndPresentationMs','gpuSubmittedSpanMs','gpuPassSumMs'];
       row.distributions=Object.fromEntries(fields.map(k=>[k,distributions(a.summary[k],b.summary[k])]));
