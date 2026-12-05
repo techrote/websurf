@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {pathToFileURL} from 'node:url';
+import path from 'node:path';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {courses,getCourse} from '../courses.mjs';
+import {XENOSCAPE_PRESETS} from '../xenoscape-catalogue.mjs';
+import {XENOSCAPE_COURSE_VISUALS} from '../xenoscape-course-visuals.mjs';
+const root=path.resolve(process.argv[2]),baseline=execFileSync('git',['-C',root,'rev-parse','HEAD'],{encoding:'utf8'}).trim(),candidate=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+assert.equal(baseline,'336d4433c8288afdf352cc461afabc2e0fc70c62');
+const oldCourses=await import(pathToFileURL(path.join(root,'courses.mjs')).href),oldCatalogue=await import(pathToFileURL(path.join(root,'xenoscape-catalogue.mjs')).href),oldVisuals=await import(pathToFileURL(path.join(root,'xenoscape-course-visuals.mjs')).href);
+const docs=courses.map(c=>getCourse(c.id));assert.equal(docs.length,48);assert.deepEqual(docs,oldCourses.courses.map(c=>oldCourses.getCourse(c.id)));
+assert.equal(XENOSCAPE_PRESETS.length,30);assert.deepEqual(XENOSCAPE_PRESETS,oldCatalogue.XENOSCAPE_PRESETS);assert.deepEqual(XENOSCAPE_COURSE_VISUALS,oldVisuals.XENOSCAPE_COURSE_VISUALS);
+const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+const evidence={status:'PASS',baseline,candidate,courses:48,presets:30,sidecars:Object.keys(XENOSCAPE_COURSE_VISUALS).length,courseSHA256:hash(docs),presetSHA256:hash(XENOSCAPE_PRESETS),sidecarSHA256:hash(XENOSCAPE_COURSE_VISUALS)};
+await mkdir('artifacts/xenoscape-009-material',{recursive:true});await writeFile('artifacts/xenoscape-009-material/inheritance.json',JSON.stringify(evidence,null,2)+'\n');console.log('INHERITANCE',JSON.stringify(evidence));
