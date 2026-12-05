@@ -94,10 +94,10 @@ try {
       const route=document.design?.routes?.[0]?.stages;
       let reachedStage=null,targetStage=null;
       if(item.routeFraction&&route){const controller=api.createRoutePursuit(document,route,api.courseGuidanceOptions(document,route)),target=Math.floor(document.stages.length*item.routeFraction);
-        const budget=document.id==='open-valley-descent'?66*240:6000;
+        const grand=api.isGrandRoute?.(document.id)||document.id==='open-valley-descent',budget=grand?66*240:6000;
         while(controller.stage<target&&!simulation.state.done&&!simulation.state.falls&&!simulation.state.invalid&&simulation.state.tick<budget)simulation.step(controller.input(simulation.state));
         reachedStage=controller.stage;targetStage=target;
-        if(document.id==='open-valley-descent'&&(reachedStage<target||simulation.state.falls||simulation.state.invalid))throw Error('Open Valley capture failed to reach its authored stage '+target);
+        if(grand&&(reachedStage<target||simulation.state.falls||simulation.state.invalid))throw Error('Grand route capture failed to reach its authored stage '+target);
       }
       const sidecar=api.getXenoscapeCourseVisuals(document.id),region=sidecar?api.sampleXenoscapeRegion(sidecar,simulation.state.position,reachedStage===null?{}:{stageIndex:reachedStage}):null;
       let source=api.getXenoscapePreset(item.preset||region?.presetId||sidecar?.defaultPresetId||'classic');
@@ -112,6 +112,13 @@ try {
       const state=simulation.state,position=state.position;
       const options={environmentTime:12,environmentQuality:quality,fov:90,effects:0,reducedMotion:true,pitch:-.12,atmosphere:true,
         ...(item.view==='overview'?{overview:true}:item.view==='scenic'?{spectator:{mode:'free',position:[position[0]+1150,position[1]+1050,position[2]+1850],yaw:.12,pitch:-.24,fov:80}}:{})};
+      // A rider-relative elevated chase viewpoint exposes the surrounding
+      // geometry without pretending to be a first-person play capture.
+      if(item.view==='route-chase'){
+        const yaw=state.yaw||0;
+        options.spectator={mode:'orbit',yaw:yaw+.30,pitch:.43,distance:2250,
+          target:[position[0]-Math.sin(yaw)*600,position[1]+220,position[2]-Math.cos(yaw)*600],fov:82};
+      }
       if(item.camera)options.spectator={mode:'free',...item.camera};
       const durations=[];
       for(let frame=0;frame<6;frame++){const started=performance.now();view.render(state,options);landmarks.update(view.camera,quality);if(view.renderer.isWebGPUWorldDriver)await view.renderer.readyForReview();else view.renderer.getContext().finish();durations.push(performance.now()-started);}

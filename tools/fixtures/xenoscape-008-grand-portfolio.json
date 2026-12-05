@@ -1,0 +1,251 @@
+[
+  {
+    "id": "amber-switchbacks-region-1",
+    "kind": "Grand expedition",
+    "title": "Amber rim · rider-relative review",
+    "course": "amber-switchbacks",
+    "view": "route-chase",
+    "routeFraction": 0.08,
+    "quality": "balanced",
+    "freshRenderer": true
+  },
+  {
+    "id": "amber-switchbacks-region-2",
+    "kind": "Grand expedition",
+    "title": "Sediment terraces · rider-relative review",
+    "course": "amber-switchbacks",
+    "view": "route-chase",
+    "routeFraction": 0.29,
+    "quality": "balanced",
+    "freshRenderer": false
+  },
+  {
+    "id": "amber-switchbacks-region-3",
+    "kind": "Grand expedition",
+    "title": "Fossil escarpment · rider-relative review",
+    "course": "amber-switchbacks",
+    "view": "route-chase",
+    "routeFraction": 0.48,
+    "quality": "balanced",
+    "freshRenderer": false
+  },
+  {
+    "id": "amber-switchbacks-region-4",
+    "kind": "Grand expedition",
+    "title": "Narrow fault · rider-relative review",
+    "course": "amber-switchbacks",
+    "view": "route-chase",
+    "routeFraction": 0.69,
+    "quality": "balanced",
+    "freshRenderer": false
+  },
+  {
+    "id": "amber-switchbacks-region-5",
+    "kind": "Grand expedition",
+    "title": "Sunlit outlet · rider-relative review",
+    "course": "amber-switchbacks",
+    "view": "route-chase",
+    "routeFraction": 0.92,
+    "quality": "balanced",
+    "freshRenderer": false
+  },
+  {
+    "id": "amber-switchbacks-rider",
+    "kind": "Actual rider viewpoint",
+    "title": "amber-switchbacks · first-person line",
+    "course": "amber-switchbacks",
+    "view": "route",
+    "routeFraction": 0.5,
+    "quality": "balanced"
+  },
+  {
+    "id": "amber-switchbacks-overview",
+    "kind": "Physical route overview",
+    "title": "amber-switchbacks · route overview (clear air review)",
+    "course": "amber-switchbacks",
+    "view": "overview",
+    "routeFraction": 0.5,
+    "quality": "performance",
+    "preset": "amber-clearreach",
+    "edits": [
+      [
+        "clouds.enabled",
+        false
+      ],
+      [
+        "volume.enabled",
+        false
+      ],
+      [
+        "optics.fog",
+        0
+      ]
+    ]
+  },
+  {
+    "id": "prismatic-longwater-region-1",
+    "kind": "Grand expedition",
+    "title": "Prismatic rim · rider-relative review",
+    "course": "prismatic-longwater",
+    "view": "route-chase",
+    "routeFraction": 0.08,
+    "quality": "balanced",
+    "freshRenderer": true
+  },
+  {
+    "id": "prismatic-longwater-region-2",
+    "kind": "Grand expedition",
+    "title": "Cold tributaries · rider-relative review",
+    "course": "prismatic-longwater",
+    "view": "route-chase",
+    "routeFraction": 0.29,
+    "quality": "balanced",
+    "freshRenderer": false
+  },
+  {
+    "id": "prismatic-longwater-region-3",
+    "kind": "Grand expedition",
+    "title": "Mirror terraces · rider-relative review",
+    "course": "prismatic-longwater",
+    "view": "route-chase",
+    "routeFraction": 0.48,
+    "quality": "balanced",
+    "freshRenderer": false
+  },
+  {
+    "id": "prismatic-longwater-region-4",
+    "kind": "Grand expedition",
+    "title": "Mineral banks · rider-relative review",
+    "course": "prismatic-longwater",
+    "view": "route-chase",
+    "routeFraction": 0.69,
+    "quality": "balanced",
+    "freshRenderer": false
+  },
+  {
+    "id": "prismatic-longwater-region-5",
+    "kind": "Grand expedition",
+    "title": "Luminous coast · rider-relative review",
+    "course": "prismatic-longwater",
+    "view": "route-chase",
+    "routeFraction": 0.92,
+    "quality": "balanced",
+    "freshRenderer": false
+  },
+  {
+    "id": "prismatic-longwater-rider",
+    "kind": "Actual rider viewpoint",
+    "title": "prismatic-longwater · first-person line",
+    "course": "prismatic-longwater",
+    "view": "route",
+    "routeFraction": 0.5,
+    "quality": "balanced"
+  },
+  {
+    "id": "prismatic-longwater-overview",
+    "kind": "Physical route overview",
+    "title": "prismatic-longwater · route overview (clear air review)",
+    "course": "prismatic-longwater",
+    "view": "overview",
+    "routeFraction": 0.5,
+    "quality": "performance",
+    "preset": "crystal-horizon",
+    "edits": [
+      [
+        "clouds.enabled",
+        false
+      ],
+      [
+        "volume.enabled",
+        false
+      ],
+      [
+        "optics.fog",
+        0
+      ]
+    ]
+  },
+  {
+    "id": "celestial-escarpment-region-1",
+    "kind": "Grand expedition",
+    "title": "Cloud rim · rider-relative review",
+    "course": "celestial-escarpment",
+    "view": "route-chase",
+    "routeFraction": 0.08,
+    "quality": "balanced",
+    "freshRenderer": true
+  },
+  {
+    "id": "celestial-escarpment-region-2",
+    "kind": "Grand expedition",
+    "title": "Hollow valley · rider-relative review",
+    "course": "celestial-escarpment",
+    "view": "route-chase",
+    "routeFraction": 0.29,
+    "quality": "balanced",
+    "freshRenderer": false
+  },
+  {
+    "id": "celestial-escarpment-region-3",
+    "kind": "Grand expedition",
+    "title": "Living terraces · rider-relative review",
+    "course": "celestial-escarpment",
+    "view": "route-chase",
+    "routeFraction": 0.48,
+    "quality": "balanced",
+    "freshRenderer": false
+  },
+  {
+    "id": "celestial-escarpment-region-4",
+    "kind": "Grand expedition",
+    "title": "Golden aperture · rider-relative review",
+    "course": "celestial-escarpment",
+    "view": "route-chase",
+    "routeFraction": 0.69,
+    "quality": "balanced",
+    "freshRenderer": false
+  },
+  {
+    "id": "celestial-escarpment-region-5",
+    "kind": "Grand expedition",
+    "title": "Ancient garden · rider-relative review",
+    "course": "celestial-escarpment",
+    "view": "route-chase",
+    "routeFraction": 0.92,
+    "quality": "balanced",
+    "freshRenderer": false
+  },
+  {
+    "id": "celestial-escarpment-rider",
+    "kind": "Actual rider viewpoint",
+    "title": "celestial-escarpment · first-person line",
+    "course": "celestial-escarpment",
+    "view": "route",
+    "routeFraction": 0.5,
+    "quality": "balanced"
+  },
+  {
+    "id": "celestial-escarpment-overview",
+    "kind": "Physical route overview",
+    "title": "celestial-escarpment · route overview (clear air review)",
+    "course": "celestial-escarpment",
+    "view": "overview",
+    "routeFraction": 0.5,
+    "quality": "performance",
+    "preset": "amber-clearreach",
+    "edits": [
+      [
+        "clouds.enabled",
+        false
+      ],
+      [
+        "volume.enabled",
+        false
+      ],
+      [
+        "optics.fog",
+        0
+      ]
+    ]
+  }
+]

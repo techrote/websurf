@@ -3,11 +3,12 @@ import {createSimulation,PHYSICS_VERSION} from './simulation.mjs';
 import {makeRunIdentity} from './run-system.mjs';
 import {ReplayRecorder,verifyReplayAsync} from './replay.mjs';
 import {makeReplayBundle} from './replay-session.mjs';
-import {createRoutePursuit,courseGuidanceCandidates} from './route-guidance.mjs';
+import {createRoutePursuit,courseGuidanceCandidates,isGrandRoute} from './route-guidance.mjs';
+import {GRAND_PORTFOLIO_IDS} from './xenoscape-grand-portfolio.mjs';
 
-export const DEMONSTRATION_IDS=Object.freeze(['loom','spiral-atrium','braid-junction','counterweight','springwell','meridian','spillway','river-terraces-flow','cathedral-flow','needle-flow','switchyard-flow','tenfold-junction-flow','foundry-ii-flow','redstone-gorge','verdant-watershed','long-rift','cellular-descent','planetfall','nebular-gorge','infinite-cathedral','spectral-watershed','abyssal-river','cellular-scar','prism-watershed','terminal-cathedral','cloudfall-expanse','open-valley-descent']);
+export const DEMONSTRATION_IDS=Object.freeze(['loom','spiral-atrium','braid-junction','counterweight','springwell','meridian','spillway','river-terraces-flow','cathedral-flow','needle-flow','switchyard-flow','tenfold-junction-flow','foundry-ii-flow','redstone-gorge','verdant-watershed','long-rift','cellular-descent','planetfall','nebular-gorge','infinite-cathedral','spectral-watershed','abyssal-river','cellular-scar','prism-watershed','terminal-cathedral','cloudfall-expanse','open-valley-descent',...GRAND_PORTFOLIO_IDS]);
 export const DEMONSTRATION_LIMITS=Object.freeze({seconds:60,longSeconds:240,chunkTicks:256,sliceMs:8});
-export const demonstrationSeconds=courseId=>courseId==='open-valley-descent'?DEMONSTRATION_LIMITS.longSeconds:DEMONSTRATION_LIMITS.seconds;
+export const demonstrationSeconds=courseId=>isGrandRoute(courseId)?DEMONSTRATION_LIMITS.longSeconds:DEMONSTRATION_LIMITS.seconds;
 
 /** Curated authored routes. Arbitrary imported courses cannot silently become a
  * demonstrated line just by copying one of these course IDs. */

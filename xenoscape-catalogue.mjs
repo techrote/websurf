@@ -138,6 +138,16 @@ const profiles=[
       clouds:cloud({density:.75,coverage:.22,scale:2.8,detail:.12,position:[0,24500,0],size:[85000,8500,85000],cacheInterval:12}),
       volume:field('voronoi','#ab8ee5',{secondary:'billow',mix:.22,threshold:.71,softness:.1,density:.1,emission:.35,absorption:.3,position:[0,-2000,0],size:[72000,4200,72000]}),
       material:material('prism',{scale:.55,detail:.82,iridescence:1.45,veins:.2,emission:.12,contrast:.9}),optics:optics({bloom:.12,fog:.1,density:.13})}),
+  preset('amber-clearreach','Amber Clearreach','Clear mineral valleys beneath suspended amber cloud membranes. Low horizon haze preserves the next bend and the distant ridge silhouettes.',44104,
+    {sky:sky('gradient','#203749','#bc945d','#27323a',{sun:rgb('#fff0c7'),planet:.2,planetSize:.16,stars:.1}),
+      clouds:cloud({density:1.8,coverage:.57,scale:4.3,altitude:.6,detail:.1,height:5,position:[0,14500,0],size:[60000,3200,60000],edgeFade:.15,cacheInterval:12,sunIntensity:2.8,shadowDark:12}),
+      volume:field('ridge','#c3996d',{secondary:'cellular',mix:.3,threshold:.67,softness:.09,density:.075,emission:.15,absorption:.25,position:[0,-11000,0],size:[44000,3300,44000],rate:.35,lightRate:.2}),
+      material:material('strata',{scale:.83,detail:.85,iridescence:.14,veins:.25,contrast:1.2}),optics:optics({bloom:.055,fog:.05,density:.09,exposure:.95})}),
+  preset('crystal-horizon','Crystal Horizon','An open cobalt horizon, sparse high cloud structures and distant translucent mineral light. Reflective detail is kept restrained near the rideable face.',44105,
+    {sky:sky('nebula','#172744','#63869e','#1a253d',{sun:rgb('#d1ebff'),planet:.45,planetSize:.24,ring:.55,stars:.6}),
+      clouds:cloud({density:1.2,coverage:.38,scale:3.7,altitude:.55,detail:.15,height:5,position:[0,15800,0],size:[65000,4000,65000],edgeFade:.16,cacheInterval:12,sunIntensity:2.4,shadowDark:11}),
+      volume:field('voronoi','#769cdd',{secondary:'ridge',mix:.18,threshold:.73,softness:.08,density:.065,emission:.4,absorption:.2,position:[0,-11300,0],size:[50000,3800,50000],rate:.3,lightRate:.2}),
+      material:material('prism',{scale:.72,detail:.75,iridescence:.95,veins:.15,contrast:1.12}),optics:optics({bloom:.075,fog:.045,density:.075,exposure:.96})}),
 ];
 
 // Donor Noixtur atlas/operator recipes and filtered SkySynth reflection.
@@ -172,6 +182,8 @@ const finishes={
   'aster-strata':finish('ridge',.42,'#c99769','hard-light',.35,.67),
   'living-fault':finish('weave',.28,'#69d4bc','difference',.42,.58),
   'prismatic-obsidian':finish('ridge',.24,'#9db6eb','color-dodge',.88,.27),
+  'amber-clearreach':finish('ridge',.52,'#d9ad75','hard-light',.29,.68),
+  'crystal-horizon':finish('weave',.34,'#9ec4e9','soft-light',.62,.34),
 };
 for(const profile of profiles)Object.assign(profile.material,finishes[profile.id]);
 

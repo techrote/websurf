@@ -10,9 +10,9 @@ import {diagnoseCourse} from './map-schema.mjs';
 import {hashData} from './replay.mjs';
 import {createSimulation} from './simulation.mjs';
 
-test('27 environmental compositions plus Classic validate and differ structurally',()=>{
-  assert.equal(XENOSCAPE_PRESETS.length,28);assert.equal(XENOSCAPE_CATALOGUE.length,28);
-  assert.equal(new Set(XENOSCAPE_PRESETS.map(p=>p.id)).size,28);
+test('29 environmental compositions plus Classic validate and differ structurally',()=>{
+  assert.equal(XENOSCAPE_PRESETS.length,30);assert.equal(XENOSCAPE_CATALOGUE.length,30);
+  assert.equal(new Set(XENOSCAPE_PRESETS.map(p=>p.id)).size,30);
   const fingerprints=new Set();
   for(const source of XENOSCAPE_PRESETS) {
     const profile=validateXenoProfile(source),copy=getXenoscapePreset(profile.id);
@@ -21,7 +21,7 @@ test('27 environmental compositions plus Classic validate and differ structurall
     fingerprints.add(JSON.stringify({sky:profile.sky.family,clouds:[profile.clouds.enabled,profile.clouds.density,profile.clouds.coverage,profile.clouds.scale,profile.clouds.size],
       volume:[profile.volume.enabled,profile.volume.source,profile.volume.secondary,profile.volume.quantization,profile.volume.warp,profile.volume.size],material:profile.material.style}));
   }
-  assert.equal(fingerprints.size,28,'composition diversity includes geometry/field structure, not just color');
+  assert.equal(fingerprints.size,30,'composition diversity includes geometry/field structure, not just color');
   assert.equal(new Set(XENOSCAPE_PRESETS.map(p=>p.sky.family)).size,6);
   assert.equal(new Set(XENOSCAPE_PRESETS.filter(p=>p.volume.enabled).map(p=>p.volume.source)).size,6);
   assert.equal(new Set(XENOSCAPE_PRESETS.map(p=>p.material.style)).size,10);
@@ -71,16 +71,16 @@ test('new route stage dimensions stay within the unchanged authoritative schema'
   }
 });
 
-test('eleven expeditions use bounded ordinary geometry, downward grades and zero portals',()=>{
-  assert.equal(xenoscapeExpeditions.length,11);
-  assert.deepEqual(XENOSCAPE_EXPEDITION_IDS.slice(5),['abyssal-river','cellular-scar','prism-watershed','terminal-cathedral','cloudfall-expanse','open-valley-descent']);
+test('fourteen expeditions use bounded ordinary geometry, downward grades and zero portals',()=>{
+  assert.equal(xenoscapeExpeditions.length,14);
+  assert.deepEqual(XENOSCAPE_EXPEDITION_IDS.slice(5),['abyssal-river','cellular-scar','prism-watershed','terminal-cathedral','cloudfall-expanse','open-valley-descent','amber-switchbacks','prismatic-longwater','celestial-escarpment']);
   for(const document of xenoscapeExpeditions) {
     const result=diagnoseCourse(document),compiled=compileCourse(document);
     assert.equal(result.valid,true,document.id+': '+result.errors.join('; '));
     assert.deepEqual(result.warnings,[],document.id+' geometry warnings');
     assert.equal(result.flow.portalLinks,0);assert.equal(result.flow.compiledPortalCount,0);
     assert.equal(result.flow.routes.length,1);assert.ok(result.flow.routes[0].authoredRampLength>50000);
-    assert.ok(result.stats.triangles<(document.id==='open-valley-descent'?5000:3000));assert.ok(result.stats.joinedSeams>=9);
+    assert.ok(result.stats.triangles<(['open-valley-descent','amber-switchbacks','prismatic-longwater','celestial-escarpment'].includes(document.id)?5000:3000));assert.ok(result.stats.joinedSeams>=9);
     assert.equal(document.objects.length,0,'monumental visual landmarks are outside the collision document');
     assert.ok(document.stages.every((stage,index)=>!index||stage[1]<document.stages[index-1][1]));
     assert.ok(document.stageProperties.every(p=>p.drop>0&&p.linkMode==='physical'));
@@ -143,7 +143,7 @@ test('catalogue sampling cannot change renderer-free simulation state or course 
 
 test('Open Valley admits the exact successful document and preserves all 44 predecessors',()=>{
  const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
- assert.equal(courses.length,45);
+ assert.equal(courses.length,48);
  assert.equal(hash(courses.slice(0,44).map(c=>getCourse(c.id))),'38c1fc88b63bd8409bc83c6826aa61b4c0f2cc7ce21e8f964fa077ca320d29f6');
  const doc=getCourse('open-valley-descent'),d=diagnoseCourse(doc);
  assert.equal(hash(doc),'20c69a6c7d6171e3351beab58cde84ac8f15f735e77f9aba1a5617197a33dfe7');

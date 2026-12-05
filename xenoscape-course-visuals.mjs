@@ -1,5 +1,6 @@
 import {xenoscapeExpeditions} from './xenoscape-expeditions.mjs';
-import {stageFrame} from './scene-compiler.mjs';
+import {stageFrame,stageFaceGeometry} from './scene-compiler.mjs';
+import {rampTriangles} from './scene-objects.mjs';
 import {XENOSCAPE_PRESET_IDS} from './xenoscape-catalogue.mjs';
 import {XENOSCAPE_FORMATION_TYPES} from './xenoscape-formation-geometry.mjs';
 import {hashData} from './replay.mjs';
@@ -32,7 +33,13 @@ const definitions={
   "cloudfall-expanse":{"defaultPresetId":"planetfall","structure":"planetary","color":"#596c82","accent":"#d5c7a6","timeline":[[0,"planetfall","Above the clouds"],[0.22,"ion-veil","Ion horizon"],[0.44,"gas-giant","Cloud sea"],[0.65,"alien-monsoon","Canyon emergence"],[0.86,"xenocanyon","Clear ground"]]},
   'open-valley-descent':{defaultPresetId:'aster-strata',structure:'open-valley',color:'#617b72',accent:'#b7cdd0',timeline:[
     [0,'aster-strata','Aster rim'],[.16,'living-fault','Living fault'],[.33,'celestial-gardens','Ancient gardens'],
-    [.50,'prismatic-obsidian','Prismatic banks'],[.68,'golden-abyss','Amber basin'],[.84,'bioluminescent-ravine','Luminous river'],[.94,'spectral-ocean','Far coast']]}
+    [.50,'prismatic-obsidian','Prismatic banks'],[.68,'golden-abyss','Amber basin'],[.84,'bioluminescent-ravine','Luminous river'],[.94,'spectral-ocean','Far coast']]},
+  'amber-switchbacks':{defaultPresetId:'amber-clearreach',structure:'grand-amber',color:'#8d6b49',accent:'#dab981',timeline:[
+    [0,'amber-clearreach','Amber rim'],[.21,'aster-strata','Sediment terraces'],[.41,'amber-clearreach','Fossil escarpment'],[.62,'living-fault','Narrow fault'],[.83,'amber-clearreach','Sunlit outlet']]},
+  'prismatic-longwater':{defaultPresetId:'crystal-horizon',structure:'grand-crystal',color:'#456a8d',accent:'#a6def0',timeline:[
+    [0,'crystal-horizon','Prismatic rim'],[.2,'frozen-star','Cold tributaries'],[.4,'crystal-horizon','Mirror terraces'],[.6,'prismatic-obsidian','Mineral banks'],[.8,'crystal-horizon','Luminous coast']]},
+  'celestial-escarpment':{defaultPresetId:'amber-clearreach',structure:'grand-celestial',color:'#77937c',accent:'#d5e4b4',timeline:[
+    [0,'amber-clearreach','Cloud rim'],[.2,'porcelain-storm','Hollow valley'],[.4,'celestial-gardens','Living terraces'],[.6,'crystal-horizon','Golden aperture'],[.8,'bioluminescent-ravine','Ancient garden']]}
 };
 
 export function buildXenoscapePath(document) {
@@ -45,8 +52,29 @@ export function buildXenoscapePath(document) {
   return {path,length:distance};
 }
 
+/** Conservative horizontal exclusion against the actual triangulated faces.
+ * Normalized formation meshes stay inside their descriptor's oriented unit
+ * box. Expanding the rotated world AABB by 64 units deliberately rejects
+ * possible false positives instead of accepting any projected overlap.
+ */
+export function grandLandmarkClearance(document){
+  const boxes=[];
+  document.stages.forEach((stage,index)=>{
+    for(const side of [-1,1])for(const triangle of rampTriangles(stageFaceGeometry(stage,document.theme,document.stageProperties[index],side))){
+      boxes.push([Math.min(...triangle.map(p=>p[0])),Math.max(...triangle.map(p=>p[0])),Math.min(...triangle.map(p=>p[2])),Math.max(...triangle.map(p=>p[2]))]);
+    }
+  });
+  return ({position,size,yaw=0},margin=64)=>{
+    const a=yaw*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));
+    const hx=(size[0]*c+size[2]*s)*.5+margin,hz=(size[0]*s+size[2]*c)*.5+margin;
+    const x0=position[0]-hx,x1=position[0]+hx,z0=position[2]-hz,z1=position[2]+hz;
+    return !boxes.some(b=>x0<=b[1]&&x1>=b[0]&&z0<=b[3]&&z1>=b[2]);
+  };
+}
+
 function makeLandmarks(document,definition,path,length) {
   const landmarks=[],color=rgb(definition.color),accent=rgb(definition.accent);
+  const grandClearance=definition.structure.startsWith('grand-')?grandLandmarkClearance(document):null;
   const stageProgress=document.stages.map((_,stageIndex)=>(path.find(point=>point.stageIndex===stageIndex&&point.t===.5)?.distance||0)/length);
   const add=(type,position,size,values={})=>{
     let regionIndex=0;
@@ -58,7 +86,28 @@ function makeLandmarks(document,definition,path,length) {
     const properties=document.stageProperties[index],frame=stageFrame(stage,document.theme,properties,.5),a=frame.crossYaw*Math.PI/180;
     const offset=(side,across,above=0,along=0)=>[frame.center[0]+side*Math.cos(a)*across-Math.sin(a)*along,frame.center[1]+above,frame.center[2]-side*Math.sin(a)*across-Math.cos(a)*along];
     const yaw=frame.crossYaw,extent=frame.width+1900,indexPhase=index%4;
-    if(definition.structure==='open-valley') {
+    if(grandClearance){
+      // Alternate distinct silhouettes and place them at the actual outside
+      // edges. Never add a spanning arch or decoration over a physical face.
+      const addClear=(type,side,t,size,above,values={})=>{
+        const f=stageFrame(stage,document.theme,properties,t),angle=f.crossYaw*Math.PI/180;
+        for(const extra of [245,320,400,500]){
+          const across=f.width+extra,position=[f.center[0]+side*Math.cos(angle)*across,f.center[1]+above,f.center[2]-side*Math.sin(angle)*across];
+          const candidate={position,size,yaw:f.crossYaw};
+          if(grandClearance(candidate)){add(type,position,size,{yaw:f.crossYaw,stageIndex:index,...values});return;}
+        }
+      };
+      if(properties.shape!=='helix'){
+        const kind=definition.structure==='grand-amber'?'basalt':definition.structure==='grand-crystal'?'crystal':'spire';
+        const other=definition.structure==='grand-amber'?'terrace':definition.structure==='grand-crystal'?'spire':'cell-tower';
+        const phase=index%4;
+        addClear(kind,-1,.42,[210+phase*35,1650+phase*340,480+phase*100],100+phase*120,{emission:definition.structure==='grand-crystal'?.1:0});
+        addClear(other,1,.63,[210,definition.structure==='grand-amber'?500:1450+phase*200,definition.structure==='grand-amber'?1250:500],definition.structure==='grand-amber'?-650:260,{color:[...accent],emission:definition.structure==='grand-crystal'?.08:.015});
+        if(index%6===0)addClear('spire',1,.22,[180,2550,270],600,{color:[...accent],emission:.04});
+      }else if(index%2===0){
+        addClear('basalt',index%4===0?1:-1,.5,[150,1200,170],220,{color:[...accent]});
+      }
+    } else if(definition.structure==='open-valley') {
       // Lane spacing is only 2200 units; keep formations outside the
       // 650-unit physical face and inside the inter-lane margin. No
       // spanning arch, low ceiling or large repeated cross-lane geometry.
