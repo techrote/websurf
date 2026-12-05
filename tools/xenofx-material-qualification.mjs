@@ -32,8 +32,9 @@ try {
     const read = device.createBuffer({ size: 32 * 16 * 8, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
     const rows = [];
     function half(word) { const sign = word & 0x8000 ? -1 : 1, exponent = word >> 10 & 31, fraction = word & 1023; return sign * (exponent ? (1 + fraction / 1024) * 2 ** (exponent - 15) : fraction * 2 ** -24); }
-    for (const pattern of ['perlin', 'billow', 'ridge', 'weave']) {
-      const profile = normaliseXenoProfile({ enabled: true, quality: 'balanced', intensity: 4, material: { style: 'spectral', pattern, amount: 1, iridescence: 2, reflection: 2, emission: 4, contrast: 3, blend: 'overlay' } });
+    const cases=[...['perlin','billow','ridge','weave'].map(pattern=>({id:'legacy-'+pattern,pattern,style:'spectral',blend:'overlay'})),{id:'strata',pattern:'ridge',style:'strata',blend:'hard-light'},{id:'fissure',pattern:'weave',style:'fissure',blend:'difference'},{id:'prism',pattern:'ridge',style:'prism',blend:'color-dodge'},{id:'burn',pattern:'billow',style:'strata',blend:'color-burn'}];
+    for (const {id,pattern,style,blend} of cases) {
+      const profile = normaliseXenoProfile({ enabled: true, quality: 'balanced', intensity: 4, material: { style, pattern, amount: 1, detail:.9, iridescence: 2, reflection: 2, emission: 4, contrast: 3, blend } });
       fx.setProfile(profile); const bindings = fx.prepare({ width: 32, height: 16 });
       const params = packXenoParams(profile, { time: 0, width: 32, height: 16 }, planXenoWorkload(profile, 32, 16), { atlasReady: true, skyReady: false });
       device.queue.writeBuffer(fx.uniformBuffer, 0, params);
@@ -46,15 +47,15 @@ try {
       pass.setPipeline(pipeline); pass.setBindGroup(3, group); pass.draw(3); pass.end();
       encoder.copyTextureToBuffer({ texture: target }, { buffer: read, bytesPerRow: 256, rowsPerImage: 16 }, [32, 16]);
       device.queue.submit([encoder.finish()]); await read.mapAsync(GPUMapMode.READ);
-      const words = new Uint16Array(read.getMappedRange()), minimum = [Infinity, Infinity, Infinity], maximum = [0, 0, 0]; let hash = 2166136261;
-      for (let i = 0; i < words.length; i++) { hash = Math.imul(hash ^ words[i], 16777619) >>> 0; const c = i % 4; if (c < 3) { const value = half(words[i]); minimum[c] = Math.min(minimum[c], value); maximum[c] = Math.max(maximum[c], value); } }
-      read.unmap(); rows.push({ pattern, minimum, maximum, hash: hash.toString(16), atlasBytes: fx.stats().materialAtlasBytes });
+      const words = new Uint16Array(read.getMappedRange()), minimum = [Infinity, Infinity, Infinity], maximum = [0, 0, 0]; let hash = 2166136261, invalidWords=0;
+      for (let i = 0; i < words.length; i++) { hash = Math.imul(hash ^ words[i], 16777619) >>> 0; if((words[i]&0x7c00)===0x7c00)invalidWords++; const c = i % 4; if (c < 3) { const value = half(words[i]); minimum[c] = Math.min(minimum[c], value); maximum[c] = Math.max(maximum[c], value); } }
+      read.unmap(); rows.push({ id,pattern,style,blend,minimum,maximum,invalidWords,hash:hash.toString(16),atlasBytes:fx.stats().materialAtlasBytes });
     }
     fx.setProfile(normaliseXenoProfile({ enabled: false })); fx.prepare({ width: 32, height: 16 });
     await device.queue.onSubmittedWorkDone(); const disabled = fx.stats(); fx.dispose(); read.destroy(); target.destroy();
     const protectedFaces = rows.every(row => row.minimum.every((value, c) => value >= [.25, .5, .75][c] * .65 - .001));
     const distinct = new Set(rows.map(row => row.hash)).size;
-    return { status: !errors.length && protectedFaces && distinct === 4 && !disabled.materialAtlas ? 'pass' : 'fail', rows, protectedFaces, distinct, disabledAtlas: disabled.materialAtlas, errors };
+    return { status: !errors.length && protectedFaces && rows.every(row=>row.invalidWords===0) && distinct === cases.length && !disabled.materialAtlas ? 'pass' : 'fail', rows, protectedFaces, distinct, disabledAtlas: disabled.materialAtlas, errors };
   });
   result.consoleErrors = consoleErrors;
   result.evidenceBoundary = 'Actual native WGSL sampling of transplanted multichannel atlas and material blend/Fresnel path on Chromium SwiftShader; 65% linear source-colour retention tested at maximum intensity on rideable faces';

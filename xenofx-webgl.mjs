@@ -1,7 +1,7 @@
 import { getNoixturAtlas } from './xenofx-noixtur.mjs';
 import * as T from './vendor/three.module.js';
 import { normaliseXenoProfile } from './xenofx-profile.mjs';
-import { planXenoWorkload, XenoCadence, XenoHistoryState, XENO_DONOR_REVISION } from './xenofx-cache.mjs';
+import { createXenoWorkloadMemo, XenoCadence, XenoHistoryState, XENO_DONOR_REVISION } from './xenofx-cache.mjs';
 import { XENO_UNIFORM_FLOATS, packXenoParams } from './xenofx-shaders.mjs';
 import { XENO_VERTEX_GLSL, SKY_CACHE_GLSL, CLOUD_CACHE_GLSL, VOLUME_CACHE_GLSL, VOLUME_LIGHT_GLSL, CACHE_COPY_GLSL,
   VOLUME_RAY_GLSL, COMPOSITE_GLSL, BLOOM_MASK_GLSL, bloomBlurGLSL, DISPLAY_GLSL, FEEDBACK_GLSL, GLSL_FIELD_NOISE, GLSL_MATERIAL_FUNCTIONS } from './xenofx-glsl.mjs';
@@ -28,6 +28,7 @@ export function createWebGLXenoEffects({renderer,scene:defaultScene,camera:defau
     previousShaderError?.(gl,program,vertex,fragment);
   }
   renderer.debug.onShaderError=shaderError;
+  const workloadMemo=createXenoWorkloadMemo();
   const counts={cloudGenerations:0,densityGenerations:0,lightingUpdates:0,skyGenerations:0,allocations:0,releases:0};
   const neutral3D=new T.Data3DTexture(new Uint16Array(4),1,1,1);neutral3D.type=T.HalfFloatType;neutral3D.format=T.RGBAFormat;neutral3D.minFilter=neutral3D.magFilter=T.LinearFilter;neutral3D.unpackAlignment=1;neutral3D.needsUpdate=true;
   const neutralColor=new T.DataTexture(new Uint8Array(4),1,1,T.RGBAFormat);neutralColor.needsUpdate=true;
@@ -87,7 +88,7 @@ export function createWebGLXenoEffects({renderer,scene:defaultScene,camera:defau
     if(disposed)throw Error('XenoFX owner is disposed');if(options.profile&&options.profile!==inputProfileReference)setProfile(options.profile,{quality:options.quality});
     if(failed){params[4*4+3]=0;renderer.render(world,viewCamera);return false;}
     const size=renderer.getDrawingBufferSize(new T.Vector2());resize(options.width||size.x,options.height||size.y);
-    const next=planXenoWorkload(profile,width,height,{backend:'webgl',maxTextureDimension2D:renderer.capabilities.maxTextureSize,maxTextureDimension3D:renderer.getContext().getParameter(renderer.getContext().MAX_3D_TEXTURE_SIZE),quality:options.quality||qualityOverride||undefined});
+    const next=workloadMemo.plan(profile,width,height,{backend:'webgl',maxTextureDimension2D:renderer.capabilities.maxTextureSize,maxTextureDimension3D:renderer.getContext().getParameter(renderer.getContext().MAX_3D_TEXTURE_SIZE),quality:options.quality||qualityOverride||undefined});
     ensure(next);lastPasses=[];if(!plan.enabled||failed){params[4*4+3]=0;renderer.render(world,viewCamera);return false;}
     const started=performance.now(),oldTarget=renderer.getRenderTarget(),oldTone=renderer.toneMapping,oldAutoClear=renderer.autoClear,oldBackground=world.background,hidden=[],oldProfiler=currentProfiler;
     currentProfiler=options.profiler||null;
@@ -119,7 +120,7 @@ export function createWebGLXenoEffects({renderer,scene:defaultScene,camera:defau
     }catch(error){failed=true;lastError=String(error?.message||error);params[4*4+3]=0;return false;}
     finally{currentProfiler=oldProfiler;for(const object of hidden)object.visible=true;world.background=oldBackground;renderer.toneMapping=oldTone;renderer.autoClear=oldAutoClear;renderer.setRenderTarget(oldTarget);if(failed){restoreMaterials();releaseScreen();releaseFields();plan=null;renderer.render(world,viewCamera);}lastCpuMs=performance.now()-started;}
   }
-  function stats(){return{backend:'webgl',ready:!disposed,enabled:plan?.enabled&&!failed||false,failed,lastError,donorRevision:XENO_DONOR_REVISION,frames,plan,activePasses:[...lastPasses],...counts,ownedResources:owned.size,cloudCache:plan?.cloudEdge||0,volumeCache:plan?.volumeEdge||0,cacheFormat:'rgba16float',materialAtlas:Boolean(detail),materialAtlasBytes:plan?.atlasBytes||0,skyMipCount:plan?.skyMipCount||1,cpuEncodeMs:lastCpuMs,gpuTimings:null,history:history.metrics(),materialHooks:hooks.size,limitations:['WebGL slice dispatch overhead differs from WebGPU compute','conservative temporal reconstruction disabled']};}
+  function stats(){return{backend:'webgl',ready:!disposed,enabled:plan?.enabled&&!failed||false,failed,lastError,donorRevision:XENO_DONOR_REVISION,frames,plan,workloadMemo:workloadMemo.stats(),activePasses:[...lastPasses],...counts,ownedResources:owned.size,cloudCache:plan?.cloudEdge||0,volumeCache:plan?.volumeEdge||0,cacheFormat:'rgba16float',materialAtlas:Boolean(detail),materialAtlasBytes:plan?.atlasBytes||0,skyMipCount:plan?.skyMipCount||1,cpuEncodeMs:lastCpuMs,gpuTimings:null,history:history.metrics(),materialHooks:hooks.size,limitations:['WebGL slice dispatch overhead differs from WebGPU compute','conservative temporal reconstruction disabled']};}
   function dispose(){if(disposed)return;disposed=true;if(renderer.debug.onShaderError===shaderError)renderer.debug.onShaderError=previousShaderError;restoreMaterials();releaseScreen();releaseFields();release([...owned]);for(const material of materials)material.dispose();materials.clear();geometry.dispose();scene.clear();}
   return{setProfile,render,resize,invalidate,stats,dispose,get enabled(){return profile.enabled&&profile.quality!=='classic'&&!failed;},get profile(){return profile;}};
 }

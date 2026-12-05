@@ -78,6 +78,28 @@ export function planXenoWorkload(profile = {}, width = 1, height = 1, { maxTextu
     signature: [targetWidth, targetHeight, rayWidth, rayHeight, cloudEdge, volumeEdge, skyWidth, skyMipCount, materialAtlas?1:0, feedback ? 1 : 0, bloom ? 1 : 0].join(':') });
 }
 
+/** One-entry, value-keyed workload memo for renderer-owned normalized profiles.
+ * The planner is pure. Key the complete set of scalar planning dependencies,
+ * not object identity (UI and adaptive quality may reuse mutable objects).
+ * Colour/position/clock/material-style detail outside allocation stays live in
+ * uniform packing. This cache owns no GPU resources.
+ */
+export function createXenoWorkloadMemo() {
+  let previous=null,result=null,hits=0,misses=0;
+  function plan(profile,width,height,options={}) {
+    const c=profile.clouds||{},v=profile.volume||{},m=profile.material||{},o=profile.optics||{},t=profile.temporal||{},q=options.quality;
+    const key=[width,height,options.maxTextureDimension2D,options.maxTextureDimension3D,options.backend,options.adaptiveScale,
+      profile.enabled,profile.intensity,profile.quality,c.enabled,c.cacheResolution,c.raySteps,c.lightSteps,c.cacheInterval,
+      v.enabled,v.cacheResolution,v.rate,v.lightRate,m.style,m.reflection,m.detail,t.feedback,o.bloom,o.darkBloom,
+      q===undefined,q?.enabled,q?.tier,q?.budgetMs,q?.cloudCacheResolution,q?.volumeCacheResolution,q?.cloudRaySteps,q?.volumeRaySteps,
+      q?.lightSteps,q?.renderDivider,q?.densityHz,q?.lightHz,q?.skyHz,q?.textureBudgetMB,q?.materialDetail,q?.feedback,q?.bloom];
+    if(previous&&key.every((value,index)=>Object.is(value,previous[index]))){hits++;return result;}
+    const next=planXenoWorkload(profile,width,height,options);
+    previous=key;result=next;misses++;return result;
+  }
+  return {plan,stats:()=>({hits,misses,entries:result?1:0})};
+}
+
 /** Multi-rate clock. One due update after any stall; never a catch-up loop. */
 export class XenoCadence {
   constructor() { this.reset(); }

@@ -5,9 +5,9 @@ export const XENO_PROFILE_MAX_BYTES = 65536;
 export const XENO_QUALITIES = Object.freeze(['classic', 'competitive', 'performance', 'balanced', 'immersive', 'extreme']);
 export const XENO_SKIES = Object.freeze(['gradient', 'nebula', 'bands', 'aurora', 'corona', 'stars']);
 export const XENO_FIELDS = Object.freeze(['perlin', 'billow', 'ridge', 'voronoi', 'cellular', 'hash']);
-export const XENO_MATERIALS = Object.freeze(['classic', 'mineral', 'spectral', 'veins', 'obsidian', 'porcelain', 'voxel']);
+export const XENO_MATERIALS = Object.freeze(['classic', 'mineral', 'spectral', 'veins', 'obsidian', 'porcelain', 'voxel', 'strata', 'fissure', 'prism']);
 export const XENO_DETAIL_PATTERNS = Object.freeze(['perlin', 'billow', 'ridge', 'weave']);
-export const XENO_MATERIAL_BLENDS = Object.freeze(['multiply', 'overlay', 'soft-light', 'screen']);
+export const XENO_MATERIAL_BLENDS = Object.freeze(['multiply', 'overlay', 'soft-light', 'screen', 'hard-light', 'difference', 'color-dodge', 'color-burn']);
 export const XENO_DEBUG_VIEWS = Object.freeze(['none','depth','volume']);
 const freeze = value => { if (value && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value); } return value; };
 export const DEFAULT_XENO_PROFILE = freeze({

@@ -6,7 +6,8 @@ export const XENO_UNIFORM_FLOATS = 192;
 export const XENO_UNIFORM_BYTES = XENO_UNIFORM_FLOATS * 4;
 export const XENO_FIELDS = Object.freeze(['perlin','billow','ridge','voronoi','cellular','hash']);
 export const XENO_SKIES = Object.freeze(['gradient','nebula','bands','aurora','corona','stars']);
-export const XENO_MATERIALS = Object.freeze(['classic','mineral','spectral','veins','obsidian','porcelain','voxel']);
+import {XENO_MATERIALS,XENO_MATERIAL_BLENDS} from './xenofx-profile.mjs';
+export {XENO_MATERIALS};
 export const XENO_UNIFORM_LAYOUT = Object.freeze({
   cameraTime:0, rightAspect:1, upTan:2, forwardFar:3, resolutionNearIntensity:4,
   zenithFamily:5, horizonStars:6, nadirPlanetSize:7, sunRing:8, sunDirectionPlanet:9,
@@ -64,7 +65,7 @@ export function packXenoParams(profile = {}, frame = {}, plan = {}, state = {}, 
   put(31,[f(material.amount,.35),Math.max(.001,f(material.scale,1)),f(material.contrast,1),f(material.drift)]);
   put(32,[...rgb(material.tint,[.75,.85,1]),Math.max(0,['perlin','billow','ridge','weave'].indexOf(material.pattern))]);
   put(33,[.04,.96,.65,f(material.reflection,.25)]);
-  put(34,[f(material.roughness,.55),Math.max(0,['multiply','overlay','soft-light','screen'].indexOf(material.blend)),state.atlasReady?1:0,f(state.materialSkyBlend,1)]);
+  put(34,[f(material.roughness,.55),Math.max(0,XENO_MATERIAL_BLENDS.indexOf(material.blend)),state.atlasReady?1:0,f(state.materialSkyBlend,1)]);
   put(35,[Math.max(0,(plan.skyMipCount||1)-1),0,clamp(f(cloud.edgeFade,.08),0,.25),clamp(f(volume.edgeFade,.08),0,.25)]);
   return target;
 }
@@ -162,8 +163,8 @@ export const VOLUME_RAY_WGSL = WGSL_PARAMS + /*wgsl*/`
 @group(0) @binding(5) var volumeA:texture_3d<f32>;
 @group(0) @binding(6) var volumeB:texture_3d<f32>;
 fn boxFade(uv:vec3f,width:f32)->f32 {if(width<=0.0){return 1.0;}let e=min(uv,1.0-uv);return smoothstep(0.0,width,min(e.x,min(e.y,e.z)));}
-fn cloudAt(uv:vec3f)->f32 {if(any(uv<vec3f(0.0))||any(uv>vec3f(1.0))){return 0.0;}return mix(textureSampleLevel(cloudA,linearSampler,uv,0.0).r,textureSampleLevel(cloudB,linearSampler,uv,0.0).r,xp.p[14].x)*boxFade(uv,xp.p[35].z);}
-fn volumeAt(uv0:vec3f)->vec4f {var uv=uv0;if(xp.p[19].w>.5){uv=fract(uv);}else if(any(uv<vec3f(0.0))||any(uv>vec3f(1.0))){return vec4f(0.0);}return mix(textureSampleLevel(volumeA,linearSampler,uv,0.0),textureSampleLevel(volumeB,linearSampler,uv,0.0),xp.p[20].w)*vec4f(select(boxFade(uv,xp.p[35].w),1.0,xp.p[19].w>.5),1.0,1.0,1.0);}
+fn cloudAt(uv:vec3f)->f32 {if(any(uv<vec3f(0.0))||any(uv>vec3f(1.0))){return 0.0;}let blend=xp.p[14].x;let fade=boxFade(uv,xp.p[35].z);if(fade==0.0){return 0.0;}if(blend==0.0){return textureSampleLevel(cloudA,linearSampler,uv,0.0).r*fade;}if(blend==1.0){return textureSampleLevel(cloudB,linearSampler,uv,0.0).r*fade;}return mix(textureSampleLevel(cloudA,linearSampler,uv,0.0).r,textureSampleLevel(cloudB,linearSampler,uv,0.0).r,blend)*fade;}
+fn volumeAt(uv0:vec3f)->vec4f {var uv=uv0;if(xp.p[19].w>.5){uv=fract(uv);}else if(any(uv<vec3f(0.0))||any(uv>vec3f(1.0))){return vec4f(0.0);}let blend=xp.p[20].w;let fade=vec4f(select(boxFade(uv,xp.p[35].w),1.0,xp.p[19].w>.5),1.0,1.0,1.0);if(blend==0.0){return textureSampleLevel(volumeA,linearSampler,uv,0.0)*fade;}if(blend==1.0){return textureSampleLevel(volumeB,linearSampler,uv,0.0)*fade;}return mix(textureSampleLevel(volumeA,linearSampler,uv,0.0),textureSampleLevel(volumeB,linearSampler,uv,0.0),blend)*fade;}
 fn cloudLight(uv:vec3f)->f32 {let count=i32(xp.p[13].w);let step=xp.p[9].xyz*.15/vec3f(9.0,xp.p[11].w,9.0);var shadow=0.0;for(var i=1;i<=8;i++){if(i>count){break;}shadow+=cloudAt(uv+step*f32(i))*.15;}return exp(-min(80.0,shadow*xp.p[11].y));}
 fn hg(c:f32,g:f32)->f32 {let g2=g*g;return (1.0-g2)/(12.56636*pow(max(1e-4,1.0+g2-2.0*g*c),1.5));}
 struct RayOut { @location(0) radiance:vec4f, @location(1) depth:f32 };
@@ -202,7 +203,7 @@ export const COMPOSITE_WGSL = WGSL_PARAMS + /*wgsl*/`
 @group(0) @binding(6) var volumeDepth:texture_2d<f32>;
 @group(0) @binding(7) var skyPrevious:texture_2d<f32>;
 fn sceneDepthAt(uv:vec2f)->f32 {let dims=vec2i(textureDimensions(sceneDepth));return textureLoad(sceneDepth,clamp(vec2i(uv*vec2f(dims)),vec2i(0),dims-1),0);}
-fn skyAt(rd:vec3f)->vec3f {let uv=vec2f(atan2(rd.z,rd.x)*.159154943+.5,acos(clamp(rd.y,-1.0,1.0))*.318309886);return mix(textureSampleLevel(skyPrevious,linearSampler,uv,0.0).rgb,textureSampleLevel(skyTexture,linearSampler,uv,0.0).rgb,xp.p[30].y);}
+fn skyAt(rd:vec3f)->vec3f {let uv=vec2f(atan2(rd.z,rd.x)*.159154943+.5,acos(clamp(rd.y,-1.0,1.0))*.318309886);let blend=xp.p[30].y;if(blend==0.0){return textureSampleLevel(skyPrevious,linearSampler,uv,0.0).rgb;}if(blend==1.0){return textureSampleLevel(skyTexture,linearSampler,uv,0.0).rgb;}return mix(textureSampleLevel(skyPrevious,linearSampler,uv,0.0).rgb,textureSampleLevel(skyTexture,linearSampler,uv,0.0).rgb,blend);}
 fn guardedSkyUV(uv:vec2f,offset:vec2f)->vec2f {let q=clamp(uv+offset,vec2f(0.0),vec2f(1.0));return select(uv,q,sceneDepthAt(q)>=1.0);}
 fn volumeUpsample(uv:vec2f,d:f32)->vec4f {
  let dims=vec2i(textureDimensions(volumeTexture));let p=uv*vec2f(dims)-.5;let base=vec2i(floor(p));let f=fract(p);var col=vec4f(0.0);var sum=0.0;
