@@ -25,10 +25,12 @@ try {
     for(const phase of ['recording','verifying']){const abort=new AbortController();const result=await buildCourseDemonstration('loom',{signal:abort.signal,onProgress(progress){if(progress.phase===phase&&progress.tick>0)abort.abort();}});cancellations.push({phase,cancelled:result.cancelled,noBundle:result.bundle===null});}
     return {runtime:navigator.userAgent,rows,cancellations,PBUnchanged:before===localStorage.getItem('websurf-runs-v2')};
   });
-  assert.equal(evidence.rows.length,52);
-  for(const row of evidence.rows){assert.equal(row.ok,true,row.course+' route '+row.routeIndex+' '+row.hz+': '+row.reason);assert.equal(row.verified,true);assert.deepEqual(row.stages,row.expectedStages);assert.equal(row.source,'Controller demonstration');assert.equal(row.status,'assisted');}
-  assert.ok(evidence.cancellations.every(row=>row.cancelled&&row.noBundle));assert.equal(evidence.PBUnchanged,true);assert.deepEqual(errors,[]);
+  // Persist every result before enforcing the gate, including adverse rows.
   const report={...evidence,engine,version:browser.version(),at:new Date().toISOString(),scope:'Actual browser numeric simulation and exact input verification with WebGL disabled. Controller-generated examples are learning references, not human runs or PB submissions. No rendering, physical input or owner acceptance claim.',errors};
   const directory=process.env.WEBSURF_DEMONSTRATION_EVIDENCE||'docs/evidence/course-demonstrations';await mkdir(directory,{recursive:true});await writeFile(directory+'/'+engine+'.json',JSON.stringify(report,null,2)+'\n');
+  for(const row of evidence.rows.filter(row=>!row.ok||!row.verified))console.error('ADVERSE',JSON.stringify(row));
+  assert.equal(evidence.rows.length,62);
+  for(const row of evidence.rows){assert.equal(row.ok,true,row.course+' route '+row.routeIndex+' '+row.hz+': '+row.reason);assert.equal(row.verified,true);assert.deepEqual(row.stages,row.expectedStages);assert.equal(row.source,'Controller demonstration');assert.equal(row.status,'assisted');}
+  assert.ok(evidence.cancellations.every(row=>row.cancelled&&row.noBundle));assert.equal(evidence.PBUnchanged,true);assert.deepEqual(errors,[]);
   console.log('Demonstrations PASS:',engine,report.rows.length,'verified route/rate examples; cancellation and unchanged PB storage.');
 }finally{await browser?.close();server.kill();}

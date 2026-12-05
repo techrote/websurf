@@ -46,13 +46,27 @@ try{
     for(let i=100;i<115;i++)await disk.put(capture(i));
     const bounded=await disk.list(),boundedStatus=disk.status;await disk.remove(bounded[0].id);const afterRemove=await disk.list();await disk.clear();const afterClear=await disk.list();
     const memory=await library.get(failed.id);library.close();disk.close();
-    return {salvaged,salvageWarning,failure,injected,memoryRetained:Boolean(memory?.bundle),afterRollback,failedID:failed.id,quotaResult,quotaWrites,afterQuota,bounded,boundedStatus,afterRemove:afterRemove.length,afterClear:afterClear.length,pb:localStorage.getItem('websurf-runs-v2')};
+    // Genuine IndexedDB on the retry, with an explicitly injected transient
+    // initial-open failure. A second connection writes while the first is in memory.
+    const retryName=ATTEMPT_DB_NAME+'-recovery-qa';let opens=0;
+    const flaky={open(...args){if(++opens===1)throw new DOMException('Injected transient open failure','UnknownError');return indexedDB.open(...args);}};
+    const recovering=await openAttemptLibrary({indexedDB:flaky,name:retryName});
+    const neighbor=await openAttemptLibrary({name:retryName});await neighbor.clear();
+    const localCapture=capture(201),neighborCapture=capture(202);
+    const local=await recovering.put(localCapture),concurrent=await neighbor.put(neighborCapture);
+    const recovered=await recovering.recoverDurable(local.id),recoveredRows=await neighbor.list();
+    const retry={opens,local,concurrent,recovered,ids:recoveredRows.map(row=>row.id),expected:[neighborCapture.id,localCapture.id],recordings:recoveredRows.filter(row=>row.recordingAvailable).length};
+    await neighbor.clear();recovering.close();neighbor.close();
+    return {retry,salvaged,salvageWarning,failure,injected,memoryRetained:Boolean(memory?.bundle),afterRollback,failedID:failed.id,quotaResult,quotaWrites,afterQuota,bounded,boundedStatus,afterRemove:afterRemove.length,afterClear:afterClear.length,pb:localStorage.getItem('websurf-runs-v2')};
   });
   assert.equal(outcomes.salvaged.length,3);assert.equal(outcomes.salvaged.filter(row=>row.recordingAvailable).length,2);assert.ok(outcomes.salvageWarning);
   assert.equal(outcomes.failure.durable,false);assert.equal(outcomes.memoryRetained,true);assert.ok(outcomes.injected>0);assert.ok(!outcomes.afterRollback.some(row=>row.id===outcomes.failedID));assert.equal(outcomes.afterRollback.filter(row=>row.recordingAvailable).length,2);
   assert.equal(outcomes.quotaResult.durable,true);assert.equal(outcomes.quotaResult.recordingStored,false);assert.match(outcomes.quotaResult.warning,/summaries/);assert.ok(outcomes.quotaWrites>0);assert.ok(outcomes.afterQuota.every(row=>!row.recordingAvailable));
+  assert.equal(outcomes.retry.opens,2);assert.equal(outcomes.retry.local.durable,false);assert.equal(outcomes.retry.concurrent.durable,true);
+  assert.equal(outcomes.retry.recovered.durable,true);assert.equal(outcomes.retry.recovered.recordingStored,true);
+  assert.deepEqual(outcomes.retry.ids.sort(),outcomes.retry.expected.sort());assert.equal(outcomes.retry.recordings,2);
   assert.equal(outcomes.bounded.length,12);assert.ok(outcomes.boundedStatus.recordingBytes<=8_000_000);assert.equal(outcomes.afterRemove,11);assert.equal(outcomes.afterClear,0);assert.equal(outcomes.pb,'PB store must remain untouched');assert.deepEqual(errors,[]);
-  const evidence={status:'PASS',engine,browser:browser.version(),scope:'Native '+engine+' IndexedDB transactions with WebGL disabled. Failure and quota paths use explicitly injected browser API exceptions; no claim that the physical device quota was exhausted.',reloadPersistence:true,concurrentWriters:true,closedConnectionReopened:true,damagedPayloadSummary:true,invalidNeighborIgnored:true,atomicRollback:true,memoryFallback:true,quotaSummaryFallback:true,summaryLimit:12,observedPayloadBytes:outcomes.boundedStatus.recordingBytes,PBStoreUnchanged:true,remove:true,clear:true,errors};
+  const evidence={status:'PASS',engine,browser:browser.version(),scope:'Native '+engine+' IndexedDB transactions with WebGL disabled. Failure and quota paths use explicitly injected browser API exceptions; no claim that the physical device quota was exhausted.',reloadPersistence:true,concurrentWriters:true,closedConnectionReopened:true,damagedPayloadSummary:true,invalidNeighborIgnored:true,atomicRollback:true,memoryFallback:true,quotaSummaryFallback:true,explicitDurableRecoveryWithConcurrentWriter:true,summaryLimit:12,observedPayloadBytes:outcomes.boundedStatus.recordingBytes,PBStoreUnchanged:true,remove:true,clear:true,errors};
   if(directory){await mkdir(directory,{recursive:true});await writeFile(directory+'/qualification.json',JSON.stringify(evidence,null,2)+'\n');}
   console.log(JSON.stringify(evidence,null,2));console.log('Attempt library native IndexedDB qualification PASS');
 }finally{await browser?.close();server.kill();}

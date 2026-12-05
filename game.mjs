@@ -687,7 +687,14 @@ async function inspectAttempt() {
     if (!sim.state.done) pause('Attempt opened in Replay Theatre');
     const replay = JSON.parse(run.exportReplay());
     const transfer = stageTheatreReplay({replay, course: documentMap, context: {label: documentMap.name + ' / latest attempt', source: 'Game result', status: run.result?.status || run.status, reason: run.result?.reason || ''}});
-    const saved = await keepAttempt({label: 'Inspected line', replay});
+    let saved = await keepAttempt({label: 'Inspected line', replay});
+    // A busy renderer may have coincided with a transient storage failure.
+    // Attempt one explicit durable recovery before leaving this document.
+    // The theatre's session-transfer fallback remains available.
+    if (saved?.ok && !saved.durable && saved.id) {
+      saved = await (await attemptLibrary).recoverDurable(saved.id);
+      if (saved.warning) attemptStatus(saved.warning);
+    }
     if (transfer.ok) location.href = transfer.href;
     else if (saved?.ok && saved.durable && saved.recordingStored) location.href = 'replay-theatre.html?attempt=' + encodeURIComponent(saved.id);
     else throw Error(transfer.reason + ' Export the run and course to inspect it from a file.');

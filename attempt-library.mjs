@@ -53,10 +53,14 @@ export async function openAttemptLibrary({indexedDB=defaultFactory(),name=ATTEMP
   const enqueue=action=>{const next=queued.then(action);queued=next.catch(()=>{});return next;};
   const adopt=result=>{records=result.records;if(result.warning)warning=result.warning;};
   const fallBack=message=>{db?.close();db=null;mode='memory';warning=message||sessionWarning;};
+  function attach(connection){
+    db=connection;mode='indexeddb';warning='';
+    connection.onversionchange=()=>{connection.close();if(db===connection){db=null;mode='suspended';warning='Attempt storage changed in another tab; the next action will reopen it.';}};
+  }
   async function ensure(){
     if(mode!=='suspended')return;
-    const opened=await connect(indexedDB,name,timeout);db=opened.db;warning=opened.warning;mode=db?'indexeddb':'memory';
-    if(db){const connection=db;connection.onversionchange=()=>{connection.close();if(db===connection){db=null;mode='suspended';warning='Attempt storage changed in another tab; the next action will reopen it.';}};}
+    const opened=await connect(indexedDB,name,timeout);
+    if(opened.db)attach(opened.db);else{db=null;warning=opened.warning;mode='memory';}
   }
   async function refresh(){
     await ensure();if(!db)return;
@@ -81,12 +85,35 @@ export async function openAttemptLibrary({indexedDB=defaultFactory(),name=ATTEMP
     return {ok:true,id:id||null,durable:mode==='indexeddb',recordingStored:Boolean(retained?.bundleJSON),warning,
       droppedRecordings:result?.droppedRecordings||0,droppedSummaries:result?.droppedSummaries||0};
   }
+  // Explicit retry at a navigation boundary, not a silent replacement of
+  // the memory-fallback contract. Preserve all retained session rows and merge
+  // with fresh durable rows in one transaction; never overwrite from a stale snapshot.
+  async function recoverDurable(id){
+    if(db){await refresh();if(db)return retainedOutcome(id);}
+    const opened=await connect(indexedDB,name,timeout);
+    if(!opened.db){warning=opened.warning||sessionWarning;return retainedOutcome(id);}
+    const session=records.slice();
+    try{
+      const result=await transaction(opened.db,current=>[...session,...current]);
+      attach(opened.db);adopt(result);
+      return retainedOutcome(id);
+    }catch(error){
+      opened.db.close();db=null;mode='memory';records=session;
+      warning='Attempt storage retry failed; recordings last for this page session only: '+(error?.message||'unknown failure');
+      return retainedOutcome(id);
+    }
+  }
+  function retainedOutcome(id){
+    const retained=id?records.find(record=>record.id===id):null;
+    return {ok:!id||Boolean(retained),id:id||null,durable:mode==='indexeddb',recordingStored:Boolean(retained?.bundleJSON),warning};
+  }
   await refresh();
   const api={
     put(captured){
       let incoming;try{incoming=normalizeAttempt(structuredClone(captured),{salvage:false}).record;}catch(error){return Promise.resolve({ok:false,id:null,durable:false,recordingStored:false,warning:'Attempt could not be saved: '+error.message});}
       return enqueue(()=>mutate(current=>[incoming,...current],incoming.id));
     },
+    recoverDurable(id){return enqueue(()=>recoverDurable(id));},
     list(){return enqueue(async()=>{await refresh();return records.map(summarizeAttempt);});},
     get(id){return enqueue(async()=>{await refresh();return exposeAttempt(records.find(record=>record.id===id));});},
     remove(id){return enqueue(()=>mutate(current=>current.filter(record=>record.id!==id)));},

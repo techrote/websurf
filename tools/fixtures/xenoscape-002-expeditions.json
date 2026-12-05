@@ -1,0 +1,152 @@
+[
+  {
+    "id": "abyssal-river-entry",
+    "kind": "Expedition traversal",
+    "title": "abyssal river — entry",
+    "course": "abyssal-river",
+    "view": "route",
+    "routeFraction": 0.1,
+    "quality": "balanced",
+    "freshRenderer": true
+  },
+  {
+    "id": "abyssal-river-middle",
+    "kind": "Expedition traversal",
+    "title": "abyssal river — middle",
+    "course": "abyssal-river",
+    "view": "route",
+    "routeFraction": 0.45,
+    "quality": "balanced",
+    "freshRenderer": false
+  },
+  {
+    "id": "abyssal-river-culmination",
+    "kind": "Expedition traversal",
+    "title": "abyssal river — culmination",
+    "course": "abyssal-river",
+    "view": "route",
+    "routeFraction": 0.86,
+    "quality": "balanced",
+    "freshRenderer": false
+  },
+  {
+    "id": "cellular-scar-entry",
+    "kind": "Expedition traversal",
+    "title": "cellular scar — entry",
+    "course": "cellular-scar",
+    "view": "route",
+    "routeFraction": 0.1,
+    "quality": "balanced",
+    "freshRenderer": true
+  },
+  {
+    "id": "cellular-scar-middle",
+    "kind": "Expedition traversal",
+    "title": "cellular scar — middle",
+    "course": "cellular-scar",
+    "view": "route",
+    "routeFraction": 0.45,
+    "quality": "balanced",
+    "freshRenderer": false
+  },
+  {
+    "id": "cellular-scar-culmination",
+    "kind": "Expedition traversal",
+    "title": "cellular scar — culmination",
+    "course": "cellular-scar",
+    "view": "route",
+    "routeFraction": 0.86,
+    "quality": "balanced",
+    "freshRenderer": false
+  },
+  {
+    "id": "prism-watershed-entry",
+    "kind": "Expedition traversal",
+    "title": "prism watershed — entry",
+    "course": "prism-watershed",
+    "view": "route",
+    "routeFraction": 0.1,
+    "quality": "balanced",
+    "freshRenderer": true
+  },
+  {
+    "id": "prism-watershed-middle",
+    "kind": "Expedition traversal",
+    "title": "prism watershed — middle",
+    "course": "prism-watershed",
+    "view": "route",
+    "routeFraction": 0.45,
+    "quality": "balanced",
+    "freshRenderer": false
+  },
+  {
+    "id": "prism-watershed-culmination",
+    "kind": "Expedition traversal",
+    "title": "prism watershed — culmination",
+    "course": "prism-watershed",
+    "view": "route",
+    "routeFraction": 0.86,
+    "quality": "balanced",
+    "freshRenderer": false
+  },
+  {
+    "id": "terminal-cathedral-entry",
+    "kind": "Expedition traversal",
+    "title": "terminal cathedral — entry",
+    "course": "terminal-cathedral",
+    "view": "route",
+    "routeFraction": 0.1,
+    "quality": "balanced",
+    "freshRenderer": true
+  },
+  {
+    "id": "terminal-cathedral-middle",
+    "kind": "Expedition traversal",
+    "title": "terminal cathedral — middle",
+    "course": "terminal-cathedral",
+    "view": "route",
+    "routeFraction": 0.45,
+    "quality": "balanced",
+    "freshRenderer": false
+  },
+  {
+    "id": "terminal-cathedral-culmination",
+    "kind": "Expedition traversal",
+    "title": "terminal cathedral — culmination",
+    "course": "terminal-cathedral",
+    "view": "route",
+    "routeFraction": 0.86,
+    "quality": "balanced",
+    "freshRenderer": false
+  },
+  {
+    "id": "cloudfall-expanse-entry",
+    "kind": "Expedition traversal",
+    "title": "cloudfall expanse — entry",
+    "course": "cloudfall-expanse",
+    "view": "route",
+    "routeFraction": 0.1,
+    "quality": "balanced",
+    "freshRenderer": true
+  },
+  {
+    "id": "cloudfall-expanse-middle",
+    "kind": "Expedition traversal",
+    "title": "cloudfall expanse — middle",
+    "course": "cloudfall-expanse",
+    "view": "route",
+    "routeFraction": 0.45,
+    "quality": "balanced",
+    "freshRenderer": false
+  },
+  {
+    "id": "cloudfall-expanse-culmination",
+    "kind": "Expedition traversal",
+    "title": "cloudfall expanse — culmination",
+    "course": "cloudfall-expanse",
+    "view": "route",
+    "routeFraction": 0.86,
+    "quality": "balanced",
+    "freshRenderer": false
+  }
+]
