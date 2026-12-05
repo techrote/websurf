@@ -100,3 +100,22 @@ jobs:
           name: xenoscape-002-visual-${{ matrix.backend }}-${{ env.CANDIDATE }}
           path: ${{ runner.temp }}/visual/
           if-no-files-found: warn
+  focused-expedition-witnesses:
+    if: github.event.pull_request.head.ref == 'renaissance/xenoscape-performance-002'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Witness every new physical route at both rates
+        run: node tools/xenoscape-002-route-study.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xenoscape-002-route-study-${{ env.CANDIDATE }}
+          path: artifacts/xenoscape-002-route-study/
+          if-no-files-found: warn
