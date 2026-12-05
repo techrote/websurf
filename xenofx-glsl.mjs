@@ -22,7 +22,28 @@ vec4 hv4(ivec4 p){uint h=h4i(p);return vec4(hf(pcg1(h)),hf(pcg1(h^0x68bc21ebu)),
 vec4 fade4(vec4 t){return t*t*t*(t*(t*6.0-15.0)+10.0);}
 float valueNoise4(vec4 p){ivec4 b=ivec4(floor(p));vec4 f=fade4(fract(p));float sum=0.0;for(int w=0;w<2;w++){for(int z=0;z<2;z++){for(int y=0;y<2;y++){for(int x=0;x<2;x++){ivec4 o=ivec4(x,y,z,w);vec4 q=vec4(float(x),float(y),float(z),float(w)),wt=mix(vec4(1.0)-f,f,q);sum+=hf(h4i(b+o))*wt.x*wt.y*wt.z*wt.w;}}}}return sum;}
 float noise4Fbm(vec4 p,float detail,float roughness,float lacunarity){float amp=1.0,scale=1.0,total=0.0,norm=0.0;int whole=int(clamp(floor(detail),0.0,15.0));for(int i=0;i<16;i++){if(i>whole)break;total+=valueNoise4(p*scale)*amp;norm+=amp;amp*=roughness;scale*=lacunarity;}float rem=clamp(detail-floor(detail),0.0,1.0);if(rem>0.0&&whole<15){total+=valueNoise4(p*scale)*amp*rem;norm+=amp*rem;}return total/max(norm,1e-5);}
-float voronoi4(vec4 p){ivec4 cell=ivec4(floor(p));vec4 local=fract(p);float best=1e9;for(int w=-1;w<=1;w++){for(int z=-1;z<=1;z++){for(int y=-1;y<=1;y++){for(int x=-1;x<=1;x++){ivec4 o=ivec4(x,y,z,w);vec4 point=vec4(o)+hv4(cell+o);best=min(best,length(point-local));}}}}return best;}
+// Same conservative unit-cell bound as the WGSL implementation.
+float voronoi4(vec4 p){
+ ivec4 cell=ivec4(floor(p));vec4 local=fract(p),neg=local*local,pos=(1.0-local)*(1.0-local);
+ vec4 lower[3];lower[0]=neg;lower[1]=vec4(0.0);lower[2]=pos;
+ float best=length(hv4(cell)-local);
+ for(int w=0;w<3;w++){
+  float bw=lower[w].w;if(bw>best*best+1e-5)continue;
+  for(int z=0;z<3;z++){
+   float bz=bw+lower[z].z;if(bz>best*best+1e-5)continue;
+   for(int y=0;y<3;y++){
+    float by=bz+lower[y].y;if(by>best*best+1e-5)continue;
+    for(int x=0;x<3;x++){
+     if(x==1&&y==1&&z==1&&w==1)continue;
+     if(by+lower[x].x>best*best+1e-5)continue;
+     ivec4 o=ivec4(x-1,y-1,z-1,w-1);vec4 point=vec4(o)+hv4(cell+o);
+     best=min(best,length(point-local));
+    }
+   }
+  }
+ }
+ return best;
+}
 float voronoiFbm4(vec4 p,float detail,float roughness,float lacunarity){float amp=1.0,scale=1.0,total=0.0,norm=0.0;int whole=int(clamp(floor(detail),0.0,15.0));for(int i=0;i<16;i++){if(i>whole)break;total+=voronoi4(p*scale)*amp;norm+=amp;amp*=roughness;scale*=lacunarity;}float rem=clamp(detail-floor(detail),0.0,1.0);if(rem>0.0&&whole<15){total+=voronoi4(p*scale)*amp*rem;norm+=amp*rem;}return total/max(norm*1.5,1e-5);}
 float mapRange(float v,float a,float b,float c,float d){if(abs(b-a)<1e-5)return c;float t=(v-a)/(b-a);return clamp(mix(c,d,t),min(c,d),max(c,d));}
 `;
@@ -32,10 +53,12 @@ uniform float layer;uniform float cacheEdge;out vec4 outColor;
 float cloudDensity(vec3 pos){
  float time=xp[27].x,densityParam=xp[10].x,factorMacro=xp[10].y,scale=xp[10].z,altitude=xp[10].w,detail=xp[11].x,cloudHeight=max(.001,xp[11].w);
  vec3 objPos=vec3(pos.x,pos.z,pos.y);float Z=1.0-clamp(pos.y/cloudHeight,0.0,1.0);
+ float cutoff=mapRange(Z,altitude*scale,0.0,0.0,1.0),falloff=mapRange(Z,0.0,altitude,0.0,1.0);
+ if(densityParam<=0.0||cutoff>=1.0||falloff<=0.0)return 0.0;
  float altRamp=mapRange(Z,0.0,altitude/5.0,.8,1.0);float stage1Noise=noise4Fbm(vec4(objPos/max(.001,scale),time)*2.0,0.0,.5,2.0);float altitudeMask=clamp(altRamp*stage1Noise,0.0,1.0);
  float v1=voronoiFbm4(vec4(objPos/max(.001,scale),time)*5.0,detail,.5,3.0);float v1mapped=mapRange(v1,0.0,.75,factorMacro*-.4,factorMacro);float stage2=clamp(altitudeMask+clamp(v1mapped*.5,0.0,1.0),0.0,1.0);
  float v2=voronoiFbm4(vec4(objPos/max(.001,scale),time)*2.0,detail*5.0,.75,2.5);float v2mapped=mapRange(v2,0.0,1.0,-.25,1.0);float stage3=clamp(stage2+v2mapped,0.0,1.0);
- float cutoff=mapRange(Z,altitude*scale,0.0,0.0,1.0);float shaped=clamp(stage3-cutoff,0.0,1.0);float falloff=mapRange(Z,0.0,altitude,0.0,1.0);return shaped*falloff*densityParam*5.0;
+ float shaped=clamp(stage3-cutoff,0.0,1.0);return shaped*falloff*densityParam*5.0;
 }
 void main(){vec3 uvw=vec3(vUv,(layer+.5)/cacheEdge);float h=max(.001,xp[11].w);vec3 pos=vec3((uvw.x-.5)*9.0,uvw.y*h,(uvw.z-.5)*9.0);outColor=vec4(cloudDensity(pos+vec3(xp[23].w*.013,0.0,xp[23].w*.017)),0.0,0.0,1.0);}
 `;
