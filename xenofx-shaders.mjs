@@ -16,7 +16,7 @@ export const XENO_UNIFORM_LAYOUT = Object.freeze({
   volumeDensityShape:17, volumeSourcesWarp:18, volumeOptics:19, volumeColorBlend:20,
   skyWave:21, material:22, materialDetailsSeed:23, optics:24, effects:25,
   history:26, cacheTime:27, quality:28, skyShape:29, cloudDepth:30,
-  noixtur:31, noixturTintPattern:32, fresnel:33, materialSampling:34, materialSky:35,
+  noixtur:31, noixturTintPattern:32, fresnel:33, materialSampling:34, materialSky:35, rayResolution:36,
 });
 const f = (x,d=0) => Number.isFinite(Number(x)) ? Number(x) : d;
 const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
@@ -67,6 +67,7 @@ export function packXenoParams(profile = {}, frame = {}, plan = {}, state = {}, 
   put(33,[.04,.96,.65,f(material.reflection,.25)]);
   put(34,[f(material.roughness,.55),Math.max(0,XENO_MATERIAL_BLENDS.indexOf(material.blend)),state.atlasReady?1:0,f(state.materialSkyBlend,1)]);
   put(35,[Math.max(0,(plan.skyMipCount||1)-1),0,clamp(f(cloud.edgeFade,.08),0,.25),clamp(f(volume.edgeFade,.08),0,.25)]);
+  put(36,[Math.max(1,plan.rayWidth||1),Math.max(1,plan.rayHeight||1),0,0]);
   return target;
 }
 
@@ -167,11 +168,19 @@ fn cloudAt(uv:vec3f)->f32 {if(any(uv<vec3f(0.0))||any(uv>vec3f(1.0))){return 0.0
 fn volumeAt(uv0:vec3f)->vec4f {var uv=uv0;if(xp.p[19].w>.5){uv=fract(uv);}else if(any(uv<vec3f(0.0))||any(uv>vec3f(1.0))){return vec4f(0.0);}let blend=xp.p[20].w;let fade=vec4f(select(boxFade(uv,xp.p[35].w),1.0,xp.p[19].w>.5),1.0,1.0,1.0);if(blend==0.0){return textureSampleLevel(volumeA,linearSampler,uv,0.0)*fade;}if(blend==1.0){return textureSampleLevel(volumeB,linearSampler,uv,0.0)*fade;}return mix(textureSampleLevel(volumeA,linearSampler,uv,0.0),textureSampleLevel(volumeB,linearSampler,uv,0.0),blend)*fade;}
 fn cloudLight(uv:vec3f)->f32 {let count=i32(xp.p[13].w);let step=xp.p[9].xyz*.15/vec3f(9.0,xp.p[11].w,9.0);var shadow=0.0;for(var i=1;i<=8;i++){if(i>count){break;}shadow+=cloudAt(uv+step*f32(i))*.15;}return exp(-min(80.0,shadow*xp.p[11].y));}
 fn hg(c:f32,g:f32)->f32 {let g2=g*g;return (1.0-g2)/(12.56636*pow(max(1e-4,1.0+g2-2.0*g*c),1.5));}
-struct RayOut { @location(0) radiance:vec4f, @location(1) depth:f32 };
+struct RayOut { @location(0) radiance:vec4f, @location(1) depth:vec2f };
 @fragment fn main(v:XenoQuad)->RayOut {
- var out:RayOut;out.radiance=vec4f(0.0);out.depth=xp.p[3].w;
+ var out:RayOut;out.radiance=vec4f(0.0);
  let ro=xp.p[0].xyz;let rd=cameraRay(v.uv);let dims=vec2i(textureDimensions(sceneDepth));let dep=textureLoad(sceneDepth,clamp(vec2i(v.uv*vec2f(dims)),vec2i(0),dims-1),0);
- let sceneD=metricDepth(dep,rd);let hasCloud=xp.p[14].w>.5;let hasVolume=xp.p[15].w>.5;
+ let sceneD=metricDepth(dep,rd);
+ // Publish the exact low-resolution sample-centre scene distance consumed by
+ // the four-tap full-resolution bilateral reconstruction. Use the same
+ // pixel-centre formula as the compositor, including its nearest depth lookup.
+ // Keep the original interpolated ray UV for radiance and weighted depth.
+ let q=(floor(v.position.xy)+.5)/xp.p[36].xy;
+ let qDepth=textureLoad(sceneDepth,clamp(vec2i(q*vec2f(dims)),vec2i(0),dims-1),0);
+ out.depth=vec2f(xp.p[3].w,metricDepth(qDepth,cameraRay(q)));
+ let hasCloud=xp.p[14].w>.5;let hasVolume=xp.p[15].w>.5;
  var cs=vec2f(1e20,-1e20);var vs=cs;
  if(hasCloud){cs=boxHit(ro,rd,xp.p[12].xyz,xp.p[13].xyz);}
  if(hasVolume){vs=boxHit(ro,rd,xp.p[15].xyz,xp.p[16].xyz);if(xp.p[19].w>.5){vs=vec2f(0.0,min(sceneD,xp.p[3].w*.7));}}
@@ -190,7 +199,7 @@ struct RayOut { @location(0) radiance:vec4f, @location(1) depth:f32 };
   let sigma=(sigmaC+sigmaV)*xp.p[4].w;if(sigma<.0000001){continue;}let alpha=1.0-exp(-min(40.0,sigma*stepWorld));let weight=trans*alpha;
   let lit=(lc*sigmaC+lv*sigmaV)/max(.0000001,sigmaC+sigmaV);color+=weight*lit;depthSum+=weight*t;trans*=1.0-alpha;
  }
- let opacity=1.0-trans;out.radiance=vec4f(min(color,vec3f(60000.0)),sat(opacity));if(opacity>.0001){out.depth=depthSum/opacity;}return out;
+ let opacity=1.0-trans;out.radiance=vec4f(min(color,vec3f(60000.0)),sat(opacity));if(opacity>.0001){out.depth.x=depthSum/opacity;}return out;
 }
 `;
 
@@ -207,15 +216,30 @@ fn skyAt(rd:vec3f)->vec3f {let uv=vec2f(atan2(rd.z,rd.x)*.159154943+.5,acos(clam
 fn guardedSkyUV(uv:vec2f,offset:vec2f)->vec2f {let q=clamp(uv+offset,vec2f(0.0),vec2f(1.0));return select(uv,q,sceneDepthAt(q)>=1.0);}
 fn volumeUpsample(uv:vec2f,d:f32)->vec4f {
  let dims=vec2i(textureDimensions(volumeTexture));let p=uv*vec2f(dims)-.5;let base=vec2i(floor(p));let f=fract(p);var col=vec4f(0.0);var sum=0.0;
- for(var y=0;y<2;y++){for(var x=0;x<2;x++){let pixel=clamp(base+vec2i(x,y),vec2i(0),dims-1);let q=(vec2f(pixel)+.5)/vec2f(dims);let a=textureLoad(volumeTexture,pixel,0);let other=metricDepth(sceneDepthAt(q),cameraRay(q));let vd=textureLoad(volumeDepth,pixel,0).r;let spatial=select(1.0-f.x,f.x,x==1)*select(1.0-f.y,f.y,y==1);let edge=exp(-min(30.0,abs(other-d)/max(1.0,d)*40.0));let visible=select(1.0,0.0,vd>d+max(1.0,xp.p[30].x));let w=spatial*edge*visible;col+=a*w;sum+=w;}}
+ for(var y=0;y<2;y++){for(var x=0;x<2;x++){
+  let spatial=select(1.0-f.x,f.x,x==1)*select(1.0-f.y,f.y,y==1);if(spatial==0.0){continue;}
+  let pixel=clamp(base+vec2i(x,y),vec2i(0),dims-1);
+  let depths=textureLoad(volumeDepth,pixel,0).rg;
+  if(depths.x>d+max(1.0,xp.p[30].x)){continue;}
+  let edge=exp(-min(30.0,abs(depths.y-d)/max(1.0,d)*40.0));let w=spatial*edge;
+  col+=textureLoad(volumeTexture,pixel,0)*w;sum+=w;
+ }}
  return col/max(.00001,sum);
 }
 @fragment fn main(v:XenoQuad)->@location(0) vec4f {
- let rd=cameraRay(v.uv);let dep=sceneDepthAt(v.uv);let d=metricDepth(dep,rd);let sky=skyAt(rd);var c=textureSampleLevel(sceneColor,linearSampler,v.uv,0.0).rgb;
- if(dep>=1.0){c=sky;if(xp.p[25].y>0.0){let offset=sin(v.uv.yx*17.0+xp.p[0].w*.1)*xp.p[25].y*xp.p[4].w;c=vec3f(skyAt(cameraRay(guardedSkyUV(v.uv,offset*1.15))).r,skyAt(cameraRay(guardedSkyUV(v.uv,offset))).g,skyAt(cameraRay(guardedSkyUV(v.uv,offset*.85))).b);}}else{let fog=1.0-exp(-d*xp.p[24].w*xp.p[25].x*.00002);c=mix(c,sky,sat(fog));}
- if(xp.p[14].w>.5||xp.p[15].w>.5){let vol=volumeUpsample(v.uv,d);c=c*(1.0-vol.a)+vol.rgb;}
- if(xp.p[28].w>.5&&xp.p[28].w<1.5){c=vec3f(log2(1.0+d)/log2(1.0+xp.p[3].w));}
- if(xp.p[28].w>1.5&&xp.p[28].w<2.5){c=volumeUpsample(v.uv,d).rgb;}
+ let rd=cameraRay(v.uv);let dep=sceneDepthAt(v.uv);let d=metricDepth(dep,rd);
+ let hasRay=xp.p[14].w>.5||xp.p[15].w>.5;
+ if(xp.p[28].w>.5&&xp.p[28].w<1.5){return vec4f(vec3f(clamp(log2(1.0+d)/log2(1.0+xp.p[3].w),0.0,60000.0)),1.0);}
+ if(xp.p[28].w>1.5&&xp.p[28].w<2.5){if(!hasRay){return vec4f(0.0,0.0,0.0,1.0);}return vec4f(clamp(volumeUpsample(v.uv,d).rgb,vec3f(0.0),vec3f(60000.0)),1.0);}
+ var c=vec3f(0.0);
+ if(dep>=1.0){
+  if(xp.p[25].y>0.0){let offset=sin(v.uv.yx*17.0+xp.p[0].w*.1)*xp.p[25].y*xp.p[4].w;c=vec3f(skyAt(cameraRay(guardedSkyUV(v.uv,offset*1.15))).r,skyAt(cameraRay(guardedSkyUV(v.uv,offset))).g,skyAt(cameraRay(guardedSkyUV(v.uv,offset*.85))).b);}
+  else{c=skyAt(rd);}
+ }else{
+  c=textureSampleLevel(sceneColor,linearSampler,v.uv,0.0).rgb;
+  let fog=sat(1.0-exp(-d*xp.p[24].w*xp.p[25].x*.00002));if(fog>0.0){c=mix(c,skyAt(rd),fog);}
+ }
+ if(hasRay){let vol=volumeUpsample(v.uv,d);c=c*(1.0-vol.a)+vol.rgb;}
  return vec4f(clamp(c,vec3f(0.0),vec3f(60000.0)),1.0);
 }
 `;
