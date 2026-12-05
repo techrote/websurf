@@ -50,7 +50,7 @@ export function courseGuidanceOptions(document, route) {
   if(document.id==='foundry-ii-flow')return Object.freeze({lookahead:900,faceFraction:.55,side:1});
   if(document.id==='redstone-gorge'||document.id==='verdant-watershed')return Object.freeze({lookahead:500,faceFraction:.15,side:1});
   if(document.id==='long-rift')return Object.freeze({lookahead:1500,faceFraction:.1,side:1});
-  if(['cellular-descent','planetfall','infinite-cathedral'].includes(document.id))return Object.freeze({lookahead:1500,faceFraction:.1,side:1});
+  if(['cellular-descent','planetfall','infinite-cathedral','abyssal-river','cellular-scar','prism-watershed','terminal-cathedral','cloudfall-expanse'].includes(document.id))return Object.freeze({lookahead:1500,faceFraction:.1,side:1});
   if(['nebular-gorge','spectral-watershed'].includes(document.id))return Object.freeze({lookahead:900,faceFraction:.15,side:1});
   return Object.freeze({lookahead:300});
 }
@@ -67,6 +67,6 @@ export function courseGuidanceCandidates(document,route) {
   }
   if(document.id==='redstone-gorge'||document.id==='verdant-watershed')alternates.push({...primary,faceFraction:.1},{...primary,faceFraction:.2},{...primary,lookahead:900,faceFraction:.08});
   if(document.id==='long-rift')alternates.push({...primary,faceFraction:.08},{...primary,faceFraction:.15},{...primary,lookahead:1300,faceFraction:.08});
-  if(['cellular-descent','planetfall','infinite-cathedral','nebular-gorge','spectral-watershed'].includes(document.id))alternates.push({...primary,faceFraction:.08},{...primary,lookahead:1100,faceFraction:.1},{...primary,lookahead:700,faceFraction:.15});
+  if(['cellular-descent','planetfall','infinite-cathedral','nebular-gorge','spectral-watershed','abyssal-river','cellular-scar','prism-watershed','terminal-cathedral','cloudfall-expanse'].includes(document.id))alternates.push({...primary,faceFraction:.08},{...primary,lookahead:1100,faceFraction:.1},{...primary,lookahead:700,faceFraction:.15});
   return Object.freeze([primary,...alternates.map(x=>Object.freeze(x))]);
 }

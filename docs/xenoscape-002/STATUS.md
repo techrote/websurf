@@ -27,3 +27,10 @@ The isolated Node binding-cache tests passed (3/3, Node v22.16.0); a mock 10,000
 
 ## Owner trial, only after a successful package campaign
 Extract the source-matched owner-evaluator artifact and run start-websurf.cmd; use the URL printed by the server. Begin at Classic, then compare Balanced and Performance at identical 1920x1080 settings. Use Follow course atmosphere on the ten expedition routes; keep temporal reconstruction disabled. Export XenoFX diagnostics, including bindingCache and textureViewsCreated. Record device, actual backend and matched frame cost distributions. This checkpoint does not claim physical presentation cadence, VSync bypass, 60 FPS, subjective acceptance or new route completion.
+
+## Checkpoint 2 — geometry and replay recovery
+The exact first successor PR run [47420652115](https://github.com/techrote/websurf/actions/runs/47420652115) failed across all four application lanes because the new 3200/3250-unit quarter-turn radii exceeded the unchanged 5000-unit stage limit. The extracted-package job was skipped. Isolated binding/bloom tests ran within the failed Node campaign; no integrated pass is inferred.
+
+Only the five appended route radii are changed to 3100. An independently executed centreline arithmetic preflight found all 90 new stage origins within ±12000 and all stage lengths within 200–5000; maximum quarter turn 4869.468613. Lengths: Abyssal River 73016.812, Cellular Scar 71816.812, Prism Watershed 72416.812, Terminal Cathedral 72116.812, Cloudfall Expanse 71966.812. This is a geometric preflight, not execution of the full course compiler or physics.
+
+Added the established long-horseshoe 1500-unit/0.1-face guidance to the new route identities, with inherited alternate demonstration guides. Added all five routes to the curated ordinary-input demonstration inventory (26 courses, 62 route/rate rows). The exact previous five expedition document hashes have been added as a regression gate alongside the original 34-course digest. New movement and replay qualification must execute; the 60-second example and 80-second witness limits remain unchanged. No several-minute traversal claim.
