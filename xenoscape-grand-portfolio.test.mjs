@@ -3,7 +3,7 @@ import test from 'node:test';
 import {createHash} from 'node:crypto';
 import {getCourse,courses,compileCourse} from './courses.mjs';
 import {GRAND_PORTFOLIO_IDS,GRAND_PORTFOLIO_GUIDES,makeGrandPortfolioCourse,inspectGrandPortfolio} from './xenoscape-grand-portfolio.mjs';
-import {getXenoscapeCourseVisuals,grandLandmarkClearance,validateXenoscapeVisuals} from './xenoscape-course-visuals.mjs';
+import {getXenoscapeCourseVisuals,grandLandmarkClearance,grandLandscapeEnvelope,validateXenoscapeVisuals} from './xenoscape-course-visuals.mjs';
 import {courseGuidanceOptions} from './route-guidance.mjs';
 const expected={
  'amber-switchbacks':['c79036d7350dafbc8af563065ae2d9f36ac061105d2bbb036edc36e26c2743be',52,195757.51949093124],
@@ -23,7 +23,8 @@ test('new landmarks have conservative 64-unit horizontal clearance from every ac
  for(const id of GRAND_PORTFOLIO_IDS){
   const doc=getCourse(id),sidecar=validateXenoscapeVisuals(getXenoscapeCourseVisuals(id)),clear=grandLandmarkClearance(doc);
   assert.ok(sidecar.landmarks.length>=50&&sidecar.landmarks.length<=160,id+' count '+sidecar.landmarks.length);
-  assert.ok(sidecar.landmarks.every(l=>clear(l)),id+' visual-only exclusion');
+  const envelope=grandLandscapeEnvelope(doc);
+  assert.ok(sidecar.landmarks.every(l=>l.type==='fractured-basin'?l.position[1]+l.size[1]*.5<=envelope.killY-950:clear(l)),id+' visual-only exclusion');
   assert.ok(sidecar.landmarks.every(l=>l.colliding===false));
   assert.ok(new Set(sidecar.landmarks.map(l=>l.type)).size>=3);
   assert.ok(!clear({position:doc.stages[0].slice(0,3),size:[100,100,100],yaw:0}));

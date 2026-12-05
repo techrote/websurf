@@ -1,0 +1,174 @@
+[
+  {
+    "id": "open-valley-descent-rider",
+    "kind": "First-person actual rider",
+    "title": "open-valley-descent — rider line",
+    "course": "open-valley-descent",
+    "view": "route",
+    "routeFraction": 0.47,
+    "quality": "balanced",
+    "freshRenderer": true
+  },
+  {
+    "id": "open-valley-descent-elevated",
+    "kind": "Elevated scenic review",
+    "title": "open-valley-descent — landscape context",
+    "course": "open-valley-descent",
+    "view": "route-chase",
+    "routeFraction": 0.27,
+    "quality": "balanced"
+  },
+  {
+    "id": "open-valley-descent-overview",
+    "kind": "Clear-air physical overview",
+    "title": "open-valley-descent — geometry and distant geology",
+    "course": "open-valley-descent",
+    "view": "overview",
+    "routeFraction": 0.5,
+    "quality": "performance",
+    "preset": "aster-strata",
+    "edits": [
+      [
+        "clouds.enabled",
+        false
+      ],
+      [
+        "volume.enabled",
+        false
+      ],
+      [
+        "optics.fog",
+        0
+      ]
+    ]
+  },
+  {
+    "id": "amber-switchbacks-rider",
+    "kind": "First-person actual rider",
+    "title": "amber-switchbacks — rider line",
+    "course": "amber-switchbacks",
+    "view": "route",
+    "routeFraction": 0.47,
+    "quality": "balanced",
+    "freshRenderer": true
+  },
+  {
+    "id": "amber-switchbacks-elevated",
+    "kind": "Elevated scenic review",
+    "title": "amber-switchbacks — landscape context",
+    "course": "amber-switchbacks",
+    "view": "route-chase",
+    "routeFraction": 0.27,
+    "quality": "balanced"
+  },
+  {
+    "id": "amber-switchbacks-overview",
+    "kind": "Clear-air physical overview",
+    "title": "amber-switchbacks — geometry and distant geology",
+    "course": "amber-switchbacks",
+    "view": "overview",
+    "routeFraction": 0.5,
+    "quality": "performance",
+    "preset": "amber-clearreach",
+    "edits": [
+      [
+        "clouds.enabled",
+        false
+      ],
+      [
+        "volume.enabled",
+        false
+      ],
+      [
+        "optics.fog",
+        0
+      ]
+    ]
+  },
+  {
+    "id": "prismatic-longwater-rider",
+    "kind": "First-person actual rider",
+    "title": "prismatic-longwater — rider line",
+    "course": "prismatic-longwater",
+    "view": "route",
+    "routeFraction": 0.47,
+    "quality": "balanced",
+    "freshRenderer": true
+  },
+  {
+    "id": "prismatic-longwater-elevated",
+    "kind": "Elevated scenic review",
+    "title": "prismatic-longwater — landscape context",
+    "course": "prismatic-longwater",
+    "view": "route-chase",
+    "routeFraction": 0.27,
+    "quality": "balanced"
+  },
+  {
+    "id": "prismatic-longwater-overview",
+    "kind": "Clear-air physical overview",
+    "title": "prismatic-longwater — geometry and distant geology",
+    "course": "prismatic-longwater",
+    "view": "overview",
+    "routeFraction": 0.5,
+    "quality": "performance",
+    "preset": "crystal-horizon",
+    "edits": [
+      [
+        "clouds.enabled",
+        false
+      ],
+      [
+        "volume.enabled",
+        false
+      ],
+      [
+        "optics.fog",
+        0
+      ]
+    ]
+  },
+  {
+    "id": "celestial-escarpment-rider",
+    "kind": "First-person actual rider",
+    "title": "celestial-escarpment — rider line",
+    "course": "celestial-escarpment",
+    "view": "route",
+    "routeFraction": 0.47,
+    "quality": "balanced",
+    "freshRenderer": true
+  },
+  {
+    "id": "celestial-escarpment-elevated",
+    "kind": "Elevated scenic review",
+    "title": "celestial-escarpment — landscape context",
+    "course": "celestial-escarpment",
+    "view": "route-chase",
+    "routeFraction": 0.27,
+    "quality": "balanced"
+  },
+  {
+    "id": "celestial-escarpment-overview",
+    "kind": "Clear-air physical overview",
+    "title": "celestial-escarpment — geometry and distant geology",
+    "course": "celestial-escarpment",
+    "view": "overview",
+    "routeFraction": 0.5,
+    "quality": "performance",
+    "preset": "amber-clearreach",
+    "edits": [
+      [
+        "clouds.enabled",
+        false
+      ],
+      [
+        "volume.enabled",
+        false
+      ],
+      [
+        "optics.fog",
+        0
+      ]
+    ]
+  }
+]

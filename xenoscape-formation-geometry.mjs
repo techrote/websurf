@@ -3,7 +3,7 @@
  * indexed BufferGeometry in both rendering backends, never collision objects.
  * XenoField supplies their material/atmosphere treatment, not this geometry.
  */
-export const XENOSCAPE_FORMATION_TYPES=Object.freeze(['membrane','cell-tower','spire','basalt','arch','terrace','crystal']);
+export const XENOSCAPE_FORMATION_TYPES=Object.freeze(['membrane','cell-tower','spire','basalt','arch','terrace','crystal','massif','fractured-basin']);
 
 function meshBuilder() {
   const positions=[],indices=[];
@@ -102,7 +102,61 @@ function crystal(mesh) {
   }
 }
 
-const factories={membrane,'cell-tower':mesh=>membrane(mesh,true),spire,basalt,arch,terrace,crystal};
+/** Deterministic continuous relief, with deliberately irregular terrain rather
+ * than a walkable flat platform. All vertices stay inside the normalized unit
+ * box. A closed skirt and underside prevent floating open sheets in overview.
+ * Vertex winding is outward, including the upper surface.
+ */
+function terrain(mesh,nx,nz,height){
+  const top=[],bottom=[];
+  for(let j=0;j<=nz;j++){
+    const row=[],low=[];
+    for(let i=0;i<=nx;i++){
+      const u=i/nx,v=j/nz,x=u-.5,z=v-.5;
+      row.push(mesh.vertex(x,height(u,v),z));
+      // The lower surface shares a regular grid, making the entire landform
+      // watertight without overlapping cap triangles.
+      low.push(mesh.vertex(x,-.6,z));
+    }
+    top.push(row);bottom.push(low);
+  }
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
+    const a=top[j][i],b=top[j][i+1],c=top[j+1][i+1],d=top[j+1][i];
+    if((i+j)%2===0)mesh.quad(a,d,c,b);else mesh.quad(b,a,d,c);
+    mesh.quad(bottom[j][i],bottom[j][i+1],bottom[j+1][i+1],bottom[j+1][i]);
+  }
+  for(let i=0;i<nx;i++){
+    mesh.quad(top[0][i],top[0][i+1],bottom[0][i+1],bottom[0][i]);
+    mesh.quad(top[nz][i+1],top[nz][i],bottom[nz][i],bottom[nz][i+1]);
+  }
+  for(let j=0;j<nz;j++){
+    mesh.quad(top[j+1][0],top[j][0],bottom[j][0],bottom[j+1][0]);
+    mesh.quad(top[j][nx],top[j+1][nx],bottom[j+1][nx],bottom[j][nx]);
+  }
+}
+function massif(mesh){
+  terrain(mesh,10,18,(u,v)=>{
+    const x=u-.5,z=v-.5;
+    // Broad eroded shoulders and an asymmetric, broken ridge crest.
+    const crest=.075*Math.sin(z*18.0)+.045*Math.sin(z*39.0+1.2);
+    const shoulder=Math.max(0,1-Math.abs(x-crest)*2.35);
+    const erosion=.08*Math.sin(x*31.0+z*15.0)+.045*Math.cos(z*43.0-x*21.0);
+    const raw=.08+.67*shoulder+.10*Math.cos(z*9.5)+erosion;
+    // A subtle strata terrace, not an exactly planar surface.
+    return .76*raw+.24*Math.floor(raw*7)/7;
+  });
+}
+function fracturedBasin(mesh){
+  terrain(mesh,20,20,(u,v)=>{
+    const x=u-.5,z=v-.5;
+    const channel=x-.14*Math.sin(z*9.0)-.035*Math.sin(z*25.0);
+    const banks=1-Math.exp(-Math.abs(channel)*12.0);
+    const strata=.075*Math.sin(x*41+z*9)+.065*Math.sin(z*31-x*17)+.045*Math.cos((x+z)*71);
+    const relief=.16*banks+.10*Math.cos(x*11-z*7)+strata;
+    return -.19+relief;
+  });
+}
+const factories={membrane,'cell-tower':mesh=>membrane(mesh,true),spire,basalt,arch,terrace,crystal,massif,'fractured-basin':fracturedBasin};
 export function buildXenoscapeFormation(type) {
   if(!Object.hasOwn(factories,type))throw Error('Unknown Xenoscape formation: '+type);
   const mesh=meshBuilder();factories[type](mesh);return mesh.finish(type);

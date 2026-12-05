@@ -17,15 +17,25 @@ export function createXenoscapeLandmarks(scene) {
         const color = new T.Color().setRGB(...item.color), key = item.color.join(',') + ':' + (item.emission || 0);
         let material = materials.get(key); if (!material) { material = new T.MeshStandardMaterial({color, roughness: .65, metalness: .15, emissive: color, emissiveIntensity: item.emission || 0}); materials.set(key, material); }
         const mesh = new T.Mesh(geometry, material); mesh.position.set(...item.position); mesh.scale.set(...item.size); mesh.rotation.y = (item.yaw || 0) * Math.PI / 180;
-        mesh.name = item.id; mesh.userData.xenoscapeVisualOnly = true; group.add(mesh);
+        mesh.name = item.id; mesh.userData.xenoscapeVisualOnly = true;
+        if(item.type==='massif'||item.type==='fractured-basin')mesh.userData.xenoscapeTerrain={radius:geometry.boundingSphere.radius*Math.max(...item.size),triangles:geometry.userData.triangles};
+        group.add(mesh);
       }
     },
     update(camera, quality) {
       group.visible = quality?.enabled !== false;
       const limit = quality?.tier === 'competitive' ? 18000 : quality?.tier === 'performance' ? 32000 : 80000;
-      for (const mesh of group.children) mesh.visible = camera.position.distanceToSquared(mesh.position) < limit * limit;
+      for(const mesh of group.children){
+        const terrain=mesh.userData.xenoscapeTerrain;
+        // Large landforms must not disappear while their nearer edge is
+        // visible. Keep the competitive tier free of this extra terrain.
+        const reach=limit+(terrain?.radius||0);
+        mesh.visible=!(terrain&&quality?.tier==='competitive')&&camera.position.distanceToSquared(mesh.position)<reach*reach;
+      }
     },
-    stats: () => ({landmarks: group.children.length, visibleLandmarks: group.visible ? group.children.filter(mesh => mesh.visible).length : 0, enabled:group.visible, decorativeGeometries: geometries.size}),
+    stats: () => ({landmarks: group.children.length, visibleLandmarks: group.visible ? group.children.filter(mesh => mesh.visible).length : 0, enabled:group.visible, decorativeGeometries: geometries.size,
+      terrainLandmarks:group.children.filter(mesh=>mesh.userData.xenoscapeTerrain).length,
+      visibleTerrainTriangles:group.visible?group.children.filter(mesh=>mesh.visible).reduce((sum,mesh)=>sum+(mesh.userData.xenoscapeTerrain?.triangles||0),0):0}),
     dispose() { clear(); for (const geometry of geometries.values()) geometry.dispose(); geometries.clear(); group.removeFromParent(); },
   };
 }
