@@ -1,0 +1,26 @@
+name: Open Valley non-stacked expedition research
+on:
+  pull_request:
+    branches: [renaissance/xenoscape-expedition-005]
+permissions:
+  contents: read
+jobs:
+  strict-witnesses:
+    if: github.event.pull_request.head.ref == 'research/grand-descent-open-valley-002'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test xenoscape-open-valley.test.mjs
+      - run: node tools/xenoscape-006-open-valley-study.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: open-valley-study-${{ github.event.pull_request.head.sha }}
+          path: artifacts/open-valley-study/
+          if-no-files-found: warn
