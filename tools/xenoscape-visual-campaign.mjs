@@ -92,8 +92,14 @@ try {
       if(item.freshRenderer){api.landmarks.dispose();api.view.dispose();api.view=api.createWorldRenderer({pixelRatio:1,antialias,backend});await api.view.ready;api.landmarks=api.createXenoscapeLandmarks(api.view.scene);}
       const {view,landmarks}=api,document=api.getCourse(item.course),compiled=api.compileCourse(document),simulation=api.createSimulation(compiled,{hz:66,trace:false});
       const route=document.design?.routes?.[0]?.stages;
-      if(item.routeFraction&&route){const controller=api.createRoutePursuit(document,route,api.courseGuidanceOptions(document,route)),target=Math.floor(document.stages.length*item.routeFraction);while(controller.stage<target&&!simulation.state.done&&!simulation.state.falls&&simulation.state.tick<6000)simulation.step(controller.input(simulation.state));}
-      const sidecar=api.getXenoscapeCourseVisuals(document.id),region=sidecar?api.sampleXenoscapeRegion(sidecar,simulation.state.position):null;
+      let reachedStage=null,targetStage=null;
+      if(item.routeFraction&&route){const controller=api.createRoutePursuit(document,route,api.courseGuidanceOptions(document,route)),target=Math.floor(document.stages.length*item.routeFraction);
+        const budget=document.id==='open-valley-descent'?66*240:6000;
+        while(controller.stage<target&&!simulation.state.done&&!simulation.state.falls&&!simulation.state.invalid&&simulation.state.tick<budget)simulation.step(controller.input(simulation.state));
+        reachedStage=controller.stage;targetStage=target;
+        if(document.id==='open-valley-descent'&&(reachedStage<target||simulation.state.falls||simulation.state.invalid))throw Error('Open Valley capture failed to reach its authored stage '+target);
+      }
+      const sidecar=api.getXenoscapeCourseVisuals(document.id),region=sidecar?api.sampleXenoscapeRegion(sidecar,simulation.state.position,reachedStage===null?{}:{stageIndex:reachedStage}):null;
       let source=api.getXenoscapePreset(item.preset||region?.presetId||sidecar?.defaultPresetId||'classic');
       if(!item.preset&&region?.nextPresetId)source=api.blendXenoProfiles(source,api.getXenoscapePreset(region.nextPresetId),region.blend);
       if(!item.preset&&sidecar)source.seed=sidecar.seed;
@@ -109,7 +115,7 @@ try {
       if(item.camera)options.spectator={mode:'free',...item.camera};
       const durations=[];
       for(let frame=0;frame<6;frame++){const started=performance.now();view.render(state,options);landmarks.update(view.camera,quality);if(view.renderer.isWebGPUWorldDriver)await view.renderer.readyForReview();else view.renderer.getContext().finish();durations.push(performance.now()-started);}
-      const stats=view.stats();return {preset:profile.id,profile,quality:quality.tier,activeBackend:stats.activeBackend,stats,landmarks:landmarks.stats(),tick:state.tick,speed:Math.hypot(...state.velocity),falls:state.falls,region,camera:view.camera.position.toArray(),presentation:options,settleWallMs:durations};
+      const stats=view.stats();return {preset:profile.id,profile,quality:quality.tier,activeBackend:stats.activeBackend,stats,landmarks:landmarks.stats(),tick:state.tick,reachedStage,targetStage,speed:Math.hypot(...state.velocity),falls:state.falls,region,camera:view.camera.position.toArray(),presentation:options,settleWallMs:durations};
     },{item,backend,antialias});
     assert.equal(result.activeBackend,backend,item.id+' backend remained active');
     assert.equal(result.falls,0,item.id+' sampled traversal remains on its physical route');

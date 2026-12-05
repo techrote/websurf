@@ -5,8 +5,9 @@ import {ReplayRecorder,verifyReplayAsync} from './replay.mjs';
 import {makeReplayBundle} from './replay-session.mjs';
 import {createRoutePursuit,courseGuidanceCandidates} from './route-guidance.mjs';
 
-export const DEMONSTRATION_IDS=Object.freeze(['loom','spiral-atrium','braid-junction','counterweight','springwell','meridian','spillway','river-terraces-flow','cathedral-flow','needle-flow','switchyard-flow','tenfold-junction-flow','foundry-ii-flow','redstone-gorge','verdant-watershed','long-rift','cellular-descent','planetfall','nebular-gorge','infinite-cathedral','spectral-watershed','abyssal-river','cellular-scar','prism-watershed','terminal-cathedral','cloudfall-expanse']);
-export const DEMONSTRATION_LIMITS=Object.freeze({seconds:60,chunkTicks:256,sliceMs:8});
+export const DEMONSTRATION_IDS=Object.freeze(['loom','spiral-atrium','braid-junction','counterweight','springwell','meridian','spillway','river-terraces-flow','cathedral-flow','needle-flow','switchyard-flow','tenfold-junction-flow','foundry-ii-flow','redstone-gorge','verdant-watershed','long-rift','cellular-descent','planetfall','nebular-gorge','infinite-cathedral','spectral-watershed','abyssal-river','cellular-scar','prism-watershed','terminal-cathedral','cloudfall-expanse','open-valley-descent']);
+export const DEMONSTRATION_LIMITS=Object.freeze({seconds:60,longSeconds:240,chunkTicks:256,sliceMs:8});
+export const demonstrationSeconds=courseId=>courseId==='open-valley-descent'?DEMONSTRATION_LIMITS.longSeconds:DEMONSTRATION_LIMITS.seconds;
 
 /** Curated authored routes. Arbitrary imported courses cannot silently become a
  * demonstrated line just by copying one of these course IDs. */
@@ -43,7 +44,7 @@ async function buildGuidedDemonstration(course,route,{hz,numericRuntime,signal,o
   const identity=makeRunIdentity({course,courseId:course.id,physicsVersion:PHYSICS_VERSION,hz,settings:{...options,numericRuntime}});
   const sim=createSimulation(compiled,{...options,trace:true}),controller=createRoutePursuit(course,route.stages,guidance);
   const recorder=new ReplayRecorder(identity,{initialState:sim.state}),physicalStages=new Set(),splits=[];
-  const clock=()=>globalThis.performance?.now?.()??Date.now(),maximum=hz*DEMONSTRATION_LIMITS.seconds;
+  const clock=()=>globalThis.performance?.now?.()??Date.now(),seconds=demonstrationSeconds(course.id),maximum=hz*seconds;
   onProgress({phase:'recording',tick:0,total:maximum,seconds:0,fraction:0});
   while(!sim.state.done&&sim.state.tick<maximum) {
     if(signal?.aborted)return cancelled();
@@ -60,7 +61,7 @@ async function buildGuidedDemonstration(course,route,{hz,numericRuntime,signal,o
     await schedule();
   }
   if(signal?.aborted)return cancelled();
-  if(!sim.state.done)return {ok:false,bundle:null,retryable:true,reason:'The example did not finish within its 60-second simulation budget.'};
+  if(!sim.state.done)return {ok:false,bundle:null,retryable:true,reason:'The example did not finish within its '+seconds+'-second simulation budget.'};
   const expectedSplits=route.stages.filter(stage=>course.stageProperties[stage].split).map(stage=>'stage:'+stage+':split');
   if(sim.state.teleports||JSON.stringify([...physicalStages])!==JSON.stringify(route.stages)||JSON.stringify(splits)!==JSON.stringify(expectedSplits))return {ok:false,bundle:null,retryable:true,reason:'The example did not follow every physical section and split of its authored route.'};
   const replay=recorder.finish(sim.state);
