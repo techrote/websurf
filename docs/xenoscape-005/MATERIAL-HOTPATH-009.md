@@ -1,0 +1,7 @@
+# Material hot-path refinement 009
+
+Draft/HOLD; exact parent PR #18 336d4433c8288afdf352cc461afabc2e0fc70c62. Existing 48 courses, 30 presets, route and replay identities unchanged.
+
+The atlas-backed material graph now samples the auxiliary alpha channel only in vein, obsidian and fissure styles. The two fallback Perlin fields remain intact. The vein power term runs only for the two consuming styles, spectral cosine only for consuming styles or nonzero iridescence; zero Noixtur opacity bypasses the blend. At the fixed owned atlas's terminal mip (128x128, eight levels, final 1x1) the three triplanar samples are identical; reuse one channel decode while retaining the original weighted accumulation order. No quality reduction, approximate power substitution, atlas change, or profile rewrite.
+
+Qualification compares both actual source shader implementations on native WebGPU and WebGL2 using the same real donor atlas, deterministic sky mips, all ten styles, all eight blend operators, near/far distances, zero controls, fallback noise and mixed rideable/nonrideable fragments. Report exact changed-word counts, maximum error, nonfinite and tolerance failures. Tolerance is max(.001, .002*abs(parent)); exact equality separately reported, not assumed. Four 640x360 isolated material workloads with seven alternating measured GPU samples on WebGPU. Full application comparisons, visual captures and physical owner performance separate. No merge, deployment or owner acceptance.

@@ -64,7 +64,7 @@ const buildInfo = { format: 'websurf-build-info', version: 1, kind: 'package',
 const buildSource = 'export const BUILD_INFO = Object.freeze(' + JSON.stringify(buildInfo, null, 2) + ');\n';
 await writeFile('dist/build-info.mjs', buildSource);
 checksums['build-info.mjs'] = createHash('sha256').update(buildSource).digest('hex');
-await writeFile('dist/build-manifest.json', JSON.stringify({ name: 'WebSurf GRAND-PORTFOLIO-ADMISSION-008',
+await writeFile('dist/build-manifest.json', JSON.stringify({ name: 'WebSurf MATERIAL-HOTPATH-009',
   commit, sourceTree, sourceDirty, contentDigest, packageVersion, physicsVersion: PHYSICS_VERSION,
   acceptedBaseline:'6aa5e558c07c9994f69af96a522671935afeaf0c',donor:{repository:'https://github.com/techrote/XenoField',revision:XENO_DONOR_REVISION,generation:'V4.4b',modified:false},
   disposition: 'Draft/HOLD — owner desktop-browser acceptance pending',

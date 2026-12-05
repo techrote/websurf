@@ -24,7 +24,12 @@ fn noixturWorld(world:vec3f,normal:vec3f,lod:f32)->f32 {
  // The donor's periodic atlas is decorrelated by a continuous coarse warp.
  p+=sin(p.yzx*3.1+p.zxy*1.7)*.16;
  var weights=pow(abs(normal)+vec3f(.0001),vec3f(4.0));weights/=max(.00001,weights.x+weights.y+weights.z);
- return noixturSample(p.yz,lod)*weights.x+noixturSample(p.xz,lod)*weights.y+noixturSample(p.xy,lod)*weights.z;
+ // The owned 128x128 atlas has exactly eight mip levels. At level 7
+ // every projection reads the same 1x1 texel. Keep the old weighted sum
+ // and arithmetic order, but use one channel decode and texture sample.
+ let first=noixturSample(p.yz,lod);
+ if(lod>=7.0){return first*weights.x+first*weights.y+first*weights.z;}
+ return first*weights.x+noixturSample(p.xz,lod)*weights.y+noixturSample(p.xy,lod)*weights.z;
 }
 fn xenoSoftComponent(b:f32,s:f32)->f32 {
  if(s<=.5){return b-(1.0-2.0*s)*b*(1.0-b);}var d=sqrt(max(b,0.0));
@@ -84,9 +89,14 @@ fn xenoMaterial(base:vec3f,world:vec3f,normal:vec3f,view:vec3f,rideable:f32)->ve
  let distance=length(xp.p[0].xyz-world);let detail=clamp(xp.p[22].z,0.0,xp.p[28].z)*(1.0-smoothstep(xp.p[27].z*6.0,xp.p[27].z*35.0,distance));
  let lod=clamp(log2(max(1.0,distance/max(1.0,xp.p[27].z*.15))),0.0,7.0);
  var a=.5+.5*sin(p.x*.73+p.y*.19+sin(p.z*.37));var b=.5;var n=a;
- if(xp.p[34].z>.5){n=mix(a,noixturWorld(world,normal,lod),.65+detail*.3);b=textureSampleLevel(xenoDetail,xenoDetailSampler,p.xz*.61,lod).a;}else{a=perlin(p);b=perlin(p*3.17+vec3f(7.1,3.2,1.9));n=sat((mix(a,b,detail*.18)-.5)*xp.p[23].z+.5);}
- let veins=pow(1.0-abs(b*2.0-1.0),12.0)*xp.p[23].y;let facing=abs(dot(normalize(normal),normalize(view)));
- let spectral=.5+.5*cos(vec3f(0.0,2.094,4.188)+(n*5.0+facing*4.0+xp.p[0].w*.03));var c=base*(.6+n*.8);
+ if(xp.p[34].z>.5){n=mix(a,noixturWorld(world,normal,lod),.65+detail*.3);if(style==3||style==4||style==8){b=textureSampleLevel(xenoDetail,xenoDetailSampler,p.xz*.61,lod).a;}}else{a=perlin(p);b=perlin(p*3.17+vec3f(7.1,3.2,1.9));n=sat((mix(a,b,detail*.18)-.5)*xp.p[23].z+.5);}
+ // These are uniform material-style decisions. Fallback Perlin still
+ // calculates both noise fields because the base channel uses both.
+ var veins=0.0;if(style==3||style==4){veins=pow(1.0-abs(b*2.0-1.0),12.0)*xp.p[23].y;}
+ let facing=abs(dot(normalize(normal),normalize(view)));
+ var spectral=vec3f(0.0);
+ if(style==2||style==4||style==9||xp.p[22].w>0.0){spectral=.5+.5*cos(vec3f(0.0,2.094,4.188)+(n*5.0+facing*4.0+xp.p[0].w*.03));}
+ var c=base*(.6+n*.8);
  if(style==2){c=mix(c,spectral*(.4+n),xp.p[22].w*.7);}
  if(style==3){c+=xp.p[20].rgb*veins*xp.p[23].x*2.0;}
  if(style==4){c=base*(.18+n*.3)+spectral*veins*xp.p[23].x;}
@@ -95,7 +105,7 @@ fn xenoMaterial(base:vec3f,world:vec3f,normal:vec3f,view:vec3f,rideable:f32)->ve
  if(style==7){let layer=.5+.5*sin(p.y*24.0+n*3.0+sin(p.x*.8+p.z*.65)*1.5);let bed=smoothstep(.2,.8,layer);c=base*(.48+.95*bed)*mix(vec3f(1.0),xp.p[32].rgb*1.7,.38);}
  if(style==8){let fracture=pow(max(0.0,1.0-abs(b*2.0-1.0)),8.0);c=base*(.28+n*.65)+xp.p[20].rgb*fracture*xp.p[23].x*(.5+xp.p[23].y);}
  if(style==9){let facets=.5+.5*cos(dot(p,vec3f(3.0,5.0,7.0))+n*4.0);let band=smoothstep(.2,.8,facets);c=mix(base*(.35+n*.5),spectral*(.35+band*.8),sat(xp.p[22].w*.65));}
- if(xp.p[34].z>.5){c=noixturBlend(c,n);}
+ if(xp.p[34].z>.5&&xp.p[31].x>0.0){c=noixturBlend(c,n);}
  if(xp.p[33].w>0.0){
   var reflectionNormal=normalize(normal);var reflectionFacing=facing;
   if(style>=7&&xp.p[34].z>.5&&detail>.001){
@@ -115,7 +125,7 @@ export const GLSL_NOIXTUR_FUNCTIONS = /*glsl*/`
 uniform sampler2D xenoDetail;uniform sampler2D xenoSkyA;uniform sampler2D xenoSkyB;
 float noixturChannel(vec4 p){int mode=int(floor(xp[32].w+.5));float n=p.r;if(mode==1)n=p.g;else if(mode==2)n=p.b;else if(mode==3)n=clamp(p.a*.52+p.g*.28+p.b*.20,0.0,1.0);return clamp((n-.5)*max(xp[31].z,.01)+.5,0.0,1.0);}
 float noixturSample(vec2 uv0,float lod){float drift=xp[0].w*xp[31].w*.025;vec2 uv=uv0*max(xp[31].y,.001)*7.0+vec2(drift,-drift*.71);return noixturChannel(textureLod(xenoDetail,uv*.61,lod));}
-float noixturWorld(vec3 world,vec3 normal,float lod){vec3 p=world/max(1.0,xp[27].z)+xp[23].www*.013;p+=sin(p.yzx*3.1+p.zxy*1.7)*.16;vec3 weights=pow(abs(normal)+vec3(.0001),vec3(4.0));weights/=max(.00001,weights.x+weights.y+weights.z);return noixturSample(p.yz,lod)*weights.x+noixturSample(p.xz,lod)*weights.y+noixturSample(p.xy,lod)*weights.z;}
+float noixturWorld(vec3 world,vec3 normal,float lod){vec3 p=world/max(1.0,xp[27].z)+xp[23].www*.013;p+=sin(p.yzx*3.1+p.zxy*1.7)*.16;vec3 weights=pow(abs(normal)+vec3(.0001),vec3(4.0));weights/=max(.00001,weights.x+weights.y+weights.z);float first=noixturSample(p.yz,lod);if(lod>=7.0)return first*weights.x+first*weights.y+first*weights.z;return first*weights.x+noixturSample(p.xz,lod)*weights.y+noixturSample(p.xy,lod)*weights.z;}
 float xenoSoftComponent(float b,float s){if(s<=.5)return b-(1.0-2.0*s)*b*(1.0-b);float d=sqrt(max(b,0.0));if(b<=.25)d=((16.0*b-12.0)*b+4.0)*b;return b+(2.0*s-1.0)*(d-b);}
 vec3 noixturBlend(vec3 base,float n){vec3 tint=mix(vec3(n),xp[32].rgb*n,.72);int mode=int(floor(xp[34].y+.5));vec3 b=clamp(base,0.0,1.0),s=clamp(tint,0.0,1.0),mixed=base*tint;if(mode==1)mixed=mix(2.0*b*s,1.0-2.0*(1.0-b)*(1.0-s),step(vec3(.500001),b));if(mode==2)mixed=vec3(xenoSoftComponent(b.x,s.x),xenoSoftComponent(b.y,s.y),xenoSoftComponent(b.z,s.z));if(mode==3)mixed=1.0-(1.0-b)*(1.0-s);if(mode==4)mixed=mix(2.0*b*s,1.0-2.0*(1.0-b)*(1.0-s),step(vec3(.500001),s));if(mode==5)mixed=abs(base-tint);if(mode==6)mixed=min(vec3(1.0),b/max(vec3(1e-5),1.0-s));if(mode==7)mixed=max(vec3(0.0),1.0-(1.0-b)/max(s,vec3(1e-5)));return mix(base,mixed,clamp(xp[31].x,0.0,1.0));}
 float xenoFresnel(float nov){float q=1.0-clamp(nov,0.0,1.0),q2=q*q,q5=q2*q2*q;return clamp(mix(xp[33].x,xp[33].y,mix(q2,q5,xp[33].z)),0.0,1.0);}
@@ -135,15 +145,17 @@ vec3 xenoMaterial(vec3 base,vec3 world,vec3 normal,vec3 view,float rideable){
  float scale=max(.01,xp[22].y)/max(1.0,xp[27].z);vec3 p=world*scale+xp[23].www*.013;
  float distance=length(xp[0].xyz-world),detail=clamp(xp[22].z,0.0,xp[28].z)*(1.0-smoothstep(xp[27].z*6.0,xp[27].z*35.0,distance));
  float lod=clamp(log2(max(1.0,distance/max(1.0,xp[27].z*.15))),0.0,7.0),a=.5+.5*sin(p.x*.73+p.y*.19+sin(p.z*.37)),b=.5,n=a;
- if(xp[34].z>.5){n=mix(a,noixturWorld(world,normal,lod),.65+detail*.3);b=textureLod(xenoDetail,p.xz*.61,lod).a;}else{a=xenoPerlin(p);b=xenoPerlin(p*3.17+vec3(7.1,3.2,1.9));n=clamp((mix(a,b,detail*.18)-.5)*xp[23].z+.5,0.0,1.0);}
- float veins=pow(1.0-abs(b*2.0-1.0),12.0)*xp[23].y,facing=abs(dot(normalize(normal),normalize(view)));
- vec3 spectral=.5+.5*cos(vec3(0.0,2.094,4.188)+(n*5.0+facing*4.0+xp[0].w*.03)),c=base*(.6+n*.8);
+ if(xp[34].z>.5){n=mix(a,noixturWorld(world,normal,lod),.65+detail*.3);if(style==3||style==4||style==8)b=textureLod(xenoDetail,p.xz*.61,lod).a;}else{a=xenoPerlin(p);b=xenoPerlin(p*3.17+vec3(7.1,3.2,1.9));n=clamp((mix(a,b,detail*.18)-.5)*xp[23].z+.5,0.0,1.0);}
+ float veins=0.0;if(style==3||style==4)veins=pow(1.0-abs(b*2.0-1.0),12.0)*xp[23].y;
+ float facing=abs(dot(normalize(normal),normalize(view)));
+ vec3 spectral=vec3(0.0);if(style==2||style==4||style==9||xp[22].w>0.0)spectral=.5+.5*cos(vec3(0.0,2.094,4.188)+(n*5.0+facing*4.0+xp[0].w*.03));
+ vec3 c=base*(.6+n*.8);
  if(style==2)c=mix(c,spectral*(.4+n),xp[22].w*.7);if(style==3)c+=xp[20].rgb*veins*xp[23].x*2.0;if(style==4)c=base*(.18+n*.3)+spectral*veins*xp[23].x;if(style==5)c=mix(base,vec3(.83,.86,.88),.45)*(.72+n*.4);
  if(style==6){vec3 q=fract(world*scale*.7);float grid=1.0-smoothstep(.015,.04,min(q.x,min(q.y,q.z)));c=base*(.35+n*.4)+xp[20].rgb*grid*xp[23].x;}
  if(style==7){float layer=.5+.5*sin(p.y*24.0+n*3.0+sin(p.x*.8+p.z*.65)*1.5),bed=smoothstep(.2,.8,layer);c=base*(.48+.95*bed)*mix(vec3(1.0),xp[32].rgb*1.7,.38);}
  if(style==8){float fracture=pow(max(0.0,1.0-abs(b*2.0-1.0)),8.0);c=base*(.28+n*.65)+xp[20].rgb*fracture*xp[23].x*(.5+xp[23].y);}
  if(style==9){float facets=.5+.5*cos(dot(p,vec3(3.0,5.0,7.0))+n*4.0),band=smoothstep(.2,.8,facets);c=mix(base*(.35+n*.5),spectral*(.35+band*.8),clamp(xp[22].w*.65,0.0,1.0));}
- if(xp[34].z>.5)c=noixturBlend(c,n);
+ if(xp[34].z>.5&&xp[31].x>0.0)c=noixturBlend(c,n);
  if(xp[33].w>0.0){vec3 reflectionNormal=normalize(normal);float reflectionFacing=facing;
  if(style>=7&&xp[34].z>.5&&detail>.001){reflectionNormal=xenoReliefNormal(p,reflectionNormal,lod,detail,rideable);reflectionFacing=abs(dot(reflectionNormal,normalize(view)));}
  vec3 reflection=xenoEnvironment(reflect(-normalize(view),reflectionNormal));c=mix(c,reflection*xp[33].w,xenoFresnel(reflectionFacing)*clamp(xp[33].w,0.0,1.0));}
