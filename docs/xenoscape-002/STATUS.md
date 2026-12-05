@@ -43,3 +43,16 @@ Added a separate PR-only comparison workflow running actual Chromium/SwiftShader
 
 ## Checkpoint 5 — executed recovery evidence and Cloudfall corrective pass
 Run [47475583239](https://github.com/techrote/websurf/actions/runs/47475583239), head fb6a931edd14db65a2f4cc76a76b5abc7f92e9a5, passed 194 of 195 Node checks. All ten expedition documents passed the real geometry compiler, flow diagnostics, no-portal, sidecar and legacy identity gates. The first four new demonstrations passed both rates in Node; the remaining test failed on Cloudfall Expanse at 66 Hz. Chromium and Firefox reproduced that first failure. Native attempt-storage regression had passed before those browser lanes reached demonstration qualification. This is not an extracted-package pass. Cloudfall's original steep average grade of .075 has been reduced to .065 through the turns, with its steeper final descent retained explicitly. This is a new draft geometry and must be requalified. The focused witness campaign tests each committed guide at both rates, retaining any failed or alternate ordinary-input witnesses; an alternate is not sufficient for a green primary gate. Browser demonstration reports are now retained before the assertion so failures remain source-bound evidence.
+
+## Checkpoint 6 — measured ordinary-input guide selection
+[Focused study job 145535349722](https://github.com/techrote/websurf/actions/runs/47475934710/job/145535349722), exact source 22bdc596f10844f9bb5185fba1291112d45a159c, actually executed the real simulation. Three primary guides passed both rates. Prism and Cloudfall fell after stage 14 at 66 Hz with the old primary, but their alternate face fraction .08 passed every one of the eighteen stage contacts and splits at both rates without falls, invalid state, teleports or assistance. The measured alternate has now been made primary on those two IDs only; the other three new and all 39 inherited course documents are unchanged. Re-execute all gates on the resulting exact head. No owner acceptance or multi-minute traversal claim.
+
+| Course | Selected face fraction (1500-unit lookahead) | 66 Hz ticks | 100 Hz ticks |
+|---|---:|---:|---:|
+| Abyssal River | .10 | 2563 | 3649 |
+| Cellular Scar | .10 | 2558 | 3642 |
+| Prism Watershed | .08 | 2565 | 3647 |
+| Terminal Cathedral | .10 | 2573 | 3651 |
+| Cloudfall Expanse | .08 | 2604 | 3684 |
+
+All ten selected witnesses passed in this recorded study. Its overall primary-policy disposition was HOLD before promotion, as required. Replay parity and full integration on the corrected head are separate gates.
