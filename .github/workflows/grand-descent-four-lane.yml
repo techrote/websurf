@@ -1,0 +1,25 @@
+name: Grand Descent four-lane research
+on:
+  pull_request:
+    branches: [renaissance/xenoscape-expedition-005]
+permissions:
+  contents: read
+jobs:
+  physical-witnesses:
+    if: github.event.pull_request.head.ref == 'research/grand-descent-four-lane-001'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/xenoscape-005-grand-study.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grand-descent-four-lane-${{ github.event.pull_request.head.sha }}
+          path: artifacts/grand-descent-four-lane-001/
+          if-no-files-found: warn
