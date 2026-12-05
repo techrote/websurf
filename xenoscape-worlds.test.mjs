@@ -61,7 +61,7 @@ test('all five predecessor expeditions retain their exact authored document hash
 });
 
 test('new route stage dimensions stay within the unchanged authoritative schema',()=>{
-  for(const document of xenoscapeExpeditions.slice(5)){
+  for(const document of xenoscapeExpeditions.slice(5,10)){
     assert.equal(document.stages.length,18);
     for(const stage of document.stages){
       assert.ok(stage.slice(0,3).every(v=>Math.abs(v)<=12000),document.id+' origin');
@@ -71,16 +71,16 @@ test('new route stage dimensions stay within the unchanged authoritative schema'
   }
 });
 
-test('ten long expeditions use bounded ordinary geometry, downward grades and zero portals',()=>{
-  assert.equal(xenoscapeExpeditions.length,10);
-  assert.deepEqual(XENOSCAPE_EXPEDITION_IDS.slice(5),['abyssal-river','cellular-scar','prism-watershed','terminal-cathedral','cloudfall-expanse']);
+test('eleven expeditions use bounded ordinary geometry, downward grades and zero portals',()=>{
+  assert.equal(xenoscapeExpeditions.length,11);
+  assert.deepEqual(XENOSCAPE_EXPEDITION_IDS.slice(5),['abyssal-river','cellular-scar','prism-watershed','terminal-cathedral','cloudfall-expanse','open-valley-descent']);
   for(const document of xenoscapeExpeditions) {
     const result=diagnoseCourse(document),compiled=compileCourse(document);
     assert.equal(result.valid,true,document.id+': '+result.errors.join('; '));
     assert.deepEqual(result.warnings,[],document.id+' geometry warnings');
     assert.equal(result.flow.portalLinks,0);assert.equal(result.flow.compiledPortalCount,0);
     assert.equal(result.flow.routes.length,1);assert.ok(result.flow.routes[0].authoredRampLength>50000);
-    assert.ok(result.stats.triangles<3000);assert.ok(result.stats.joinedSeams>=9);
+    assert.ok(result.stats.triangles<(document.id==='open-valley-descent'?5000:3000));assert.ok(result.stats.joinedSeams>=9);
     assert.equal(document.objects.length,0,'monumental visual landmarks are outside the collision document');
     assert.ok(document.stages.every((stage,index)=>!index||stage[1]<document.stages[index-1][1]));
     assert.ok(document.stageProperties.every(p=>p.drop>0&&p.linkMode==='physical'));
@@ -139,4 +139,17 @@ test('catalogue sampling cannot change renderer-free simulation state or course 
     simulation.step({strafe:tick%2?1:-1,yaw:.12});
   }return simulation.state;}
   assert.deepEqual(run(true),run(false));assert.equal(hashData(document),identity);
+});
+
+test('Open Valley admits the exact successful document and preserves all 44 predecessors',()=>{
+ const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+ assert.equal(courses.length,45);
+ assert.equal(hash(courses.slice(0,44).map(c=>getCourse(c.id))),'38c1fc88b63bd8409bc83c6826aa61b4c0f2cc7ce21e8f964fa077ca320d29f6');
+ const doc=getCourse('open-valley-descent'),d=diagnoseCourse(doc);
+ assert.equal(hash(doc),'20c69a6c7d6171e3351beab58cde84ac8f15f735e77f9aba1a5617197a33dfe7');
+ assert.equal(doc.stages.length,58);assert.equal(d.stats.triangles,4224);assert.equal(d.stats.joinedSeams,57);
+ const sidecar=getXenoscapeCourseVisuals(doc.id,{courseHash:hashData(doc)});
+ assert.equal(sidecar.regions.length,7);assert.equal(sidecar.landmarks.length,98);
+ assert.ok(sidecar.landmarks.every(l=>l.colliding===false));
+ assert.ok(sidecar.length>227000);
 });

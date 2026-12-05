@@ -1,0 +1,81 @@
+[
+  {
+    "id": "open-valley-region-1",
+    "kind": "Grand expedition traversal",
+    "title": "Aster rim",
+    "course": "open-valley-descent",
+    "view": "route",
+    "routeFraction": 0.06,
+    "quality": "balanced",
+    "freshRenderer": true
+  },
+  {
+    "id": "open-valley-region-2",
+    "kind": "Grand expedition traversal",
+    "title": "Living fault",
+    "course": "open-valley-descent",
+    "view": "route",
+    "routeFraction": 0.18,
+    "quality": "balanced",
+    "freshRenderer": false
+  },
+  {
+    "id": "open-valley-region-3",
+    "kind": "Grand expedition traversal",
+    "title": "Ancient gardens",
+    "course": "open-valley-descent",
+    "view": "route",
+    "routeFraction": 0.35,
+    "quality": "balanced",
+    "freshRenderer": false
+  },
+  {
+    "id": "open-valley-region-4",
+    "kind": "Grand expedition traversal",
+    "title": "Prismatic banks",
+    "course": "open-valley-descent",
+    "view": "route",
+    "routeFraction": 0.53,
+    "quality": "balanced",
+    "freshRenderer": false
+  },
+  {
+    "id": "open-valley-region-5",
+    "kind": "Grand expedition traversal",
+    "title": "Amber basin",
+    "course": "open-valley-descent",
+    "view": "route",
+    "routeFraction": 0.7,
+    "quality": "balanced",
+    "freshRenderer": false
+  },
+  {
+    "id": "open-valley-region-6",
+    "kind": "Grand expedition traversal",
+    "title": "Luminous river",
+    "course": "open-valley-descent",
+    "view": "route",
+    "routeFraction": 0.86,
+    "quality": "balanced",
+    "freshRenderer": false
+  },
+  {
+    "id": "open-valley-region-7",
+    "kind": "Grand expedition traversal",
+    "title": "Far coast",
+    "course": "open-valley-descent",
+    "view": "route",
+    "routeFraction": 0.96,
+    "quality": "balanced",
+    "freshRenderer": false
+  },
+  {
+    "id": "open-valley-overview",
+    "kind": "Grand expedition overview",
+    "title": "Open Valley — non-stacked geometry",
+    "course": "open-valley-descent",
+    "view": "overview",
+    "routeFraction": 0.5,
+    "quality": "performance"
+  }
+]
