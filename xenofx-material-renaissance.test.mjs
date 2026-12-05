@@ -13,7 +13,7 @@ test('old shader material and blend codes stay fixed; new codes round-trip',()=>
   assert.deepEqual(parseXenoProfile(exportXenoProfile(p)),p);
   assert.equal(p.temporal.feedback,false);
  }
- assert.equal(XENOSCAPE_PRESETS.length,28);
+ assert.equal(XENOSCAPE_PRESETS.length,30);
  const p=validateXenoProfile({...getXenoscapePreset('aster-strata'),material:{...getXenoscapePreset('aster-strata').material,blend:'color-burn'}});
  assert.equal(packXenoParams(p)[34*4+1],7);
 });

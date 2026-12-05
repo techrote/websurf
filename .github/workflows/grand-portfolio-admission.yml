@@ -1,0 +1,85 @@
+name: Grand portfolio integrated expedition qualification
+on:
+  pull_request:
+    branches: [renaissance/expedition-portfolio-007]
+permissions:
+  contents: read
+concurrency:
+  group: grand-portfolio-admission-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  exact-physical-admission:
+    if: github.event.pull_request.head.ref == 'renaissance/grand-portfolio-admission-008'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test xenoscape-worlds.test.mjs xenoscape-open-valley.test.mjs xenoscape-grand-portfolio.test.mjs
+      - run: WITNESS_COURSES=amber-switchbacks,prismatic-longwater,celestial-escarpment node tools/movement-witness.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grand-portfolio-physical-${{ github.event.pull_request.head.sha }}
+          path: docs/evidence/selected-course-movement-witnesses.json
+  regional-visuals:
+    if: github.event.pull_request.head.ref == 'renaissance/grand-portfolio-admission-008'
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: [webgl, webgpu]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Actual ordinary-input captures of every valley region
+        env:
+          WEBSURF_XENO_BACKEND: ${{ matrix.backend }}
+          WEBSURF_XENO_WIDTH: 960
+          WEBSURF_XENO_HEIGHT: 540
+          WEBSURF_XENO_CASE_FILE: tools/fixtures/xenoscape-008-grand-portfolio.json
+          WEBSURF_XENO_EVIDENCE: artifacts/grand-portfolio-visuals
+        run: node tools/xenoscape-visual-campaign.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grand-portfolio-visuals-${{ matrix.backend }}-${{ github.event.pull_request.head.sha }}
+          path: artifacts/grand-portfolio-visuals/
+  portable-long-replay:
+    if: github.event.pull_request.head.ref == 'renaissance/grand-portfolio-admission-008'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tools/build.mjs
+      - name: Extract independent static payload and verify long replay UI
+        run: |
+          mkdir -p "$RUNNER_TEMP/open-valley-extracted"
+          (cd dist && zip -q -r "$RUNNER_TEMP/open-valley.zip" .)
+          unzip -q "$RUNNER_TEMP/open-valley.zip" -d "$RUNNER_TEMP/open-valley-extracted"
+          WEBSURF_STATIC_ROOT="$RUNNER_TEMP/open-valley-extracted" node grand-portfolio-theatre-browser.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grand-portfolio-theatre-${{ github.event.pull_request.head.sha }}
+          path: artifacts/grand-portfolio-theatre/
