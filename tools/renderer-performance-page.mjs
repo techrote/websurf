@@ -56,7 +56,7 @@ export async function createSpecimen(spec) {
   const coldStart = performance.now(); draw(0);
   if (view.renderer.readyForReview) await view.renderer.readyForReview();
   const coldFrameMs = performance.now() - coldStart, initialization = view.stats();
-  async function sample({acceptedFrames = 90, maxMs = 60000, scheduler = 'raf', cap = 0, startSeconds = 0}) {
+  async function sample({acceptedFrames = 90, maxMs = 60000, scheduler = 'raf', cap = 0, startSeconds = 0, fixedClock = false}) {
     const callbacks = [], submissions = [], cpu = [], observers = [], gpu = [], resources = [], begin = performance.now();
     let accepted = 0, attempts = 0, skipped = 0, lastCallback = null, lastSubmission = null, previousDue = -Infinity, lastGpu = view.stats().backend?.gpuTiming?.latest?.sample || 0, timer = null;
     let finished = false, stopReason = '', finalTime = begin, error = null;
@@ -72,10 +72,12 @@ export async function createSpecimen(spec) {
         if (lastCallback !== null) callbacks.push(now - lastCallback); lastCallback = now;
         if (!cap || now - previousDue >= 1000 / cap - .25) {
           previousDue = now; attempts++; const call = performance.now();
-          const result = draw(startSeconds + (now - begin) / 1000); const cost = performance.now() - call;
+          // Matched specimens advance visual time by accepted submissions only.
+          // A skipped submission cannot change the subsequent camera sample.
+          const result = draw(startSeconds + (fixedClock ? accepted / 60 : (now - begin) / 1000)); const cost = performance.now() - call;
           if (result.submitted !== false) { accepted++; cpu.push(cost); if (lastSubmission !== null) submissions.push(now - lastSubmission); lastSubmission = now; } else skipped++;
           const observe = performance.now(), snapshot = view.stats(); observeGPU(snapshot); observers.push(performance.now() - observe);
-          if (accepted % 30 === 0 && result.submitted !== false) resources.push({at: accepted, geometries: snapshot.geometries, textures: snapshot.textures, geometryBytes: snapshot.backend?.sceneGeometryBytes, textureBytes: snapshot.backend?.surfaceTextureBytes, retiredBytes: snapshot.backend?.retiredBytes, effectBytes: snapshot.environment?.effects?.plan?.estimatedBytes, quality: snapshot.environment?.effects?.plan});
+          if (accepted % 30 === 0 && result.submitted !== false) resources.push({at: accepted, geometries: snapshot.geometries, textures: snapshot.textures, geometryBytes: snapshot.backend?.sceneGeometryBytes, textureBytes: snapshot.backend?.surfaceTextureBytes, retiredBytes: snapshot.backend?.retiredBytes, effectBytes: snapshot.environment?.effects?.plan?.estimatedBytes, bindingCache:snapshot.environment?.effects?.bindingCache,textureViewsCreated:snapshot.environment?.effects?.textureViewsCreated,quality: snapshot.environment?.effects?.plan});
           if ((snapshot.activeBackend || 'webgl') !== spec.backend) return finish('backend-changed');
           if (accepted >= acceptedFrames) return finish('complete');
         }
@@ -88,7 +90,7 @@ export async function createSpecimen(spec) {
     if (view.renderer.readyForReview) await view.renderer.readyForReview();
     for (let i = 0; i < 30 && view.stats().backend?.gpuTiming?.pending; i++) await new Promise(resolve => setTimeout(resolve, 20));
     const final = view.stats(); observeGPU(final);
-    return {stopReason, error, elapsedMs: finalTime - begin, requestedAcceptedFrames: acceptedFrames, accepted, attempts, skipped, callbackIntervalsMs: callbacks, submissionIntervalsMs: submissions, cpuSubmissionMs: cpu, observerMs: observers, gpuSamples: gpu, resources, final};
+    return {stopReason, error, clock:fixedClock?'accepted-frame-60Hz':'wall-time', elapsedMs: finalTime - begin, requestedAcceptedFrames: acceptedFrames, accepted, attempts, skipped, callbackIntervalsMs: callbacks, submissionIntervalsMs: submissions, cpuSubmissionMs: cpu, observerMs: observers, gpuSamples: gpu, resources, final};
   }
   return {setupMs, coldFrameMs, initialization, profile, trace: {samples: trace.length, seconds: trace.length / 66, policy: trace.length ? 'ordinary-input witness positions; camera faces velocity' : 'fixed presentation; simulation not stepped'},
     sample, snapshot: () => view.stats(), simulationUnchanged: () => JSON.stringify(sim.state) === initialState,

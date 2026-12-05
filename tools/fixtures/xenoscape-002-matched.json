@@ -1,0 +1,63 @@
+[
+  {
+    "id": "classic-elevated",
+    "kind": "Matched preset",
+    "title": "Classic elevated reference",
+    "preset": "classic",
+    "course": "cellular-descent",
+    "view": "scenic",
+    "quality": "balanced",
+    "freshRenderer": true
+  },
+  {
+    "id": "cellular-elevated",
+    "kind": "Matched preset",
+    "title": "Cellular Heavens — elevated",
+    "preset": "cellular-heavens",
+    "course": "cellular-descent",
+    "view": "scenic",
+    "quality": "balanced",
+    "freshRenderer": true
+  },
+  {
+    "id": "cellular-middle",
+    "kind": "Matched preset",
+    "title": "Cellular Heavens — middle descent",
+    "preset": "cellular-heavens",
+    "course": "cellular-descent",
+    "view": "route",
+    "routeFraction": 0.45,
+    "quality": "balanced",
+    "freshRenderer": true
+  },
+  {
+    "id": "porcelain-elevated",
+    "kind": "Matched preset",
+    "title": "Porcelain Storm — elevated",
+    "preset": "porcelain-storm",
+    "course": "cellular-descent",
+    "view": "scenic",
+    "quality": "balanced",
+    "freshRenderer": true
+  },
+  {
+    "id": "signed-bloom",
+    "kind": "Matched preset",
+    "title": "Spectral mineral bloom",
+    "preset": "chromatic-rift",
+    "course": "redstone-gorge",
+    "view": "scenic",
+    "quality": "balanced",
+    "freshRenderer": true
+  },
+  {
+    "id": "cathedral-material",
+    "kind": "Matched preset",
+    "title": "Cathedral material and lighting",
+    "preset": "infinite-cathedral",
+    "course": "infinite-cathedral",
+    "view": "scenic",
+    "quality": "balanced",
+    "freshRenderer": true
+  }
+]
