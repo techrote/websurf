@@ -57,6 +57,21 @@ struct Fragment {
   color = mix(color, frame.fog.rgb, fog * object.parameters.z);
   return vec4<f32>(color, alpha);
 }
+// Closed opaque terrain: no texture/atlas reads, discard, Fresnel, spectral
+// work or XenoFX material call. The actual scene depth and atmospheric
+// composition remain shared with the ordinary foreground.
+@fragment fn fsTerrain(input: Fragment) -> @location(0) vec4<f32> {
+  let n=normalize(input.normal+vec3<f32>(0.0000001));
+  let light=max(dot(n,normalize(vec3<f32>(-1.0,3.0,2.0))),0.0);
+  let rim=max(dot(n,normalize(vec3<f32>(1.0,0.4,-1.0))),0.0);
+  let hemi=mix(vec3<f32>(0.20,0.26,0.32),vec3<f32>(0.78,0.86,0.94),n.y*.5+.5);
+  var color=object.color.rgb*input.color*(hemi*1.08+light*vec3<f32>(1.12,1.04,.94)+rim*vec3<f32>(.17,.24,.30));
+  color+=object.emission.rgb*object.emission.a;
+  let distance=length(input.world-frame.cameraTime.xyz);
+  let fog=1.0-exp(-frame.fog.w*frame.fog.w*distance*distance);
+  color=mix(color,frame.fog.rgb,fog*object.parameters.z);
+  return vec4<f32>(color,object.color.a);
+}
 `;
 
 export const SKY_SHADER = /* wgsl */ `
