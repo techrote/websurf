@@ -14,11 +14,23 @@ export function createXenoscapeLandmarks(scene) {
       for (const item of descriptors.slice(0, 160)) {
         if (!factories[item.type] || item.colliding !== false || !item.position?.every(Number.isFinite) || !item.size?.every(Number.isFinite)) continue;
         let geometry = geometries.get(item.type); if (!geometry) {geometry = factories[item.type](); geometries.set(item.type, geometry);}
-        const color = new T.Color().setRGB(...item.color), key = item.color.join(',') + ':' + (item.emission || 0);
-        let material = materials.get(key); if (!material) { material = new T.MeshStandardMaterial({color, roughness: .65, metalness: .15, emissive: color, emissiveIntensity: item.emission || 0}); materials.set(key, material); }
+        const terrain=item.type==='massif'||item.type==='fractured-basin';
+        const color=new T.Color().setRGB(...item.color),key=(terrain?'geology:':'formation:')+item.color.join(',')+':'+(item.emission||0);
+        let material=materials.get(key);
+        if(!material){
+          const params={color,emissive:color,emissiveIntensity:item.emission||0};
+          material=terrain?new T.MeshLambertMaterial({...params,vertexColors:true,side:T.FrontSide}):new T.MeshStandardMaterial({...params,roughness:.65,metalness:.15});
+          if(terrain)material.userData.websurfTerrain=true;
+          materials.set(key,material);
+        }
         const mesh = new T.Mesh(geometry, material); mesh.position.set(...item.position); mesh.scale.set(...item.size); mesh.rotation.y = (item.yaw || 0) * Math.PI / 180;
         mesh.name = item.id; mesh.userData.xenoscapeVisualOnly = true;
-        if(item.type==='massif'||item.type==='fractured-basin')mesh.userData.xenoscapeTerrain={radius:geometry.boundingSphere.radius*Math.max(...item.size),triangles:geometry.userData.triangles};
+        if(terrain){
+          mesh.userData.xenoscapeTerrain={radius:geometry.boundingSphere.radius*Math.max(...item.size),triangles:geometry.userData.triangles};
+          // The scenery is opaque, nonintersecting and depth-tested. Draw
+          // after ordinary opaque rideable geometry, before transparency.
+          mesh.renderOrder=100;
+        }
         group.add(mesh);
       }
     },
@@ -35,6 +47,7 @@ export function createXenoscapeLandmarks(scene) {
     },
     stats: () => ({landmarks: group.children.length, visibleLandmarks: group.visible ? group.children.filter(mesh => mesh.visible).length : 0, enabled:group.visible, decorativeGeometries: geometries.size,
       terrainLandmarks:group.children.filter(mesh=>mesh.userData.xenoscapeTerrain).length,
+      geologicalMaterials: [...materials.values()].filter(m=>m.userData.websurfTerrain===true).length,
       visibleTerrainTriangles:group.visible?group.children.filter(mesh=>mesh.visible).reduce((sum,mesh)=>sum+(mesh.userData.xenoscapeTerrain?.triangles||0),0):0}),
     dispose() { clear(); for (const geometry of geometries.values()) geometry.dispose(); geometries.clear(); group.removeFromParent(); },
   };

@@ -161,9 +161,29 @@ export function buildXenoscapeFormation(type) {
   if(!Object.hasOwn(factories,type))throw Error('Unknown Xenoscape formation: '+type);
   const mesh=meshBuilder();factories[type](mesh);return mesh.finish(type);
 }
+/** Low-frequency, linear-light geological albedo. Sampled once at mesh
+ * construction, not at every screen pixel. No change to terrain shape.
+ * Colour varies with relief and broken sediment bands; unlike the foreground
+ * atlas/spectral graph, these formations do not inherit metallic iridescence.
+ */
+export function geologicalVertexColors(positions,type) {
+  if(!['massif','fractured-basin'].includes(type))throw Error('Geological colour requires a terrain formation');
+  const colors=new Float32Array(positions.length);
+  for(let i=0;i<positions.length;i+=3){
+    const x=positions[i],y=positions[i+1],z=positions[i+2];
+    const crest=Math.max(0,Math.min(1,y+.5));
+    const ripple=.5+.5*Math.sin(y*28+Math.sin(z*9+x*6)*1.7);
+    const erosion=.5+.5*Math.sin(x*12-z*8+Math.cos(z*19)*.8);
+    const tone=.76+.26*crest+.10*ripple+.08*erosion;
+    const warmth=.025*(ripple-.5);
+    colors[i]=tone+warmth;colors[i+1]=tone;colors[i+2]=tone-warmth;
+  }
+  return colors;
+}
 export function createXenoscapeFormationGeometry(THREE,type) {
   const data=buildXenoscapeFormation(type),geometry=new THREE.BufferGeometry();
   geometry.setAttribute('position',new THREE.BufferAttribute(data.positions,3));geometry.setIndex(new THREE.BufferAttribute(data.indices,1));
+  if(type==='massif'||type==='fractured-basin')geometry.setAttribute('color',new THREE.BufferAttribute(geologicalVertexColors(data.positions,type),3));
   geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();
   geometry.userData={xenoscapeVisualOnly:true,formation:type,triangles:data.triangles};return geometry;
 }
