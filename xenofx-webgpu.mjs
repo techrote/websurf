@@ -1,7 +1,7 @@
 import {createXenoBindingCache} from './xenofx-bindings.mjs';
 import { getNoixturAtlas } from './xenofx-noixtur.mjs';
 import { normaliseXenoProfile } from './xenofx-profile.mjs';
-import { planXenoWorkload, XenoCadence, XenoHistoryState, XENO_DONOR_REVISION } from './xenofx-cache.mjs';
+import { createXenoWorkloadMemo, XenoCadence, XenoHistoryState, XENO_DONOR_REVISION } from './xenofx-cache.mjs';
 import { XENO_UNIFORM_BYTES, packXenoParams, SKY_CACHE_WGSL, CLOUD_DENSITY_WGSL,
   VOLUME_DENSITY_WGSL, VOLUME_LIGHT_WGSL, VOLUME_RAY_WGSL, COMPOSITE_WGSL,
   BLOOM_MASK_WGSL, bloomBlurWGSL, DISPLAY_WGSL, FEEDBACK_WGSL, SKY_MIP_WGSL } from './xenofx-shaders.mjs';
@@ -25,6 +25,7 @@ export async function createWebGPUXenoEffects({device, format = 'bgra8unorm', de
   let cloud=[],volume=[],sky=[],ray=null,rayDepth=null,composite=null,bloom=[],feedback=[],cloudIndex=0,volumeIndex=0,skyIndex=0,historyIndex=0;
   let detail=null,materialGeneration=0,materialResourcesCache=null,lastTime=null,frames=0,lastPasses=[],lastError=null,qualityOverride=null,continuousMode=false;
   const clocks={cloud:new XenoCadence(),density:new XenoCadence(),light:new XenoCadence(),sky:new XenoCadence()},history=new XenoHistoryState();
+  const workloadMemo=createXenoWorkloadMemo();
   const counts={cloudGenerations:0,densityGenerations:0,lightingUpdates:0,skyGenerations:0,allocations:0,releases:0};
 
   function retire(items) {
@@ -106,7 +107,7 @@ export async function createWebGPUXenoEffects({device, format = 'bgra8unorm', de
     plan=next;
   }
   function materialResources(){if(!materialResourcesCache)materialResourcesCache={generation:materialGeneration,uniformBuffer:buffer,detailView:view(detail||neutralColor),detailSampler,skyViews:[view(sky[0]||neutralColor),view(sky[1]||neutralColor)],skySampler};return materialResourcesCache;}
-  function prepare({width:w=width,height:h=height,quality}={}){if(disposed)throw Error('XenoFX owner is disposed');resize(w,h);ensure(planXenoWorkload(profile,width,height,{maxTextureDimension2D:d.limits.maxTextureDimension2D,maxTextureDimension3D:d.limits.maxTextureDimension3D,quality:quality||qualityOverride||undefined}));return materialResources();}
+  function prepare({width:w=width,height:h=height,quality}={}){if(disposed)throw Error('XenoFX owner is disposed');resize(w,h);ensure(workloadMemo.plan(profile,width,height,{maxTextureDimension2D:d.limits.maxTextureDimension2D,maxTextureDimension3D:d.limits.maxTextureDimension3D,quality:quality||qualityOverride||undefined}));return materialResources();}
   function setProfile(value,options={}) {const next=normaliseXenoProfile(value),signature=JSON.stringify(next);inputProfileReference=value;qualityOverride=options.quality||null;continuousMode=options.continuous===true;if(signature!==profileSignature){profile=next;profileSignature=signature;if(!continuousMode)history.invalidate('profile change');}return profile;}
   function resize(w,h) {width=Math.max(1,Math.floor(w));height=Math.max(1,Math.floor(h));}
   function invalidate(reason='explicit') {history.invalidate(reason);lastTime=null;}
@@ -120,7 +121,7 @@ export async function createWebGPUXenoEffects({device, format = 'bgra8unorm', de
   }
   function encode({encoder,sceneColorView,sceneDepthView,camera,profile:nextProfile,time=0,delta,width:w=width,height:h=height,targetView,quality,timestamp,debug=0}={}) {
     if(disposed)throw Error('XenoFX owner is disposed');if(nextProfile&&nextProfile!==inputProfileReference)setProfile(nextProfile,{quality});resize(w,h);
-    const next=planXenoWorkload(profile,width,height,{maxTextureDimension2D:d.limits.maxTextureDimension2D,maxTextureDimension3D:d.limits.maxTextureDimension3D,quality:quality||qualityOverride||undefined});
+    const next=workloadMemo.plan(profile,width,height,{maxTextureDimension2D:d.limits.maxTextureDimension2D,maxTextureDimension3D:d.limits.maxTextureDimension3D,quality:quality||qualityOverride||undefined});
     ensure(next);lastPasses=[];if(!plan.enabled)return false;
     const dt=Number.isFinite(delta)?delta:lastTime===null?1/60:Math.max(0,Math.min(.1,time-lastTime));lastTime=time;
     const paused=profile.animationSpeed===0,materialSkyIndex=skyIndex,skyReady=clocks.sky.generations>0;
@@ -149,7 +150,7 @@ export async function createWebGPUXenoEffects({device, format = 'bgra8unorm', de
     draw(encoder,displayPipeline,[ub,sampler,view(finalSource),view(bloom[0]||neutralColor)],[targetView],'XenoFX display',timestamp);
     frames++;return true;
   }
-  function stats() {return {backend:'webgpu',ready:!disposed,enabled:plan?.enabled||false,donorRevision:XENO_DONOR_REVISION,frames,plan,
+  function stats() {return {backend:'webgpu',ready:!disposed,enabled:plan?.enabled||false,donorRevision:XENO_DONOR_REVISION,frames,plan,workloadMemo:workloadMemo.stats(),
     activePasses:[...lastPasses],...counts,ownedResources:owned.size,retiringResources:retired.size,bindingCache:bindingCache.stats(),textureViewsCreated,
     cacheFormat:'rgba16float',materialAtlas:Boolean(detail),materialAtlasBytes:plan?.atlasBytes||0,skyMipCount:plan?.skyMipCount||1,cloudCache:plan?.cloudEdge||0,volumeCache:plan?.volumeEdge||0,
     history:history.metrics(),gpuTimings:null,lastError,limitations:['Conservative temporal reconstruction disabled; artistic feedback is sky-only with foreground rejection','Noixtur source atlas and Fresnel reflections use WebSurf triplanar mapping; native radiance is one frame delayed']};}

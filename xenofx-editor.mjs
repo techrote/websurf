@@ -77,7 +77,7 @@ export function createXenoEditor({container, presets = [], store = createXenoPro
   field(volume, 'volume.color', 'Emission colour', null, 'color'); field(volume, 'volume.invert', 'Invert density', null, 'checkbox'); field(volume, 'volume.repeat', 'Repeat field', null, 'checkbox');
   field(volume,'volume.edgeFade','Volume boundary fade');
   const materials = section('Procedural surfaces', 'World-space mineral and spectral detail preserves the underlying surf-face cues.');
-  for (const [path, label] of [['scale', 'Material scale'], ['detail', 'Detail'], ['iridescence', 'Iridescence'], ['emission', 'Surface emission'], ['veins', 'Mineral veins'], ['contrast', 'Contrast']]) field(materials, 'material.' + path, label);
+  for (const [path, label] of [['scale', 'Material scale'], ['detail', 'Detail / new-style reflection relief'], ['iridescence', 'Iridescence'], ['emission', 'Surface emission'], ['veins', 'Mineral veins'], ['contrast', 'Contrast']]) field(materials, 'material.' + path, label);
   field(materials,'material.pattern','Noixtur detail pattern',XENO_DETAIL_PATTERNS);field(materials,'material.blend','Noixtur blend operator',XENO_MATERIAL_BLENDS);
   for(const [path,label]of [['amount','Noixtur amount'],['drift','Detail drift'],['reflection','Sky reflection'],['roughness','Reflection roughness']])field(materials,'material.'+path,label);
   field(materials,'material.tint','Noixtur tint',null,'color');

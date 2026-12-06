@@ -10,9 +10,9 @@ import {diagnoseCourse} from './map-schema.mjs';
 import {hashData} from './replay.mjs';
 import {createSimulation} from './simulation.mjs';
 
-test('24 environmental compositions plus Classic validate and differ structurally',()=>{
-  assert.equal(XENOSCAPE_PRESETS.length,25);assert.equal(XENOSCAPE_CATALOGUE.length,25);
-  assert.equal(new Set(XENOSCAPE_PRESETS.map(p=>p.id)).size,25);
+test('27 environmental compositions plus Classic validate and differ structurally',()=>{
+  assert.equal(XENOSCAPE_PRESETS.length,28);assert.equal(XENOSCAPE_CATALOGUE.length,28);
+  assert.equal(new Set(XENOSCAPE_PRESETS.map(p=>p.id)).size,28);
   const fingerprints=new Set();
   for(const source of XENOSCAPE_PRESETS) {
     const profile=validateXenoProfile(source),copy=getXenoscapePreset(profile.id);
@@ -21,12 +21,12 @@ test('24 environmental compositions plus Classic validate and differ structurall
     fingerprints.add(JSON.stringify({sky:profile.sky.family,clouds:[profile.clouds.enabled,profile.clouds.density,profile.clouds.coverage,profile.clouds.scale,profile.clouds.size],
       volume:[profile.volume.enabled,profile.volume.source,profile.volume.secondary,profile.volume.quantization,profile.volume.warp,profile.volume.size],material:profile.material.style}));
   }
-  assert.equal(fingerprints.size,25,'composition diversity includes geometry/field structure, not just color');
+  assert.equal(fingerprints.size,28,'composition diversity includes geometry/field structure, not just color');
   assert.equal(new Set(XENOSCAPE_PRESETS.map(p=>p.sky.family)).size,6);
   assert.equal(new Set(XENOSCAPE_PRESETS.filter(p=>p.volume.enabled).map(p=>p.volume.source)).size,6);
-  assert.equal(new Set(XENOSCAPE_PRESETS.map(p=>p.material.style)).size,7);
+  assert.equal(new Set(XENOSCAPE_PRESETS.map(p=>p.material.style)).size,10);
   assert.equal(new Set(XENOSCAPE_PRESETS.map(p=>p.material.pattern)).size,4,'four donor Noixtur channel families are authored');
-  assert.equal(new Set(XENOSCAPE_PRESETS.map(p=>p.material.blend)).size,4,'material operators differ across environments');
+  assert.equal(new Set(XENOSCAPE_PRESETS.map(p=>p.material.blend)).size,7,'material operators differ across environments');
   assert.equal(getXenoscapePreset('classic').enabled,false);
   assert.throws(()=>getXenoscapePreset('unknown'),/Unknown/);
 });
