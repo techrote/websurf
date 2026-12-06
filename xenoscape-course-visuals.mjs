@@ -29,7 +29,10 @@ const definitions={
   "cellular-scar":{"defaultPresetId":"cellular-heavens","structure":"membranes","color":"#a9b9a0","accent":"#d3e8b8","timeline":[[0,"cellular-heavens","Fractured rim"],[0.28,"fractal-wilderness","Living galleries"],[0.59,"porcelain-storm","Pale spires"],[0.84,"celestial-gardens","Luminous aperture"]]},
   "prism-watershed":{"defaultPresetId":"frozen-star","structure":"crystals","color":"#526e9a","accent":"#a1e2f0","timeline":[[0,"frozen-star","Prismatic rim"],[0.24,"crystal-expanse","Crystal valley"],[0.56,"chromatic-rift","Spectral tributaries"],[0.84,"spectral-ocean","Spectral basin"]]},
   "terminal-cathedral":{"defaultPresetId":"golden-abyss","structure":"cathedral","color":"#817a76","accent":"#dcbf8e","timeline":[[0,"golden-abyss","Outer ruins"],[0.26,"obsidian-labyrinth","Arcades of dusk"],[0.56,"phase-cathedral","Spectral choir"],[0.85,"infinite-cathedral","Terminal light"]]},
-  "cloudfall-expanse":{"defaultPresetId":"planetfall","structure":"planetary","color":"#596c82","accent":"#d5c7a6","timeline":[[0,"planetfall","Above the clouds"],[0.22,"ion-veil","Ion horizon"],[0.44,"gas-giant","Cloud sea"],[0.65,"alien-monsoon","Canyon emergence"],[0.86,"xenocanyon","Clear ground"]]}
+  "cloudfall-expanse":{"defaultPresetId":"planetfall","structure":"planetary","color":"#596c82","accent":"#d5c7a6","timeline":[[0,"planetfall","Above the clouds"],[0.22,"ion-veil","Ion horizon"],[0.44,"gas-giant","Cloud sea"],[0.65,"alien-monsoon","Canyon emergence"],[0.86,"xenocanyon","Clear ground"]]},
+  'open-valley-descent':{defaultPresetId:'aster-strata',structure:'open-valley',color:'#617b72',accent:'#b7cdd0',timeline:[
+    [0,'aster-strata','Aster rim'],[.16,'living-fault','Living fault'],[.33,'celestial-gardens','Ancient gardens'],
+    [.50,'prismatic-obsidian','Prismatic banks'],[.68,'golden-abyss','Amber basin'],[.84,'bioluminescent-ravine','Luminous river'],[.94,'spectral-ocean','Far coast']]}
 };
 
 export function buildXenoscapePath(document) {
@@ -55,7 +58,18 @@ function makeLandmarks(document,definition,path,length) {
     const properties=document.stageProperties[index],frame=stageFrame(stage,document.theme,properties,.5),a=frame.crossYaw*Math.PI/180;
     const offset=(side,across,above=0,along=0)=>[frame.center[0]+side*Math.cos(a)*across-Math.sin(a)*along,frame.center[1]+above,frame.center[2]-side*Math.sin(a)*across-Math.cos(a)*along];
     const yaw=frame.crossYaw,extent=frame.width+1900,indexPhase=index%4;
-    if(definition.structure==='cathedral') {
+    if(definition.structure==='open-valley') {
+      // Lane spacing is only 2200 units; keep formations outside the
+      // 650-unit physical face and inside the inter-lane margin. No
+      // spanning arch, low ceiling or large repeated cross-lane geometry.
+      const reach=frame.width+245;
+      if(properties.shape==='helix'){
+        add('basalt',offset(index%2?1:-1,reach,-650),[175,950,215],{yaw,stageIndex:index});
+      }else{
+        add(index%4===0?'spire':'basalt',offset(-1,reach,-580),[200,1250+indexPhase*150,420],{yaw,stageIndex:index});
+        add('terrace',offset(1,reach,-1060),[220,260,Math.min(stage[4]*.45,1850)],{yaw,color:[...accent],emission:index%6===0?.06:0,stageIndex:index});
+      }
+    } else if(definition.structure==='cathedral') {
       for(const side of [-1,1])for(const along of [-650,650])add('basalt',offset(side,extent,700,along),[380,4300,460],{yaw,stageIndex:index});
       add('arch',offset(1,0,1500),[extent*2+600,4700,1100],{yaw,color:[...accent],stageIndex:index});
       if(index%2===0)add('torus',offset(1,0,3900),[1800,1800,1800],{yaw,color:[...accent],emission:.08,stageIndex:index});

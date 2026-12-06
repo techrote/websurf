@@ -1,20 +1,20 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {demonstrationCatalog,buildCourseDemonstration,DEMONSTRATION_LIMITS} from './course-demonstration.mjs';
+import {demonstrationCatalog,buildCourseDemonstration,demonstrationSeconds} from './course-demonstration.mjs';
 import {makeRunIdentity} from './run-system.mjs';
 import {getCourse,compileCourse} from './courses.mjs';
 import {PHYSICS_VERSION} from './simulation.mjs';
 import {validateReplay} from './replay.mjs';
 
 test('every curated route produces a verified ordinary-input example at both rates',async()=>{
-  const catalog=demonstrationCatalog();assert.equal(catalog.length,26);let count=0;
+  const catalog=demonstrationCatalog();assert.equal(catalog.length,27);let count=0;
   const old=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
   Object.defineProperty(globalThis,'localStorage',{configurable:true,get(){throw Error('Examples must not read or write PB storage');}});
   try {
     for(const course of catalog)for(let routeIndex=0;routeIndex<course.routes.length;routeIndex++)for(const hz of [66,100]) {
       const phases=new Set(),result=await buildCourseDemonstration(course.id,{hz,routeIndex,numericRuntime:'example-test',schedule:async()=>{},onProgress(progress){phases.add(progress.phase);assert.ok(progress.fraction>=0&&progress.fraction<=1);}});
       assert.equal(result.ok,true,course.id+' '+hz+' '+routeIndex+': '+result.reason);assert.equal(result.verification.ok,true);
-      const replay=validateReplay(result.bundle.replay);assert.equal(replay.final.done,true);assert.equal(replay.final.falls,0);assert.ok(replay.ticks<hz*DEMONSTRATION_LIMITS.seconds);
+      const replay=validateReplay(result.bundle.replay);assert.equal(replay.final.done,true);assert.equal(replay.final.falls,0);assert.ok(replay.ticks<hz*demonstrationSeconds(course.id));if(course.id==='open-valley-descent'){assert.ok(replay.ticks/hz>=120);assert.equal(replay.final.teleports,0);}
       assert.deepEqual(result.provenance.physicalStages,course.routes[routeIndex].stages);assert.equal(result.bundle.context.status,'assisted');assert.equal(result.bundle.context.source,'Controller demonstration');assert.equal(result.provenance.competitiveEligibility,'never-submitted');
       assert.deepEqual([...phases],['recording','verifying']);
       const document=getCourse(course.id),compiled=compileCourse(document),options={hz,launch:compiled.launch,gravity:800,killY:compiled.killY};
@@ -22,7 +22,7 @@ test('every curated route produces a verified ordinary-input example at both rat
       assert.equal(replay.identity.key,ordinaryIdentity.key,'demonstration may be compared without becoming a PB');count++;
     }
   } finally {if(old)Object.defineProperty(globalThis,'localStorage',old);else delete globalThis.localStorage;}
-  assert.equal(count,62);
+  assert.equal(count,64);
 });
 
 test('generation and final verification cancellation expose no partial playable bundle',async()=>{

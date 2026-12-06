@@ -2,8 +2,13 @@
 // It outputs ordinary strafe/view inputs; simulation owns position and velocity.
 import {rampPoint} from './scene-objects.mjs';
 import {stageFaceGeometry} from './scene-compiler.mjs';
-export function createRoutePursuit(document,route,{lookahead=300,lookaheadTime=0,faceFraction=.25,side=1,samples=64,stageSides={},stageFractions={}}={}) {
+import {createOpenValleyGuide} from './open-valley-guide.mjs';
+export function createRoutePursuit(document,route,options={}) {
+  const {lookahead=300,lookaheadTime=0,faceFraction=.25,side=1,samples=64,stageSides={},stageFractions={}}=options;
   if(!Array.isArray(route)||route[0]!==0||route.length>64||route.some((stage,i)=>!Number.isInteger(stage)||!document.stages[stage]||(i&&!document.stages[route[i-1]][7].includes(stage))))throw Error('Pursuit needs a bounded authored stage route');
+  if(document.id==='open-valley-descent'&&route.length===document.stages.length&&route.every((stage,index)=>stage===index)){
+    return createOpenValleyGuide(document,options);
+  }
   if(!Number.isFinite(lookahead)||lookahead<50||lookahead>1500||!Number.isFinite(lookaheadTime)||lookaheadTime<0||lookaheadTime>1.5||!Number.isFinite(faceFraction)||faceFraction<.05||faceFraction>.75||![1,-1].includes(side)||!Number.isInteger(samples)||samples<16||samples>128)throw Error('Invalid pursuit specimen parameters');
   for(const [key,value] of Object.entries(stageSides))if(!route.includes(Number(key))||![1,-1].includes(value))throw Error('Invalid stage-side guidance');
   for(const [key,value] of Object.entries(stageFractions))if(!route.includes(Number(key))||!Number.isFinite(value)||value<.05||value>.75)throw Error('Invalid stage-face guidance');
@@ -34,6 +39,7 @@ export function createRoutePursuit(document,route,{lookahead=300,lookaheadTime=0
 
 /** Curated policies describe one demonstrated line, never optimal human input. */
 export function courseGuidanceOptions(document, route) {
+  if(document.id==='open-valley-descent')return Object.freeze({straightSpeed:1750,turnSpeed:1100,lookahead:350,side:1,faceFraction:.12});
   if(document.id==='spiral-atrium')return Object.freeze({lookahead:800});
   if(document.id==='braid-junction')return Object.freeze(route?.[1]===2?{lookahead:600,faceFraction:.5,side:-1}:{lookahead:800,faceFraction:.1,side:1});
   if(document.id==='springwell')return Object.freeze({lookahead:600});

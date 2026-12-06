@@ -29,8 +29,8 @@ try {
   const report={...evidence,engine,version:browser.version(),at:new Date().toISOString(),scope:'Actual browser numeric simulation and exact input verification with WebGL disabled. Controller-generated examples are learning references, not human runs or PB submissions. No rendering, physical input or owner acceptance claim.',errors};
   const directory=process.env.WEBSURF_DEMONSTRATION_EVIDENCE||'docs/evidence/course-demonstrations';await mkdir(directory,{recursive:true});await writeFile(directory+'/'+engine+'.json',JSON.stringify(report,null,2)+'\n');
   for(const row of evidence.rows.filter(row=>!row.ok||!row.verified))console.error('ADVERSE',JSON.stringify(row));
-  assert.equal(evidence.rows.length,62);
-  for(const row of evidence.rows){assert.equal(row.ok,true,row.course+' route '+row.routeIndex+' '+row.hz+': '+row.reason);assert.equal(row.verified,true);assert.deepEqual(row.stages,row.expectedStages);assert.equal(row.source,'Controller demonstration');assert.equal(row.status,'assisted');}
+  assert.equal(evidence.rows.length,64);
+  for(const row of evidence.rows){assert.equal(row.ok,true,row.course+' route '+row.routeIndex+' '+row.hz+': '+row.reason);assert.equal(row.verified,true);assert.deepEqual(row.stages,row.expectedStages);assert.equal(row.source,'Controller demonstration');assert.equal(row.status,'assisted');if(row.course==='open-valley-descent')assert.ok(row.ticks/row.hz>=120);}
   assert.ok(evidence.cancellations.every(row=>row.cancelled&&row.noBundle));assert.equal(evidence.PBUnchanged,true);assert.deepEqual(errors,[]);
   console.log('Demonstrations PASS:',engine,report.rows.length,'verified route/rate examples; cancellation and unchanged PB storage.');
 }finally{await browser?.close();server.kill();}
