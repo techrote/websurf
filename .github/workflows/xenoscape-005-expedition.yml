@@ -1,0 +1,199 @@
+name: Xenoscape 005 depth and grand descent qualification
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+    branches: [main, renaissance/xenoscape-material-004]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: xenoscape-005-expedition-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+env:
+  BASELINE: 35d1eac380086a1447e069369bc6011d7b8f78eb
+  CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+jobs:
+  matched-renderer:
+    if: github.event.pull_request.head.ref == 'renaissance/xenoscape-expedition-005'
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: [webgpu, webgl]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      WEBSURF_PERFORMANCE_BACKENDS: ${{ matrix.backend }}
+      WEBSURF_PERFORMANCE_WIDTH: 960
+      WEBSURF_PERFORMANCE_HEIGHT: 540
+      WEBSURF_PERFORMANCE_FRAMES: 120
+      WEBSURF_PERFORMANCE_WARMUP: 24
+      WEBSURF_PERFORMANCE_MAX_MS: 300000
+      WEBSURF_PERFORMANCE_MATCHED_CLOCK: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Authenticate and extract exact predecessor
+        id: baseline
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASELINE"
+          git worktree add --detach "$RUNNER_TEMP/xeno-before" "$BASELINE"
+          test "$(git -C "$RUNNER_TEMP/xeno-before" rev-parse HEAD)" = "$BASELINE"
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+      - name: Measure identical renderer workloads before and after
+        run: |
+          export WEBSURF_PERFORMANCE_CASES="$WEBSURF_PERFORMANCE_BACKENDS-off,$WEBSURF_PERFORMANCE_BACKENDS-clouds,$WEBSURF_PERFORMANCE_BACKENDS-combined-paused"
+          WEBSURF_XENO_SOURCE="$RUNNER_TEMP/xeno-before" WEBSURF_PERFORMANCE_EVIDENCE="$RUNNER_TEMP/performance/before" node tools/renderer-performance-campaign.mjs
+          WEBSURF_XENO_SOURCE="$PWD" WEBSURF_PERFORMANCE_EVIDENCE="$RUNNER_TEMP/performance/after" node tools/renderer-performance-campaign.mjs
+          node tools/xenoscape-002-compare.mjs performance "$RUNNER_TEMP/performance" "$BASELINE" "$CANDIDATE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xenoscape-005-performance-${{ matrix.backend }}-${{ env.CANDIDATE }}
+          path: ${{ runner.temp }}/performance/
+          if-no-files-found: warn
+  matched-expedition:
+    if: github.event.pull_request.head.ref == 'renaissance/xenoscape-expedition-005'
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: [webgpu, webgl]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      WEBSURF_PERFORMANCE_BACKENDS: ${{ matrix.backend }}
+      WEBSURF_PERFORMANCE_WIDTH: 640
+      WEBSURF_PERFORMANCE_HEIGHT: 360
+      WEBSURF_PERFORMANCE_FRAMES: 120
+      WEBSURF_PERFORMANCE_WARMUP: 24
+      WEBSURF_PERFORMANCE_MAX_MS: 300000
+      WEBSURF_PERFORMANCE_MATCHED_CLOCK: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Authenticate and extract exact predecessor
+        id: baseline
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASELINE"
+          git worktree add --detach "$RUNNER_TEMP/xeno-before" "$BASELINE"
+          test "$(git -C "$RUNNER_TEMP/xeno-before" rev-parse HEAD)" = "$BASELINE"
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+      - name: Measure identical renderer workloads before and after
+        run: |
+          export WEBSURF_PERFORMANCE_CASES="$WEBSURF_PERFORMANCE_BACKENDS-expedition"
+          WEBSURF_XENO_SOURCE="$RUNNER_TEMP/xeno-before" WEBSURF_PERFORMANCE_EVIDENCE="$RUNNER_TEMP/performance/before" node tools/renderer-performance-campaign.mjs
+          WEBSURF_XENO_SOURCE="$PWD" WEBSURF_PERFORMANCE_EVIDENCE="$RUNNER_TEMP/performance/after" node tools/renderer-performance-campaign.mjs
+          node tools/xenoscape-002-compare.mjs performance "$RUNNER_TEMP/performance" "$BASELINE" "$CANDIDATE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xenoscape-005-expedition-${{ matrix.backend }}-${{ env.CANDIDATE }}
+          path: ${{ runner.temp }}/performance/
+          if-no-files-found: warn
+  matched-visuals:
+    if: github.event.pull_request.head.ref == 'renaissance/xenoscape-expedition-005'
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: [webgpu, webgl]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      WEBSURF_XENO_BACKEND: ${{ matrix.backend }}
+      WEBSURF_XENO_WIDTH: 960
+      WEBSURF_XENO_HEIGHT: 540
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Authenticate and extract exact predecessor
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASELINE"
+          git worktree add --detach "$RUNNER_TEMP/xeno-before" "$BASELINE"
+          test "$(git -C "$RUNNER_TEMP/xeno-before" rev-parse HEAD)" = "$BASELINE"
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+      - name: Matched graphical comparison
+        run: |
+          export WEBSURF_XENO_CASE_FILE="$PWD/tools/fixtures/xenoscape-002-matched.json"
+          WEBSURF_XENO_SOURCE="$RUNNER_TEMP/xeno-before" WEBSURF_XENO_EVIDENCE="$RUNNER_TEMP/visual/before" node tools/xenoscape-visual-campaign.mjs
+          WEBSURF_XENO_SOURCE="$PWD" WEBSURF_XENO_EVIDENCE="$RUNNER_TEMP/visual/after" node tools/xenoscape-visual-campaign.mjs
+          node tools/xenoscape-002-compare.mjs visual "$RUNNER_TEMP/visual" "$BASELINE" "$CANDIDATE"
+      - name: Render the three new compositions
+        run: |
+          WEBSURF_XENO_CASE_FILE="$PWD/tools/fixtures/xenoscape-004-materials.json" WEBSURF_XENO_EVIDENCE="$RUNNER_TEMP/visual/materials" node tools/xenoscape-visual-campaign.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xenoscape-005-visual-${{ matrix.backend }}-${{ env.CANDIDATE }}
+          path: ${{ runner.temp }}/visual/
+          if-no-files-found: warn
+  depth-parity:
+    if: github.event.pull_request.head.ref == 'renaissance/xenoscape-expedition-005'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Exact parent and CPU weighting regressions
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASELINE"
+          git worktree add --detach "$RUNNER_TEMP/xeno-before" "$BASELINE"
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          node --test xenofx-depth-reconstruction.test.mjs
+      - name: Actual native paired ray and depth compositor specimens
+        run: WEBSURF_BASELINE_SOURCE="$RUNNER_TEMP/xeno-before" node tools/xenoscape-005-depth-parity.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xenoscape-005-depth-parity-${{ env.CANDIDATE }}
+          path: artifacts/xenoscape-005-depth/
+          if-no-files-found: warn
+  # This unqualified layout remains an explicit research experiment. Its
+  # strict PASS assertion and adverse report are retained for manual reruns.
+  grand-descent-study:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Actual physical route and exact replay research
+        run: node tools/xenoscape-005-grand-study.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xenoscape-005-grand-study-${{ env.CANDIDATE }}
+          path: |
+            artifacts/xenoscape-005-grand-study/
+            artifacts/grand-descent-four-lane-001/
+          if-no-files-found: warn

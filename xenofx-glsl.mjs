@@ -96,7 +96,9 @@ float cloudAt(vec3 uv){if(any(lessThan(uv,vec3(0.0)))||any(greaterThan(uv,vec3(1
 vec4 volumeAt(vec3 uv){if(xp[19].w>.5)uv=fract(uv);else if(any(lessThan(uv,vec3(0.0)))||any(greaterThan(uv,vec3(1.0))))return vec4(0.0);float blend=xp[20].w;vec4 fade=vec4(xp[19].w>.5?1.0:boxFade(uv,xp[35].w),1.0,1.0,1.0);if(blend==0.0)return textureLod(volumeA,uv,0.0)*fade;if(blend==1.0)return textureLod(volumeB,uv,0.0)*fade;return mix(textureLod(volumeA,uv,0.0),textureLod(volumeB,uv,0.0),blend)*fade;}
 float cloudLight(vec3 uv){int count=int(xp[13].w);vec3 step=xp[9].xyz*.15/vec3(9.0,xp[11].w,9.0);float shadow=0.0;for(int i=1;i<=8;i++){if(i>count)break;shadow+=cloudAt(uv+step*float(i))*.15;}return exp(-min(80.0,shadow*xp[11].y));}
 float hg(float c,float g){float g2=g*g;return (1.0-g2)/(12.56636*pow(max(1e-4,1.0+g2-2.0*g*c),1.5));}
-void main(){outColor=vec4(0.0);outDepth=vec4(xp[3].w,0,0,1);vec3 ro=xp[0].xyz,rd=cameraRay(vUv);float dep=texture(sceneDepth,vUv).r,sceneD=metricDepth(dep,rd);bool hasCloud=xp[14].w>.5,hasVolume=xp[15].w>.5;
+void main(){outColor=vec4(0.0);outDepth=vec4(xp[3].w,0,0,1);vec3 ro=xp[0].xyz,rd=cameraRay(vUv);float dep=texture(sceneDepth,vUv).r,sceneD=metricDepth(dep,rd);
+vec2 q=(floor(gl_FragCoord.xy)+.5)/xp[36].xy;outDepth.g=metricDepth(texture(sceneDepth,q).r,cameraRay(q));
+bool hasCloud=xp[14].w>.5,hasVolume=xp[15].w>.5;
 vec2 cs=vec2(1e20,-1e20),vs=cs;if(hasCloud)cs=boxHit(ro,rd,xp[12].xyz,xp[13].xyz);if(hasVolume){vs=boxHit(ro,rd,xp[15].xyz,xp[16].xyz);if(xp[19].w>.5)vs=vec2(0.0,min(sceneD,xp[3].w*.7));}cs.y=min(cs.y,sceneD);vs.y=min(vs.y,sceneD);if(cs.y<=cs.x)cs=vec2(1e20,-1e20);if(vs.y<=vs.x)vs=vec2(1e20,-1e20);
 float start=max(0.0,min(cs.x,vs.x)),finish=min(sceneD,max(cs.y,vs.y));if(finish<=start)return;float gapStart=finish,gapLength=0.0;if(cs.y>cs.x&&vs.y>vs.x){if(cs.x<vs.x){gapStart=cs.y;gapLength=max(0.0,vs.x-cs.y);}else{gapStart=vs.y;gapLength=max(0.0,cs.x-vs.y);}}int count=max(1,int(max(xp[12].w,xp[16].w)));float stepWorld=(finish-start-gapLength)/float(count),cloudScale=length(rd*vec3(9.0/xp[13].x,xp[11].w/xp[13].y,9.0/xp[13].z)),volumeScale=length(rd*vec3(9.0)/xp[16].xyz),jitter=ign(gl_FragCoord.xy+vec2(xp[23].w)),phase=mix(1.0,hg(dot(rd,xp[9].xyz),.45),.6),trans=1.0,depthSum=0.0;vec3 color=vec3(0.0);
 for(int i=0;i<96;i++){if(i>=count||trans<.01)break;float t=start+(float(i)+jitter)*stepWorld;if(t>=gapStart)t+=gapLength;vec3 world=ro+rd*t;float cd=0.0,sigmaC=0.0,sigmaV=0.0;vec3 lc=vec3(0.0),lv=vec3(0.0);vec4 vc=vec4(0.0);
@@ -110,8 +112,26 @@ export const COMPOSITE_GLSL = GLSL_PARAMS + `
 uniform sampler2D sceneColor;uniform sampler2D sceneDepth;uniform sampler2D skyTexture;uniform sampler2D skyPrevious;uniform sampler2D volumeTexture;uniform sampler2D volumeDepth;out vec4 outColor;
 vec3 skyAt(vec3 rd){vec2 uv=vec2(atan(rd.z,rd.x)*.159154943+.5,1.0-acos(clamp(rd.y,-1.0,1.0))*.318309886);float blend=xp[30].y;if(blend==0.0)return texture(skyPrevious,uv).rgb;if(blend==1.0)return texture(skyTexture,uv).rgb;return mix(texture(skyPrevious,uv).rgb,texture(skyTexture,uv).rgb,blend);}
 vec2 guardedSkyUV(vec2 uv,vec2 offset){vec2 q=clamp(uv+offset,vec2(0.0),vec2(1.0));return texture(sceneDepth,q).r>=1.0?q:uv;}
-vec4 volumeUpsample(vec2 uv,float d){ivec2 dims=textureSize(volumeTexture,0);vec2 p=uv*vec2(dims)-.5;ivec2 base=ivec2(floor(p));vec2 f=fract(p);vec4 col=vec4(0.0);float sum=0.0;for(int y=0;y<2;y++){for(int x=0;x<2;x++){ivec2 pixel=clamp(base+ivec2(x,y),ivec2(0),dims-1);vec2 q=(vec2(pixel)+.5)/vec2(dims);vec4 a=texelFetch(volumeTexture,pixel,0);float other=metricDepth(texture(sceneDepth,q).r,cameraRay(q)),vd=texelFetch(volumeDepth,pixel,0).r,spatial=(x==1?f.x:1.0-f.x)*(y==1?f.y:1.0-f.y),edge=exp(-min(30.0,abs(other-d)/max(1.0,d)*40.0)),visible=vd>d+max(1.0,xp[30].x)?0.0:1.0,w=spatial*edge*visible;col+=a*w;sum+=w;}}return col/max(.00001,sum);}
-void main(){vec3 rd=cameraRay(vUv);float dep=texture(sceneDepth,vUv).r,d=metricDepth(dep,rd);vec3 sky=skyAt(rd),c=texture(sceneColor,vUv).rgb;if(dep>=1.0){c=sky;if(xp[25].y>0.0){vec2 offset=sin(vUv.yx*17.0+xp[0].w*.1)*xp[25].y*xp[4].w;c=vec3(skyAt(cameraRay(guardedSkyUV(vUv,offset*1.15))).r,skyAt(cameraRay(guardedSkyUV(vUv,offset))).g,skyAt(cameraRay(guardedSkyUV(vUv,offset*.85))).b);}}else{float fog=1.0-exp(-d*xp[24].w*xp[25].x*.00002);c=mix(c,sky,sat(fog));}if(xp[14].w>.5||xp[15].w>.5){vec4 vol=volumeUpsample(vUv,d);c=c*(1.0-vol.a)+vol.rgb;}if(xp[28].w>.5&&xp[28].w<1.5)c=vec3(log2(1.0+d)/log2(1.0+xp[3].w));if(xp[28].w>1.5&&xp[28].w<2.5)c=volumeUpsample(vUv,d).rgb;outColor=vec4(clamp(c,vec3(0.0),vec3(60000.0)),1.0);}
+vec4 volumeUpsample(vec2 uv,float d){
+ ivec2 dims=textureSize(volumeTexture,0);vec2 p=uv*vec2(dims)-.5;ivec2 base=ivec2(floor(p));vec2 f=fract(p);vec4 col=vec4(0.0);float sum=0.0;
+ for(int y=0;y<2;y++){for(int x=0;x<2;x++){
+  float spatial=(x==1?f.x:1.0-f.x)*(y==1?f.y:1.0-f.y);if(spatial==0.0)continue;
+  ivec2 pixel=clamp(base+ivec2(x,y),ivec2(0),dims-1);vec2 depths=texelFetch(volumeDepth,pixel,0).rg;
+  if(depths.x>d+max(1.0,xp[30].x))continue;
+  float edge=exp(-min(30.0,abs(depths.y-d)/max(1.0,d)*40.0)),w=spatial*edge;col+=texelFetch(volumeTexture,pixel,0)*w;sum+=w;
+ }}
+ return col/max(.00001,sum);
+}
+void main(){
+ vec3 rd=cameraRay(vUv);float dep=texture(sceneDepth,vUv).r,d=metricDepth(dep,rd);bool hasRay=xp[14].w>.5||xp[15].w>.5;
+ if(xp[28].w>.5&&xp[28].w<1.5){outColor=vec4(vec3(clamp(log2(1.0+d)/log2(1.0+xp[3].w),0.0,60000.0)),1.0);return;}
+ if(xp[28].w>1.5&&xp[28].w<2.5){outColor=vec4(hasRay?clamp(volumeUpsample(vUv,d).rgb,vec3(0.0),vec3(60000.0)):vec3(0.0),1.0);return;}
+ vec3 c=vec3(0.0);
+ if(dep>=1.0){if(xp[25].y>0.0){vec2 offset=sin(vUv.yx*17.0+xp[0].w*.1)*xp[25].y*xp[4].w;c=vec3(skyAt(cameraRay(guardedSkyUV(vUv,offset*1.15))).r,skyAt(cameraRay(guardedSkyUV(vUv,offset))).g,skyAt(cameraRay(guardedSkyUV(vUv,offset*.85))).b);}else c=skyAt(rd);}
+ else{c=texture(sceneColor,vUv).rgb;float fog=sat(1.0-exp(-d*xp[24].w*xp[25].x*.00002));if(fog>0.0)c=mix(c,skyAt(rd),fog);}
+ if(hasRay){vec4 vol=volumeUpsample(vUv,d);c=c*(1.0-vol.a)+vol.rgb;}
+ outColor=vec4(clamp(c,vec3(0.0),vec3(60000.0)),1.0);
+}
 `;
 export const BLOOM_MASK_GLSL = GLSL_PARAMS + `uniform sampler2D source;out vec4 outColor;void main(){vec3 c=texture(source,vUv).rgb;float lum=dot(c,vec3(.2126,.7152,.0722));outColor=vec4(max(vec3(0.0),c-.75),1.0-smoothstep(.02,.24,lum));}`;
 export function bloomBlurGLSL(vertical=false){return GLSL_PARAMS+`uniform sampler2D source;out vec4 outColor;void main(){vec2 dims=vec2(textureSize(source,0)),step=vec2(${vertical?'0.0,1.0':'1.0,0.0'})/dims;vec4 c=texture(source,vUv);c+=(texture(source,vUv+step*1.339243631234)+texture(source,vUv-step*1.339243631234))*1.211849693424;c+=(texture(source,vUv+step*3.174285321179)+texture(source,vUv-step*3.174285321179))*0.163900784021;outColor=c/3.751500954890;}`;}

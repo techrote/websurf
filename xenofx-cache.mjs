@@ -55,6 +55,8 @@ export function planXenoWorkload(profile = {}, width = 1, height = 1, { maxTextu
   const fullBytesPerPixel = enabled ? (backend==='webgl'?20:8) + (feedback ? 16 : 0) : 0;
   const budgetBytes = enabled ? tier.textureBudgetMB * 1024 ** 2 : 0;
   const usableBytes = budgetBytes * .68;
+  // RGBA16F radiance + RG32F weighted/scene metric depth = 16 bytes.
+  // The prior conservative 16-byte estimate already reserved this channel.
   const raysBytesPerPixel = clouds || volume ? 16 : 0;
   const conservativePixelCost=fullBytesPerPixel+(bloom?2:0)+raysBytesPerPixel/(rayDivider*rayDivider);
   const pixelsByMemory=enabled?Math.max(1,(usableBytes-cacheBytes-skyBytes-atlasBytes)/Math.max(1,conservativePixelCost)):requestedWidth*requestedHeight;
