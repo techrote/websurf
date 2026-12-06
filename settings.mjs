@@ -4,7 +4,7 @@ import { CLASSIC_MOVEMENT, normaliseMovementProfile } from './movement-profile.m
 export const SETTINGS_KEY = 'websurf-settings-v2';
 export const DEFAULT_KEYS = Object.freeze({ forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', restart: 'KeyR' });
 export const DEFAULT_SETTINGS = Object.freeze({ version: 2, tickRate: 66, movementProfile: CLASSIC_MOVEMENT, sensitivity: 0.002, fov: 90, reducedMotion: false, interpolateMovement: true,
-  effects: 0.55, hudScale: 1, fpsLimit: 0, frameScheduler: 'refresh', rendererBackend: 'auto', cameraHeightOffset: 0, fogStrength: 1, antialias: true, audio: false, volume: 0.28, windVolume: 1, contactVolume: 1, eventVolume: 1, ghost: 'pb', pixelRatio: 1.5, keymap: DEFAULT_KEYS });
+  effects: 0.55, hudScale: 1, fpsLimit: 0, frameScheduler: 'refresh', rendererBackend: 'auto', cameraHeightOffset: 0, fogStrength: 1, antialias: true, audio: false, volume: 0.28, windVolume: 1, contactVolume: 1, eventVolume: 1, ghost: 'pb', pixelRatio: 1.5, resolutionScale: 1, showTelemetry: true, dofEnabled: false, dofFocus: 1800, dofStrength: .4, dofQuality: 'low', keymap: DEFAULT_KEYS });
 const allowedCode = code => typeof code === 'string' && /^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Space|ShiftLeft|ShiftRight|ControlLeft|ControlRight)$/.test(code);
 const clamp = (value, low, high, fallback) => Number.isFinite(value) ? Math.max(low, Math.min(high, value)) : fallback;
 function defaultStorage() { try { return globalThis.localStorage || null; } catch { return null; } }
@@ -35,7 +35,13 @@ export function normaliseSettings(value = {}) {
     audio: typeof s.audio === 'boolean' ? s.audio : DEFAULT_SETTINGS.audio,
     volume: clamp(s.volume, 0, 1, DEFAULT_SETTINGS.volume),
     windVolume: clamp(s.windVolume, 0, 1, DEFAULT_SETTINGS.windVolume), contactVolume: clamp(s.contactVolume, 0, 1, DEFAULT_SETTINGS.contactVolume), eventVolume: clamp(s.eventVolume, 0, 1, DEFAULT_SETTINGS.eventVolume), ghost: ['pb', 'previous', 'off'].includes(s.ghost) ? s.ghost : DEFAULT_SETTINGS.ghost,
-    pixelRatio: clamp(s.pixelRatio, 0.75, 2, DEFAULT_SETTINGS.pixelRatio), keymap };
+    pixelRatio: clamp(s.pixelRatio, 0.75, 2, DEFAULT_SETTINGS.pixelRatio),
+    resolutionScale: clamp(s.resolutionScale,.5,1.5,DEFAULT_SETTINGS.resolutionScale),
+    showTelemetry: typeof s.showTelemetry==='boolean'?s.showTelemetry:DEFAULT_SETTINGS.showTelemetry,
+    dofEnabled: typeof s.dofEnabled==='boolean'?s.dofEnabled:DEFAULT_SETTINGS.dofEnabled,
+    dofFocus: clamp(s.dofFocus,100,10000,DEFAULT_SETTINGS.dofFocus),
+    dofStrength: clamp(s.dofStrength,0,1,DEFAULT_SETTINGS.dofStrength),
+    dofQuality: s.dofQuality==='high'?'high':'low', keymap };
 }
 
 export function loadSettings(storage = defaultStorage()) {
