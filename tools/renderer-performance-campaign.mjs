@@ -13,7 +13,7 @@ const toolRoot=fileURLToPath(new URL('..',import.meta.url)),sourceRoot=path.reso
 const directory=path.resolve(process.env.WEBSURF_PERFORMANCE_EVIDENCE||path.join(toolRoot,'docs/evidence/xenoscape-performance'));
 const viewport={width:Number(process.env.WEBSURF_PERFORMANCE_WIDTH||960),height:Number(process.env.WEBSURF_PERFORMANCE_HEIGHT||540)};
 const frames=Number(process.env.WEBSURF_PERFORMANCE_FRAMES||120),warmup=Number(process.env.WEBSURF_PERFORMANCE_WARMUP||30),maxMs=Number(process.env.WEBSURF_PERFORMANCE_MAX_MS||60000);
-assert.ok(Number.isInteger(frames)&&frames>=15&&frames<=1800);assert.ok(Number.isInteger(warmup)&&warmup>=0&&warmup<=600);assert.ok(maxMs>=1000&&maxMs<=300000);assert.ok(viewport.width>=320&&viewport.width<=1920&&viewport.height>=180&&viewport.height<=1080);
+assert.ok(Number.isInteger(frames)&&frames>=15&&frames<=1800);assert.ok(Number.isInteger(warmup)&&warmup>=0&&warmup<=600);assert.ok(maxMs>=1000&&maxMs<=600000);assert.ok(viewport.width>=320&&viewport.width<=1920&&viewport.height>=180&&viewport.height<=1080);
 const fixedClock=process.env.WEBSURF_PERFORMANCE_MATCHED_CLOCK==='1';
 const selected=process.env.WEBSURF_PERFORMANCE_CASES?.split(',').filter(Boolean),backendSelection=process.env.WEBSURF_PERFORMANCE_BACKENDS?.split(',')||['webgl','webgpu'];
 const definitions=[

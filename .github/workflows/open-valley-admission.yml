@@ -1,7 +1,8 @@
 name: Open Valley integrated expedition qualification
 on:
   pull_request:
-    branches: [research/grand-descent-open-valley-002]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+    branches: [main, research/grand-descent-open-valley-002]
 permissions:
   contents: read
 concurrency:
