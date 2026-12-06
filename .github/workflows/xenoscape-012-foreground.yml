@@ -1,7 +1,8 @@
 name: Xenoscape 012 foreground coherence qualification
 on:
   pull_request:
-    branches: [renaissance/terrain-material-011]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+    branches: [main, renaissance/terrain-material-011]
 permissions:
   contents: read
 concurrency:
