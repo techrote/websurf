@@ -1,18 +1,18 @@
 name: Grand Descent four-lane research
 on:
-  pull_request:
-    branches: [renaissance/xenoscape-expedition-005]
+  # This bounded study found no qualifying two-rate route. Keep its strict
+  # outcome available for explicit reruns, separate from shipped-course CI.
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   physical-witnesses:
-    if: github.event.pull_request.head.ref == 'research/grand-descent-four-lane-001'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -20,6 +20,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: grand-descent-four-lane-${{ github.event.pull_request.head.sha }}
+          name: grand-descent-four-lane-${{ github.sha }}
           path: artifacts/grand-descent-four-lane-001/
           if-no-files-found: warn

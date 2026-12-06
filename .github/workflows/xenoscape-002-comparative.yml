@@ -1,7 +1,7 @@
 name: Xenoscape 002 comparative qualification
 on:
   pull_request:
-    branches: [renaissance/xenoscape-001]
+    branches: [renaissance/xenoscape-001, main]
 permissions:
   contents: read
 concurrency:
@@ -17,15 +17,19 @@ jobs:
       fail-fast: false
       matrix:
         backend: [webgpu, webgl]
+        specimen: [off, optics, combined-balanced, expedition]
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 50
     env:
       WEBSURF_PERFORMANCE_BACKENDS: ${{ matrix.backend }}
+      WEBSURF_PERFORMANCE_CASES: ${{ matrix.backend }}-${{ matrix.specimen }}
       WEBSURF_PERFORMANCE_WIDTH: 960
       WEBSURF_PERFORMANCE_HEIGHT: 540
       WEBSURF_PERFORMANCE_FRAMES: 120
       WEBSURF_PERFORMANCE_WARMUP: 24
-      WEBSURF_PERFORMANCE_MAX_MS: 90000
+      # Slow software-GPU specimens must complete the same accepted-frame sequence.
+      # Isolate each before/after pair so extending its wall budget cannot starve others.
+      WEBSURF_PERFORMANCE_MAX_MS: 600000
       WEBSURF_PERFORMANCE_MATCHED_CLOCK: '1'
     steps:
       - uses: actions/checkout@v4
@@ -46,14 +50,13 @@ jobs:
           test "$(git rev-parse HEAD)" = "$CANDIDATE"
       - name: Measure identical renderer workloads before and after
         run: |
-          export WEBSURF_PERFORMANCE_CASES="$WEBSURF_PERFORMANCE_BACKENDS-off,$WEBSURF_PERFORMANCE_BACKENDS-optics,$WEBSURF_PERFORMANCE_BACKENDS-combined-balanced,$WEBSURF_PERFORMANCE_BACKENDS-expedition"
           WEBSURF_XENO_SOURCE="$RUNNER_TEMP/xeno-before" WEBSURF_PERFORMANCE_EVIDENCE="$RUNNER_TEMP/performance/before" node tools/renderer-performance-campaign.mjs
           WEBSURF_XENO_SOURCE="$PWD" WEBSURF_PERFORMANCE_EVIDENCE="$RUNNER_TEMP/performance/after" node tools/renderer-performance-campaign.mjs
           node tools/xenoscape-002-compare.mjs performance "$RUNNER_TEMP/performance" "$BASELINE" "$CANDIDATE"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: xenoscape-002-performance-${{ matrix.backend }}-${{ env.CANDIDATE }}
+          name: xenoscape-002-performance-${{ matrix.backend }}-${{ matrix.specimen }}-${{ env.CANDIDATE }}
           path: ${{ runner.temp }}/performance/
           if-no-files-found: warn
   matched-visuals:
