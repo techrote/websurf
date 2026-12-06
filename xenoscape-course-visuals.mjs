@@ -1,5 +1,5 @@
 import {xenoscapeExpeditions} from './xenoscape-expeditions.mjs';
-import {stageFrame,stageFaceGeometry} from './scene-compiler.mjs';
+import {stageFrame,stageFaceGeometry,compileScene} from './scene-compiler.mjs';
 import {rampTriangles} from './scene-objects.mjs';
 import {XENOSCAPE_PRESET_IDS} from './xenoscape-catalogue.mjs';
 import {XENOSCAPE_FORMATION_TYPES} from './xenoscape-formation-geometry.mjs';
@@ -70,6 +70,41 @@ export function grandLandmarkClearance(document){
     const x0=position[0]-hx,x1=position[0]+hx,z0=position[2]-hz,z1=position[2]+hz;
     return !boxes.some(b=>x0<=b[1]&&x1>=b[0]&&z0<=b[3]&&z1>=b[2]);
   };
+}
+
+/** Actual course-bound extent and recovery plane; no authoring estimate can
+ * waive the decorative exclusion. The basin's highest vertex remains below
+ * the compiled recovery boundary, so it cannot suggest a viable recovery
+ * floor. Perimeter masses instead satisfy horizontal face exclusion.
+ */
+export const GRAND_LANDSCAPE_TYPES=Object.freeze(['massif','fractured-basin']);
+export function grandLandscapeEnvelope(document){
+  const compiled=compileScene(document.stages,document.theme,document.objects||[],document),lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+  for(const object of compiled.objects)for(const triangle of object.triangles||[])for(const p of triangle)for(let a=0;a<3;a++){lo[a]=Math.min(lo[a],p[a]);hi[a]=Math.max(hi[a],p[a]);}
+  return {lo,hi,killY:compiled.killY};
+}
+function appendGrandLandscape(document,definition,add,color,accent){
+  const {lo,hi,killY}=grandLandscapeEnvelope(document),clear=grandLandmarkClearance(document),mid=lo.map((v,i)=>(v+hi[i])*.5),span=hi.map((v,i)=>v-lo[i]);
+  const rock=color.map((v,i)=>v*.48+accent[i]*.065),deep=rock.map(v=>v*.48+.007);
+  // A single fractured geological field, well below the actual fall plane.
+  const depth=4200;
+  add('fractured-basin',[mid[0],killY-950-depth*.5,mid[2]],[span[0]+14000,depth,span[2]+14000],{color:deep,stageIndex:document.stages.length-1});
+  // A loose perimeter of immense but off-route escarpments, with different
+  // crest heights and footprints. Leave the north/south horizon open.
+  for(const side of [-1,1])for(let j=0;j<4;j++){
+    const f=(j+.5)/4,w=4100+(j%3)*1050,h=5400+(j%3)*1050,z=lo[2]+span[2]*f;
+    const position=[side<0?lo[0]-1800-w*.5:hi[0]+1800+w*.5,mid[1]-2600+(side<0?1700:-1200)+(j%2)*1400,z];
+    const size=[w,h,span[2]/4+2500],yaw=side<0?0:180;
+    if(clear({position,size,yaw},256))add('massif',position,size,{yaw,color:rock.map((v,i)=>v*(.92+.10*(j%3))+.006*i),stageIndex:Math.round(f*(document.stages.length-1))});
+  }
+  // Broken islands of stratified rock outside the extreme turns. Unlike a
+  // giant ring wall, these leave gaps and distant silhouettes.
+  for(const side of [-1,1])for(let j=0;j<3;j++){
+    const f=(j+.5)/3,w=span[0]/3*.78,h=3900+j*800,zWidth=3800+(j%2)*900;
+    const position=[lo[0]+span[0]*f,mid[1]-3300+(2-j)*900,side<0?lo[2]-1900-zWidth*.5:hi[2]+1900+zWidth*.5];
+    const size=[w,h,zWidth],yaw=0;
+    if(clear({position,size,yaw},256))add('massif',position,size,{color:rock.map(v=>v*(.85+.08*j)),stageIndex:Math.round(f*(document.stages.length-1))});
+  }
 }
 
 function makeLandmarks(document,definition,path,length) {
@@ -145,6 +180,7 @@ function makeLandmarks(document,definition,path,length) {
       if(index%4===0)add('sphere',offset(1,0,-2900),[4000,500,3500],{color:[...accent],emission:.12,stageIndex:index});
     }
   });
+  if(definition.structure==='open-valley'||definition.structure.startsWith('grand-'))appendGrandLandscape(document,definition,add,color,accent);
   if(landmarks.length>XENOSCAPE_LANDMARK_LIMIT)throw Error('Xenoscape decorative geometry exceeds its bounded catalogue budget');
   return landmarks;
 }

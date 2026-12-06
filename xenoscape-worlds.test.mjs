@@ -149,7 +149,7 @@ test('Open Valley admits the exact successful document and preserves all 44 pred
  assert.equal(hash(doc),'20c69a6c7d6171e3351beab58cde84ac8f15f735e77f9aba1a5617197a33dfe7');
  assert.equal(doc.stages.length,58);assert.equal(d.stats.triangles,4224);assert.equal(d.stats.joinedSeams,57);
  const sidecar=getXenoscapeCourseVisuals(doc.id,{courseHash:hashData(doc)});
- assert.equal(sidecar.regions.length,7);assert.equal(sidecar.landmarks.length,98);
+ assert.equal(sidecar.regions.length,7);assert.equal(sidecar.landmarks.length,113);
  assert.ok(sidecar.landmarks.every(l=>l.colliding===false));
  assert.ok(sidecar.length>227000);
 });
