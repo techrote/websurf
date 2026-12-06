@@ -11,6 +11,8 @@ const manifest = JSON.parse(await readFile(path.join(root, 'build-manifest.json'
 assert.ok(manifest.files['vendor/three.module.js']);
 assert.ok(manifest.files['evaluator.html']);
 assert.ok(manifest.files['start-websurf.cmd']);
+assert.ok(manifest.files['000PLAY.bat']);
+assert.ok(manifest.files['docs/PR-MERGEDOWN-2026-12-06.md']);
 assert.ok(manifest.files['build-info.mjs']);
 for(const file of ['webgpu-world.mjs','xenofx-webgpu.mjs','xenofx-webgl.mjs','xenofx-profile.mjs','xenoscape-catalogue.mjs','xenoscape-expeditions.mjs','xenoscape-authoring.mjs','xenofx-noixtur.mjs','vendor/XENOFIELD-THIRD-PARTY-NOTICES.md','docs/xenoscape-001/OWNER-EVALUATION.md'])assert.ok(manifest.files[file],file+' is packaged');
 assert.equal(manifest.donor?.revision,'e6bdf5e741a69976be81066329cecda4cd6e20f6');

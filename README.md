@@ -4,11 +4,11 @@
 
 WebSurf is a desktop browser surf game, a spatial course Workshop and an inspectable movement laboratory. Its movement remains explicit JavaScript: fixed ticks, projected air acceleration, swept contact and bounded kinematic geometry. Presentation uses the pinned Three.js WebGL renderer or an experimental native WebGPU renderer retaining public Three scene and geometry abstractions. Neither renderer simulates the player.
 
-**XENOSCAPE-RENAISSANCE-001 is a Draft/HOLD candidate.** Cloud qualification is engineering evidence. Physical mouse response, subjective surf feel, owner-device latency, GPU performance and Windows Firefox rendering still require owner evaluation. This branch must not merge automatically.
+**Current status — 6 December 2026:** owner-authorized mainline mergedown and qualification of PRs #8–#22, retaining 48 courses, 30 environmental presets, 14 regional sidecars and `000PLAY.bat`. See the [mergedown review and validation record](docs/PR-MERGEDOWN-2026-12-06.md). Earlier Draft/HOLD and no-merge directions are superseded for this mergedown; historical reports retain their original evidence and limits. The GitHub PR and Actions state records actual completion. Physical mouse response, subjective surf feel, owner-device latency, GPU performance and Windows Firefox rendering still require owner evaluation.
 
 ## Xenoscape environments
 
-Open **XenoFX** in ride setup to choose Classic or 24 alien environments, change quality, edit atmosphere and materials, and select Auto / WebGL / WebGPU experimental. The active backend is reported separately from the requested one. WebGPU acquires one device and renders foreground colour/depth once; optional synthesis uses the same device. WebGL remains available when an adapter, device, pipeline or optional effect cannot initialize.
+Open **XenoFX** in ride setup to choose among 30 environmental presets, including Classic, change quality, edit atmosphere and materials, and select Auto / WebGL / WebGPU experimental. The active backend is reported separately from the requested one. WebGPU acquires one device and renders foreground colour/depth once; optional synthesis uses the same device. WebGL remains available when an adapter, device, pipeline or optional effect cannot initialize.
 
 XenoField V4.4b supplies the procedural cloud density graph, generalized volume/noise and cached-light architecture, SkySynth equations, Noixtur detail atlas and signed bloom adaptations. Independent visual clocks, persistent caches, bounded raymarching and depth-aware composition keep environmental work outside the fixed-tick simulation. Material controls support unusual surfaces while preserving source surf-face cues. Artistic feedback is explicitly separate from conservative temporal reconstruction.
 
@@ -150,8 +150,8 @@ Firefox JavaScript/module/API and Canvas2D Laboratory coverage is distinct from 
 
 This candidate adds no multiplayer, accounts, remote leaderboard, general physics engine or arbitrary mesh importer. It uses no service worker: replacing the folder and restarting its no-cache server avoids an opaque cached-version path. The static package can also be hosted by an ordinary HTTP server.
 
-Original course geometry and readable movement come first. Experimental gravity and moving surf lines remain explicitly LAB, and every candidate remains on HOLD until the owner evaluates the physical browser experience.
+Original course geometry and readable movement come first. Experimental gravity and moving surf lines remain explicitly LAB. Physical browser assessment remains part of evaluation; source admission follows the owner-authorized mergedown described above.
 
-## Settings graphics successor (Draft/HOLD)
+## Settings graphics integration
 
 The previously qualified SURF-SETTINGS-001 settings build was admitted via PR #6. This separately reviewable successor adds a 50–150% scale after the device pixel ratio cap (effective ratio limited to 2), an optional performance overlay with recent callback p50/p95, CPU submission duration, drawing-buffer size and active physics profile, and optional opaque-depth-aware DOF. Existing preferences migrate with the historical resolution, telemetry visible and DOF disabled. DOF uses a lazily allocated linear HDR color/depth framebuffer, bounded 4/8-tap depth-aware filter and final tone mapping/color conversion. Transparent cues inherit underlying opaque depth; the offscreen path has no MSAA. Reduced motion and overview suspend it; unavailable HDR/depth targets fall back to direct rendering. No new movement semantics. Callback intervals under 500 ms are sampled; CPU submission duration is not GPU completion or monitor scanout. Neither scheduler disables compositor VSync. Exact successor hosted graphics qualification and physical owner review remain required.

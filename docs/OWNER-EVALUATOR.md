@@ -1,16 +1,18 @@
 # Owner evaluator
 
-The current XENOSCAPE-RENAISSANCE-001 candidate uses [the Xenoscape owner evaluation sequence](xenoscape-001/OWNER-EVALUATION.md), with ten environmental/rendering checks followed by the ten foundation checks below. The local evaluator exports the new protocol and exact package identity.
+**Current status — 6 December 2026:** source admission is proceeding through the owner-authorized mergedown of PRs #8–#22; see the [mergedown review and validation record](PR-MERGEDOWN-2026-12-06.md). Earlier Draft/HOLD and no-merge directions in historical checkpoint notes are superseded for this mergedown. Check the GitHub PR and Actions state for actual completion. This physical-browser protocol remains an independent assessment of input, rendering and performance.
+
+The cumulative implementation uses [the Xenoscape owner evaluation sequence](xenoscape-001/OWNER-EVALUATION.md), with ten environmental/rendering checks followed by the ten foundation checks below. The local evaluator exports the protocol and exact package identity.
 
 ## Foundation assessment — SURF-RENAISSANCE-001
 
-**Disposition: Draft/HOLD. No automatic merge.** This assessment must happen on the owner's physical desktop browser. Automated cloud completion, rendering, timing and replay results do not substitute for it.
+**Physical assessment remains pending until executed on the owner's desktop browser.** Automated cloud completion, rendering, timing and replay results do not substitute for human input and physical-device measurements.
 
 ## Open the candidate
 
 Download and extract the `websurf-owner-evaluator-*` artifact from the successful candidate GitHub Actions run. The package's `build-manifest.json` identifies the exact source commit and checksums. Keep the whole folder together.
 
-Run `start-websurf.cmd` on Windows or `sh start-websurf.sh` on macOS/Linux. The scripts require an installed Node.js 22+ or Python 3 runtime. Alternatively run `node tools/serve.mjs` or `python3 tools/serve.py`. The Windows wrapper is supplied for convenience but has not been physically qualified in this cloud mission.
+Run `000PLAY.bat` on Windows (`start-websurf.cmd` also remains available) or `sh start-websurf.sh` on macOS/Linux. The scripts require an installed Node.js 22+ or Python 3 runtime. Alternatively run `node tools/serve.mjs` or `python3 tools/serve.py`. The Windows wrapper is supplied for convenience but has not been physically qualified in this cloud mission.
 
 Open **http://127.0.0.1:4173/evaluator.html**. This page provides links, per-check observations and JSON export. It begins unevaluated. Saving a form does not approve or merge the candidate. Reports stay local until you choose to share the exported file.
 

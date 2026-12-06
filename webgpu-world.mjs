@@ -2,6 +2,7 @@ import * as T from './vendor/three.module.js';
 import { WORLD_SHADER, SKY_SHADER, PRESENT_SHADER } from './webgpu-world-shaders.mjs';
 import { FXAA_WGSL } from './webgpu-fxaa.mjs';
 import { createWebGPUTimer } from './webgpu-timing.mjs';
+import {eligibleOpaqueDraw,createForegroundEncoder} from './webgpu-foreground-state.mjs';
 import { RENDER_LIMITS, renderDimensions, createFrameHistory } from './renderer-policy.mjs';
 
 const VERTEX_STRIDE = 44, OBJECT_BYTES = 256, FRAME_BYTES = 256;
@@ -92,6 +93,11 @@ export async function createWebGPUWorldDriver({ canvas = document.createElement(
     // Ordinary foreground pipelines, material uniforms and depth convention
     // are unchanged. Back-face culling and an opaque fragment entry permit
     // hardware depth rejection before unnecessary fragment work.
+    const opaquePipeline=await device.createRenderPipelineAsync({label:'WebSurf opaque untextured foreground',layout:pipelineLayout,
+      vertex:{module:worldModule,entryPoint:'vs',buffers:[vertexLayout]},
+      fragment:{module:worldModule,entryPoint:'fsOpaque',targets:[{format:colorFormat}]},
+      primitive:{topology:'triangle-list',cullMode:'none'},
+      depthStencil:{format:depthFormat,depthWriteEnabled:true,depthCompare:'less-equal',depthBias:1,depthBiasSlopeScale:1}});
     const terrainPipeline=await device.createRenderPipelineAsync({label:'WebSurf opaque geological terrain',layout:pipelineLayout,
       vertex:{module:worldModule,entryPoint:'vs',buffers:[vertexLayout]},
       fragment:{module:worldModule,entryPoint:'fsTerrain',targets:[{format:colorFormat}]},
@@ -109,7 +115,7 @@ export async function createWebGPUWorldDriver({ canvas = document.createElement(
     device.queue.writeTexture({ texture: white }, new Uint8Array([255, 255, 255, 255]), { bytesPerRow: 4 }, [1, 1]);
     const defaultSampler = device.createSampler({ magFilter: 'linear', minFilter: 'linear', addressModeU: 'repeat', addressModeV: 'repeat' });
     const whiteGroup = device.createBindGroup({ layout: textureLayout, entries: [{ binding: 0, resource: white.createView() }, { binding: 1, resource: defaultSampler }] });
-    timer = createWebGPUTimer(device); info.programs = Array.from(pipelines.keys()).concat(['terrain', 'sky', 'present'], antialias ? ['fxaa'] : []);
+    timer = createWebGPUTimer(device); info.programs = Array.from(pipelines.keys()).concat(['opaque-untextured', 'terrain', 'sky', 'present'], antialias ? ['fxaa'] : []);
     const error = await device.popErrorScope(); if (error) throw Error('WebGPU initialization: ' + error.message);
 
     function retire(resource, bytes = 0) {
@@ -247,16 +253,19 @@ export async function createWebGPUWorldDriver({ canvas = document.createElement(
       const pass = encoder.beginRenderPass({ label: 'WebSurf foreground geometry', colorAttachments: [{ view: colorView, clearValue: { r: fogColor.r, g: fogColor.g, b: fogColor.b, a: 1 }, loadOp: 'clear', storeOp: 'store' }], depthStencilAttachment: { view: depthView, depthClearValue: 1, depthLoadOp: 'clear', depthStoreOp: 'store' }, timestampWrites: timer.writes(timing, 0) });
       pass.setBindGroup(0, frameGroup); if (options.atmosphere !== false && !activeEffects) { pass.setPipeline(skyPipeline); pass.draw(3); }
       pass.setBindGroup(3, activeEffects && xenoGroup ? xenoGroup : neutralXenoGroup);
-      info.render.calls = 0; info.render.triangles = 0; info.render.lines = 0; info.render.terrainCalls=0; info.render.terrainTriangles=0;
+      info.render.calls = 0; info.render.triangles = 0; info.render.lines = 0; info.render.terrainCalls=0; info.render.terrainTriangles=0; info.render.opaqueCalls=0;
+      const foreground=createForegroundEncoder(pass,drawGroup);
       for (let i = 0; i < draws.length; i++) {
         const draw = draws[i], depthTest = draw.material.depthTest !== false, depthWrite = depthTest && draw.material.depthWrite !== false;
         const terrain=draw.object.userData.xenoscapeTerrain&&draw.material.userData?.websurfTerrain===true&&draw.topology==='triangle-list'&&!draw.material.transparent&&depthWrite&&depthTest&&!draw.texture;
-        pass.setPipeline(terrain?terrainPipeline:pipelines.get(`${draw.topology}:${+Boolean(draw.material.transparent)}:${+depthWrite}:${+depthTest}`));
+        const opaque=!terrain&&eligibleOpaqueDraw(draw,depthTest,depthWrite);
+        const pipeline=terrain?terrainPipeline:opaque?opaquePipeline:pipelines.get(`${draw.topology}:${+Boolean(draw.material.transparent)}:${+depthWrite}:${+depthTest}`);
         if(terrain){info.render.terrainCalls++;info.render.terrainTriangles+=draw.count/3;}
-        pass.setBindGroup(1, drawGroup, [i * OBJECT_BYTES]); pass.setBindGroup(2, draw.texture?.group || whiteGroup); pass.setVertexBuffer(0, draw.entry.vertexBuffer);
-        if (draw.entry.indexBuffer) { pass.setIndexBuffer(draw.entry.indexBuffer, 'uint32'); pass.drawIndexed(draw.count, 1, draw.start); } else pass.draw(draw.count, 1, draw.start);
+        if(opaque)info.render.opaqueCalls++;
+        foreground.draw(pipeline,draw.texture?.group||whiteGroup,draw.entry,i*OBJECT_BYTES,draw.count,draw.start);
         info.render.calls++; if (draw.topology === 'triangle-list') info.render.triangles += draw.count / 3; else info.render.lines += draw.topology === 'line-list' ? draw.count / 2 : Math.max(0, draw.count - 1);
       }
+      info.render.foregroundBindings={...foreground.counts};
       pass.end();
       const swapView = context.getCurrentTexture().createView(), targetView = aaView || swapView; let composed = false;
       if (activeEffects) {
@@ -279,7 +288,7 @@ export async function createWebGPUWorldDriver({ canvas = document.createElement(
       return { actualAntialias: Boolean(antialias), antialiasMethod: antialias ? 'FXAA / Three.js r170 WGSL adaptation' : 'off', actualSampleCount: 1, backendImplementation: 'WebSurf native WebGPU / public Three scene adapter', adapter: { vendor: adapter.info?.vendor || '', architecture: adapter.info?.architecture || '', device: adapter.info?.device || '', description: adapter.info?.description || '' },
         submissions: submitted, completedGpuSubmissions: completed, pendingGpuSubmissions: submitted - completed, submissionQueueLimit: 2, skippedSubmissions, physicalPresentationRate: null, statisticsRefreshMs: 250, cpuRender: cpu.snapshot({minimumIntervalMs: 250}), renderIntervals: intervals.snapshot({minimumIntervalMs: 250}), gpuTiming: timer.stats(),
         renderingResolution: [allocatedWidth, allocatedHeight], pendingResize, targetGenerations, sceneGeometryBytes: geometryBytes, surfaceTextureBytes: textureBytes, sceneTargetBytes: allocatedWidth * allocatedHeight * (antialias ? 16 : 12),
-        objectUniformBytes: drawCapacity * OBJECT_BYTES, retiredBytes, pendingRetirements: retirements.size, shaderPipelines: pipelines.size + 3 + (antialias ? 1 : 0), terrainCalls:info.render.terrainCalls||0,terrainTriangles:info.render.terrainTriangles||0, skippedMaterials, nativeMaterialModel: 'hemisphere + directional lighting; procedural surfaces and emission; no PBR reflections or normal maps', sceneGeneration, effectError,
+        objectUniformBytes: drawCapacity * OBJECT_BYTES, retiredBytes, pendingRetirements: retirements.size, shaderPipelines: pipelines.size + 4 + (antialias ? 1 : 0), opaqueUntexturedCalls:info.render.opaqueCalls||0, foregroundBindings:info.render.foregroundBindings||null, terrainCalls:info.render.terrainCalls||0,terrainTriangles:info.render.terrainTriangles||0, skippedMaterials, nativeMaterialModel: 'hemisphere + directional lighting; procedural surfaces and emission; no PBR reflections or normal maps', sceneGeneration, effectError,
         effects: effects?.stats?.() || null };
     }
     function dispose() {
