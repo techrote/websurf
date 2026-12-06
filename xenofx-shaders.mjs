@@ -227,7 +227,7 @@ export const BLOOM_MASK_WGSL = WGSL_PARAMS + /*wgsl*/`
 `;
 export function bloomBlurWGSL(vertical=false) {return WGSL_PARAMS + /*wgsl*/`
 @group(0) @binding(1) var linearSampler:sampler;@group(0) @binding(2) var source:texture_2d<f32>;
-@fragment fn main(v:XenoQuad)->@location(0) vec4f {let dims=vec2f(textureDimensions(source));let step=vec2f(${vertical?'0.0,1.0':'1.0,0.0'})/dims;var c=textureSampleLevel(source,linearSampler,v.uv,0.0);var total=1.0;for(var i=1;i<=4;i++){let fi=f32(i);let w=exp(-fi*fi/4.5);c+=(textureSampleLevel(source,linearSampler,v.uv+step*fi,0.0)+textureSampleLevel(source,linearSampler,v.uv-step*fi,0.0))*w;total+=2.0*w;}return c/total;}
+@fragment fn main(v:XenoQuad)->@location(0) vec4f {let dims=vec2f(textureDimensions(source));let step=vec2f(${vertical?'0.0,1.0':'1.0,0.0'})/dims;var c=textureSampleLevel(source,linearSampler,v.uv,0.0);c+=(textureSampleLevel(source,linearSampler,v.uv+step*1.339243631234,0.0)+textureSampleLevel(source,linearSampler,v.uv-step*1.339243631234,0.0))*1.211849693424;c+=(textureSampleLevel(source,linearSampler,v.uv+step*3.174285321179,0.0)+textureSampleLevel(source,linearSampler,v.uv-step*3.174285321179,0.0))*0.163900784021;return c/3.751500954890;}
 `;}
 
 export const DISPLAY_WGSL = WGSL_PARAMS + /*wgsl*/`

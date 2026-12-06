@@ -7,7 +7,7 @@ import {PHYSICS_VERSION} from './simulation.mjs';
 import {validateReplay} from './replay.mjs';
 
 test('every curated route produces a verified ordinary-input example at both rates',async()=>{
-  const catalog=demonstrationCatalog();assert.equal(catalog.length,21);let count=0;
+  const catalog=demonstrationCatalog();assert.equal(catalog.length,26);let count=0;
   const old=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
   Object.defineProperty(globalThis,'localStorage',{configurable:true,get(){throw Error('Examples must not read or write PB storage');}});
   try {
@@ -22,7 +22,7 @@ test('every curated route produces a verified ordinary-input example at both rat
       assert.equal(replay.identity.key,ordinaryIdentity.key,'demonstration may be compared without becoming a PB');count++;
     }
   } finally {if(old)Object.defineProperty(globalThis,'localStorage',old);else delete globalThis.localStorage;}
-  assert.equal(count,52);
+  assert.equal(count,62);
 });
 
 test('generation and final verification cancellation expose no partial playable bundle',async()=>{

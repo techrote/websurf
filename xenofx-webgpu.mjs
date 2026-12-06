@@ -1,3 +1,4 @@
+import {createXenoBindingCache} from './xenofx-bindings.mjs';
 import { getNoixturAtlas } from './xenofx-noixtur.mjs';
 import { normaliseXenoProfile } from './xenofx-profile.mjs';
 import { planXenoWorkload, XenoCadence, XenoHistoryState, XENO_DONOR_REVISION } from './xenofx-cache.mjs';
@@ -19,6 +20,7 @@ export async function createWebGPUXenoEffects({device, format = 'bgra8unorm', de
   const detailSampler=d.createSampler({label:'Noixtur periodic mip sampler',minFilter:'linear',magFilter:'linear',mipmapFilter:'linear',addressModeU:'repeat',addressModeV:'repeat'});
   const skySampler=d.createSampler({label:'SkySynth radiance mip sampler',minFilter:'linear',magFilter:'linear',mipmapFilter:'linear',addressModeU:'repeat',addressModeV:'clamp-to-edge'});
   const retired = new Set(), owned = new Set([buffer]);
+  const bindingCache=createXenoBindingCache(),viewCache=new WeakMap(),layoutCache=new WeakMap();let textureViewsCreated=0;
   let disposed=false,profile=normaliseXenoProfile(),profileSignature='',inputProfileReference=null,plan=null,width=1,height=1;
   let cloud=[],volume=[],sky=[],ray=null,rayDepth=null,composite=null,bloom=[],feedback=[],cloudIndex=0,volumeIndex=0,skyIndex=0,historyIndex=0;
   let detail=null,materialGeneration=0,materialResourcesCache=null,lastTime=null,frames=0,lastPasses=[],lastError=null,qualityOverride=null,continuousMode=false;
@@ -27,7 +29,9 @@ export async function createWebGPUXenoEffects({device, format = 'bgra8unorm', de
 
   function retire(items) {
     const list=items.filter(Boolean);if(!list.length)return;
-    for(const item of list){owned.delete(item);retired.add(item);}
+    // Drop strong references to retired textures before any subsequent pass binds.
+    bindingCache.clear();
+    for(const item of list){owned.delete(item);retired.add(item);viewCache.delete(item);}
     const finish=()=>{for(const item of list){try{item.destroy();}catch{}retired.delete(item);counts.releases++;}};
     if(hostRetire){hostRetire(list);for(const item of list)retired.delete(item);counts.releases+=list.length;}
     else d.queue.onSubmittedWorkDone().then(finish,finish);
@@ -68,8 +72,16 @@ export async function createWebGPUXenoEffects({device, format = 'bgra8unorm', de
     pipelines=[];for(const spec of specs)pipelines.push(await pipeline(...spec));
   } catch(error) {for(const item of owned){try{item.destroy();}catch{}}owned.clear();throw error;}
   const [skyPipeline,cloudPipeline,densityPipeline,lightPipeline,rayPipeline,compositePipeline,maskPipeline,blurXPipeline,blurYPipeline,displayPipeline,feedbackPipeline,mipPipeline]=pipelines;
-  const view3=t=>t.createView({dimension:'3d'}),view=(t,mip)=>t.createView(mip===undefined?undefined:{baseMipLevel:mip,mipLevelCount:1});
-  const group=(pipeline,resources)=>d.createBindGroup({label:'XenoFX pass inputs',layout:pipeline.getBindGroupLayout(0),entries:resources.map((resource,binding)=>({binding,resource})).filter(entry=>entry.resource)});
+  function cachedView(t,key,descriptor){
+    let views=viewCache.get(t);if(!views){views=new Map();viewCache.set(t,views);}
+    if(!views.has(key)){views.set(key,t.createView(descriptor));textureViewsCreated++;}
+    return views.get(key);
+  }
+  const view3=t=>cachedView(t,'3d',{dimension:'3d'}),view=(t,mip)=>cachedView(t,mip===undefined?'all':'mip:'+mip,mip===undefined?undefined:{baseMipLevel:mip,mipLevelCount:1});
+  const group=(pipeline,resources)=>bindingCache.get(pipeline,resources,()=>{
+    let layout=layoutCache.get(pipeline);if(!layout){layout=pipeline.getBindGroupLayout(0);layoutCache.set(pipeline,layout);}
+    return d.createBindGroup({label:'XenoFX pass inputs',layout,entries:resources.map((resource,binding)=>({binding,resource})).filter(entry=>entry.resource)});
+  });
   const ub={buffer};
 
   function releaseScreen() {retire([ray,rayDepth,composite,...bloom,...feedback]);ray=rayDepth=composite=null;bloom=[];feedback=[];historyIndex=0;}
@@ -124,7 +136,7 @@ export async function createWebGPUXenoEffects({device, format = 'bgra8unorm', de
     history.observeCamera(uniforms.subarray(0,3),uniforms.subarray(12,15),profile.worldScale);uniforms[26*4+2]=history.valid?1:0;
     if(!plan.bloom){uniforms[24*4]=0;uniforms[24*4+1]=0;}
     d.queue.writeBuffer(buffer,0,uniforms);
-    if(skyTick.due){draw(encoder,skyPipeline,[ub],[view(sky[skyIndex],0)],'SkySynth generation',timestamp);for(let mip=1;mip<plan.skyMipCount;mip++)draw(encoder,mipPipeline,[null,sampler,view(sky[skyIndex],mip-1)],[view(sky[skyIndex],mip)],'Sky radiance mip '+mip,timestamp);if(skyTick.generations===1)encoder.copyTextureToTexture({texture:sky[skyIndex]},{texture:sky[1-skyIndex]},[plan.skyWidth,plan.skyHeight]);counts.skyGenerations++;}
+    if(skyTick.due){draw(encoder,skyPipeline,[ub],[view(sky[skyIndex],0)],'SkySynth generation',timestamp);for(let mip=1;mip<plan.skyMipCount;mip++)draw(encoder,mipPipeline,[null,sampler,view(sky[skyIndex],mip-1)],[view(sky[skyIndex],mip)],'Sky radiance mip '+mip,timestamp);if(skyTick.generations===1)for(let mip=0;mip<plan.skyMipCount;mip++)encoder.copyTextureToTexture({texture:sky[skyIndex],mipLevel:mip},{texture:sky[1-skyIndex],mipLevel:mip},[Math.max(1,plan.skyWidth>>mip),Math.max(1,plan.skyHeight>>mip)]);counts.skyGenerations++;}
     if(cloudTick.due&&cloud.length){compute(encoder,cloudPipeline,[ub,view3(cloud[cloudIndex])],plan.cloudEdge,'Cloud density',timestamp);if(cloudTick.generations===1)encoder.copyTextureToTexture({texture:cloud[cloudIndex]},{texture:cloud[1-cloudIndex]},[plan.cloudEdge,plan.cloudEdge,plan.cloudEdge]);counts.cloudGenerations++;}
     if(densityTick.due&&volume.length){compute(encoder,densityPipeline,[ub,sampler,view3(volume[1-volumeIndex]),view3(volume[volumeIndex])],plan.volumeEdge,'Volume density',timestamp);counts.densityGenerations++;}
     if(volume.length&&(lightTick.due||densityTick.changed&&densityTick.due)){compute(encoder,lightPipeline,[ub,sampler,view3(volume[volumeIndex]),view3(volume[2])],plan.volumeEdge,'Volume cached light',timestamp);encoder.copyTextureToTexture({texture:volume[2]},{texture:volume[volumeIndex]},[plan.volumeEdge,plan.volumeEdge,plan.volumeEdge]);counts.lightingUpdates++;}
@@ -138,9 +150,9 @@ export async function createWebGPUXenoEffects({device, format = 'bgra8unorm', de
     frames++;return true;
   }
   function stats() {return {backend:'webgpu',ready:!disposed,enabled:plan?.enabled||false,donorRevision:XENO_DONOR_REVISION,frames,plan,
-    activePasses:[...lastPasses],...counts,ownedResources:owned.size,retiringResources:retired.size,
+    activePasses:[...lastPasses],...counts,ownedResources:owned.size,retiringResources:retired.size,bindingCache:bindingCache.stats(),textureViewsCreated,
     cacheFormat:'rgba16float',materialAtlas:Boolean(detail),materialAtlasBytes:plan?.atlasBytes||0,skyMipCount:plan?.skyMipCount||1,cloudCache:plan?.cloudEdge||0,volumeCache:plan?.volumeEdge||0,
     history:history.metrics(),gpuTimings:null,lastError,limitations:['Conservative temporal reconstruction disabled; artistic feedback is sky-only with foreground rejection','Noixtur source atlas and Fresnel reflections use WebSurf triplanar mapping; native radiance is one frame delayed']};}
-  function dispose() {if(disposed)return;disposed=true;releaseScreen();releaseFields();retire([...owned]);history.invalidate('dispose');}
+  function dispose() {if(disposed)return;disposed=true;releaseScreen();releaseFields();retire([...owned]);bindingCache.clear();history.invalidate('dispose');}
   return {setProfile,prepare,resize,invalidate,encode,stats,dispose,uniformBuffer:buffer,get materialResources(){return materialResources();},get enabled(){return profile.enabled&&profile.quality!=='classic';},get profile(){return profile;}};
 }

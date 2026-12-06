@@ -13,7 +13,8 @@ const toolRoot=fileURLToPath(new URL('..',import.meta.url)),sourceRoot=path.reso
 const directory=path.resolve(process.env.WEBSURF_PERFORMANCE_EVIDENCE||path.join(toolRoot,'docs/evidence/xenoscape-performance'));
 const viewport={width:Number(process.env.WEBSURF_PERFORMANCE_WIDTH||960),height:Number(process.env.WEBSURF_PERFORMANCE_HEIGHT||540)};
 const frames=Number(process.env.WEBSURF_PERFORMANCE_FRAMES||120),warmup=Number(process.env.WEBSURF_PERFORMANCE_WARMUP||30),maxMs=Number(process.env.WEBSURF_PERFORMANCE_MAX_MS||60000);
-assert.ok(Number.isInteger(frames)&&frames>=15&&frames<=1800);assert.ok(Number.isInteger(warmup)&&warmup>=0&&warmup<=600);assert.ok(maxMs>=1000&&maxMs<=300000);assert.ok(viewport.width>=320&&viewport.width<=1920&&viewport.height>=180&&viewport.height<=1080);
+assert.ok(Number.isInteger(frames)&&frames>=15&&frames<=1800);assert.ok(Number.isInteger(warmup)&&warmup>=0&&warmup<=600);assert.ok(maxMs>=1000&&maxMs<=600000);assert.ok(viewport.width>=320&&viewport.width<=1920&&viewport.height>=180&&viewport.height<=1080);
+const fixedClock=process.env.WEBSURF_PERFORMANCE_MATCHED_CLOCK==='1';
 const selected=process.env.WEBSURF_PERFORMANCE_CASES?.split(',').filter(Boolean),backendSelection=process.env.WEBSURF_PERFORMANCE_BACKENDS?.split(',')||['webgl','webgpu'];
 const definitions=[
   {id:'off',effect:'off'},{id:'off-no-aa',effect:'off',antialias:false},
@@ -30,7 +31,7 @@ const cases=[...(baselineRoot?[{id:'original-webgl-off',backend:'webgl',effect:'
 assert.ok(cases.length>0);for(const spec of cases)assert.ok(['webgl','webgpu'].includes(spec.backend));
 const harnessSource=await readFile(new URL('./renderer-performance-page.mjs',import.meta.url),'utf8');
 const launchArgs=['--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader','--enable-unsafe-webgpu','--enable-features=Vulkan','--use-vulkan=swiftshader'];
-const report={status:'RUNNING',scope:'Renderer specimen using actual packaged course, simulation and presentation modules. Hosted Linux Chromium/SwiftShader, one active specimen at a time. No owner-GPU budget, physical display, input-latency or human-playability conclusion. Main application UI overhead is outside this specimen.',startedAt:new Date().toISOString(),viewport,frames,warmup,maxMs,launchArgs,browserHarnessSha256:createHash('sha256').update(harnessSource).digest('hex'),cases:[],errors:[],externalRequests:[],sourceBefore:await rendererEvidenceSource('tools/renderer-performance-campaign.mjs',{root:sourceRoot}),baselineSource:baselineRoot?await rendererEvidenceSource('tools/renderer-performance-campaign.mjs',{root:baselineRoot}):null};
+const report={status:'RUNNING',scope:'Renderer specimen using actual packaged course, simulation and presentation modules. Hosted Linux Chromium/SwiftShader, one active specimen at a time. No owner-GPU budget, physical display, input-latency or human-playability conclusion. Main application UI overhead is outside this specimen.',startedAt:new Date().toISOString(),viewport,frames,warmup,maxMs,fixedClock,launchArgs,browserHarnessSha256:createHash('sha256').update(harnessSource).digest('hex'),cases:[],errors:[],externalRequests:[],sourceBefore:await rendererEvidenceSource('tools/renderer-performance-campaign.mjs',{root:sourceRoot}),baselineSource:baselineRoot?await rendererEvidenceSource('tools/renderer-performance-campaign.mjs',{root:baselineRoot}):null};
 await mkdir(directory,{recursive:true});const save=()=>writeFile(path.join(directory,'qualification.json'),JSON.stringify(report,null,2)+'\n');await save();
 let browser,server,page;
 function summarize(measured) {
@@ -56,10 +57,10 @@ try{
       const actual=row.initial.stats.activeBackend||'webgl';
       if(actual!==spec.backend){row.status='BLOCKED';row.reason=row.initial.stats.backendReason||'Requested backend inactive';}
       else{
-        row.warmup=warmup?await page.evaluate(options=>specimen.sample(options),{acceptedFrames:warmup,maxMs,scheduler:spec.scheduler,cap:spec.cap}):null;
+        row.warmup=warmup?await page.evaluate(options=>specimen.sample(options),{acceptedFrames:warmup,maxMs,scheduler:spec.scheduler,cap:spec.cap,fixedClock}):null;
         if(row.warmup&&row.warmup.stopReason!=='complete'){row.status='INCOMPLETE';row.reason='Warmup '+row.warmup.stopReason;}
         else{
-          row.status='MEASURING';await save();row.measurement=await page.evaluate(options=>specimen.sample(options),{acceptedFrames:frames,maxMs,scheduler:spec.scheduler,cap:spec.cap,startSeconds:row.warmup?row.warmup.elapsedMs/1000:0});row.summary=summarize(row.measurement);
+          row.status='MEASURING';await save();row.measurement=await page.evaluate(options=>specimen.sample(options),{acceptedFrames:frames,maxMs,scheduler:spec.scheduler,cap:spec.cap,fixedClock,startSeconds:row.warmup?(fixedClock?row.warmup.accepted/60:row.warmup.elapsedMs/1000):0});row.summary=summarize(row.measurement);
           row.simulationUnchanged=await page.evaluate(()=>specimen.simulationUnchanged());row.status=row.measurement.stopReason==='complete'&&row.simulationUnchanged?'MEASURED':'INCOMPLETE';
         }
       }

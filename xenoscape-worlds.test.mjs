@@ -48,7 +48,32 @@ test('the original 34 course documents keep their accepted exact content and ind
   assert.deepEqual(courses.slice(34).map(c=>c.id),XENOSCAPE_EXPEDITION_IDS);
 });
 
-test('five long expeditions use bounded ordinary geometry, downward grades and zero portals',()=>{
+test('all five predecessor expeditions retain their exact authored document hashes',()=>{
+  const inherited={
+    'cellular-descent':'5feb1f8fff8b701c99f963f09c29e34d528747bb6b21cfe65d78891f8ce21abb',
+    'planetfall':'051550df739f5300346f88048f99faf7170f719c9990141eba61c437534aab89',
+    'nebular-gorge':'1c81ab2da217c6b2f0f69d919dd5aea33d4183dcfb82a9c8754762875985145d',
+    'infinite-cathedral':'851dfa12bed0f959e6e9c8418c041ce4cd7f0807d17d5809c06b1a75be83066b',
+    'spectral-watershed':'65fdb37c459355404f5b33190dd625c92913ffc284ca1647fe43eaddd3f44913'
+  };
+  // Historical witness hashes refer to normalized course documents, not raw authoring inputs.
+  for(const [id,expected] of Object.entries(inherited))assert.equal(createHash('sha256').update(JSON.stringify(getCourse(id))).digest('hex'),expected,id);
+});
+
+test('new route stage dimensions stay within the unchanged authoritative schema',()=>{
+  for(const document of xenoscapeExpeditions.slice(5)){
+    assert.equal(document.stages.length,18);
+    for(const stage of document.stages){
+      assert.ok(stage.slice(0,3).every(v=>Math.abs(v)<=12000),document.id+' origin');
+      assert.ok(stage[4]>=200&&stage[4]<=5000,document.id+' stage length');
+    }
+    assert.ok(document.stages.reduce((s,v)=>s+v[4],0)>70000);
+  }
+});
+
+test('ten long expeditions use bounded ordinary geometry, downward grades and zero portals',()=>{
+  assert.equal(xenoscapeExpeditions.length,10);
+  assert.deepEqual(XENOSCAPE_EXPEDITION_IDS.slice(5),['abyssal-river','cellular-scar','prism-watershed','terminal-cathedral','cloudfall-expanse']);
   for(const document of xenoscapeExpeditions) {
     const result=diagnoseCourse(document),compiled=compileCourse(document);
     assert.equal(result.valid,true,document.id+': '+result.errors.join('; '));
