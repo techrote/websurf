@@ -15,7 +15,7 @@ await rm('dist', { recursive: true, force: true });
 await mkdir('dist', { recursive: true });
 const files = (await readdir('.')).filter(f => /\.(html|css|mjs|svg)$/.test(f) && !f.endsWith('.test.mjs'));
 for (const f of await readdir('vendor')) if (/\.(js|txt|md)$/.test(f)) files.push(`vendor/${f}`);
-files.push('tools/serve.mjs', 'tools/serve.py', 'start-websurf.cmd', 'start-websurf.sh',
+files.push('tools/serve.mjs', 'tools/serve.py', '000PLAY.bat', 'start-websurf.cmd', 'start-websurf.sh',
   'README.md', 'docs/OWNER-EVALUATOR.md', 'docs/COURSE-FOUNDRY.md',
   'docs/QUALIFICATION-RENAISSANCE-001.md', 'docs/evidence/movement-contract.md',
   'docs/surf-renaissance-001/RUNS-REPLAY-AND-FEEDBACK.md');

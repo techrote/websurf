@@ -24,7 +24,7 @@ python3 tools/serve.py
 
 Open **http://127.0.0.1:4173/** to play or **http://127.0.0.1:4173/evaluator.html** for the guided owner assessment. Keep the server running. Both supplied servers bind to the local machine by default and disable HTTP caching.
 
-Windows users can run `start-websurf.cmd`; it selects an installed Node or Python runtime. On macOS/Linux, use `sh start-websurf.sh`. The server implementations are exercised in Linux qualification. The Windows launcher itself still needs physical Windows evaluation.
+Windows users can double-click `000PLAY.bat` in the WebSurf folder, then open **http://127.0.0.1:4173/** in their browser. Keep the launcher window open while playing. It uses `start-websurf.cmd` to select an installed Node or Python runtime; that command remains available directly. On macOS/Linux, use `sh start-websurf.sh`. The server implementations are exercised in Linux qualification. The Windows launcher itself still needs physical Windows evaluation.
 
 From a source checkout, `npm ci` installs the pinned browser-test dependency, `npm start` starts the same local server, and `npm run build` assembles `dist/`. `build-manifest.json` records the source commit, physics and package versions, whether the working tree contained changes, and SHA-256 hashes of the packaged files. Its content digest also distinguishes different working-tree packages of the same commit. The evaluator reads that packaged identity automatically and keeps assessments separate by package, physics and prompt protocol. The CI owner artifact is built from an exact checked-out candidate commit after its qualification jobs pass.
 
