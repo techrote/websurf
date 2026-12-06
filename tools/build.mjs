@@ -18,7 +18,7 @@ await mkdir('dist', { recursive: true });
 const files = (await readdir('.')).filter(f => /\.(html|css|mjs|svg)$/.test(f) && !f.endsWith('.test.mjs'));
 for (const f of await readdir('vendor')) if (/\.(js|txt|md)$/.test(f)) files.push(`vendor/${f}`);
 files.push('tools/serve.mjs', 'tools/serve.py', '000PLAY.bat', 'start-websurf.cmd', 'start-websurf.sh',
-  'README.md', 'docs/OWNER-EVALUATOR.md', 'docs/COURSE-FOUNDRY.md',
+  'README.md', 'docs/OWNER-EVALUATOR.md', 'docs/PR-MERGEDOWN-2026-12-06.md', 'docs/COURSE-FOUNDRY.md',
   'docs/QUALIFICATION-RENAISSANCE-001.md', 'docs/evidence/movement-contract.md',
   'docs/surf-renaissance-001/RUNS-REPLAY-AND-FEEDBACK.md');
 files.push('docs/COURSE-COLLECTION.md', 'docs/laboratory-inspection.md','docs/COURSE-FLOW-001.md');
@@ -67,6 +67,6 @@ checksums['build-info.mjs'] = createHash('sha256').update(buildSource).digest('h
 await writeFile('dist/build-manifest.json', JSON.stringify({ name: 'WebSurf FOREGROUND-COHERENCE-012',
   commit, sourceTree, sourceDirty, contentDigest, packageVersion, physicsVersion: PHYSICS_VERSION,
   acceptedBaseline:'6aa5e558c07c9994f69af96a522671935afeaf0c',donor:{repository:'https://github.com/techrote/XenoField',revision:XENO_DONOR_REVISION,generation:'V4.4b',modified:false},
-  disposition: 'Draft/HOLD — owner desktop-browser acceptance pending',
+  disposition: 'Owner-authorized mainline mergedown; physical desktop-browser assessment pending',
   dependencies: { three: '0.170.0', runtimeNetwork: 'none' },renderers:['Three.js WebGL','WebSurf native WebGPU experimental'],files: checksums }, null, 2) + '\n');
 console.log(`Built ${files.length} files from ${commit}${sourceDirty ? ' (working-tree changes included; inspect checksums)' : ''}. No CDN or build tool is needed at runtime.`);

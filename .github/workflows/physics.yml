@@ -183,6 +183,8 @@ jobs:
   xenoscape-rendering:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    env:
+      WEBSURF_REQUIRE_WEBGPU: '1'
     steps:
       - uses: actions/checkout@v4
         with:
