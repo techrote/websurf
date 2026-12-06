@@ -1,0 +1,3081 @@
+{
+  "status": "PASS",
+  "scope": "Real shipped renderer and course geometry in hosted Chromium/SwiftShader. Fixed cameras and ordinary-input traversal states are presentation specimens. No physical GPU, owner Firefox, display-presentation, input-latency or human-playability claim.",
+  "startedAt": "2026-12-02T19:48:51.618Z",
+  "requestedBackend": "webgl",
+  "viewport": {
+    "width": 960,
+    "height": 540,
+    "deviceScaleFactor": 1
+  },
+  "args": [
+    "--disable-dev-shm-usage",
+    "--use-gl=angle",
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader"
+  ],
+  "sourceBefore": {
+    "commit": "83e9a812f929363b2ea0f737fcb82f48b7922117",
+    "files": {
+      "attempt-library-model.mjs": "fbc23e287e58e9161305e03613ab15ad117158a20668e732c552186860725b03",
+      "attempt-library.mjs": "fa4197f4cadb84d4d9509d799dcfe3097dc701821c7df691c541e490869709c4",
+      "audio.mjs": "296292d6107f4be7d0a5389a8719692fe40145878fc069218f11aeed581e9815",
+      "build-info.mjs": "ba881edef999386d84816d052c20dc9da66895440f860225e6ba1c7fd5f4b1c1",
+      "canyon-expeditions.mjs": "e199284b773a46baca06129654eca80431dabf35480752cf7c5700794f4af8a1",
+      "classic.html": "22ff9496246d77d55c1dc193098782f590d2ace8597dca0506173d316b87b1ba",
+      "collection.css": "da9267f6a97533baf8dbeb0e44d6667fa5adb47f6a0e3b08822fc61827d2f7a5",
+      "collection.html": "518ac2a936eef0aa57ab642c43eef508b70e599b4ce3c467fa750ff31cc0dcab",
+      "collection.mjs": "0370fb9a7c15b9682e4635b94d8206559d426b70b54c69cacb93d94161995cbb",
+      "collision.mjs": "ac2436af7cc7520f9dcaf6d91f570ec72cf0f1ffd958cab7f11b54c5f345b76d",
+      "connected-courses.mjs": "ee85e0882fad8dc10d873f2ea22bc3a83585b53a440e9d012dc901267018021b",
+      "contact-overlay.mjs": "0a3d618c5d23d80c1f404875472708e8f6bfc3d0521e6316b406986c2c8fa136",
+      "course-collection.mjs": "99062c7cd8774d5df901b552525a17c34547dc49f39978ce8041ba33b9d26de1",
+      "course-construction.mjs": "c5bb88cfe8f84adf9a4fa63c30405e28d250bc57a268b28bcae7b53b89d4d68d",
+      "course-demonstration.mjs": "b7bab8fe623aa448b5a35451af7a5dde29d587e9278eeda558ed92e0b2c833f4",
+      "course-flow.mjs": "be0e98e83cc95ff0b4101db11223a869cb197b7e4829baa1cda753cfcdd5940b",
+      "course-generator.mjs": "f5333da19c7e6bab1f8ef2d1ac01e6ac64071a4945938babc55fbc8b9a226d64",
+      "course-preview.mjs": "4f70218875bd84aaf3cb719809a37521f95c0c271495c243f0d4e6edc8503ba9",
+      "course-sharing.mjs": "ee031fe257b9b6c0230b661d2ab14011a8b6424b258862458ec653b6d298d2df",
+      "courses.mjs": "1d245b0dbf7df8a113e7a3a06890a94193bf39d74279128c38e904ab14357f0f",
+      "evaluator.css": "4121b062926f75c6e81233e5e2757aa432b9c25900a371ec74a37df6e64758d9",
+      "evaluator.html": "711bcae8d697620c0219ff66db29060871097fcdbbbff723be569f213ea9bc9b",
+      "evaluator.mjs": "ac683994e3af3d38e4b9e8e277e6aefb9caf3b7a824e9f538b57b29df87db8d3",
+      "expedition-courses.mjs": "8d2a7d057e23506057c47dd726e3efd7beff566e3321ee537658ca3d7a0122f2",
+      "experimental-courses.mjs": "1f5cc3e804561c6fce16457e8e78fb74775077def52e3d4c971fc4ff01a5a532",
+      "flow-courses.mjs": "9905536dc11bb9b91ba4c5aba5c5583fa62888ddaa22bca43c6584dbef11d93c",
+      "frame-pacing.mjs": "e50269b272953f609f15ff119523801e9e6c01211cd9920dc4261a00cb8a59b1",
+      "game.css": "bb599e2c1d2916857010fdb91412bd2f589d7b622f5ae637c528199bd56e6589",
+      "game.mjs": "bfff47ccfbeafc12cb8cb8fd454ca51d615228764ccc63c582439319035eb7a3",
+      "index.html": "18158deb145915259ee3be0a9f555116641fd10388507d5baffac6c092385735",
+      "junction-flow-courses.mjs": "e0302641f6c1cc69867e80f6f9e914250680de2212822bfa2a14a576e6646c3b",
+      "lab-analysis.mjs": "a969212019e479543ee550c9c72d5884cb4884987c6d997fe36f7f8ebb3479ef",
+      "lab-charts.mjs": "4f71687d18dfa22bc419cc85c3a86769902576d1ce624a2809e5270b1312b89a",
+      "lab-experiments.mjs": "a1db752d6cd0f6877e9a4351d1646711dd9f9534c7e9fd90f25df3c269ce64f7",
+      "lab-sweep-panel.mjs": "564261540f9eef7323bab49e6c001123495791b5504a17eeadae8088bb6b922f",
+      "lab-sweep.mjs": "f4840e00599d71319d1288dbdf332041155bb14ec7a1076fe44e34df0bc1158d",
+      "lab.css": "c68d86257690d879404c89a561ad9ca68519cff9c1da65599e5b2ee66dd6ccbe",
+      "lab.html": "a91d0eb273f7f8f204a722de975f99d0cd70bcc1cb5b4232dbf06de8224a744a",
+      "lab.mjs": "bdeda4d1e0bc0e44baddb78abf5707d0ade1a1fd205d52c454f97b0c1637bf51",
+      "layouts.mjs": "a1353b90544ec2e718c2635bab7de674ec8ddee0a5d510b21b8b73cac7a17e71",
+      "map-schema.mjs": "66dedda8b6b86566919b14bd297591fc9b04aba5099c5b863a73b819126281aa",
+      "movement-feedback.mjs": "b9e25e1e922b8842365acb4d99c6275895581b88d6a5344a794737c5bc9a6233",
+      "movement-profile.mjs": "6b87cde6ca36989f55ff433025a2fe281fcd170f650d9223c8553eeb586d01d3",
+      "physics.mjs": "c86d8744ee63dcaebcbd47db2e03bff38d369a3f55599aca6497eda1522d942d",
+      "presentation.mjs": "38cfa1807dc1022bf72886b5e19a240f4d4af8a392a3a6982203784ee58eb962",
+      "render-world.mjs": "956786181bf3e23caff3f1f54ef0a4bd54390d9a76ce3f41157dcbcc66aa5379",
+      "renderer-policy.mjs": "b565eaf7748f3c0d7a7af8554f942f6e54b769cd065064e56113b5610d06ce93",
+      "replay-analysis.mjs": "3584008508a51ba2e64a9b93beec47b62883ea79aa4a356fe583a9a202f25569",
+      "replay-chart.mjs": "46f90814ef2262fee094b6114dada634f52d4ee05bc8c79f6042372276f0eb1a",
+      "replay-contact-inspector.mjs": "dc24504d283c93f86472abb86abfcdad1eeeabbd23d9bb01195a85cd0629a6fd",
+      "replay-contact-panel.css": "1614a0364f19bf179f79492c0e80dbe3a8e607b72b4d40a2bc0afbe0b45f706a",
+      "replay-contact-panel.mjs": "0a3c5ab846964a9a197fae308cce2936ae8575b1cd90e9f301a59d1b83010c10",
+      "replay-example-panel.mjs": "ac26ce934655e3c4ce6533cbcadb858390a9b08f17957687944bb270ff93f76a",
+      "replay-race.mjs": "825e60a5503f7015c20a32f42ab369014a1e15de8817fd35c4e13722a7a95325",
+      "replay-recording-library.mjs": "9b69987faa631a00915cd2bf6b751f2596c6e7e02471ba3718886cd45d083e97",
+      "replay-session.mjs": "3da9f0df924b1993b3436c6bbb4dca2797d1af528954711f551b3b3550cbbf63",
+      "replay-theatre.css": "f6b46e922092bd24b154035ec9cf0afaaa843f1f0cf5105c0a7f6890c6a228e2",
+      "replay-theatre.html": "2d0fc511eb8e44772e8b1af639e57571c4e6096e9bffbd54f9e090b0fc84070c",
+      "replay-theatre.mjs": "f2cee5199c2517bfd1915f7da48346106fc6fa03fae3cd8f246e6c40f2af04f7",
+      "replay.mjs": "49e374301f229a0fb6cc8c34b5c55a7ea5c90ce4ac39f7ccaa6ad2709a20b20f",
+      "route-guidance.mjs": "44ede7ce402ede5aa2053433eb278f311e4a6b036facffbad8f08ddd6e7b46d5",
+      "run-system.mjs": "fbdecf9ad46471e5b5ee08ba1240b1bc7344f8be610f1e33af9fb4085a4eea7f",
+      "runtime-identity.mjs": "1455cfd807634024137c8f60612eca3fd7df185337113072a2e224769f806e26",
+      "scene-compiler.mjs": "9f0ea96379af0503aead5793662aac923dff212d2790bdf3861939fc5c068b4a",
+      "scene-objects.mjs": "0d1d984a5814dbba31f00059c45779af02f9f90a311898a1ee3de4ab4b137659",
+      "settings.mjs": "2d652e09ab03769ffaf97341ef60f9af7e113218cd5069f3e1983a86061017ee",
+      "simulation.mjs": "52a531151cfe3e2183f1818d2737faea2f93e72d54393822d42f25b09f031b2d",
+      "speed-analysis.mjs": "2f544e0971555702c94a6a400aae09cf8eab820f63472592cbf6a403d3cbcbdc",
+      "spillway-courses.mjs": "494d9a76caf99d6bbba7e2a327479b3515b3fe7b7e90995b05c3380a7385132a",
+      "stage-practice.mjs": "234e991f2e00d37db7780a402a29304c9945fb089b9d32b951592cbfdb8bb95b",
+      "webgpu-timing.mjs": "77633318d78d0e79a1a0bffef5b950f99f57212f4a04fe704a7e327cf5034a87",
+      "webgpu-world-shaders.mjs": "471f18e038256cb72f666931b8cab67a6703ccfe5e80df3357f5e0a9e8a5f531",
+      "webgpu-world.mjs": "703ab66cd8d2fdfa208ac5f2f60b7fa0d072f7ae3c5bf1640922ea825045155c",
+      "workshop-handles.mjs": "3daf6031b582cdeef6d8530dbc9786781fb49a8d3c52f337d4fdc6fe9a319adf",
+      "workshop-model.mjs": "045718b4ad8c175cd53efeb1d08710959cd3243e7556a932431c20f53156e641",
+      "workshop-practice-preview.mjs": "ae892fefe8f0e078621424de550e86c30d571d23b177d1d61cda59069295d43a",
+      "workshop-surface-pick.mjs": "9daa7e6f6ad213d14910c4ef1d683d2a486096b2958893dafa73091128636405",
+      "workshop.css": "842fab7982f006ad01ea3c6bd804acdc5d2d4f5e2968e1d05913ffd75d1ca654",
+      "workshop.html": "339ec43f3b1eef1627c0e5dee99706446b8811ffa8807a2d340e1d57a6b872ae",
+      "workshop.mjs": "6febbfc6dc6a544c7d1f1fbfdd769891b26676c397b6d6d7dcfcdde38577fe33",
+      "world-atmosphere.mjs": "d600ec9d37a605d91599043b39240c999ae4af38f3bc4910019da425323dfb33",
+      "world-presentation.mjs": "0da0bfea373059c143a278646cb22ff89c57ca61b3c9cefca358f2e5bec69978",
+      "xenofx-cache.mjs": "59d3a475c54d6f486d8e11ac4003c37d4418aace9c402b0411440d63090e2a24",
+      "xenofx-editor.mjs": "9ba5cb854476884b10f6e7030a215500bd0490e44fefe7bca2082dac8da716aa",
+      "xenofx-glsl.mjs": "edda659b61b8aeb074e8458f3b501054b7a737fe4f050503f45c260ddb221674",
+      "xenofx-preview.mjs": "45831f3d5bb117fa87b7c7892c8eaef3f55d4ca144d73cba30a033e597430c43",
+      "xenofx-profile.mjs": "7b2425ed2c5d4ac417eb6896005a11f946dd56fd996ca7d0d934369018e2bd5c",
+      "xenofx-runtime.mjs": "c24f23b96ef60441d0b84e52ae1adc956f3ba848120d82fde2be1def98d65de3",
+      "xenofx-session.mjs": "48482196941ef3904f0e2cb30bdca2ef40fa4ccb7510bf7ea76dfe355efc85bf",
+      "xenofx-shaders.mjs": "76f64a98d38e8ca2b396b18eb4991e38de291599a78b7e792b5f9f51d605f028",
+      "xenofx-store.mjs": "200f523a709f03d4eb5808f3837ac82c9f9b6ae31542e2cbd6803c125ad6ea59",
+      "xenofx-webgl.mjs": "141bea2144f2505a5f0f65a7f54e626d5ed8f4f42a27cc1072c8310639c42572",
+      "xenofx-webgpu.mjs": "7d50e4fc137244b2029bd465c8124ec9d7241ec7e721f93186176e0fdae0f42f",
+      "xenofx.css": "fbeac4f25bf6de898e2207579bd5f2ea8165d8dc99cbc2c769f5760a3e738b01",
+      "xenoscape-catalogue.mjs": "f5ab84ee9e0698478a1b5fac3196f583d37bccdaa679822482d37015ef22812a",
+      "xenoscape-course-visuals.mjs": "3798ecd039224f24569dd28ea066913bfc2714b5e3f63abb4e307748012a0d73",
+      "xenoscape-expeditions.mjs": "92d2eff6e0846ca6926cb7cc37e57dd6924425a92a1d717b84646127f0dfebfd",
+      "xenoscape-landmarks.mjs": "e1ef00e593ca9329c0774a6dbb2ecb8c2ecbf3084508fc1bdae8e8aa896f6195"
+    },
+    "digest": "78c8bcc209f0cf9cdcb01e2da889a89ad78e1fd67b55b4372c138b46fd6c2ccc"
+  },
+  "cases": [
+    {
+      "kind": "Artistic experiment",
+      "preset": "cellular-heavens",
+      "course": "cellular-descent",
+      "view": "scenic",
+      "quality": "balanced",
+      "id": "cellular-original",
+      "title": "Original placement / original light",
+      "edits": [],
+      "profile": {
+        "format": "websurf-xenofx",
+        "version": 1,
+        "id": "cellular-heavens",
+        "name": "Cellular Heavens",
+        "description": "The donor VIDEO · CELL MEMBRANES shaping regime: perforated membranes, hollow cells, scalloped walls and pale towers. Quality tiers cap the requested cache cost.",
+        "seed": 44003,
+        "enabled": true,
+        "intensity": 0.8,
+        "animationSpeed": 0,
+        "worldScale": 1000,
+        "quality": "balanced",
+        "adaptive": false,
+        "targetFrameMs": 16.67,
+        "sky": {
+          "family": "gradient",
+          "zenith": [
+            0.13725490196078433,
+            0.24313725490196078,
+            0.2823529411764706
+          ],
+          "horizon": [
+            0.788235294117647,
+            0.8509803921568627,
+            0.6862745098039216
+          ],
+          "nadir": [
+            0.1450980392156863,
+            0.25882352941176473,
+            0.29411764705882354
+          ],
+          "sun": [
+            1,
+            0.9686274509803922,
+            0.8
+          ],
+          "sunDirection": [
+            0.35,
+            0.65,
+            -0.5
+          ],
+          "stars": 0,
+          "planet": 0.25,
+          "planetSize": 0.16,
+          "ring": 0
+        },
+        "clouds": {
+          "enabled": true,
+          "density": 4,
+          "coverage": 1,
+          "scale": 5.85,
+          "altitude": 0.58,
+          "detail": 0,
+          "windSpeed": 0.15,
+          "height": 5,
+          "position": [
+            0,
+            7500,
+            0
+          ],
+          "size": [
+            70000,
+            18000,
+            70000
+          ],
+          "raySteps": 16,
+          "lightSteps": 1,
+          "shadowDark": 20,
+          "sunIntensity": 20,
+          "cacheResolution": 128,
+          "cacheInterval": 1,
+          "cacheSmooth": 0.95,
+          "depthSoftness": 0.1
+        },
+        "volume": {
+          "enabled": false,
+          "source": "billow",
+          "secondary": "cellular",
+          "mix": 0.2,
+          "warp": 0.4,
+          "threshold": 0.45,
+          "softness": 0.15,
+          "power": 1.2,
+          "invert": false,
+          "quantization": 0,
+          "emission": 0.5,
+          "absorption": 0.5,
+          "density": 0.45,
+          "color": [
+            0.12,
+            0.6,
+            0.8
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            35000,
+            9000,
+            35000
+          ],
+          "repeat": false,
+          "rate": 1,
+          "lightRate": 0.5,
+          "cacheResolution": 32
+        },
+        "material": {
+          "style": "porcelain",
+          "scale": 0.24,
+          "detail": 0.3,
+          "iridescence": 0.22,
+          "emission": 0.1,
+          "veins": 0.08,
+          "contrast": 0.5
+        },
+        "optics": {
+          "bloom": 0.1,
+          "darkBloom": 0,
+          "exposure": 1,
+          "fog": 0.1,
+          "density": 0.15,
+          "distortion": 0
+        },
+        "temporal": {
+          "feedback": false,
+          "persistence": 0.15,
+          "decay": 0.9,
+          "warp": 0
+        }
+      },
+      "activeBackend": "webgl",
+      "stats": {
+        "requestedBackend": "webgl",
+        "activeBackend": "webgl",
+        "backendStatus": "ready",
+        "backendReason": "",
+        "backendGeneration": 0,
+        "environment": {
+          "id": "cellular-heavens",
+          "enabled": true,
+          "error": "",
+          "generation": 1,
+          "historyGeneration": 4,
+          "historyReason": "environment-ready",
+          "quality": {
+            "budgetMs": 4,
+            "cloudCacheResolution": 32,
+            "volumeCacheResolution": 32,
+            "cloudRaySteps": 16,
+            "volumeRaySteps": 24,
+            "lightSteps": 1,
+            "renderDivider": 2,
+            "densityHz": 8,
+            "lightHz": 4,
+            "skyHz": 8,
+            "textureBudgetMB": 96,
+            "materialDetail": 0.3,
+            "tier": "balanced",
+            "requestedTier": "balanced",
+            "adaptiveLevel": 0,
+            "enabled": true,
+            "bloom": true,
+            "feedback": false
+          },
+          "effects": {
+            "backend": "webgl",
+            "ready": true,
+            "enabled": true,
+            "failed": false,
+            "lastError": null,
+            "donorRevision": "e6bdf5e741a69976be81066329cecda4cd6e20f6",
+            "frames": 6,
+            "plan": {
+              "enabled": true,
+              "backend": "webgl",
+              "requestedQuality": "balanced",
+              "actualQuality": "balanced",
+              "budgetMs": 4,
+              "adaptiveScale": 1,
+              "width": 960,
+              "height": 540,
+              "requestedWidth": 960,
+              "requestedHeight": 540,
+              "screenScale": 1,
+              "resolutionLimited": false,
+              "rayWidth": 480,
+              "rayHeight": 270,
+              "rayDivider": 2,
+              "cloudRequested": 128,
+              "cloudEdge": 32,
+              "volumeEdge": 0,
+              "cloudSteps": 16,
+              "volumeSteps": 0,
+              "lightSteps": 1,
+              "cloudHz": 8,
+              "densityHz": 0,
+              "lightHz": 0,
+              "skyHz": 8,
+              "skyWidth": 512,
+              "skyHeight": 256,
+              "materialDetail": 0.3,
+              "feedback": false,
+              "bloom": true,
+              "cacheBytes": 524288,
+              "skyBytes": 2097152,
+              "estimatedBytes": 15581440,
+              "budgetBytes": 100663296,
+              "allocationLimited": false,
+              "signature": "960:540:480:270:32:0:512:0:1"
+            },
+            "activePasses": [
+              "Foreground",
+              "World volume raymarch",
+              "Depth-aware composition",
+              "Signed bloom mask",
+              "Bloom horizontal",
+              "Bloom vertical",
+              "XenoFX display"
+            ],
+            "cloudGenerations": 1,
+            "densityGenerations": 0,
+            "lightingUpdates": 0,
+            "skyGenerations": 1,
+            "allocations": 9,
+            "releases": 0,
+            "ownedResources": 12,
+            "cloudCache": 32,
+            "volumeCache": 0,
+            "cacheFormat": "rgba16float",
+            "cpuEncodeMs": 1,
+            "gpuTimings": null,
+            "history": {
+              "valid": false,
+              "age": 0,
+              "resets": 4,
+              "lastReset": "resolution or quality"
+            },
+            "materialHooks": 5,
+            "limitations": [
+              "WebGL slice dispatch overhead differs from WebGPU compute",
+              "conservative temporal reconstruction disabled"
+            ]
+          }
+        },
+        "cpuRender": {
+          "samples": 6,
+          "p50": 1.5,
+          "p95": 543.1000000000931,
+          "p99": 543.1000000000931,
+          "worst": 543.1000000000931,
+          "longFrames": 1
+        },
+        "backend": {
+          "actualAntialias": false,
+          "gpuTiming": {
+            "available": false,
+            "reason": "WebGL GPU timer not exposed"
+          }
+        },
+        "calls": 1,
+        "triangles": 2,
+        "theme": "Garden / terraced",
+        "landmarks": 18,
+        "visibleLandmarks": 18,
+        "sceneryTriangles": 432,
+        "sceneryAttributeBytes": 31104,
+        "atmosphereDraws": 2,
+        "loadMs": 59.60000000009313,
+        "labelCount": 18,
+        "visibleLabels": 0,
+        "geometryAttributeBytes": 268728,
+        "shaderPrograms": 14,
+        "courseChildren": 27,
+        "objects": 72,
+        "geometryTriangles": 2124,
+        "lightGateCount": 35,
+        "dynamicObjects": 0,
+        "geometries": 13,
+        "textures": 13,
+        "width": 960,
+        "height": 540,
+        "pixelRatio": 1,
+        "camera": [
+          -9610,
+          10579.402721959184,
+          7060
+        ],
+        "ghost": {
+          "visible": false,
+          "distance": null,
+          "fade": 0
+        },
+        "inspection": {
+          "visible": false,
+          "contacts": 0,
+          "segments": 0,
+          "lines": 0,
+          "omittedContacts": 0,
+          "omittedSegments": 0
+        }
+      },
+      "landmarks": {
+        "landmarks": 54,
+        "visibleLandmarks": 54,
+        "decorativeGeometries": 2
+      },
+      "tick": 0,
+      "speed": 650,
+      "falls": 0,
+      "region": {
+        "presetId": "cellular-heavens",
+        "blend": 0,
+        "regionName": "Membrane rim",
+        "regionId": "cellular-descent-region-0",
+        "progress": 0.0007148171576683389
+      },
+      "camera": [
+        -9610,
+        10579.402721959184,
+        7060
+      ],
+      "presentation": {
+        "environmentTime": 12,
+        "environmentQuality": {
+          "budgetMs": 4,
+          "cloudCacheResolution": 32,
+          "volumeCacheResolution": 32,
+          "cloudRaySteps": 16,
+          "volumeRaySteps": 24,
+          "lightSteps": 1,
+          "renderDivider": 2,
+          "densityHz": 8,
+          "lightHz": 4,
+          "skyHz": 8,
+          "textureBudgetMB": 96,
+          "materialDetail": 0.3,
+          "tier": "balanced",
+          "requestedTier": "balanced",
+          "adaptiveLevel": 0,
+          "enabled": true,
+          "bloom": true,
+          "feedback": false
+        },
+        "fov": 90,
+        "effects": 0,
+        "reducedMotion": true,
+        "pitch": -0.12,
+        "atmosphere": true,
+        "spectator": {
+          "mode": "free",
+          "position": [
+            -9610,
+            10579.402721959184,
+            7060
+          ],
+          "yaw": 0.12,
+          "pitch": -0.24,
+          "fov": 80
+        }
+      },
+      "settleWallMs": [
+        543.7999999998137,
+        2,
+        1.6000000000931323,
+        1.2999999998137355,
+        1.8000000002793968,
+        1.099999999627471
+      ],
+      "image": "cellular-original.png",
+      "imageSHA256": "03ea9d8d441736dd98fb0afbe75efd365817b0c1f96580bbad7dfc48c5c92e66",
+      "imageBytes": 329920
+    },
+    {
+      "kind": "Artistic experiment",
+      "preset": "cellular-heavens",
+      "course": "cellular-descent",
+      "view": "scenic",
+      "quality": "balanced",
+      "id": "cellular-dimmed",
+      "title": "Original placement / shaded light",
+      "edits": [
+        [
+          "sky.sun",
+          [
+            0.08627450980392157,
+            0.1411764705882353,
+            0.10980392156862745
+          ]
+        ],
+        [
+          "optics.exposure",
+          0.8
+        ]
+      ],
+      "profile": {
+        "format": "websurf-xenofx",
+        "version": 1,
+        "id": "cellular-heavens",
+        "name": "Cellular Heavens",
+        "description": "The donor VIDEO · CELL MEMBRANES shaping regime: perforated membranes, hollow cells, scalloped walls and pale towers. Quality tiers cap the requested cache cost.",
+        "seed": 44003,
+        "enabled": true,
+        "intensity": 0.8,
+        "animationSpeed": 0,
+        "worldScale": 1000,
+        "quality": "balanced",
+        "adaptive": false,
+        "targetFrameMs": 16.67,
+        "sky": {
+          "family": "gradient",
+          "zenith": [
+            0.13725490196078433,
+            0.24313725490196078,
+            0.2823529411764706
+          ],
+          "horizon": [
+            0.788235294117647,
+            0.8509803921568627,
+            0.6862745098039216
+          ],
+          "nadir": [
+            0.1450980392156863,
+            0.25882352941176473,
+            0.29411764705882354
+          ],
+          "sun": [
+            0.08627450980392157,
+            0.1411764705882353,
+            0.10980392156862745
+          ],
+          "sunDirection": [
+            0.35,
+            0.65,
+            -0.5
+          ],
+          "stars": 0,
+          "planet": 0.25,
+          "planetSize": 0.16,
+          "ring": 0
+        },
+        "clouds": {
+          "enabled": true,
+          "density": 4,
+          "coverage": 1,
+          "scale": 5.85,
+          "altitude": 0.58,
+          "detail": 0,
+          "windSpeed": 0.15,
+          "height": 5,
+          "position": [
+            0,
+            7500,
+            0
+          ],
+          "size": [
+            70000,
+            18000,
+            70000
+          ],
+          "raySteps": 16,
+          "lightSteps": 1,
+          "shadowDark": 20,
+          "sunIntensity": 20,
+          "cacheResolution": 128,
+          "cacheInterval": 1,
+          "cacheSmooth": 0.95,
+          "depthSoftness": 0.1
+        },
+        "volume": {
+          "enabled": false,
+          "source": "billow",
+          "secondary": "cellular",
+          "mix": 0.2,
+          "warp": 0.4,
+          "threshold": 0.45,
+          "softness": 0.15,
+          "power": 1.2,
+          "invert": false,
+          "quantization": 0,
+          "emission": 0.5,
+          "absorption": 0.5,
+          "density": 0.45,
+          "color": [
+            0.12,
+            0.6,
+            0.8
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            35000,
+            9000,
+            35000
+          ],
+          "repeat": false,
+          "rate": 1,
+          "lightRate": 0.5,
+          "cacheResolution": 32
+        },
+        "material": {
+          "style": "porcelain",
+          "scale": 0.24,
+          "detail": 0.3,
+          "iridescence": 0.22,
+          "emission": 0.1,
+          "veins": 0.08,
+          "contrast": 0.5
+        },
+        "optics": {
+          "bloom": 0.1,
+          "darkBloom": 0,
+          "exposure": 0.8,
+          "fog": 0.1,
+          "density": 0.15,
+          "distortion": 0
+        },
+        "temporal": {
+          "feedback": false,
+          "persistence": 0.15,
+          "decay": 0.9,
+          "warp": 0
+        }
+      },
+      "activeBackend": "webgl",
+      "stats": {
+        "requestedBackend": "webgl",
+        "activeBackend": "webgl",
+        "backendStatus": "ready",
+        "backendReason": "",
+        "backendGeneration": 0,
+        "environment": {
+          "id": "cellular-heavens",
+          "enabled": true,
+          "error": "",
+          "generation": 2,
+          "historyGeneration": 6,
+          "historyReason": "profile-change",
+          "quality": {
+            "budgetMs": 4,
+            "cloudCacheResolution": 32,
+            "volumeCacheResolution": 32,
+            "cloudRaySteps": 16,
+            "volumeRaySteps": 24,
+            "lightSteps": 1,
+            "renderDivider": 2,
+            "densityHz": 8,
+            "lightHz": 4,
+            "skyHz": 8,
+            "textureBudgetMB": 96,
+            "materialDetail": 0.3,
+            "tier": "balanced",
+            "requestedTier": "balanced",
+            "adaptiveLevel": 0,
+            "enabled": true,
+            "bloom": true,
+            "feedback": false
+          },
+          "effects": {
+            "backend": "webgl",
+            "ready": true,
+            "enabled": true,
+            "failed": false,
+            "lastError": null,
+            "donorRevision": "e6bdf5e741a69976be81066329cecda4cd6e20f6",
+            "frames": 12,
+            "plan": {
+              "enabled": true,
+              "backend": "webgl",
+              "requestedQuality": "balanced",
+              "actualQuality": "balanced",
+              "budgetMs": 4,
+              "adaptiveScale": 1,
+              "width": 960,
+              "height": 540,
+              "requestedWidth": 960,
+              "requestedHeight": 540,
+              "screenScale": 1,
+              "resolutionLimited": false,
+              "rayWidth": 480,
+              "rayHeight": 270,
+              "rayDivider": 2,
+              "cloudRequested": 128,
+              "cloudEdge": 32,
+              "volumeEdge": 0,
+              "cloudSteps": 16,
+              "volumeSteps": 0,
+              "lightSteps": 1,
+              "cloudHz": 8,
+              "densityHz": 0,
+              "lightHz": 0,
+              "skyHz": 8,
+              "skyWidth": 512,
+              "skyHeight": 256,
+              "materialDetail": 0.3,
+              "feedback": false,
+              "bloom": true,
+              "cacheBytes": 524288,
+              "skyBytes": 2097152,
+              "estimatedBytes": 15581440,
+              "budgetBytes": 100663296,
+              "allocationLimited": false,
+              "signature": "960:540:480:270:32:0:512:0:1"
+            },
+            "activePasses": [
+              "Foreground",
+              "World volume raymarch",
+              "Depth-aware composition",
+              "Signed bloom mask",
+              "Bloom horizontal",
+              "Bloom vertical",
+              "XenoFX display"
+            ],
+            "cloudGenerations": 1,
+            "densityGenerations": 0,
+            "lightingUpdates": 0,
+            "skyGenerations": 2,
+            "allocations": 9,
+            "releases": 0,
+            "ownedResources": 12,
+            "cloudCache": 32,
+            "volumeCache": 0,
+            "cacheFormat": "rgba16float",
+            "cpuEncodeMs": 0.7000000001862645,
+            "gpuTimings": null,
+            "history": {
+              "valid": false,
+              "age": 0,
+              "resets": 7,
+              "lastReset": "profile change"
+            },
+            "materialHooks": 7,
+            "limitations": [
+              "WebGL slice dispatch overhead differs from WebGPU compute",
+              "conservative temporal reconstruction disabled"
+            ]
+          }
+        },
+        "cpuRender": {
+          "samples": 12,
+          "p50": 1.2999999998137355,
+          "p95": 543.1000000000931,
+          "p99": 543.1000000000931,
+          "worst": 543.1000000000931,
+          "longFrames": 1
+        },
+        "backend": {
+          "actualAntialias": false,
+          "gpuTiming": {
+            "available": false,
+            "reason": "WebGL GPU timer not exposed"
+          }
+        },
+        "calls": 1,
+        "triangles": 2,
+        "theme": "Garden / terraced",
+        "landmarks": 18,
+        "visibleLandmarks": 18,
+        "sceneryTriangles": 432,
+        "sceneryAttributeBytes": 31104,
+        "atmosphereDraws": 2,
+        "loadMs": 44.60000000009313,
+        "labelCount": 18,
+        "visibleLabels": 0,
+        "geometryAttributeBytes": 268728,
+        "shaderPrograms": 14,
+        "courseChildren": 27,
+        "objects": 72,
+        "geometryTriangles": 2124,
+        "lightGateCount": 35,
+        "dynamicObjects": 0,
+        "geometries": 13,
+        "textures": 13,
+        "width": 960,
+        "height": 540,
+        "pixelRatio": 1,
+        "camera": [
+          -9610,
+          10579.402721959184,
+          7060
+        ],
+        "ghost": {
+          "visible": false,
+          "distance": null,
+          "fade": 0
+        },
+        "inspection": {
+          "visible": false,
+          "contacts": 0,
+          "segments": 0,
+          "lines": 0,
+          "omittedContacts": 0,
+          "omittedSegments": 0
+        }
+      },
+      "landmarks": {
+        "landmarks": 54,
+        "visibleLandmarks": 54,
+        "decorativeGeometries": 2
+      },
+      "tick": 0,
+      "speed": 650,
+      "falls": 0,
+      "region": {
+        "presetId": "cellular-heavens",
+        "blend": 0,
+        "regionName": "Membrane rim",
+        "regionId": "cellular-descent-region-0",
+        "progress": 0.0007148171576683389
+      },
+      "camera": [
+        -9610,
+        10579.402721959184,
+        7060
+      ],
+      "presentation": {
+        "environmentTime": 12,
+        "environmentQuality": {
+          "budgetMs": 4,
+          "cloudCacheResolution": 32,
+          "volumeCacheResolution": 32,
+          "cloudRaySteps": 16,
+          "volumeRaySteps": 24,
+          "lightSteps": 1,
+          "renderDivider": 2,
+          "densityHz": 8,
+          "lightHz": 4,
+          "skyHz": 8,
+          "textureBudgetMB": 96,
+          "materialDetail": 0.3,
+          "tier": "balanced",
+          "requestedTier": "balanced",
+          "adaptiveLevel": 0,
+          "enabled": true,
+          "bloom": true,
+          "feedback": false
+        },
+        "fov": 90,
+        "effects": 0,
+        "reducedMotion": true,
+        "pitch": -0.12,
+        "atmosphere": true,
+        "spectator": {
+          "mode": "free",
+          "position": [
+            -9610,
+            10579.402721959184,
+            7060
+          ],
+          "yaw": 0.12,
+          "pitch": -0.24,
+          "fov": 80
+        }
+      },
+      "settleWallMs": [
+        11.600000000093132,
+        1.3999999999068677,
+        1.1000000000931323,
+        1,
+        1,
+        0.7000000001862645
+      ],
+      "image": "cellular-dimmed.png",
+      "imageSHA256": "629b2e7f724f42b7dacf156ae3d50c2e3c7b5b636444c37814ae3c6251a759c4",
+      "imageBytes": 333461
+    },
+    {
+      "kind": "Artistic experiment",
+      "preset": "cellular-heavens",
+      "course": "cellular-descent",
+      "view": "scenic",
+      "quality": "balanced",
+      "id": "cellular-canopy",
+      "title": "Raised canopy / shaded light",
+      "edits": [
+        [
+          "clouds.position",
+          [
+            0,
+            14500,
+            0
+          ]
+        ],
+        [
+          "clouds.size",
+          [
+            70000,
+            16000,
+            70000
+          ]
+        ],
+        [
+          "sky.sun",
+          [
+            0.08627450980392157,
+            0.1411764705882353,
+            0.10980392156862745
+          ]
+        ],
+        [
+          "optics.exposure",
+          0.8
+        ]
+      ],
+      "profile": {
+        "format": "websurf-xenofx",
+        "version": 1,
+        "id": "cellular-heavens",
+        "name": "Cellular Heavens",
+        "description": "The donor VIDEO · CELL MEMBRANES shaping regime: perforated membranes, hollow cells, scalloped walls and pale towers. Quality tiers cap the requested cache cost.",
+        "seed": 44003,
+        "enabled": true,
+        "intensity": 0.8,
+        "animationSpeed": 0,
+        "worldScale": 1000,
+        "quality": "balanced",
+        "adaptive": false,
+        "targetFrameMs": 16.67,
+        "sky": {
+          "family": "gradient",
+          "zenith": [
+            0.13725490196078433,
+            0.24313725490196078,
+            0.2823529411764706
+          ],
+          "horizon": [
+            0.788235294117647,
+            0.8509803921568627,
+            0.6862745098039216
+          ],
+          "nadir": [
+            0.1450980392156863,
+            0.25882352941176473,
+            0.29411764705882354
+          ],
+          "sun": [
+            0.08627450980392157,
+            0.1411764705882353,
+            0.10980392156862745
+          ],
+          "sunDirection": [
+            0.35,
+            0.65,
+            -0.5
+          ],
+          "stars": 0,
+          "planet": 0.25,
+          "planetSize": 0.16,
+          "ring": 0
+        },
+        "clouds": {
+          "enabled": true,
+          "density": 4,
+          "coverage": 1,
+          "scale": 5.85,
+          "altitude": 0.58,
+          "detail": 0,
+          "windSpeed": 0.15,
+          "height": 5,
+          "position": [
+            0,
+            14500,
+            0
+          ],
+          "size": [
+            70000,
+            16000,
+            70000
+          ],
+          "raySteps": 16,
+          "lightSteps": 1,
+          "shadowDark": 20,
+          "sunIntensity": 20,
+          "cacheResolution": 128,
+          "cacheInterval": 1,
+          "cacheSmooth": 0.95,
+          "depthSoftness": 0.1
+        },
+        "volume": {
+          "enabled": false,
+          "source": "billow",
+          "secondary": "cellular",
+          "mix": 0.2,
+          "warp": 0.4,
+          "threshold": 0.45,
+          "softness": 0.15,
+          "power": 1.2,
+          "invert": false,
+          "quantization": 0,
+          "emission": 0.5,
+          "absorption": 0.5,
+          "density": 0.45,
+          "color": [
+            0.12,
+            0.6,
+            0.8
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            35000,
+            9000,
+            35000
+          ],
+          "repeat": false,
+          "rate": 1,
+          "lightRate": 0.5,
+          "cacheResolution": 32
+        },
+        "material": {
+          "style": "porcelain",
+          "scale": 0.24,
+          "detail": 0.3,
+          "iridescence": 0.22,
+          "emission": 0.1,
+          "veins": 0.08,
+          "contrast": 0.5
+        },
+        "optics": {
+          "bloom": 0.1,
+          "darkBloom": 0,
+          "exposure": 0.8,
+          "fog": 0.1,
+          "density": 0.15,
+          "distortion": 0
+        },
+        "temporal": {
+          "feedback": false,
+          "persistence": 0.15,
+          "decay": 0.9,
+          "warp": 0
+        }
+      },
+      "activeBackend": "webgl",
+      "stats": {
+        "requestedBackend": "webgl",
+        "activeBackend": "webgl",
+        "backendStatus": "ready",
+        "backendReason": "",
+        "backendGeneration": 0,
+        "environment": {
+          "id": "cellular-heavens",
+          "enabled": true,
+          "error": "",
+          "generation": 3,
+          "historyGeneration": 8,
+          "historyReason": "profile-change",
+          "quality": {
+            "budgetMs": 4,
+            "cloudCacheResolution": 32,
+            "volumeCacheResolution": 32,
+            "cloudRaySteps": 16,
+            "volumeRaySteps": 24,
+            "lightSteps": 1,
+            "renderDivider": 2,
+            "densityHz": 8,
+            "lightHz": 4,
+            "skyHz": 8,
+            "textureBudgetMB": 96,
+            "materialDetail": 0.3,
+            "tier": "balanced",
+            "requestedTier": "balanced",
+            "adaptiveLevel": 0,
+            "enabled": true,
+            "bloom": true,
+            "feedback": false
+          },
+          "effects": {
+            "backend": "webgl",
+            "ready": true,
+            "enabled": true,
+            "failed": false,
+            "lastError": null,
+            "donorRevision": "e6bdf5e741a69976be81066329cecda4cd6e20f6",
+            "frames": 18,
+            "plan": {
+              "enabled": true,
+              "backend": "webgl",
+              "requestedQuality": "balanced",
+              "actualQuality": "balanced",
+              "budgetMs": 4,
+              "adaptiveScale": 1,
+              "width": 960,
+              "height": 540,
+              "requestedWidth": 960,
+              "requestedHeight": 540,
+              "screenScale": 1,
+              "resolutionLimited": false,
+              "rayWidth": 480,
+              "rayHeight": 270,
+              "rayDivider": 2,
+              "cloudRequested": 128,
+              "cloudEdge": 32,
+              "volumeEdge": 0,
+              "cloudSteps": 16,
+              "volumeSteps": 0,
+              "lightSteps": 1,
+              "cloudHz": 8,
+              "densityHz": 0,
+              "lightHz": 0,
+              "skyHz": 8,
+              "skyWidth": 512,
+              "skyHeight": 256,
+              "materialDetail": 0.3,
+              "feedback": false,
+              "bloom": true,
+              "cacheBytes": 524288,
+              "skyBytes": 2097152,
+              "estimatedBytes": 15581440,
+              "budgetBytes": 100663296,
+              "allocationLimited": false,
+              "signature": "960:540:480:270:32:0:512:0:1"
+            },
+            "activePasses": [
+              "Foreground",
+              "World volume raymarch",
+              "Depth-aware composition",
+              "Signed bloom mask",
+              "Bloom horizontal",
+              "Bloom vertical",
+              "XenoFX display"
+            ],
+            "cloudGenerations": 1,
+            "densityGenerations": 0,
+            "lightingUpdates": 0,
+            "skyGenerations": 2,
+            "allocations": 9,
+            "releases": 0,
+            "ownedResources": 12,
+            "cloudCache": 32,
+            "volumeCache": 0,
+            "cacheFormat": "rgba16float",
+            "cpuEncodeMs": 0.5,
+            "gpuTimings": null,
+            "history": {
+              "valid": false,
+              "age": 0,
+              "resets": 10,
+              "lastReset": "profile change"
+            },
+            "materialHooks": 9,
+            "limitations": [
+              "WebGL slice dispatch overhead differs from WebGPU compute",
+              "conservative temporal reconstruction disabled"
+            ]
+          }
+        },
+        "cpuRender": {
+          "samples": 18,
+          "p50": 1.1000000000931323,
+          "p95": 543.1000000000931,
+          "p99": 543.1000000000931,
+          "worst": 543.1000000000931,
+          "longFrames": 1
+        },
+        "backend": {
+          "actualAntialias": false,
+          "gpuTiming": {
+            "available": false,
+            "reason": "WebGL GPU timer not exposed"
+          }
+        },
+        "calls": 1,
+        "triangles": 2,
+        "theme": "Garden / terraced",
+        "landmarks": 18,
+        "visibleLandmarks": 18,
+        "sceneryTriangles": 432,
+        "sceneryAttributeBytes": 31104,
+        "atmosphereDraws": 2,
+        "loadMs": 25.399999999906868,
+        "labelCount": 18,
+        "visibleLabels": 0,
+        "geometryAttributeBytes": 268728,
+        "shaderPrograms": 14,
+        "courseChildren": 27,
+        "objects": 72,
+        "geometryTriangles": 2124,
+        "lightGateCount": 35,
+        "dynamicObjects": 0,
+        "geometries": 13,
+        "textures": 13,
+        "width": 960,
+        "height": 540,
+        "pixelRatio": 1,
+        "camera": [
+          -9610,
+          10579.402721959184,
+          7060
+        ],
+        "ghost": {
+          "visible": false,
+          "distance": null,
+          "fade": 0
+        },
+        "inspection": {
+          "visible": false,
+          "contacts": 0,
+          "segments": 0,
+          "lines": 0,
+          "omittedContacts": 0,
+          "omittedSegments": 0
+        }
+      },
+      "landmarks": {
+        "landmarks": 54,
+        "visibleLandmarks": 54,
+        "decorativeGeometries": 2
+      },
+      "tick": 0,
+      "speed": 650,
+      "falls": 0,
+      "region": {
+        "presetId": "cellular-heavens",
+        "blend": 0,
+        "regionName": "Membrane rim",
+        "regionId": "cellular-descent-region-0",
+        "progress": 0.0007148171576683389
+      },
+      "camera": [
+        -9610,
+        10579.402721959184,
+        7060
+      ],
+      "presentation": {
+        "environmentTime": 12,
+        "environmentQuality": {
+          "budgetMs": 4,
+          "cloudCacheResolution": 32,
+          "volumeCacheResolution": 32,
+          "cloudRaySteps": 16,
+          "volumeRaySteps": 24,
+          "lightSteps": 1,
+          "renderDivider": 2,
+          "densityHz": 8,
+          "lightHz": 4,
+          "skyHz": 8,
+          "textureBudgetMB": 96,
+          "materialDetail": 0.3,
+          "tier": "balanced",
+          "requestedTier": "balanced",
+          "adaptiveLevel": 0,
+          "enabled": true,
+          "bloom": true,
+          "feedback": false
+        },
+        "fov": 90,
+        "effects": 0,
+        "reducedMotion": true,
+        "pitch": -0.12,
+        "atmosphere": true,
+        "spectator": {
+          "mode": "free",
+          "position": [
+            -9610,
+            10579.402721959184,
+            7060
+          ],
+          "yaw": 0.12,
+          "pitch": -0.24,
+          "fov": 80
+        }
+      },
+      "settleWallMs": [
+        8.099999999627471,
+        1.400000000372529,
+        0.7999999998137355,
+        0.8999999999068677,
+        1.2000000001862645,
+        0.6999999997206032
+      ],
+      "image": "cellular-canopy.png",
+      "imageSHA256": "52fbd6e2d60a1de91270772e01ea1e500b368bf3bae401378fb151610eba0898",
+      "imageBytes": 153803
+    },
+    {
+      "kind": "Artistic experiment",
+      "preset": "cellular-heavens",
+      "course": "cellular-descent",
+      "view": "scenic",
+      "quality": "balanced",
+      "id": "cellular-high",
+      "title": "High canopy / shaded light",
+      "edits": [
+        [
+          "clouds.position",
+          [
+            0,
+            17500,
+            0
+          ]
+        ],
+        [
+          "clouds.size",
+          [
+            70000,
+            16000,
+            70000
+          ]
+        ],
+        [
+          "sky.sun",
+          [
+            0.08627450980392157,
+            0.1411764705882353,
+            0.10980392156862745
+          ]
+        ],
+        [
+          "optics.exposure",
+          0.8
+        ]
+      ],
+      "profile": {
+        "format": "websurf-xenofx",
+        "version": 1,
+        "id": "cellular-heavens",
+        "name": "Cellular Heavens",
+        "description": "The donor VIDEO · CELL MEMBRANES shaping regime: perforated membranes, hollow cells, scalloped walls and pale towers. Quality tiers cap the requested cache cost.",
+        "seed": 44003,
+        "enabled": true,
+        "intensity": 0.8,
+        "animationSpeed": 0,
+        "worldScale": 1000,
+        "quality": "balanced",
+        "adaptive": false,
+        "targetFrameMs": 16.67,
+        "sky": {
+          "family": "gradient",
+          "zenith": [
+            0.13725490196078433,
+            0.24313725490196078,
+            0.2823529411764706
+          ],
+          "horizon": [
+            0.788235294117647,
+            0.8509803921568627,
+            0.6862745098039216
+          ],
+          "nadir": [
+            0.1450980392156863,
+            0.25882352941176473,
+            0.29411764705882354
+          ],
+          "sun": [
+            0.08627450980392157,
+            0.1411764705882353,
+            0.10980392156862745
+          ],
+          "sunDirection": [
+            0.35,
+            0.65,
+            -0.5
+          ],
+          "stars": 0,
+          "planet": 0.25,
+          "planetSize": 0.16,
+          "ring": 0
+        },
+        "clouds": {
+          "enabled": true,
+          "density": 4,
+          "coverage": 1,
+          "scale": 5.85,
+          "altitude": 0.58,
+          "detail": 0,
+          "windSpeed": 0.15,
+          "height": 5,
+          "position": [
+            0,
+            17500,
+            0
+          ],
+          "size": [
+            70000,
+            16000,
+            70000
+          ],
+          "raySteps": 16,
+          "lightSteps": 1,
+          "shadowDark": 20,
+          "sunIntensity": 20,
+          "cacheResolution": 128,
+          "cacheInterval": 1,
+          "cacheSmooth": 0.95,
+          "depthSoftness": 0.1
+        },
+        "volume": {
+          "enabled": false,
+          "source": "billow",
+          "secondary": "cellular",
+          "mix": 0.2,
+          "warp": 0.4,
+          "threshold": 0.45,
+          "softness": 0.15,
+          "power": 1.2,
+          "invert": false,
+          "quantization": 0,
+          "emission": 0.5,
+          "absorption": 0.5,
+          "density": 0.45,
+          "color": [
+            0.12,
+            0.6,
+            0.8
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            35000,
+            9000,
+            35000
+          ],
+          "repeat": false,
+          "rate": 1,
+          "lightRate": 0.5,
+          "cacheResolution": 32
+        },
+        "material": {
+          "style": "porcelain",
+          "scale": 0.24,
+          "detail": 0.3,
+          "iridescence": 0.22,
+          "emission": 0.1,
+          "veins": 0.08,
+          "contrast": 0.5
+        },
+        "optics": {
+          "bloom": 0.1,
+          "darkBloom": 0,
+          "exposure": 0.8,
+          "fog": 0.1,
+          "density": 0.15,
+          "distortion": 0
+        },
+        "temporal": {
+          "feedback": false,
+          "persistence": 0.15,
+          "decay": 0.9,
+          "warp": 0
+        }
+      },
+      "activeBackend": "webgl",
+      "stats": {
+        "requestedBackend": "webgl",
+        "activeBackend": "webgl",
+        "backendStatus": "ready",
+        "backendReason": "",
+        "backendGeneration": 0,
+        "environment": {
+          "id": "cellular-heavens",
+          "enabled": true,
+          "error": "",
+          "generation": 4,
+          "historyGeneration": 10,
+          "historyReason": "profile-change",
+          "quality": {
+            "budgetMs": 4,
+            "cloudCacheResolution": 32,
+            "volumeCacheResolution": 32,
+            "cloudRaySteps": 16,
+            "volumeRaySteps": 24,
+            "lightSteps": 1,
+            "renderDivider": 2,
+            "densityHz": 8,
+            "lightHz": 4,
+            "skyHz": 8,
+            "textureBudgetMB": 96,
+            "materialDetail": 0.3,
+            "tier": "balanced",
+            "requestedTier": "balanced",
+            "adaptiveLevel": 0,
+            "enabled": true,
+            "bloom": true,
+            "feedback": false
+          },
+          "effects": {
+            "backend": "webgl",
+            "ready": true,
+            "enabled": true,
+            "failed": false,
+            "lastError": null,
+            "donorRevision": "e6bdf5e741a69976be81066329cecda4cd6e20f6",
+            "frames": 24,
+            "plan": {
+              "enabled": true,
+              "backend": "webgl",
+              "requestedQuality": "balanced",
+              "actualQuality": "balanced",
+              "budgetMs": 4,
+              "adaptiveScale": 1,
+              "width": 960,
+              "height": 540,
+              "requestedWidth": 960,
+              "requestedHeight": 540,
+              "screenScale": 1,
+              "resolutionLimited": false,
+              "rayWidth": 480,
+              "rayHeight": 270,
+              "rayDivider": 2,
+              "cloudRequested": 128,
+              "cloudEdge": 32,
+              "volumeEdge": 0,
+              "cloudSteps": 16,
+              "volumeSteps": 0,
+              "lightSteps": 1,
+              "cloudHz": 8,
+              "densityHz": 0,
+              "lightHz": 0,
+              "skyHz": 8,
+              "skyWidth": 512,
+              "skyHeight": 256,
+              "materialDetail": 0.3,
+              "feedback": false,
+              "bloom": true,
+              "cacheBytes": 524288,
+              "skyBytes": 2097152,
+              "estimatedBytes": 15581440,
+              "budgetBytes": 100663296,
+              "allocationLimited": false,
+              "signature": "960:540:480:270:32:0:512:0:1"
+            },
+            "activePasses": [
+              "Foreground",
+              "World volume raymarch",
+              "Depth-aware composition",
+              "Signed bloom mask",
+              "Bloom horizontal",
+              "Bloom vertical",
+              "XenoFX display"
+            ],
+            "cloudGenerations": 1,
+            "densityGenerations": 0,
+            "lightingUpdates": 0,
+            "skyGenerations": 2,
+            "allocations": 9,
+            "releases": 0,
+            "ownedResources": 12,
+            "cloudCache": 32,
+            "volumeCache": 0,
+            "cacheFormat": "rgba16float",
+            "cpuEncodeMs": 0.7999999998137355,
+            "gpuTimings": null,
+            "history": {
+              "valid": false,
+              "age": 0,
+              "resets": 13,
+              "lastReset": "profile change"
+            },
+            "materialHooks": 11,
+            "limitations": [
+              "WebGL slice dispatch overhead differs from WebGPU compute",
+              "conservative temporal reconstruction disabled"
+            ]
+          }
+        },
+        "cpuRender": {
+          "samples": 24,
+          "p50": 1.1000000000931323,
+          "p95": 11.5,
+          "p99": 543.1000000000931,
+          "worst": 543.1000000000931,
+          "longFrames": 1
+        },
+        "backend": {
+          "actualAntialias": false,
+          "gpuTiming": {
+            "available": false,
+            "reason": "WebGL GPU timer not exposed"
+          }
+        },
+        "calls": 1,
+        "triangles": 2,
+        "theme": "Garden / terraced",
+        "landmarks": 18,
+        "visibleLandmarks": 18,
+        "sceneryTriangles": 432,
+        "sceneryAttributeBytes": 31104,
+        "atmosphereDraws": 2,
+        "loadMs": 21.399999999906868,
+        "labelCount": 18,
+        "visibleLabels": 0,
+        "geometryAttributeBytes": 268728,
+        "shaderPrograms": 14,
+        "courseChildren": 27,
+        "objects": 72,
+        "geometryTriangles": 2124,
+        "lightGateCount": 35,
+        "dynamicObjects": 0,
+        "geometries": 13,
+        "textures": 13,
+        "width": 960,
+        "height": 540,
+        "pixelRatio": 1,
+        "camera": [
+          -9610,
+          10579.402721959184,
+          7060
+        ],
+        "ghost": {
+          "visible": false,
+          "distance": null,
+          "fade": 0
+        },
+        "inspection": {
+          "visible": false,
+          "contacts": 0,
+          "segments": 0,
+          "lines": 0,
+          "omittedContacts": 0,
+          "omittedSegments": 0
+        }
+      },
+      "landmarks": {
+        "landmarks": 54,
+        "visibleLandmarks": 54,
+        "decorativeGeometries": 2
+      },
+      "tick": 0,
+      "speed": 650,
+      "falls": 0,
+      "region": {
+        "presetId": "cellular-heavens",
+        "blend": 0,
+        "regionName": "Membrane rim",
+        "regionId": "cellular-descent-region-0",
+        "progress": 0.0007148171576683389
+      },
+      "camera": [
+        -9610,
+        10579.402721959184,
+        7060
+      ],
+      "presentation": {
+        "environmentTime": 12,
+        "environmentQuality": {
+          "budgetMs": 4,
+          "cloudCacheResolution": 32,
+          "volumeCacheResolution": 32,
+          "cloudRaySteps": 16,
+          "volumeRaySteps": 24,
+          "lightSteps": 1,
+          "renderDivider": 2,
+          "densityHz": 8,
+          "lightHz": 4,
+          "skyHz": 8,
+          "textureBudgetMB": 96,
+          "materialDetail": 0.3,
+          "tier": "balanced",
+          "requestedTier": "balanced",
+          "adaptiveLevel": 0,
+          "enabled": true,
+          "bloom": true,
+          "feedback": false
+        },
+        "fov": 90,
+        "effects": 0,
+        "reducedMotion": true,
+        "pitch": -0.12,
+        "atmosphere": true,
+        "spectator": {
+          "mode": "free",
+          "position": [
+            -9610,
+            10579.402721959184,
+            7060
+          ],
+          "yaw": 0.12,
+          "pitch": -0.24,
+          "fov": 80
+        }
+      },
+      "settleWallMs": [
+        8.100000000093132,
+        1,
+        0.6000000000931323,
+        1.1000000000931323,
+        0.8999999999068677,
+        1
+      ],
+      "image": "cellular-high.png",
+      "imageSHA256": "b34f3b47ef22e47226d7eaa82bfb742c2914ef1f51108ac12c4bbb1ec5808122",
+      "imageBytes": 201321
+    },
+    {
+      "kind": "Artistic experiment",
+      "preset": "cellular-heavens",
+      "course": "cellular-descent",
+      "view": "scenic",
+      "quality": "balanced",
+      "id": "cellular-cobalt",
+      "title": "Raised canopy / cobalt sun",
+      "edits": [
+        [
+          "clouds.position",
+          [
+            0,
+            14500,
+            0
+          ]
+        ],
+        [
+          "clouds.size",
+          [
+            70000,
+            16000,
+            70000
+          ]
+        ],
+        [
+          "sky.sun",
+          [
+            0.03529411764705882,
+            0.08235294117647059,
+            0.13333333333333333
+          ]
+        ],
+        [
+          "optics.exposure",
+          0.85
+        ],
+        [
+          "sky.horizon",
+          [
+            0.3568627450980392,
+            0.5568627450980392,
+            0.5607843137254902
+          ]
+        ]
+      ],
+      "profile": {
+        "format": "websurf-xenofx",
+        "version": 1,
+        "id": "cellular-heavens",
+        "name": "Cellular Heavens",
+        "description": "The donor VIDEO · CELL MEMBRANES shaping regime: perforated membranes, hollow cells, scalloped walls and pale towers. Quality tiers cap the requested cache cost.",
+        "seed": 44003,
+        "enabled": true,
+        "intensity": 0.8,
+        "animationSpeed": 0,
+        "worldScale": 1000,
+        "quality": "balanced",
+        "adaptive": false,
+        "targetFrameMs": 16.67,
+        "sky": {
+          "family": "gradient",
+          "zenith": [
+            0.13725490196078433,
+            0.24313725490196078,
+            0.2823529411764706
+          ],
+          "horizon": [
+            0.3568627450980392,
+            0.5568627450980392,
+            0.5607843137254902
+          ],
+          "nadir": [
+            0.1450980392156863,
+            0.25882352941176473,
+            0.29411764705882354
+          ],
+          "sun": [
+            0.03529411764705882,
+            0.08235294117647059,
+            0.13333333333333333
+          ],
+          "sunDirection": [
+            0.35,
+            0.65,
+            -0.5
+          ],
+          "stars": 0,
+          "planet": 0.25,
+          "planetSize": 0.16,
+          "ring": 0
+        },
+        "clouds": {
+          "enabled": true,
+          "density": 4,
+          "coverage": 1,
+          "scale": 5.85,
+          "altitude": 0.58,
+          "detail": 0,
+          "windSpeed": 0.15,
+          "height": 5,
+          "position": [
+            0,
+            14500,
+            0
+          ],
+          "size": [
+            70000,
+            16000,
+            70000
+          ],
+          "raySteps": 16,
+          "lightSteps": 1,
+          "shadowDark": 20,
+          "sunIntensity": 20,
+          "cacheResolution": 128,
+          "cacheInterval": 1,
+          "cacheSmooth": 0.95,
+          "depthSoftness": 0.1
+        },
+        "volume": {
+          "enabled": false,
+          "source": "billow",
+          "secondary": "cellular",
+          "mix": 0.2,
+          "warp": 0.4,
+          "threshold": 0.45,
+          "softness": 0.15,
+          "power": 1.2,
+          "invert": false,
+          "quantization": 0,
+          "emission": 0.5,
+          "absorption": 0.5,
+          "density": 0.45,
+          "color": [
+            0.12,
+            0.6,
+            0.8
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            35000,
+            9000,
+            35000
+          ],
+          "repeat": false,
+          "rate": 1,
+          "lightRate": 0.5,
+          "cacheResolution": 32
+        },
+        "material": {
+          "style": "porcelain",
+          "scale": 0.24,
+          "detail": 0.3,
+          "iridescence": 0.22,
+          "emission": 0.1,
+          "veins": 0.08,
+          "contrast": 0.5
+        },
+        "optics": {
+          "bloom": 0.1,
+          "darkBloom": 0,
+          "exposure": 0.85,
+          "fog": 0.1,
+          "density": 0.15,
+          "distortion": 0
+        },
+        "temporal": {
+          "feedback": false,
+          "persistence": 0.15,
+          "decay": 0.9,
+          "warp": 0
+        }
+      },
+      "activeBackend": "webgl",
+      "stats": {
+        "requestedBackend": "webgl",
+        "activeBackend": "webgl",
+        "backendStatus": "ready",
+        "backendReason": "",
+        "backendGeneration": 0,
+        "environment": {
+          "id": "cellular-heavens",
+          "enabled": true,
+          "error": "",
+          "generation": 5,
+          "historyGeneration": 12,
+          "historyReason": "profile-change",
+          "quality": {
+            "budgetMs": 4,
+            "cloudCacheResolution": 32,
+            "volumeCacheResolution": 32,
+            "cloudRaySteps": 16,
+            "volumeRaySteps": 24,
+            "lightSteps": 1,
+            "renderDivider": 2,
+            "densityHz": 8,
+            "lightHz": 4,
+            "skyHz": 8,
+            "textureBudgetMB": 96,
+            "materialDetail": 0.3,
+            "tier": "balanced",
+            "requestedTier": "balanced",
+            "adaptiveLevel": 0,
+            "enabled": true,
+            "bloom": true,
+            "feedback": false
+          },
+          "effects": {
+            "backend": "webgl",
+            "ready": true,
+            "enabled": true,
+            "failed": false,
+            "lastError": null,
+            "donorRevision": "e6bdf5e741a69976be81066329cecda4cd6e20f6",
+            "frames": 30,
+            "plan": {
+              "enabled": true,
+              "backend": "webgl",
+              "requestedQuality": "balanced",
+              "actualQuality": "balanced",
+              "budgetMs": 4,
+              "adaptiveScale": 1,
+              "width": 960,
+              "height": 540,
+              "requestedWidth": 960,
+              "requestedHeight": 540,
+              "screenScale": 1,
+              "resolutionLimited": false,
+              "rayWidth": 480,
+              "rayHeight": 270,
+              "rayDivider": 2,
+              "cloudRequested": 128,
+              "cloudEdge": 32,
+              "volumeEdge": 0,
+              "cloudSteps": 16,
+              "volumeSteps": 0,
+              "lightSteps": 1,
+              "cloudHz": 8,
+              "densityHz": 0,
+              "lightHz": 0,
+              "skyHz": 8,
+              "skyWidth": 512,
+              "skyHeight": 256,
+              "materialDetail": 0.3,
+              "feedback": false,
+              "bloom": true,
+              "cacheBytes": 524288,
+              "skyBytes": 2097152,
+              "estimatedBytes": 15581440,
+              "budgetBytes": 100663296,
+              "allocationLimited": false,
+              "signature": "960:540:480:270:32:0:512:0:1"
+            },
+            "activePasses": [
+              "Foreground",
+              "World volume raymarch",
+              "Depth-aware composition",
+              "Signed bloom mask",
+              "Bloom horizontal",
+              "Bloom vertical",
+              "XenoFX display"
+            ],
+            "cloudGenerations": 1,
+            "densityGenerations": 0,
+            "lightingUpdates": 0,
+            "skyGenerations": 3,
+            "allocations": 9,
+            "releases": 0,
+            "ownedResources": 12,
+            "cloudCache": 32,
+            "volumeCache": 0,
+            "cacheFormat": "rgba16float",
+            "cpuEncodeMs": 0.6000000000931323,
+            "gpuTimings": null,
+            "history": {
+              "valid": false,
+              "age": 0,
+              "resets": 16,
+              "lastReset": "profile change"
+            },
+            "materialHooks": 13,
+            "limitations": [
+              "WebGL slice dispatch overhead differs from WebGPU compute",
+              "conservative temporal reconstruction disabled"
+            ]
+          }
+        },
+        "cpuRender": {
+          "samples": 30,
+          "p50": 1.1000000000931323,
+          "p95": 27,
+          "p99": 543.1000000000931,
+          "worst": 543.1000000000931,
+          "longFrames": 1
+        },
+        "backend": {
+          "actualAntialias": false,
+          "gpuTiming": {
+            "available": false,
+            "reason": "WebGL GPU timer not exposed"
+          }
+        },
+        "calls": 1,
+        "triangles": 2,
+        "theme": "Garden / terraced",
+        "landmarks": 18,
+        "visibleLandmarks": 18,
+        "sceneryTriangles": 432,
+        "sceneryAttributeBytes": 31104,
+        "atmosphereDraws": 2,
+        "loadMs": 27.399999999906868,
+        "labelCount": 18,
+        "visibleLabels": 0,
+        "geometryAttributeBytes": 268728,
+        "shaderPrograms": 14,
+        "courseChildren": 27,
+        "objects": 72,
+        "geometryTriangles": 2124,
+        "lightGateCount": 35,
+        "dynamicObjects": 0,
+        "geometries": 13,
+        "textures": 13,
+        "width": 960,
+        "height": 540,
+        "pixelRatio": 1,
+        "camera": [
+          -9610,
+          10579.402721959184,
+          7060
+        ],
+        "ghost": {
+          "visible": false,
+          "distance": null,
+          "fade": 0
+        },
+        "inspection": {
+          "visible": false,
+          "contacts": 0,
+          "segments": 0,
+          "lines": 0,
+          "omittedContacts": 0,
+          "omittedSegments": 0
+        }
+      },
+      "landmarks": {
+        "landmarks": 54,
+        "visibleLandmarks": 54,
+        "decorativeGeometries": 2
+      },
+      "tick": 0,
+      "speed": 650,
+      "falls": 0,
+      "region": {
+        "presetId": "cellular-heavens",
+        "blend": 0,
+        "regionName": "Membrane rim",
+        "regionId": "cellular-descent-region-0",
+        "progress": 0.0007148171576683389
+      },
+      "camera": [
+        -9610,
+        10579.402721959184,
+        7060
+      ],
+      "presentation": {
+        "environmentTime": 12,
+        "environmentQuality": {
+          "budgetMs": 4,
+          "cloudCacheResolution": 32,
+          "volumeCacheResolution": 32,
+          "cloudRaySteps": 16,
+          "volumeRaySteps": 24,
+          "lightSteps": 1,
+          "renderDivider": 2,
+          "densityHz": 8,
+          "lightHz": 4,
+          "skyHz": 8,
+          "textureBudgetMB": 96,
+          "materialDetail": 0.3,
+          "tier": "balanced",
+          "requestedTier": "balanced",
+          "adaptiveLevel": 0,
+          "enabled": true,
+          "bloom": true,
+          "feedback": false
+        },
+        "fov": 90,
+        "effects": 0,
+        "reducedMotion": true,
+        "pitch": -0.12,
+        "atmosphere": true,
+        "spectator": {
+          "mode": "free",
+          "position": [
+            -9610,
+            10579.402721959184,
+            7060
+          ],
+          "yaw": 0.12,
+          "pitch": -0.24,
+          "fov": 80
+        }
+      },
+      "settleWallMs": [
+        27,
+        8.100000000093132,
+        1,
+        3.3000000002793968,
+        1,
+        0.6999999997206032
+      ],
+      "image": "cellular-cobalt.png",
+      "imageSHA256": "00f3d0a75ab492f0dd3042635d27f4ae756e095e6843e0817217aaa2f7604434",
+      "imageBytes": 133356
+    },
+    {
+      "kind": "Artistic experiment",
+      "preset": "cellular-heavens",
+      "course": "cellular-descent",
+      "view": "scenic",
+      "quality": "balanced",
+      "id": "cellular-porous",
+      "title": "Raised canopy / lower intensity",
+      "edits": [
+        [
+          "clouds.position",
+          [
+            0,
+            14500,
+            0
+          ]
+        ],
+        [
+          "clouds.size",
+          [
+            70000,
+            16000,
+            70000
+          ]
+        ],
+        [
+          "sky.sun",
+          [
+            0.08627450980392157,
+            0.1411764705882353,
+            0.10980392156862745
+          ]
+        ],
+        [
+          "optics.exposure",
+          0.8
+        ],
+        [
+          "intensity",
+          0.5
+        ]
+      ],
+      "profile": {
+        "format": "websurf-xenofx",
+        "version": 1,
+        "id": "cellular-heavens",
+        "name": "Cellular Heavens",
+        "description": "The donor VIDEO · CELL MEMBRANES shaping regime: perforated membranes, hollow cells, scalloped walls and pale towers. Quality tiers cap the requested cache cost.",
+        "seed": 44003,
+        "enabled": true,
+        "intensity": 0.5,
+        "animationSpeed": 0,
+        "worldScale": 1000,
+        "quality": "balanced",
+        "adaptive": false,
+        "targetFrameMs": 16.67,
+        "sky": {
+          "family": "gradient",
+          "zenith": [
+            0.13725490196078433,
+            0.24313725490196078,
+            0.2823529411764706
+          ],
+          "horizon": [
+            0.788235294117647,
+            0.8509803921568627,
+            0.6862745098039216
+          ],
+          "nadir": [
+            0.1450980392156863,
+            0.25882352941176473,
+            0.29411764705882354
+          ],
+          "sun": [
+            0.08627450980392157,
+            0.1411764705882353,
+            0.10980392156862745
+          ],
+          "sunDirection": [
+            0.35,
+            0.65,
+            -0.5
+          ],
+          "stars": 0,
+          "planet": 0.25,
+          "planetSize": 0.16,
+          "ring": 0
+        },
+        "clouds": {
+          "enabled": true,
+          "density": 4,
+          "coverage": 1,
+          "scale": 5.85,
+          "altitude": 0.58,
+          "detail": 0,
+          "windSpeed": 0.15,
+          "height": 5,
+          "position": [
+            0,
+            14500,
+            0
+          ],
+          "size": [
+            70000,
+            16000,
+            70000
+          ],
+          "raySteps": 16,
+          "lightSteps": 1,
+          "shadowDark": 20,
+          "sunIntensity": 20,
+          "cacheResolution": 128,
+          "cacheInterval": 1,
+          "cacheSmooth": 0.95,
+          "depthSoftness": 0.1
+        },
+        "volume": {
+          "enabled": false,
+          "source": "billow",
+          "secondary": "cellular",
+          "mix": 0.2,
+          "warp": 0.4,
+          "threshold": 0.45,
+          "softness": 0.15,
+          "power": 1.2,
+          "invert": false,
+          "quantization": 0,
+          "emission": 0.5,
+          "absorption": 0.5,
+          "density": 0.45,
+          "color": [
+            0.12,
+            0.6,
+            0.8
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            35000,
+            9000,
+            35000
+          ],
+          "repeat": false,
+          "rate": 1,
+          "lightRate": 0.5,
+          "cacheResolution": 32
+        },
+        "material": {
+          "style": "porcelain",
+          "scale": 0.24,
+          "detail": 0.3,
+          "iridescence": 0.22,
+          "emission": 0.1,
+          "veins": 0.08,
+          "contrast": 0.5
+        },
+        "optics": {
+          "bloom": 0.1,
+          "darkBloom": 0,
+          "exposure": 0.8,
+          "fog": 0.1,
+          "density": 0.15,
+          "distortion": 0
+        },
+        "temporal": {
+          "feedback": false,
+          "persistence": 0.15,
+          "decay": 0.9,
+          "warp": 0
+        }
+      },
+      "activeBackend": "webgl",
+      "stats": {
+        "requestedBackend": "webgl",
+        "activeBackend": "webgl",
+        "backendStatus": "ready",
+        "backendReason": "",
+        "backendGeneration": 0,
+        "environment": {
+          "id": "cellular-heavens",
+          "enabled": true,
+          "error": "",
+          "generation": 6,
+          "historyGeneration": 14,
+          "historyReason": "profile-change",
+          "quality": {
+            "budgetMs": 4,
+            "cloudCacheResolution": 32,
+            "volumeCacheResolution": 32,
+            "cloudRaySteps": 16,
+            "volumeRaySteps": 24,
+            "lightSteps": 1,
+            "renderDivider": 2,
+            "densityHz": 8,
+            "lightHz": 4,
+            "skyHz": 8,
+            "textureBudgetMB": 96,
+            "materialDetail": 0.3,
+            "tier": "balanced",
+            "requestedTier": "balanced",
+            "adaptiveLevel": 0,
+            "enabled": true,
+            "bloom": true,
+            "feedback": false
+          },
+          "effects": {
+            "backend": "webgl",
+            "ready": true,
+            "enabled": true,
+            "failed": false,
+            "lastError": null,
+            "donorRevision": "e6bdf5e741a69976be81066329cecda4cd6e20f6",
+            "frames": 36,
+            "plan": {
+              "enabled": true,
+              "backend": "webgl",
+              "requestedQuality": "balanced",
+              "actualQuality": "balanced",
+              "budgetMs": 4,
+              "adaptiveScale": 1,
+              "width": 960,
+              "height": 540,
+              "requestedWidth": 960,
+              "requestedHeight": 540,
+              "screenScale": 1,
+              "resolutionLimited": false,
+              "rayWidth": 480,
+              "rayHeight": 270,
+              "rayDivider": 2,
+              "cloudRequested": 128,
+              "cloudEdge": 32,
+              "volumeEdge": 0,
+              "cloudSteps": 16,
+              "volumeSteps": 0,
+              "lightSteps": 1,
+              "cloudHz": 8,
+              "densityHz": 0,
+              "lightHz": 0,
+              "skyHz": 8,
+              "skyWidth": 512,
+              "skyHeight": 256,
+              "materialDetail": 0.3,
+              "feedback": false,
+              "bloom": true,
+              "cacheBytes": 524288,
+              "skyBytes": 2097152,
+              "estimatedBytes": 15581440,
+              "budgetBytes": 100663296,
+              "allocationLimited": false,
+              "signature": "960:540:480:270:32:0:512:0:1"
+            },
+            "activePasses": [
+              "Foreground",
+              "World volume raymarch",
+              "Depth-aware composition",
+              "Signed bloom mask",
+              "Bloom horizontal",
+              "Bloom vertical",
+              "XenoFX display"
+            ],
+            "cloudGenerations": 1,
+            "densityGenerations": 0,
+            "lightingUpdates": 0,
+            "skyGenerations": 4,
+            "allocations": 9,
+            "releases": 0,
+            "ownedResources": 12,
+            "cloudCache": 32,
+            "volumeCache": 0,
+            "cacheFormat": "rgba16float",
+            "cpuEncodeMs": 0.8000000002793968,
+            "gpuTimings": null,
+            "history": {
+              "valid": false,
+              "age": 0,
+              "resets": 19,
+              "lastReset": "profile change"
+            },
+            "materialHooks": 15,
+            "limitations": [
+              "WebGL slice dispatch overhead differs from WebGPU compute",
+              "conservative temporal reconstruction disabled"
+            ]
+          }
+        },
+        "cpuRender": {
+          "samples": 36,
+          "p50": 1.099999999627471,
+          "p95": 27,
+          "p99": 543.1000000000931,
+          "worst": 543.1000000000931,
+          "longFrames": 1
+        },
+        "backend": {
+          "actualAntialias": false,
+          "gpuTiming": {
+            "available": false,
+            "reason": "WebGL GPU timer not exposed"
+          }
+        },
+        "calls": 1,
+        "triangles": 2,
+        "theme": "Garden / terraced",
+        "landmarks": 18,
+        "visibleLandmarks": 18,
+        "sceneryTriangles": 432,
+        "sceneryAttributeBytes": 31104,
+        "atmosphereDraws": 2,
+        "loadMs": 22.700000000186265,
+        "labelCount": 18,
+        "visibleLabels": 0,
+        "geometryAttributeBytes": 268728,
+        "shaderPrograms": 14,
+        "courseChildren": 27,
+        "objects": 72,
+        "geometryTriangles": 2124,
+        "lightGateCount": 35,
+        "dynamicObjects": 0,
+        "geometries": 13,
+        "textures": 13,
+        "width": 960,
+        "height": 540,
+        "pixelRatio": 1,
+        "camera": [
+          -9610,
+          10579.402721959184,
+          7060
+        ],
+        "ghost": {
+          "visible": false,
+          "distance": null,
+          "fade": 0
+        },
+        "inspection": {
+          "visible": false,
+          "contacts": 0,
+          "segments": 0,
+          "lines": 0,
+          "omittedContacts": 0,
+          "omittedSegments": 0
+        }
+      },
+      "landmarks": {
+        "landmarks": 54,
+        "visibleLandmarks": 54,
+        "decorativeGeometries": 2
+      },
+      "tick": 0,
+      "speed": 650,
+      "falls": 0,
+      "region": {
+        "presetId": "cellular-heavens",
+        "blend": 0,
+        "regionName": "Membrane rim",
+        "regionId": "cellular-descent-region-0",
+        "progress": 0.0007148171576683389
+      },
+      "camera": [
+        -9610,
+        10579.402721959184,
+        7060
+      ],
+      "presentation": {
+        "environmentTime": 12,
+        "environmentQuality": {
+          "budgetMs": 4,
+          "cloudCacheResolution": 32,
+          "volumeCacheResolution": 32,
+          "cloudRaySteps": 16,
+          "volumeRaySteps": 24,
+          "lightSteps": 1,
+          "renderDivider": 2,
+          "densityHz": 8,
+          "lightHz": 4,
+          "skyHz": 8,
+          "textureBudgetMB": 96,
+          "materialDetail": 0.3,
+          "tier": "balanced",
+          "requestedTier": "balanced",
+          "adaptiveLevel": 0,
+          "enabled": true,
+          "bloom": true,
+          "feedback": false
+        },
+        "fov": 90,
+        "effects": 0,
+        "reducedMotion": true,
+        "pitch": -0.12,
+        "atmosphere": true,
+        "spectator": {
+          "mode": "free",
+          "position": [
+            -9610,
+            10579.402721959184,
+            7060
+          ],
+          "yaw": 0.12,
+          "pitch": -0.24,
+          "fov": 80
+        }
+      },
+      "settleWallMs": [
+        15.299999999813735,
+        0.6000000000931323,
+        0.5,
+        0.5,
+        0.5,
+        1.2000000001862645
+      ],
+      "image": "cellular-porous.png",
+      "imageSHA256": "67247abafa8ab851ebfa242a0a22cc31c5b50bc6c09e2368430a779df9b14526",
+      "imageBytes": 241334
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "browser": "141.0.7390.37",
+  "initialization": {
+    "stats": {
+      "requestedBackend": "webgl",
+      "activeBackend": "webgl",
+      "backendStatus": "ready",
+      "backendReason": "",
+      "backendGeneration": 0,
+      "environment": {
+        "id": "classic",
+        "enabled": false,
+        "error": "",
+        "generation": 0,
+        "historyGeneration": 1,
+        "historyReason": "resize",
+        "quality": null,
+        "effects": null
+      },
+      "cpuRender": {
+        "samples": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "worst": null,
+        "longFrames": 0
+      },
+      "backend": {
+        "actualAntialias": false,
+        "gpuTiming": {
+          "available": false,
+          "reason": "WebGL GPU timer not exposed"
+        }
+      },
+      "calls": 0,
+      "triangles": 0,
+      "theme": "",
+      "landmarks": 0,
+      "visibleLandmarks": 0,
+      "sceneryTriangles": 0,
+      "sceneryAttributeBytes": 0,
+      "atmosphereDraws": 1,
+      "loadMs": 0,
+      "labelCount": 0,
+      "visibleLabels": 0,
+      "geometryAttributeBytes": 0,
+      "shaderPrograms": 0,
+      "courseChildren": 0,
+      "objects": 0,
+      "geometryTriangles": 0,
+      "lightGateCount": 0,
+      "dynamicObjects": 0,
+      "geometries": 0,
+      "textures": 0,
+      "width": 960,
+      "height": 540,
+      "pixelRatio": 1,
+      "camera": [
+        0,
+        0,
+        0
+      ],
+      "ghost": {
+        "visible": false,
+        "distance": null,
+        "fade": 0
+      },
+      "inspection": {
+        "visible": false,
+        "contacts": 0,
+        "segments": 0,
+        "lines": 0,
+        "omittedContacts": 0,
+        "omittedSegments": 0
+      }
+    },
+    "profiles": [
+      {
+        "id": "classic",
+        "name": "Classic WebSurf",
+        "description": "The accepted WebSurf presentation. Environmental synthesis, procedural materials and artistic feedback are disabled.",
+        "sky": "gradient",
+        "clouds": false,
+        "field": "disabled",
+        "material": "classic",
+        "quality": "classic",
+        "seed": 41044,
+        "donorMembranes": false,
+        "artisticFeedback": false
+      },
+      {
+        "id": "xenocanyon",
+        "name": "Xenocanyon",
+        "description": "Layered alien minerals under an amber planetary horizon, high cellular clouds and restrained violet ridge fields.",
+        "sky": "gradient",
+        "clouds": true,
+        "field": "ridge",
+        "material": "mineral",
+        "quality": "balanced",
+        "seed": 44001,
+        "donorMembranes": false,
+        "artisticFeedback": false
+      },
+      {
+        "id": "void-descent",
+        "name": "Void Descent",
+        "description": "A nearly black stellar void with enormous distant nebular folds, luminous dust and a crisp low-emission surf line.",
+        "sky": "stars",
+        "clouds": false,
+        "field": "billow",
+        "material": "obsidian",
+        "quality": "balanced",
+        "seed": 44002,
+        "donorMembranes": false,
+        "artisticFeedback": false
+      },
+      {
+        "id": "cellular-heavens",
+        "name": "Cellular Heavens",
+        "description": "The donor VIDEO · CELL MEMBRANES shaping regime: perforated membranes, hollow cells, scalloped walls and pale towers. Quality tiers cap the requested cache cost.",
+        "sky": "gradient",
+        "clouds": true,
+        "field": "disabled",
+        "material": "porcelain",
+        "quality": "balanced",
+        "seed": 44003,
+        "donorMembranes": true,
+        "artisticFeedback": false
+      },
+      {
+        "id": "gas-giant",
+        "name": "Gas Giant",
+        "description": "Slow planetary bands, ochre rolling storms and a huge planetary disc above metallic surf faces.",
+        "sky": "bands",
+        "clouds": true,
+        "field": "perlin",
+        "material": "mineral",
+        "quality": "balanced",
+        "seed": 44004,
+        "donorMembranes": false,
+        "artisticFeedback": false
+      },
+      {
+        "id": "fractal-wilderness",
+        "name": "Fractal Wilderness",
+        "description": "Warped ridged fields, nested green mineral detail and sparse high clouds. The field is fractal noise, not a geometric fractal surface.",
+        "sky": "aurora",
+        "clouds": true,
+        "field": "ridge",
+        "material": "mineral",
+        "quality": "balanced",
+        "seed": 44005,
+        "donorMembranes": false,
+        "artisticFeedback": false
+      },
+      {
+        "id": "spectral-ocean",
+        "name": "Spectral Ocean",
+        "description": "Low chromatic mist, a broad blue horizon and iridescent surf surfaces evoke an immense alien sea without adding water collision.",
+        "sky": "bands",
+        "clouds": true,
+        "field": "perlin",
+        "material": "spectral",
+        "quality": "balanced",
+        "seed": 44006,
+        "donorMembranes": false,
+        "artisticFeedback": false
+      },
+      {
+        "id": "digital-abyss",
+        "name": "Digital Abyss",
+        "description": "A hard-sampled cellular field, cyan seams and dark voxel materials establish discontinuous digital architecture in a deep stellar sky.",
+        "sky": "stars",
+        "clouds": false,
+        "field": "hash",
+        "material": "voxel",
+        "quality": "balanced",
+        "seed": 44007,
+        "donorMembranes": false,
+        "artisticFeedback": false
+      },
+      {
+        "id": "impossible-atmosphere",
+        "name": "Impossible Atmosphere",
+        "description": "Inverted cellular density and restrained multiplicative dark bloom produce a magenta-green atmosphere, with route-edge contrast retained.",
+        "sky": "aurora",
+        "clouds": true,
+        "field": "cellular",
+        "material": "spectral",
+        "quality": "balanced",
+        "seed": 44008,
+        "donorMembranes": false,
+        "artisticFeedback": false
+      },
+      {
+        "id": "solar-corona",
+        "name": "Solar Corona",
+        "description": "A directional stellar corona, ridged emissive plasma and black-gold minerals create an intense luminous atmosphere with bounded exposure.",
+        "sky": "corona",
+        "clouds": false,
+        "field": "ridge",
+        "material": "obsidian",
+        "quality": "balanced",
+        "seed": 44009,
+        "donorMembranes": false,
+        "artisticFeedback": false
+      },
+      {
+        "id": "chromatic-rift",
+        "name": "Chromatic Rift",
+        "description": "Anisotropic energy curtains intersect an iridescent canyon beneath a ringed planet. The volumes stay anchored in world space.",
+        "sky": "nebula",
+        "clouds": false,
+        "field": "ridge",
+        "material": "spectral",
+        "quality": "balanced",
+        "seed": 44010,
+        "donorMembranes": false,
+        "artisticFeedback": false
+      },
+      {
+        "id": "crystal-expanse",
+        "name": "Crystal Expanse",
+        "description": "Sharp Voronoi cavities, cold stellar illumination, delicate high clouds and mineral iridescence define a clear crystalline landscape.",
+        "sky": "gradient",
+        "clouds": true,
+        "field": "voronoi",
+        "material": "mineral",
+        "quality": "balanced",
+        "seed": 44011,
+        "donorMembranes": false,
+        "artisticFeedback": false
+      },
+      {
+        "id": "obsidian-labyrinth",
+        "name": "Obsidian Labyrinth",
+        "description": "Dark cellular masses with red internal emission and fine mineral seams. The sky stays quiet and the rideable line remains outlined.",
+        "sky": "gradient",
+        "clouds": false,
+        "field": "cellular",
+        "material": "obsidian",
+        "quality": "balanced",
+        "seed": 44012,
+        "donorMembranes": false,
+        "artisticFeedback": false
+      },
+      {
+        "id": "nebular-river",
+        "name": "Nebular River",
+        "description": "Luminous billow fields flow through a long narrow world-space band under a deep nebula with sparse celestial bodies.",
+        "sky": "nebula",
+        "clouds": false,
+        "field": "billow",
+        "material": "spectral",
+        "quality": "balanced",
+        "seed": 44013,
+        "donorMembranes": false,
+        "artisticFeedback": false
+      },
+      {
+        "id": "infinite-cathedral",
+        "name": "Infinite Cathedral",
+        "description": "Warm porcelain architecture recedes into tall pale mist under a restrained celestial dawn. The expedition supplies monumental columns and vaults.",
+        "sky": "gradient",
+        "clouds": true,
+        "field": "perlin",
+        "material": "porcelain",
+        "quality": "balanced",
+        "seed": 44014,
+        "donorMembranes": false,
+        "artisticFeedback": false
+      },
+      {
+        "id": "alien-monsoon",
+        "name": "Alien Monsoon",
+        "description": "Heavy low clouds, drifting blue-green density and scattered illumination form a dark storm volume without screen-space rain over the next face.",
+        "sky": "bands",
+        "clouds": true,
+        "field": "billow",
+        "material": "mineral",
+        "quality": "balanced",
+        "seed": 44015,
+        "donorMembranes": false,
+        "artisticFeedback": false
+      },
+      {
+        "id": "frozen-star",
+        "name": "Frozen Star",
+        "description": "A cold quiet stellar sky, thin cellular ice haze and blue-white minerals surround a distant frozen planetary body.",
+        "sky": "stars",
+        "clouds": true,
+        "field": "voronoi",
+        "material": "spectral",
+        "quality": "balanced",
+        "seed": 44016,
+        "donorMembranes": false,
+        "artisticFeedback": false
+      },
+      {
+        "id": "bioluminescent-ravine",
+        "name": "Bioluminescent Ravine",
+        "description": "Organic green veins, sparse emissive networks and deep violet overhead light form a living ravine with a calm readable route.",
+        "sky": "aurora",
+        "clouds": true,
+        "field": "ridge",
+        "material": "veins",
+        "quality": "balanced",
+        "seed": 44017,
+        "donorMembranes": false,
+        "artisticFeedback": false
+      },
+      {
+        "id": "porcelain-storm",
+        "name": "Porcelain Storm",
+        "description": "Skip-light porcelain cloud shaping creates immense pale cellular sheets against a dusty rose horizon, with restrained surface detail and no local fog volume.",
+        "sky": "gradient",
+        "clouds": true,
+        "field": "disabled",
+        "material": "porcelain",
+        "quality": "balanced",
+        "seed": 44018,
+        "donorMembranes": false,
+        "artisticFeedback": false
+      },
+      {
+        "id": "ion-veil",
+        "name": "Ion Veil",
+        "description": "Vertically stretched ridge curtains, an auroral sky and a distant ringed planet form luminous atmospheric boundaries.",
+        "sky": "aurora",
+        "clouds": false,
+        "field": "ridge",
+        "material": "spectral",
+        "quality": "balanced",
+        "seed": 44019,
+        "donorMembranes": false,
+        "artisticFeedback": false
+      },
+      {
+        "id": "voxel-cosmos",
+        "name": "Voxel Cosmos",
+        "description": "Coarse quantised Voronoi volumes float in a star field above sampled surfaces. Slow density animation preserves spatial readability.",
+        "sky": "stars",
+        "clouds": false,
+        "field": "voronoi",
+        "material": "voxel",
+        "quality": "balanced",
+        "seed": 44020,
+        "donorMembranes": false,
+        "artisticFeedback": false
+      },
+      {
+        "id": "planetfall",
+        "name": "Planetfall",
+        "description": "A near-space opening: a huge planetary disc, a luminous atmospheric limb and sparse ion fields. The expedition gradually enters denser clouds and canyon profiles.",
+        "sky": "stars",
+        "clouds": false,
+        "field": "perlin",
+        "material": "spectral",
+        "quality": "balanced",
+        "seed": 44021,
+        "donorMembranes": false,
+        "artisticFeedback": false
+      },
+      {
+        "id": "golden-abyss",
+        "name": "Golden Abyss",
+        "description": "Warm spectral illumination filters through sparse dark clouds and golden cellular dust above black minerals.",
+        "sky": "corona",
+        "clouds": true,
+        "field": "cellular",
+        "material": "obsidian",
+        "quality": "balanced",
+        "seed": 44022,
+        "donorMembranes": false,
+        "artisticFeedback": false
+      },
+      {
+        "id": "phase-cathedral",
+        "name": "Phase Cathedral",
+        "description": "Layered spectral surfaces and slowly moving ridge fields reveal a violet sanctuary. Artistic feedback is available in the editor and deliberately disabled here.",
+        "sky": "nebula",
+        "clouds": false,
+        "field": "ridge",
+        "material": "spectral",
+        "quality": "balanced",
+        "seed": 44023,
+        "donorMembranes": false,
+        "artisticFeedback": false
+      },
+      {
+        "id": "celestial-gardens",
+        "name": "Celestial Gardens",
+        "description": "Soft floating billow formations, organic minerals and a ringed sky create a calm high-altitude garden with enormous open views.",
+        "sky": "aurora",
+        "clouds": true,
+        "field": "billow",
+        "material": "veins",
+        "quality": "balanced",
+        "seed": 44024,
+        "donorMembranes": false,
+        "artisticFeedback": false
+      }
+    ],
+    "expeditions": [
+      "cellular-descent",
+      "planetfall",
+      "nebular-gorge",
+      "infinite-cathedral",
+      "spectral-watershed"
+    ],
+    "runtime": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36"
+  },
+  "actualBackend": "webgl",
+  "sourceAfter": {
+    "commit": "83e9a812f929363b2ea0f737fcb82f48b7922117",
+    "files": {
+      "attempt-library-model.mjs": "fbc23e287e58e9161305e03613ab15ad117158a20668e732c552186860725b03",
+      "attempt-library.mjs": "fa4197f4cadb84d4d9509d799dcfe3097dc701821c7df691c541e490869709c4",
+      "audio.mjs": "296292d6107f4be7d0a5389a8719692fe40145878fc069218f11aeed581e9815",
+      "build-info.mjs": "ba881edef999386d84816d052c20dc9da66895440f860225e6ba1c7fd5f4b1c1",
+      "canyon-expeditions.mjs": "e199284b773a46baca06129654eca80431dabf35480752cf7c5700794f4af8a1",
+      "classic.html": "22ff9496246d77d55c1dc193098782f590d2ace8597dca0506173d316b87b1ba",
+      "collection.css": "da9267f6a97533baf8dbeb0e44d6667fa5adb47f6a0e3b08822fc61827d2f7a5",
+      "collection.html": "518ac2a936eef0aa57ab642c43eef508b70e599b4ce3c467fa750ff31cc0dcab",
+      "collection.mjs": "0370fb9a7c15b9682e4635b94d8206559d426b70b54c69cacb93d94161995cbb",
+      "collision.mjs": "ac2436af7cc7520f9dcaf6d91f570ec72cf0f1ffd958cab7f11b54c5f345b76d",
+      "connected-courses.mjs": "ee85e0882fad8dc10d873f2ea22bc3a83585b53a440e9d012dc901267018021b",
+      "contact-overlay.mjs": "0a3d618c5d23d80c1f404875472708e8f6bfc3d0521e6316b406986c2c8fa136",
+      "course-collection.mjs": "99062c7cd8774d5df901b552525a17c34547dc49f39978ce8041ba33b9d26de1",
+      "course-construction.mjs": "c5bb88cfe8f84adf9a4fa63c30405e28d250bc57a268b28bcae7b53b89d4d68d",
+      "course-demonstration.mjs": "b7bab8fe623aa448b5a35451af7a5dde29d587e9278eeda558ed92e0b2c833f4",
+      "course-flow.mjs": "be0e98e83cc95ff0b4101db11223a869cb197b7e4829baa1cda753cfcdd5940b",
+      "course-generator.mjs": "f5333da19c7e6bab1f8ef2d1ac01e6ac64071a4945938babc55fbc8b9a226d64",
+      "course-preview.mjs": "4f70218875bd84aaf3cb719809a37521f95c0c271495c243f0d4e6edc8503ba9",
+      "course-sharing.mjs": "ee031fe257b9b6c0230b661d2ab14011a8b6424b258862458ec653b6d298d2df",
+      "courses.mjs": "1d245b0dbf7df8a113e7a3a06890a94193bf39d74279128c38e904ab14357f0f",
+      "evaluator.css": "4121b062926f75c6e81233e5e2757aa432b9c25900a371ec74a37df6e64758d9",
+      "evaluator.html": "711bcae8d697620c0219ff66db29060871097fcdbbbff723be569f213ea9bc9b",
+      "evaluator.mjs": "ac683994e3af3d38e4b9e8e277e6aefb9caf3b7a824e9f538b57b29df87db8d3",
+      "expedition-courses.mjs": "8d2a7d057e23506057c47dd726e3efd7beff566e3321ee537658ca3d7a0122f2",
+      "experimental-courses.mjs": "1f5cc3e804561c6fce16457e8e78fb74775077def52e3d4c971fc4ff01a5a532",
+      "flow-courses.mjs": "9905536dc11bb9b91ba4c5aba5c5583fa62888ddaa22bca43c6584dbef11d93c",
+      "frame-pacing.mjs": "e50269b272953f609f15ff119523801e9e6c01211cd9920dc4261a00cb8a59b1",
+      "game.css": "bb599e2c1d2916857010fdb91412bd2f589d7b622f5ae637c528199bd56e6589",
+      "game.mjs": "bfff47ccfbeafc12cb8cb8fd454ca51d615228764ccc63c582439319035eb7a3",
+      "index.html": "18158deb145915259ee3be0a9f555116641fd10388507d5baffac6c092385735",
+      "junction-flow-courses.mjs": "e0302641f6c1cc69867e80f6f9e914250680de2212822bfa2a14a576e6646c3b",
+      "lab-analysis.mjs": "a969212019e479543ee550c9c72d5884cb4884987c6d997fe36f7f8ebb3479ef",
+      "lab-charts.mjs": "4f71687d18dfa22bc419cc85c3a86769902576d1ce624a2809e5270b1312b89a",
+      "lab-experiments.mjs": "a1db752d6cd0f6877e9a4351d1646711dd9f9534c7e9fd90f25df3c269ce64f7",
+      "lab-sweep-panel.mjs": "564261540f9eef7323bab49e6c001123495791b5504a17eeadae8088bb6b922f",
+      "lab-sweep.mjs": "f4840e00599d71319d1288dbdf332041155bb14ec7a1076fe44e34df0bc1158d",
+      "lab.css": "c68d86257690d879404c89a561ad9ca68519cff9c1da65599e5b2ee66dd6ccbe",
+      "lab.html": "a91d0eb273f7f8f204a722de975f99d0cd70bcc1cb5b4232dbf06de8224a744a",
+      "lab.mjs": "bdeda4d1e0bc0e44baddb78abf5707d0ade1a1fd205d52c454f97b0c1637bf51",
+      "layouts.mjs": "a1353b90544ec2e718c2635bab7de674ec8ddee0a5d510b21b8b73cac7a17e71",
+      "map-schema.mjs": "66dedda8b6b86566919b14bd297591fc9b04aba5099c5b863a73b819126281aa",
+      "movement-feedback.mjs": "b9e25e1e922b8842365acb4d99c6275895581b88d6a5344a794737c5bc9a6233",
+      "movement-profile.mjs": "6b87cde6ca36989f55ff433025a2fe281fcd170f650d9223c8553eeb586d01d3",
+      "physics.mjs": "c86d8744ee63dcaebcbd47db2e03bff38d369a3f55599aca6497eda1522d942d",
+      "presentation.mjs": "38cfa1807dc1022bf72886b5e19a240f4d4af8a392a3a6982203784ee58eb962",
+      "render-world.mjs": "956786181bf3e23caff3f1f54ef0a4bd54390d9a76ce3f41157dcbcc66aa5379",
+      "renderer-policy.mjs": "b565eaf7748f3c0d7a7af8554f942f6e54b769cd065064e56113b5610d06ce93",
+      "replay-analysis.mjs": "3584008508a51ba2e64a9b93beec47b62883ea79aa4a356fe583a9a202f25569",
+      "replay-chart.mjs": "46f90814ef2262fee094b6114dada634f52d4ee05bc8c79f6042372276f0eb1a",
+      "replay-contact-inspector.mjs": "dc24504d283c93f86472abb86abfcdad1eeeabbd23d9bb01195a85cd0629a6fd",
+      "replay-contact-panel.css": "1614a0364f19bf179f79492c0e80dbe3a8e607b72b4d40a2bc0afbe0b45f706a",
+      "replay-contact-panel.mjs": "0a3c5ab846964a9a197fae308cce2936ae8575b1cd90e9f301a59d1b83010c10",
+      "replay-example-panel.mjs": "ac26ce934655e3c4ce6533cbcadb858390a9b08f17957687944bb270ff93f76a",
+      "replay-race.mjs": "825e60a5503f7015c20a32f42ab369014a1e15de8817fd35c4e13722a7a95325",
+      "replay-recording-library.mjs": "9b69987faa631a00915cd2bf6b751f2596c6e7e02471ba3718886cd45d083e97",
+      "replay-session.mjs": "3da9f0df924b1993b3436c6bbb4dca2797d1af528954711f551b3b3550cbbf63",
+      "replay-theatre.css": "f6b46e922092bd24b154035ec9cf0afaaa843f1f0cf5105c0a7f6890c6a228e2",
+      "replay-theatre.html": "2d0fc511eb8e44772e8b1af639e57571c4e6096e9bffbd54f9e090b0fc84070c",
+      "replay-theatre.mjs": "f2cee5199c2517bfd1915f7da48346106fc6fa03fae3cd8f246e6c40f2af04f7",
+      "replay.mjs": "49e374301f229a0fb6cc8c34b5c55a7ea5c90ce4ac39f7ccaa6ad2709a20b20f",
+      "route-guidance.mjs": "44ede7ce402ede5aa2053433eb278f311e4a6b036facffbad8f08ddd6e7b46d5",
+      "run-system.mjs": "fbdecf9ad46471e5b5ee08ba1240b1bc7344f8be610f1e33af9fb4085a4eea7f",
+      "runtime-identity.mjs": "1455cfd807634024137c8f60612eca3fd7df185337113072a2e224769f806e26",
+      "scene-compiler.mjs": "9f0ea96379af0503aead5793662aac923dff212d2790bdf3861939fc5c068b4a",
+      "scene-objects.mjs": "0d1d984a5814dbba31f00059c45779af02f9f90a311898a1ee3de4ab4b137659",
+      "settings.mjs": "2d652e09ab03769ffaf97341ef60f9af7e113218cd5069f3e1983a86061017ee",
+      "simulation.mjs": "52a531151cfe3e2183f1818d2737faea2f93e72d54393822d42f25b09f031b2d",
+      "speed-analysis.mjs": "2f544e0971555702c94a6a400aae09cf8eab820f63472592cbf6a403d3cbcbdc",
+      "spillway-courses.mjs": "494d9a76caf99d6bbba7e2a327479b3515b3fe7b7e90995b05c3380a7385132a",
+      "stage-practice.mjs": "234e991f2e00d37db7780a402a29304c9945fb089b9d32b951592cbfdb8bb95b",
+      "webgpu-timing.mjs": "77633318d78d0e79a1a0bffef5b950f99f57212f4a04fe704a7e327cf5034a87",
+      "webgpu-world-shaders.mjs": "471f18e038256cb72f666931b8cab67a6703ccfe5e80df3357f5e0a9e8a5f531",
+      "webgpu-world.mjs": "703ab66cd8d2fdfa208ac5f2f60b7fa0d072f7ae3c5bf1640922ea825045155c",
+      "workshop-handles.mjs": "3daf6031b582cdeef6d8530dbc9786781fb49a8d3c52f337d4fdc6fe9a319adf",
+      "workshop-model.mjs": "045718b4ad8c175cd53efeb1d08710959cd3243e7556a932431c20f53156e641",
+      "workshop-practice-preview.mjs": "ae892fefe8f0e078621424de550e86c30d571d23b177d1d61cda59069295d43a",
+      "workshop-surface-pick.mjs": "9daa7e6f6ad213d14910c4ef1d683d2a486096b2958893dafa73091128636405",
+      "workshop.css": "842fab7982f006ad01ea3c6bd804acdc5d2d4f5e2968e1d05913ffd75d1ca654",
+      "workshop.html": "339ec43f3b1eef1627c0e5dee99706446b8811ffa8807a2d340e1d57a6b872ae",
+      "workshop.mjs": "6febbfc6dc6a544c7d1f1fbfdd769891b26676c397b6d6d7dcfcdde38577fe33",
+      "world-atmosphere.mjs": "d600ec9d37a605d91599043b39240c999ae4af38f3bc4910019da425323dfb33",
+      "world-presentation.mjs": "0da0bfea373059c143a278646cb22ff89c57ca61b3c9cefca358f2e5bec69978",
+      "xenofx-cache.mjs": "59d3a475c54d6f486d8e11ac4003c37d4418aace9c402b0411440d63090e2a24",
+      "xenofx-editor.mjs": "9ba5cb854476884b10f6e7030a215500bd0490e44fefe7bca2082dac8da716aa",
+      "xenofx-glsl.mjs": "edda659b61b8aeb074e8458f3b501054b7a737fe4f050503f45c260ddb221674",
+      "xenofx-preview.mjs": "45831f3d5bb117fa87b7c7892c8eaef3f55d4ca144d73cba30a033e597430c43",
+      "xenofx-profile.mjs": "7b2425ed2c5d4ac417eb6896005a11f946dd56fd996ca7d0d934369018e2bd5c",
+      "xenofx-runtime.mjs": "c24f23b96ef60441d0b84e52ae1adc956f3ba848120d82fde2be1def98d65de3",
+      "xenofx-session.mjs": "48482196941ef3904f0e2cb30bdca2ef40fa4ccb7510bf7ea76dfe355efc85bf",
+      "xenofx-shaders.mjs": "76f64a98d38e8ca2b396b18eb4991e38de291599a78b7e792b5f9f51d605f028",
+      "xenofx-store.mjs": "200f523a709f03d4eb5808f3837ac82c9f9b6ae31542e2cbd6803c125ad6ea59",
+      "xenofx-webgl.mjs": "141bea2144f2505a5f0f65a7f54e626d5ed8f4f42a27cc1072c8310639c42572",
+      "xenofx-webgpu.mjs": "7d50e4fc137244b2029bd465c8124ec9d7241ec7e721f93186176e0fdae0f42f",
+      "xenofx.css": "fbeac4f25bf6de898e2207579bd5f2ea8165d8dc99cbc2c769f5760a3e738b01",
+      "xenoscape-catalogue.mjs": "f5ab84ee9e0698478a1b5fac3196f583d37bccdaa679822482d37015ef22812a",
+      "xenoscape-course-visuals.mjs": "3798ecd039224f24569dd28ea066913bfc2714b5e3f63abb4e307748012a0d73",
+      "xenoscape-expeditions.mjs": "92d2eff6e0846ca6926cb7cc37e57dd6924425a92a1d717b84646127f0dfebfd",
+      "xenoscape-landmarks.mjs": "e1ef00e593ca9329c0774a6dbb2ecb8c2ecbf3084508fc1bdae8e8aa896f6195"
+    },
+    "digest": "78c8bcc209f0cf9cdcb01e2da889a89ad78e1fd67b55b4372c138b46fd6c2ccc"
+  },
+  "completedAt": "2026-12-02T19:49:14.249Z"
+}

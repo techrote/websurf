@@ -1,0 +1,32 @@
+{
+  "status": "pass",
+  "donorRevision": "e6bdf5e741a69976be81066329cecda4cd6e20f6",
+  "rows": [
+    {
+      "name": "video-membranes",
+      "voxels": 4096,
+      "channels": 16384,
+      "mismatched": 0,
+      "nonzeroDensityVoxels": 2773,
+      "donorHalfWordHash": "7cb813a5"
+    },
+    {
+      "name": "evolved-membranes",
+      "voxels": 4096,
+      "channels": 16384,
+      "mismatched": 0,
+      "nonzeroDensityVoxels": 2270,
+      "donorHalfWordHash": "34b7a01"
+    },
+    {
+      "name": "reference-detail",
+      "voxels": 4096,
+      "channels": 16384,
+      "mismatched": 0,
+      "nonzeroDensityVoxels": 3282,
+      "donorHalfWordHash": "cdf705da"
+    }
+  ],
+  "errors": [],
+  "evidenceBoundary": "Exact half-float voxel comparison of frozen donor and adapted WGSL on one Chromium SwiftShader adapter; no cross-driver pixel-equivalence claim"
+}

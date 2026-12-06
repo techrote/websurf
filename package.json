@@ -1,6 +1,6 @@
 {
   "name": "websurf",
-  "version": "0.17.0-renaissance.4",
+  "version": "0.18.0-xenoscape.1",
   "private": true,
   "type": "module",
   "description": "A fixed-tick browser surf game, course foundry and movement laboratory",
@@ -17,10 +17,15 @@
     "test:modules": "node module-browser.test.mjs",
     "test:performance": "node performance-browser.test.mjs",
     "build": "node tools/build.mjs",
-    "check:bundle": "node tools/check-bundle.mjs"
+    "check:bundle": "node tools/check-bundle.mjs",
+    "test:xenoscape:ui": "node xenoscape-authoring-browser.test.mjs",
+    "test:xenoscape:webgl": "node xenoscape-browser.test.mjs --backend=webgl",
+    "test:xenoscape:webgpu": "node xenoscape-browser.test.mjs --backend=webgpu"
   },
   "devDependencies": {
     "playwright": "1.56.1"
   },
-  "engines": { "node": ">=22" }
+  "engines": {
+    "node": ">=22"
+  }
 }

@@ -1,0 +1,31 @@
+import * as T from './vendor/three.module.js';
+import {XENOSCAPE_FORMATION_TYPES,createXenoscapeFormationGeometry} from './xenoscape-formation-geometry.mjs';
+/** Bounded non-colliding decoration. Never passed to the course compiler. */
+export function createXenoscapeLandmarks(scene) {
+  const group = new T.Group(); group.name = 'xenoscape-visual-only'; scene.add(group);
+  const geometries = new Map(), materials = new Map();
+  const factories = {box: () => new T.BoxGeometry(1, 1, 1), sphere: () => new T.IcosahedronGeometry(.5, 2),
+    cone: () => new T.ConeGeometry(.5, 1, 7), cylinder: () => new T.CylinderGeometry(.5, .5, 1, 12), torus: () => new T.TorusGeometry(.4, .09, 8, 24)};
+  for(const type of XENOSCAPE_FORMATION_TYPES)factories[type]=()=>createXenoscapeFormationGeometry(T,type);
+  function clear() { group.clear(); for (const material of materials.values()) material.dispose(); materials.clear(); }
+  return {
+    load(descriptors = []) {
+      clear();
+      for (const item of descriptors.slice(0, 160)) {
+        if (!factories[item.type] || item.colliding !== false || !item.position?.every(Number.isFinite) || !item.size?.every(Number.isFinite)) continue;
+        let geometry = geometries.get(item.type); if (!geometry) {geometry = factories[item.type](); geometries.set(item.type, geometry);}
+        const color = new T.Color().setRGB(...item.color), key = item.color.join(',') + ':' + (item.emission || 0);
+        let material = materials.get(key); if (!material) { material = new T.MeshStandardMaterial({color, roughness: .65, metalness: .15, emissive: color, emissiveIntensity: item.emission || 0}); materials.set(key, material); }
+        const mesh = new T.Mesh(geometry, material); mesh.position.set(...item.position); mesh.scale.set(...item.size); mesh.rotation.y = (item.yaw || 0) * Math.PI / 180;
+        mesh.name = item.id; mesh.userData.xenoscapeVisualOnly = true; group.add(mesh);
+      }
+    },
+    update(camera, quality) {
+      group.visible = quality?.enabled !== false;
+      const limit = quality?.tier === 'competitive' ? 18000 : quality?.tier === 'performance' ? 32000 : 80000;
+      for (const mesh of group.children) mesh.visible = camera.position.distanceToSquared(mesh.position) < limit * limit;
+    },
+    stats: () => ({landmarks: group.children.length, visibleLandmarks: group.visible ? group.children.filter(mesh => mesh.visible).length : 0, enabled:group.visible, decorativeGeometries: geometries.size}),
+    dispose() { clear(); for (const geometry of geometries.values()) geometry.dispose(); geometries.clear(); group.removeFromParent(); },
+  };
+}

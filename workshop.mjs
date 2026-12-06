@@ -7,6 +7,11 @@ import {generateCourse,mutateCourse,generateStressCourse} from './course-generat
 import {createWorkshopModel,transformSelection} from './workshop-model.mjs';
 import {sampleMotion} from './simulation.mjs';
 import {hashData} from './replay.mjs';
+import {createXenoSession} from './xenofx-session.mjs';
+import {createXenoPreview} from './xenofx-preview.mjs';
+import {createXenoscapeLandmarks} from './xenoscape-landmarks.mjs';
+import {XENOSCAPE_PRESETS, getXenoscapePreset} from './xenoscape-catalogue.mjs';
+import {getXenoscapeCourseVisuals, sampleXenoscapeRegion} from './xenoscape-course-visuals.mjs';
 import {openCourseCollection} from './course-collection.mjs';
 import {makeCourseLink} from './course-sharing.mjs';
 import {profileTools,profileHandle,projectedProfileDelta,applyProfileDelta} from './workshop-handles.mjs';
@@ -36,6 +41,9 @@ const group=new T.Group(),gizmo=new T.Group();scene.add(group,gizmo,new T.Hemisp
 const entryGroup=new T.Group();entryGroup.visible=false;scene.add(entryGroup);
 const sunlight=new T.DirectionalLight(0xffffff,2);sunlight.position.set(1,3,2);scene.add(sunlight);
 const grid=new T.GridHelper(30000,60,0x34505b,0x1d303a);grid.material.transparent=true;grid.material.opacity=.45;scene.add(grid);
+const xenoPreview=createXenoPreview({renderer,scene,camera:()=>camera}), xenoDecorations=createXenoscapeLandmarks(scene);
+const xeno=createXenoSession({container:$('xenofx-editor'),world:xenoPreview,presets:XENOSCAPE_PRESETS,getPreset:getXenoscapePreset,getCourseVisuals:getXenoscapeCourseVisuals,sampleRegion:sampleXenoscapeRegion,backend:'webgl',onDecorations:items=>xenoDecorations.load(items)});
+let xenoCourseHash='';
 let meshes=[],dynamic=[],handles=[],compiled;
 const ray=new T.Raycaster(),pointer=new T.Vector2();
 const current=()=>preview||model.document;
@@ -197,6 +205,7 @@ function selectedMeshes(){return meshes.filter(m=>isSelected(m.userData.source)&
 function selectionBox(){const box=new T.Box3();for(const m of selectedMeshes())box.expandByObject(m);return box;}
 function draw(){
   const d=current();compiled=compileScene(d.stages,d.theme,d.objects,d);disposeGroup(group);meshes=[];dynamic=[];
+  const currentVisualHash=hashData(d);if(currentVisualHash!==xenoCourseHash){xenoCourseHash=currentVisualHash;xeno.loadCourse(d);}
   for(const o of compiled.objects){
     if($('cut').checked&&['wall','ceiling'].includes(o.kind))continue;
     const trigger=triggerKinds.includes(o.kind),pivot=o.pivot||o.pos||[0,0,0];let geometry;
@@ -501,7 +510,9 @@ function frame(now){
   if(mode==='Top')camera.up.set(0,0,-1);camera.position.copy(center).addScaledVector(direction,radius);camera.lookAt(center);camera.updateMatrixWorld();
   if(needsDraw)draw();
   if($('animate').checked){motionTime+=Math.min(.1,(now-lastTime)/1000);for(const {mesh,o}of dynamic)setPose(mesh,o,motionTime);}else if(motionTime!==0){motionTime=0;for(const {mesh,o}of dynamic)setPose(mesh,o,0);}
-  lastTime=now;renderer.render(scene,camera);$('viewBadge').firstChild.textContent=mode.toUpperCase()+' ';
+  lastTime=now;xeno.advance(now,{position:center.toArray(),stage:stageIndex},{hidden:document.hidden});
+  const xenoDrawStart=performance.now();xenoDecorations.update(camera,xeno.runtime.quality());xenoPreview.render(xeno.runtime.time,xeno.runtime.quality());xeno.observe(performance.now()-xenoDrawStart,now,xenoPreview.stats());
+  $('viewBadge').firstChild.textContent=mode.toUpperCase()+' ';
 }
 $('template').value='';
 try{const saved=localStorage.getItem('websurf-workshop');if(saved){if(saved.length>LIMITS.bytes)throw Error('Saved draft exceeds the course size limit');loadDocument(JSON.parse(saved),'Saved draft restored.',{incomplete:true});try{restoreEditorState();}catch(error){status('Saved draft restored. Editor history unavailable: '+error.message);}}else loadDocument(getCourse(3),'Choose a template, then shape the line.');}catch(e){loadDocument(getCourse(3),'Saved draft unavailable: '+e.message);}
@@ -517,6 +528,6 @@ if(new URLSearchParams(location.search).has('test'))window.workshopTest={
   attachmentPick:()=>({active:!!attachmentPick,valid:!!attachmentPreview,...(attachmentPreview?{anchor:structuredClone(attachmentPreview.anchor),position:[...attachmentPreview.position],ghostPosition:attachmentGroup.userData.ghost.position.toArray(),ghostYaw:attachmentGroup.userData.ghost.rotation.y,deviation:attachmentPreview.deviation}:{})}),
   practicePreview:()=>({visible:entryGroup.visible,...(entryPreview?{...structuredClone(entryPreview),worldPosition:entryGroup.getWorldPosition(V()).toArray(),worldFootpoint:entryGroup.children[2].getWorldPosition(V()).toArray(),worldFacing:V(0,0,-1).transformDirection(entryGroup.matrixWorld).toArray(),screen:V(...entryPreview.position).project(camera).toArray()}:{}),geometryIds:entryGroup.children.map(object=>object.geometry?.uuid)}),
   profileHandles:()=>handles.filter(handle=>handle.userData.profile).map(handle=>{const profile=handle.userData.profile;return {...profile,screen:V(...profile.point).project(camera).toArray(),stepScreen:V(...profile.point).addScaledVector(V(...profile.derivative),profile.sample).project(camera).toArray()};}),
-  editorState:()=>editorState()
+  editorState:()=>editorState(),xenofx:()=>xeno.snapshot(),async whenEnvironmentReady(){await xenoPreview.environmentReady;return xenoPreview.stats();}
 };
 requestAnimationFrame(frame);

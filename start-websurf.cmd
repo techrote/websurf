@@ -3,7 +3,7 @@ setlocal
 cd /d "%~dp0"
 set "HOST=127.0.0.1"
 set "PORT=4173"
-echo WebSurf - SURF-RENAISSANCE-001 - Draft/HOLD
+echo WebSurf - XENOSCAPE-RENAISSANCE-001 - Draft/HOLD
 echo Open http://127.0.0.1:4173/evaluator.html in your desktop browser.
 echo Keep this window open while playing. Press Ctrl+C to stop.
 echo.

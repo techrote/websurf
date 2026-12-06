@@ -3,10 +3,12 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { PHYSICS_VERSION } from '../simulation.mjs';
+import { XENO_DONOR_REVISION } from '../xenofx-cache.mjs';
 
-let commit = 'unversioned', sourceDirty = true;
+let commit = 'unversioned', sourceTree = null, sourceDirty = true;
 try {
   commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  sourceTree = execFileSync('git', ['rev-parse', 'HEAD^{tree}'], {encoding:'utf8'}).trim();
   sourceDirty = Boolean(execFileSync('git', ['status', '--porcelain', '--untracked-files=normal'], { encoding: 'utf8' }).trim());
 } catch {}
 const packageVersion = JSON.parse(await readFile('package.json', 'utf8')).version;
@@ -33,8 +35,18 @@ files.push('docs/terminal-broadphase-research.md', 'docs/evidence/terminal-broad
 files.push('docs/evidence/trigger-order-v3.json', 'docs/evidence/trigger-order-v4.json',
   'docs/evidence/movement-v3-v4-comparison.json', 'docs/evidence/movement-cost-v3-v4.json',
   'docs/evidence/generated-course-witnesses.json');
+async function includeDirectory(directory) {
+  for(const entry of await readdir(directory,{withFileTypes:true})) {
+    const file=directory+'/'+entry.name;
+    if(entry.isDirectory())await includeDirectory(file);else if(entry.isFile())files.push(file);
+  }
+}
+await includeDirectory('docs/xenoscape-001');
+for(const entry of await readdir('docs/evidence',{withFileTypes:true}))if(entry.name.startsWith('xenoscape')) {
+  if(entry.isDirectory())await includeDirectory('docs/evidence/'+entry.name);else if(entry.isFile())files.push('docs/evidence/'+entry.name);
+}
 const checksums = {};
-for (const f of files.sort()) {
+for (const f of [...new Set(files)].sort()) {
   if (f === 'build-info.mjs') continue;
   await mkdir(path.dirname(path.join('dist', f)), { recursive: true });
   await copyFile(f, path.join('dist', f));
@@ -48,8 +60,9 @@ const buildInfo = { format: 'websurf-build-info', version: 1, kind: 'package',
 const buildSource = 'export const BUILD_INFO = Object.freeze(' + JSON.stringify(buildInfo, null, 2) + ');\n';
 await writeFile('dist/build-info.mjs', buildSource);
 checksums['build-info.mjs'] = createHash('sha256').update(buildSource).digest('hex');
-await writeFile('dist/build-manifest.json', JSON.stringify({ name: 'WebSurf SURF-RENAISSANCE-001',
-  commit, sourceDirty, contentDigest, packageVersion, physicsVersion: PHYSICS_VERSION,
+await writeFile('dist/build-manifest.json', JSON.stringify({ name: 'WebSurf XENOSCAPE-RENAISSANCE-001',
+  commit, sourceTree, sourceDirty, contentDigest, packageVersion, physicsVersion: PHYSICS_VERSION,
+  acceptedBaseline:'6aa5e558c07c9994f69af96a522671935afeaf0c',donor:{repository:'https://github.com/techrote/XenoField',revision:XENO_DONOR_REVISION,generation:'V4.4b',modified:false},
   disposition: 'Draft/HOLD — owner desktop-browser acceptance pending',
-  dependencies: { three: '0.170.0', runtimeNetwork: 'none' }, files: checksums }, null, 2) + '\n');
+  dependencies: { three: '0.170.0', runtimeNetwork: 'none' },renderers:['Three.js WebGL','WebSurf native WebGPU experimental'],files: checksums }, null, 2) + '\n');
 console.log(`Built ${files.length} files from ${commit}${sourceDirty ? ' (working-tree changes included; inspect checksums)' : ''}. No CDN or build tool is needed at runtime.`);

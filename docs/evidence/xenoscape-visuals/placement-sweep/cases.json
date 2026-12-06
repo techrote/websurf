@@ -1,0 +1,506 @@
+[
+  {
+    "kind": "Artistic experiment",
+    "preset": "cellular-heavens",
+    "course": "cellular-descent",
+    "view": "scenic",
+    "quality": "balanced",
+    "id": "cellular-current",
+    "title": "Current composition / seeded density",
+    "edits": []
+  },
+  {
+    "kind": "Artistic experiment",
+    "preset": "cellular-heavens",
+    "course": "cellular-descent",
+    "view": "scenic",
+    "quality": "balanced",
+    "id": "cellular-clear-canopy",
+    "title": "True overhead canopy",
+    "edits": [
+      [
+        "sky.zenith",
+        [
+          0.027450980392156862,
+          0.11372549019607843,
+          0.18823529411764706
+        ]
+      ],
+      [
+        "sky.horizon",
+        [
+          0.27058823529411763,
+          0.4745098039215686,
+          0.4392156862745098
+        ]
+      ],
+      [
+        "sky.nadir",
+        [
+          0.06274509803921569,
+          0.16470588235294117,
+          0.21568627450980393
+        ]
+      ],
+      [
+        "sky.sun",
+        [
+          0.47843137254901963,
+          0.6,
+          0.5019607843137255
+        ]
+      ],
+      [
+        "optics.exposure",
+        0.85
+      ],
+      [
+        "optics.fog",
+        0.06
+      ],
+      [
+        "optics.density",
+        0.08
+      ],
+      [
+        "clouds.position",
+        [
+          0,
+          21500,
+          0
+        ]
+      ],
+      [
+        "clouds.size",
+        [
+          70000,
+          16000,
+          70000
+        ]
+      ]
+    ]
+  },
+  {
+    "kind": "Artistic experiment",
+    "preset": "cellular-heavens",
+    "course": "cellular-descent",
+    "view": "scenic",
+    "quality": "balanced",
+    "id": "cellular-low-canopy",
+    "title": "Low overhead canopy",
+    "edits": [
+      [
+        "sky.zenith",
+        [
+          0.027450980392156862,
+          0.11372549019607843,
+          0.18823529411764706
+        ]
+      ],
+      [
+        "sky.horizon",
+        [
+          0.27058823529411763,
+          0.4745098039215686,
+          0.4392156862745098
+        ]
+      ],
+      [
+        "sky.nadir",
+        [
+          0.06274509803921569,
+          0.16470588235294117,
+          0.21568627450980393
+        ]
+      ],
+      [
+        "sky.sun",
+        [
+          0.47843137254901963,
+          0.6,
+          0.5019607843137255
+        ]
+      ],
+      [
+        "optics.exposure",
+        0.85
+      ],
+      [
+        "optics.fog",
+        0.06
+      ],
+      [
+        "optics.density",
+        0.08
+      ],
+      [
+        "clouds.position",
+        [
+          0,
+          19500,
+          0
+        ]
+      ],
+      [
+        "clouds.size",
+        [
+          70000,
+          16000,
+          70000
+        ]
+      ]
+    ]
+  },
+  {
+    "kind": "Artistic experiment",
+    "preset": "cellular-heavens",
+    "course": "cellular-descent",
+    "view": "scenic",
+    "quality": "balanced",
+    "id": "cellular-sidewall",
+    "title": "Bounded lateral membrane wall",
+    "edits": [
+      [
+        "sky.zenith",
+        [
+          0.027450980392156862,
+          0.11372549019607843,
+          0.18823529411764706
+        ]
+      ],
+      [
+        "sky.horizon",
+        [
+          0.27058823529411763,
+          0.4745098039215686,
+          0.4392156862745098
+        ]
+      ],
+      [
+        "sky.nadir",
+        [
+          0.06274509803921569,
+          0.16470588235294117,
+          0.21568627450980393
+        ]
+      ],
+      [
+        "sky.sun",
+        [
+          0.47843137254901963,
+          0.6,
+          0.5019607843137255
+        ]
+      ],
+      [
+        "optics.exposure",
+        0.85
+      ],
+      [
+        "optics.fog",
+        0.06
+      ],
+      [
+        "optics.density",
+        0.08
+      ],
+      [
+        "intensity",
+        0.35
+      ],
+      [
+        "clouds.position",
+        [
+          18000,
+          10500,
+          -6000
+        ]
+      ],
+      [
+        "clouds.size",
+        [
+          38000,
+          16000,
+          58000
+        ]
+      ]
+    ]
+  },
+  {
+    "kind": "Artistic experiment",
+    "preset": "cellular-heavens",
+    "course": "cellular-descent",
+    "view": "scenic",
+    "quality": "balanced",
+    "id": "cellular-riverwall",
+    "title": "Narrow distant membrane field",
+    "edits": [
+      [
+        "sky.zenith",
+        [
+          0.027450980392156862,
+          0.11372549019607843,
+          0.18823529411764706
+        ]
+      ],
+      [
+        "sky.horizon",
+        [
+          0.27058823529411763,
+          0.4745098039215686,
+          0.4392156862745098
+        ]
+      ],
+      [
+        "sky.nadir",
+        [
+          0.06274509803921569,
+          0.16470588235294117,
+          0.21568627450980393
+        ]
+      ],
+      [
+        "sky.sun",
+        [
+          0.47843137254901963,
+          0.6,
+          0.5019607843137255
+        ]
+      ],
+      [
+        "optics.exposure",
+        0.85
+      ],
+      [
+        "optics.fog",
+        0.06
+      ],
+      [
+        "optics.density",
+        0.08
+      ],
+      [
+        "intensity",
+        0.45
+      ],
+      [
+        "clouds.position",
+        [
+          8000,
+          12000,
+          -6000
+        ]
+      ],
+      [
+        "clouds.size",
+        [
+          18000,
+          18000,
+          65000
+        ]
+      ]
+    ]
+  },
+  {
+    "kind": "Artistic experiment",
+    "preset": "cellular-heavens",
+    "course": "cellular-descent",
+    "view": "scenic",
+    "quality": "balanced",
+    "id": "cellular-thin-air",
+    "title": "Original placement / thin optical density",
+    "edits": [
+      [
+        "sky.zenith",
+        [
+          0.027450980392156862,
+          0.11372549019607843,
+          0.18823529411764706
+        ]
+      ],
+      [
+        "sky.horizon",
+        [
+          0.27058823529411763,
+          0.4745098039215686,
+          0.4392156862745098
+        ]
+      ],
+      [
+        "sky.nadir",
+        [
+          0.06274509803921569,
+          0.16470588235294117,
+          0.21568627450980393
+        ]
+      ],
+      [
+        "sky.sun",
+        [
+          0.47843137254901963,
+          0.6,
+          0.5019607843137255
+        ]
+      ],
+      [
+        "optics.exposure",
+        0.85
+      ],
+      [
+        "optics.fog",
+        0.06
+      ],
+      [
+        "optics.density",
+        0.08
+      ],
+      [
+        "intensity",
+        0.12
+      ]
+    ]
+  },
+  {
+    "kind": "Artistic experiment",
+    "preset": "cellular-heavens",
+    "course": "cellular-descent",
+    "view": "scenic",
+    "quality": "balanced",
+    "id": "cellular-broad-canopy",
+    "title": "Monumental broad canopy",
+    "edits": [
+      [
+        "sky.zenith",
+        [
+          0.027450980392156862,
+          0.11372549019607843,
+          0.18823529411764706
+        ]
+      ],
+      [
+        "sky.horizon",
+        [
+          0.27058823529411763,
+          0.4745098039215686,
+          0.4392156862745098
+        ]
+      ],
+      [
+        "sky.nadir",
+        [
+          0.06274509803921569,
+          0.16470588235294117,
+          0.21568627450980393
+        ]
+      ],
+      [
+        "sky.sun",
+        [
+          0.47843137254901963,
+          0.6,
+          0.5019607843137255
+        ]
+      ],
+      [
+        "optics.exposure",
+        0.85
+      ],
+      [
+        "optics.fog",
+        0.06
+      ],
+      [
+        "optics.density",
+        0.08
+      ],
+      [
+        "clouds.position",
+        [
+          0,
+          21500,
+          0
+        ]
+      ],
+      [
+        "clouds.size",
+        [
+          120000,
+          16000,
+          120000
+        ]
+      ]
+    ]
+  },
+  {
+    "kind": "Artistic experiment",
+    "preset": "cellular-heavens",
+    "course": "cellular-descent",
+    "view": "route",
+    "quality": "balanced",
+    "id": "cellular-clear-route",
+    "title": "True overhead canopy / ordinary fast route",
+    "routeFraction": 0.38,
+    "edits": [
+      [
+        "sky.zenith",
+        [
+          0.027450980392156862,
+          0.11372549019607843,
+          0.18823529411764706
+        ]
+      ],
+      [
+        "sky.horizon",
+        [
+          0.27058823529411763,
+          0.4745098039215686,
+          0.4392156862745098
+        ]
+      ],
+      [
+        "sky.nadir",
+        [
+          0.06274509803921569,
+          0.16470588235294117,
+          0.21568627450980393
+        ]
+      ],
+      [
+        "sky.sun",
+        [
+          0.47843137254901963,
+          0.6,
+          0.5019607843137255
+        ]
+      ],
+      [
+        "optics.exposure",
+        0.85
+      ],
+      [
+        "optics.fog",
+        0.06
+      ],
+      [
+        "optics.density",
+        0.08
+      ],
+      [
+        "clouds.position",
+        [
+          0,
+          21500,
+          0
+        ]
+      ],
+      [
+        "clouds.size",
+        [
+          70000,
+          16000,
+          70000
+        ]
+      ]
+    ]
+  }
+]

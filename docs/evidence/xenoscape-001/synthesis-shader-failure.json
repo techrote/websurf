@@ -1,0 +1,58 @@
+{
+  "first": false,
+  "second": false,
+  "firstStats": {
+    "backend": "webgl",
+    "ready": true,
+    "enabled": false,
+    "failed": true,
+    "lastError": "XenoFX shader compilation failed: Fragment shader is not compiled.\n\u0000",
+    "donorRevision": "e6bdf5e741a69976be81066329cecda4cd6e20f6",
+    "frames": 1,
+    "plan": null,
+    "activePasses": [
+      "SkySynth generation",
+      "SkySynth initial copy",
+      "Foreground",
+      "Depth-aware composition",
+      "Signed bloom mask",
+      "Bloom horizontal",
+      "Bloom vertical",
+      "XenoFX display"
+    ],
+    "cloudGenerations": 0,
+    "densityGenerations": 0,
+    "lightingUpdates": 0,
+    "skyGenerations": 1,
+    "allocations": 7,
+    "releases": 7,
+    "ownedResources": 3,
+    "cloudCache": 0,
+    "volumeCache": 0,
+    "cacheFormat": "rgba16float",
+    "materialAtlas": false,
+    "materialAtlasBytes": 0,
+    "skyMipCount": 1,
+    "cpuEncodeMs": 184.5,
+    "gpuTimings": null,
+    "history": {
+      "valid": false,
+      "age": 0,
+      "resets": 3,
+      "lastReset": "resolution or quality"
+    },
+    "materialHooks": 0,
+    "limitations": [
+      "WebGL slice dispatch overhead differs from WebGPU compute",
+      "conservative temporal reconstruction disabled"
+    ]
+  },
+  "firstPixelDifferences": 0,
+  "subsequentPixelDifferences": 0,
+  "hooksRestored": true,
+  "handlerRestored": true,
+  "priorHandlerCalls": 1,
+  "pageErrors": [],
+  "status": "pass",
+  "evidenceBoundary": "Deliberately invalid optional SkySynth GLSL on Chromium ANGLE SwiftShader; baseline framebuffer compared byte-for-byte after same-frame and later-frame recovery"
+}

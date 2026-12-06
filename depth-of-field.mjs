@@ -90,6 +90,7 @@ export function createDepthOfField(renderer) {
       direct(world,view,failed);
     }
   }
-  return {render,counts:()=>({...counts}),status:()=>({active,supported,reason,allocated:!!target,
+  function suspend(why) { active=false; supported=Boolean(available()); reason=why; }
+  return {render,suspend,counts:()=>({...counts}),status:()=>({active,supported,reason,allocated:!!target,
     width:target?.width||0,height:target?.height||0}),dispose:release};
 }

@@ -1,4 +1,8 @@
-# Owner evaluator — SURF-RENAISSANCE-001
+# Owner evaluator
+
+The current XENOSCAPE-RENAISSANCE-001 candidate uses [the Xenoscape owner evaluation sequence](xenoscape-001/OWNER-EVALUATION.md), with ten environmental/rendering checks followed by the ten foundation checks below. The local evaluator exports the new protocol and exact package identity.
+
+## Foundation assessment — SURF-RENAISSANCE-001
 
 **Disposition: Draft/HOLD. No automatic merge.** This assessment must happen on the owner's physical desktop browser. Automated cloud completion, rendering, timing and replay results do not substitute for it.
 

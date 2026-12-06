@@ -1,0 +1,386 @@
+{
+  "source": {
+    "commit": "271da29624215b1e73101854e8fbe21659ff666f",
+    "workingTreeDirty": true,
+    "runtimeDigest": "cb34fab4b50ef1e954e9c6d4565c05a923ae7fa60b67e5affb855245467a666d",
+    "files": {
+      "attempt-library-model.mjs": "fbc23e287e58e9161305e03613ab15ad117158a20668e732c552186860725b03",
+      "attempt-library.mjs": "fa4197f4cadb84d4d9509d799dcfe3097dc701821c7df691c541e490869709c4",
+      "audio.mjs": "296292d6107f4be7d0a5389a8719692fe40145878fc069218f11aeed581e9815",
+      "build-info.mjs": "ba881edef999386d84816d052c20dc9da66895440f860225e6ba1c7fd5f4b1c1",
+      "canyon-expeditions.mjs": "e199284b773a46baca06129654eca80431dabf35480752cf7c5700794f4af8a1",
+      "classic.html": "22ff9496246d77d55c1dc193098782f590d2ace8597dca0506173d316b87b1ba",
+      "collection.css": "da9267f6a97533baf8dbeb0e44d6667fa5adb47f6a0e3b08822fc61827d2f7a5",
+      "collection.html": "518ac2a936eef0aa57ab642c43eef508b70e599b4ce3c467fa750ff31cc0dcab",
+      "collection.mjs": "0370fb9a7c15b9682e4635b94d8206559d426b70b54c69cacb93d94161995cbb",
+      "collision.mjs": "ac2436af7cc7520f9dcaf6d91f570ec72cf0f1ffd958cab7f11b54c5f345b76d",
+      "connected-courses.mjs": "ee85e0882fad8dc10d873f2ea22bc3a83585b53a440e9d012dc901267018021b",
+      "contact-overlay.mjs": "0a3d618c5d23d80c1f404875472708e8f6bfc3d0521e6316b406986c2c8fa136",
+      "course-collection.mjs": "99062c7cd8774d5df901b552525a17c34547dc49f39978ce8041ba33b9d26de1",
+      "course-construction.mjs": "c5bb88cfe8f84adf9a4fa63c30405e28d250bc57a268b28bcae7b53b89d4d68d",
+      "course-demonstration.mjs": "3dc1a6ef9beef24f1a5bf8281611934e0262f226943e57d299c1e561a3b7debd",
+      "course-flow.mjs": "be0e98e83cc95ff0b4101db11223a869cb197b7e4829baa1cda753cfcdd5940b",
+      "course-generator.mjs": "f5333da19c7e6bab1f8ef2d1ac01e6ac64071a4945938babc55fbc8b9a226d64",
+      "course-preview.mjs": "4f70218875bd84aaf3cb719809a37521f95c0c271495c243f0d4e6edc8503ba9",
+      "course-sharing.mjs": "ee031fe257b9b6c0230b661d2ab14011a8b6424b258862458ec653b6d298d2df",
+      "courses.mjs": "79325e213658a4a44f49afa456868c0b4e242e9c8bbc483e42cd29885f365fcd",
+      "evaluator.css": "4121b062926f75c6e81233e5e2757aa432b9c25900a371ec74a37df6e64758d9",
+      "evaluator.html": "711bcae8d697620c0219ff66db29060871097fcdbbbff723be569f213ea9bc9b",
+      "evaluator.mjs": "ac683994e3af3d38e4b9e8e277e6aefb9caf3b7a824e9f538b57b29df87db8d3",
+      "expedition-courses.mjs": "8d2a7d057e23506057c47dd726e3efd7beff566e3321ee537658ca3d7a0122f2",
+      "experimental-courses.mjs": "1f5cc3e804561c6fce16457e8e78fb74775077def52e3d4c971fc4ff01a5a532",
+      "flow-courses.mjs": "9905536dc11bb9b91ba4c5aba5c5583fa62888ddaa22bca43c6584dbef11d93c",
+      "frame-pacing.mjs": "e50269b272953f609f15ff119523801e9e6c01211cd9920dc4261a00cb8a59b1",
+      "game.css": "bb599e2c1d2916857010fdb91412bd2f589d7b622f5ae637c528199bd56e6589",
+      "game.mjs": "e4a66e6d4fb26d503a1bb42e8cb73a9f9ee3955d5097175c433b7a3944cdbe4e",
+      "icon.svg": "5670af1849b7a1ed9dc426a2467c72044d76aa3b3e25fd76aad8cee353dfdacc",
+      "index.html": "cc887d381d7df7808a26e205ae16ae98ac8170adbbad6c0b53c99de95c727715",
+      "junction-flow-courses.mjs": "e0302641f6c1cc69867e80f6f9e914250680de2212822bfa2a14a576e6646c3b",
+      "lab-analysis.mjs": "a969212019e479543ee550c9c72d5884cb4884987c6d997fe36f7f8ebb3479ef",
+      "lab-charts.mjs": "4f71687d18dfa22bc419cc85c3a86769902576d1ce624a2809e5270b1312b89a",
+      "lab-experiments.mjs": "a1db752d6cd0f6877e9a4351d1646711dd9f9534c7e9fd90f25df3c269ce64f7",
+      "lab-sweep-panel.mjs": "564261540f9eef7323bab49e6c001123495791b5504a17eeadae8088bb6b922f",
+      "lab-sweep.mjs": "f4840e00599d71319d1288dbdf332041155bb14ec7a1076fe44e34df0bc1158d",
+      "lab.css": "c68d86257690d879404c89a561ad9ca68519cff9c1da65599e5b2ee66dd6ccbe",
+      "lab.html": "a91d0eb273f7f8f204a722de975f99d0cd70bcc1cb5b4232dbf06de8224a744a",
+      "lab.mjs": "bdeda4d1e0bc0e44baddb78abf5707d0ade1a1fd205d52c454f97b0c1637bf51",
+      "layouts.mjs": "a1353b90544ec2e718c2635bab7de674ec8ddee0a5d510b21b8b73cac7a17e71",
+      "map-schema.mjs": "66dedda8b6b86566919b14bd297591fc9b04aba5099c5b863a73b819126281aa",
+      "movement-feedback.mjs": "b9e25e1e922b8842365acb4d99c6275895581b88d6a5344a794737c5bc9a6233",
+      "movement-profile.mjs": "6b87cde6ca36989f55ff433025a2fe281fcd170f650d9223c8553eeb586d01d3",
+      "physics.mjs": "c86d8744ee63dcaebcbd47db2e03bff38d369a3f55599aca6497eda1522d942d",
+      "presentation.mjs": "38cfa1807dc1022bf72886b5e19a240f4d4af8a392a3a6982203784ee58eb962",
+      "render-world.mjs": "b1b862578c03d4a3e7f1f021a8eda07c88459d233fa13f7901573fcff2a69aac",
+      "renderer-policy.mjs": "4d55de640abcd792425f668dd8b3bcfb76269978532ec91b1ddd3fc6902375c4",
+      "replay-analysis.mjs": "3584008508a51ba2e64a9b93beec47b62883ea79aa4a356fe583a9a202f25569",
+      "replay-chart.mjs": "46f90814ef2262fee094b6114dada634f52d4ee05bc8c79f6042372276f0eb1a",
+      "replay-contact-inspector.mjs": "dc24504d283c93f86472abb86abfcdad1eeeabbd23d9bb01195a85cd0629a6fd",
+      "replay-contact-panel.css": "1614a0364f19bf179f79492c0e80dbe3a8e607b72b4d40a2bc0afbe0b45f706a",
+      "replay-contact-panel.mjs": "0a3c5ab846964a9a197fae308cce2936ae8575b1cd90e9f301a59d1b83010c10",
+      "replay-example-panel.mjs": "ac26ce934655e3c4ce6533cbcadb858390a9b08f17957687944bb270ff93f76a",
+      "replay-race.mjs": "825e60a5503f7015c20a32f42ab369014a1e15de8817fd35c4e13722a7a95325",
+      "replay-recording-library.mjs": "9b69987faa631a00915cd2bf6b751f2596c6e7e02471ba3718886cd45d083e97",
+      "replay-session.mjs": "3da9f0df924b1993b3436c6bbb4dca2797d1af528954711f551b3b3550cbbf63",
+      "replay-theatre.css": "f6b46e922092bd24b154035ec9cf0afaaa843f1f0cf5105c0a7f6890c6a228e2",
+      "replay-theatre.html": "2d0fc511eb8e44772e8b1af639e57571c4e6096e9bffbd54f9e090b0fc84070c",
+      "replay-theatre.mjs": "f2cee5199c2517bfd1915f7da48346106fc6fa03fae3cd8f246e6c40f2af04f7",
+      "replay.mjs": "49e374301f229a0fb6cc8c34b5c55a7ea5c90ce4ac39f7ccaa6ad2709a20b20f",
+      "route-guidance.mjs": "79239b60bba0a60e6cd393023bfc852c5022a0d72c608a4555049fd199610c39",
+      "run-system.mjs": "fbdecf9ad46471e5b5ee08ba1240b1bc7344f8be610f1e33af9fb4085a4eea7f",
+      "runtime-identity.mjs": "1455cfd807634024137c8f60612eca3fd7df185337113072a2e224769f806e26",
+      "scene-compiler.mjs": "9f0ea96379af0503aead5793662aac923dff212d2790bdf3861939fc5c068b4a",
+      "scene-objects.mjs": "0d1d984a5814dbba31f00059c45779af02f9f90a311898a1ee3de4ab4b137659",
+      "settings.mjs": "ce0780bc44a35761ceb8f4b330c74c170e47cd4dec60e93f42b9b04bc413fb17",
+      "simulation.mjs": "52a531151cfe3e2183f1818d2737faea2f93e72d54393822d42f25b09f031b2d",
+      "speed-analysis.mjs": "2f544e0971555702c94a6a400aae09cf8eab820f63472592cbf6a403d3cbcbdc",
+      "spillway-courses.mjs": "494d9a76caf99d6bbba7e2a327479b3515b3fe7b7e90995b05c3380a7385132a",
+      "stage-practice.mjs": "234e991f2e00d37db7780a402a29304c9945fb089b9d32b951592cbfdb8bb95b",
+      "vendor/README.md": "23022308784bb610bc6659cebad41e81e0b266778f9b20530fe3d5c1f66ba324",
+      "vendor/THREE-LICENSE.txt": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454",
+      "vendor/XENOFIELD-THIRD-PARTY-NOTICES.md": "f48293ac05d65c471ed98f197d94daa6131b96c693d33eb6ecaf5d0dc690f9e7",
+      "vendor/three.module.js": "08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7",
+      "webgl-fxaa.mjs": "d9ddff23a7a11572ff1b9f33595ae88dad0195fd52e9f9924108f8e0d810cfb4",
+      "webgl-timing.mjs": "55b7f63ba762057f7a3af878c7f8b03bb55499817feddad00149b2ccd9c75913",
+      "webgpu-fxaa.mjs": "d2d8923c8bca90731af06368409a354878feeb606556487fe141a4c61857e6f1",
+      "webgpu-timing.mjs": "1aeab79fe0b30262efc52331c2c4ccef0d63f5ab4da333d75bad5cc315b22a5b",
+      "webgpu-world-shaders.mjs": "5b2bf9eef4204d95383bec6b2d4d52f040aceaef8f322fbaa683dea21ceef4e9",
+      "webgpu-world.mjs": "ba50ebe13d4913152a71ad536551adea0c7ea3d708b5431667f5f6c46c7a4c9a",
+      "workshop-handles.mjs": "3daf6031b582cdeef6d8530dbc9786781fb49a8d3c52f337d4fdc6fe9a319adf",
+      "workshop-model.mjs": "045718b4ad8c175cd53efeb1d08710959cd3243e7556a932431c20f53156e641",
+      "workshop-practice-preview.mjs": "ae892fefe8f0e078621424de550e86c30d571d23b177d1d61cda59069295d43a",
+      "workshop-surface-pick.mjs": "9daa7e6f6ad213d14910c4ef1d683d2a486096b2958893dafa73091128636405",
+      "workshop.css": "842fab7982f006ad01ea3c6bd804acdc5d2d4f5e2968e1d05913ffd75d1ca654",
+      "workshop.html": "6c013a10c643f8cf919d57fa3fd9d2a6b7bbcfbf3b4211f543d46f5dd8656793",
+      "workshop.mjs": "2acc18d7b17b415bac5419bcb710480878dabad16be35416f38a088fb8601c15",
+      "world-atmosphere.mjs": "d600ec9d37a605d91599043b39240c999ae4af38f3bc4910019da425323dfb33",
+      "world-presentation.mjs": "0da0bfea373059c143a278646cb22ff89c57ca61b3c9cefca358f2e5bec69978",
+      "xenofx-cache.mjs": "d9f73f35b305a02e7f1189adaf3aa0dce508ffbddd1a6ee8a0551f76dbb1043e",
+      "xenofx-glsl.mjs": "4f63bc2f310c39ddbddfd02bf2cca84b625ebf4f1f28dda23bc48558eed2560e",
+      "xenofx-materials.mjs": "a5a0e2f4165eede81f49aea1b4082c01e3a3cae4a807e8f8ba480c2959ef71f8",
+      "xenofx-noixtur.mjs": "63310f2eae3c8a790d3b71a4ad3c0e1f99b3a4b0de32e7a414ef6b39357e318b",
+      "xenofx-profile.mjs": "6c438f16ec79cc452400435619efcf2e76726705f3b13c0bdedabb1fffe5560a",
+      "xenofx-runtime.mjs": "756cc7b11de338b82c4807fb5f2ab557c818dc78f0a480cd0529eae508f76f2c",
+      "xenofx-shaders.mjs": "fb15bc4c3776aa41cb59aa41ca481a2e2868df1e9fc5c146dfac20fedd6d8ef1",
+      "xenofx-store.mjs": "200f523a709f03d4eb5808f3837ac82c9f9b6ae31542e2cbd6803c125ad6ea59",
+      "xenofx-webgl.mjs": "35209106bd28e72f72ca411f91f395857d4e2deda16a8e8f35462b3d9a765e80",
+      "xenofx-webgpu.mjs": "dbdfee7798d6816c58039d8d27dd855b09d5e124bf57ccd91c043ab7dec514b9"
+    },
+    "testFile": "tools/renderer-architecture-probe.mjs",
+    "testSha256": "ef1667ab9cb66a1e0f55bd33acb61f8da57b9eaae3f3520768c5521ad350d757"
+  },
+  "scope": "Hosted Linux Chromium/SwiftShader architecture experiments; not owner hardware performance",
+  "browser": "141.0.7390.37",
+  "alternativeBuildSha256": "16edb0f093241201a0c2df879cd1c9c8d9914aecf80e08ecea3f95436b416d57",
+  "results": {
+    "threeRevision": "170",
+    "default": {
+      "active": "webgl",
+      "calls": 8,
+      "triangles": 246
+    },
+    "threeWebGPU": {
+      "revision": "170",
+      "basic": "pass",
+      "customShaderCompletedWithoutThrow": true,
+      "customShaderException": null,
+      "publicDataMigration": {
+        "render": "pass",
+        "compileAsync": "TypeError: Cannot read properties of undefined (reading 'isShadowNodeMaterial')\n    at WebGPURenderer.renderObject (http://127.0.0.1:4277/research-three-webgpu.mjs:65741:26)\n    at WebGPURenderer._renderObjects (http://127.0.0.1:4277/research-three-webgpu.mjs:65710:10)\n    at WebGPURenderer._renderTransparents (http://127.0.0.1:4277/research-three-webgpu.mjs:65662:9)\n    at WebGPURenderer.compileAsync (http://127.0.0.1:4277/research-three-webgpu.mjs:64493:74)\n    at eval (eval at evaluate (:290:30), <anonymous>:28:35)\n    at async <anonymous>:316:30",
+        "copiedObjects": 6,
+        "omittedCustomMaterials": 1,
+        "disposal": "pass"
+      },
+      "acceptedSceneCrossBuild": "Cannot read properties of undefined (reading 'isShadowNodeMaterial')",
+      "crossBuildCaveat": "WebSurf core and Three WebGPU core are separate constructors. Explicit standard-material reconstruction is tested separately; no full TSL/effect migration is claimed.",
+      "onBeforeCompileCalls": 0,
+      "backend": "webgpu",
+      "disposal": "pass",
+      "foreignDisposal": "Cannot read properties of undefined (reading 'usedTimes')",
+      "shaderMaterialUnsupportedDiagnostic": true
+    },
+    "nativeSceneAdapter": {
+      "active": "webgpu",
+      "reason": "",
+      "stats": {
+        "requestedBackend": "webgpu",
+        "activeBackend": "webgpu",
+        "backendStatus": "ready",
+        "backendReason": "",
+        "backendGeneration": 1,
+        "environment": {
+          "id": "classic",
+          "enabled": false,
+          "effective": false,
+          "error": "",
+          "generation": 1,
+          "historyGeneration": 3,
+          "historyReason": "renderer-switch",
+          "quality": null,
+          "effects": null
+        },
+        "cpuRenderStatisticsRefreshMs": 250,
+        "cpuRender": {
+          "samples": 1,
+          "p50": 175.39999999990687,
+          "p95": 175.39999999990687,
+          "p99": 175.39999999990687,
+          "worst": 175.39999999990687,
+          "longFrames": 1
+        },
+        "backend": {
+          "actualAntialias": true,
+          "antialiasMethod": "FXAA / Three.js r170 WGSL adaptation",
+          "actualSampleCount": 1,
+          "backendImplementation": "WebSurf native WebGPU / public Three scene adapter",
+          "adapter": {
+            "vendor": "google",
+            "architecture": "swiftshader",
+            "device": "",
+            "description": ""
+          },
+          "submissions": 2,
+          "completedGpuSubmissions": 2,
+          "pendingGpuSubmissions": 0,
+          "submissionQueueLimit": 2,
+          "skippedSubmissions": 0,
+          "physicalPresentationRate": null,
+          "statisticsRefreshMs": 250,
+          "cpuRender": {
+            "samples": 2,
+            "p50": 0.40000000037252903,
+            "p95": 6.300000000279397,
+            "p99": 6.300000000279397,
+            "worst": 6.300000000279397,
+            "longFrames": 0
+          },
+          "renderIntervals": {
+            "samples": 1,
+            "p50": 460.5,
+            "p95": 460.5,
+            "p99": 460.5,
+            "worst": 460.5,
+            "longFrames": 1
+          },
+          "gpuTiming": {
+            "statisticsRefreshMs": 250,
+            "available": true,
+            "cadence": 15,
+            "samples": 1,
+            "latest": {
+              "sample": 1,
+              "sceneMs": 286.319181,
+              "environmentAndPresentationMs": 49.035543,
+              "submittedGpuSpanMs": 335.354724,
+              "passes": {
+                "Foreground geometry": 286.319181,
+                "Neutral presentation": 15.841958,
+                "FXAA": 33.188049
+              }
+            },
+            "rejected": 0,
+            "skipped": 0,
+            "pending": 0,
+            "maxPasses": 24,
+            "units": "ms",
+            "scene": {
+              "samples": 1,
+              "p50": 286.319181,
+              "p95": 286.319181,
+              "p99": 286.319181,
+              "worst": 286.319181,
+              "longFrames": 1
+            },
+            "environmentAndPresentation": {
+              "samples": 1,
+              "p50": 49.035543,
+              "p95": 49.035543,
+              "p99": 49.035543,
+              "worst": 49.035543,
+              "longFrames": 0
+            },
+            "submittedGpuSpan": {
+              "samples": 1,
+              "p50": 335.354724,
+              "p95": 335.354724,
+              "p99": 335.354724,
+              "worst": 335.354724,
+              "longFrames": 1
+            },
+            "passes": {
+              "Foreground geometry": {
+                "samples": 1,
+                "p50": 286.319181,
+                "p95": 286.319181,
+                "p99": 286.319181,
+                "worst": 286.319181,
+                "longFrames": 1
+              },
+              "Neutral presentation": {
+                "samples": 1,
+                "p50": 15.841958,
+                "p95": 15.841958,
+                "p99": 15.841958,
+                "worst": 15.841958,
+                "longFrames": 0
+              },
+              "FXAA": {
+                "samples": 1,
+                "p50": 33.188049,
+                "p95": 33.188049,
+                "p99": 33.188049,
+                "worst": 33.188049,
+                "longFrames": 0
+              }
+            },
+            "interpretation": "GPU timestamps; excludes browser composition and physical display presentation"
+          },
+          "renderingResolution": [
+            640,
+            360
+          ],
+          "pendingResize": false,
+          "targetGenerations": 2,
+          "sceneGeometryBytes": 33704,
+          "surfaceTextureBytes": 262144,
+          "sceneTargetBytes": 3686400,
+          "objectUniformBytes": 16384,
+          "retiredBytes": 0,
+          "pendingRetirements": 0,
+          "shaderPipelines": 21,
+          "skippedMaterials": 0,
+          "nativeMaterialModel": "hemisphere + directional lighting; procedural surfaces and emission; no PBR reflections or normal maps",
+          "sceneGeneration": 0,
+          "effectError": "",
+          "effects": null
+        },
+        "calls": 6,
+        "triangles": 232,
+        "theme": "Stone / vaulted",
+        "landmarks": 18,
+        "visibleLandmarks": 18,
+        "sceneryTriangles": 216,
+        "sceneryAttributeBytes": 15552,
+        "atmosphereDraws": 2,
+        "loadMs": 17.799999999813735,
+        "labelCount": 1,
+        "visibleLabels": 0,
+        "geometryAttributeBytes": 2376,
+        "shaderPrograms": 21,
+        "courseChildren": 6,
+        "objects": 3,
+        "geometryTriangles": 16,
+        "lightGateCount": 0,
+        "dynamicObjects": 0,
+        "geometries": 6,
+        "textures": 6,
+        "width": 640,
+        "height": 360,
+        "pixelRatio": 1,
+        "camera": [
+          -180,
+          465,
+          -40
+        ],
+        "ghost": {
+          "visible": false,
+          "distance": null,
+          "fade": 0
+        },
+        "inspection": {
+          "visible": false,
+          "contacts": 0,
+          "segments": 0,
+          "lines": 0,
+          "omittedContacts": 0,
+          "omittedSegments": 0
+        }
+      },
+      "simulationStateUnchanged": true,
+      "visibleCanvases": 1
+    },
+    "returnToWebGL": {
+      "active": "webgl",
+      "calls": 8,
+      "visibleCanvases": 1
+    },
+    "dispose": "pass"
+  },
+  "logs": [
+    {
+      "type": "warning",
+      "text": "WARNING: Multiple instances of Three.js being imported."
+    },
+    {
+      "type": "info",
+      "text": "WebGPU is experimental on this platform. See https://github.com/gpuweb/gpuweb/wiki/Implementation-Status#implementation-status"
+    },
+    {
+      "type": "error",
+      "text": "NodeMaterial: Material \"ShaderMaterial\" is not compatible."
+    },
+    {
+      "type": "info",
+      "text": "WebGPU is experimental on this platform. See https://github.com/gpuweb/gpuweb/wiki/Implementation-Status#implementation-status"
+    },
+    {
+      "type": "warning",
+      "text": "LightsNode.setupNodeLights: Light node not found for ep"
+    },
+    {
+      "type": "warning",
+      "text": "LightsNode.setupNodeLights: Light node not found for mp"
+    },
+    {
+      "type": "warning",
+      "text": "LightsNode.setupNodeLights: Light node not found for mp"
+    },
+    {
+      "type": "error",
+      "text": "NodeMaterial: Material \"ShaderMaterial\" is not compatible."
+    },
+    {
+      "type": "info",
+      "text": "WebGPU is experimental on this platform. See https://github.com/gpuweb/gpuweb/wiki/Implementation-Status#implementation-status"
+    }
+  ]
+}

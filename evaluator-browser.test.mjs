@@ -28,9 +28,9 @@ try {
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   page.on('request', request => requests.push({ method: request.method(), url: request.url() }));
   await page.goto(`http://127.0.0.1:${port}/evaluator.html`);
-  await page.waitForSelector('#check-reference input[value="not-evaluated"]');
-  assert.equal(await page.locator('.check-card').count(), 10);
-  assert.equal(await page.locator('#progress-count').textContent(), '0 / 10');
+  await page.waitForSelector('#check-reference input[value="not-evaluated"]', {state:'attached'});
+  assert.equal(await page.locator('.check-card').count(), CHECKS.length);
+  assert.equal(await page.locator('#progress-count').textContent(), '0 / ' + CHECKS.length);
   assert.match(await page.locator('#evaluation-status').textContent(), /not started/);
   assert.match(await page.locator('.hold-badge').textContent(), /DRAFT.*HOLD/);
   assert.equal(await page.locator('#attestation').isDisabled(), true);
@@ -44,16 +44,17 @@ try {
 
   const note = 'AUTOMATED FORM FIXTURE: no physical surf evaluation was performed.';
   await page.locator('#candidate').fill('AUTOMATED UI FIXTURE — not owner acceptance');
+  await page.locator('#check-reference summary').click();
   await page.locator('#check-reference textarea').fill(note);
   await page.locator('#check-reference input[value="pass"]').check();
-  assert.equal(await page.locator('#progress-count').textContent(), '1 / 10');
+  assert.equal(await page.locator('#progress-count').textContent(), '1 / ' + CHECKS.length);
   assert.match(await page.locator('#evaluation-status').textContent(), /not confirmed/);
   await page.waitForFunction(({note,key}) => JSON.parse(localStorage.getItem(key) || '{}').checks?.reference?.notes === note, {note,key:evaluationStorageKey(build)});
   await page.reload();
-  await page.waitForSelector('#check-reference textarea');
+  await page.waitForSelector('#check-reference textarea', {state:'attached'});
   assert.equal(await page.locator('#check-reference textarea').inputValue(), note);
   assert.equal(await page.locator('#check-reference input[value="pass"]').isChecked(), true);
-  assert.equal(await page.locator('#progress-count').textContent(), '1 / 10');
+  assert.equal(await page.locator('#progress-count').textContent(), '1 / ' + CHECKS.length);
 
   await page.selectOption('#context', 'owner-desktop');
   assert.equal(await page.locator('#attestation').isEnabled(), true);
@@ -92,7 +93,7 @@ try {
 
   page.once('dialog', dialog => dialog.accept());
   await page.click('#reset');
-  assert.equal(await page.locator('#progress-count').textContent(), '0 / 10');
+  assert.equal(await page.locator('#progress-count').textContent(), '0 / ' + CHECKS.length);
   assert.match(await page.locator('#evaluation-status').textContent(), /not started/);
   assert.equal(await page.locator('#attestation').isChecked(), false);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -106,7 +107,7 @@ try {
   assert.equal(requests.some(request => /(?:game\.mjs|render-world\.mjs|three\.module\.js)/.test(request.url)), false, 'no game or WebGL module is loaded');
   assert.equal(requests.some(request => request.method !== 'GET'), false, 'form answers are never posted');
   assert.deepEqual(errors, []);
-  const evidence = { browser: await browser.version(), webgl: 'disabled', protocol:EVALUATION_PROTOCOL, package:report.package, checks: 10, initialNotEvaluated: true, persistence: true, attestationGating: true, exportNeverAccepts: true, compactOverflow: false, screenshot, errors };
+  const evidence = { browser: await browser.version(), webgl: 'disabled', protocol:EVALUATION_PROTOCOL, package:report.package, checks: CHECKS.length, initialNotEvaluated: true, persistence: true, attestationGating: true, exportNeverAccepts: true, compactOverflow: false, screenshot, errors };
   await writeFile('artifacts/evaluator' + suffix + '-browser.json', JSON.stringify(evidence, null, 2) + '\n');
   console.log(JSON.stringify(evidence, null, 2));
   console.log('Owner evaluator static-browser UI qualification PASS');

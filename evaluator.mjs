@@ -1,9 +1,11 @@
 import { PHYSICS_VERSION } from './simulation.mjs';
 import { BUILD_INFO } from './build-info.mjs';
+import { XENOSCAPE_CHECKS } from './xenoscape-assessment.mjs';
 
 export const EVALUATOR_KEY = 'websurf-owner-evaluator-v2';
-export const EVALUATION_PROTOCOL = 'surf-renaissance-001/connected-foundry-3';
+export const EVALUATION_PROTOCOL = 'xenoscape-renaissance-001/v1';
 export const CHECKS = Object.freeze([
+  ...XENOSCAPE_CHECKS,
   { id: 'reference', title: 'Training Ridge reference', subtitle: 'Establish the familiar baseline',
     instruction: 'Ride Training Ridge at 66 Hz. Steer with the mouse, strafe into a face, leave its edge and restart. Repeat a short section at 100 Hz.',
     question: 'Does movement feel coherent? Note ramp adhesion, a seam catch, an unexpected stop or any difference you can reliably feel between tick rates.',
@@ -108,7 +110,7 @@ export function captureEnvironment(source = globalThis, build = BUILD_INFO) {
 }
 export function exportEvaluation(value, environment = captureEnvironment(), build = BUILD_INFO) {
   const draft = normaliseEvaluation(value, new Date().toISOString(), build);
-  return { format: 'websurf-owner-evaluation', version: 1, programme: 'SURF-RENAISSANCE-001', disposition: 'DRAFT/HOLD',
+  return { format: 'websurf-owner-evaluation', version: 1, programme: 'XENOSCAPE-RENAISSANCE-001', disposition: 'DRAFT/HOLD',
     protocol: EVALUATION_PROTOCOL, package: evaluationBuild(build), prompts: CHECKS.map(({id,title,instruction,question}) => ({id,title,instruction,question})),
     ownerAcceptance: 'NOT_GRANTED_BY_THIS_REPORT', physicalEvaluation: summariseEvaluation(draft), environment,
     evidenceBoundary: 'Owner observations only when explicitly attested on physical hardware. Cloud functional/rendering evidence cannot establish subjective feel, owner-device latency or physical Firefox GPU acceptance.',
@@ -144,7 +146,7 @@ function startEvaluator() {
     $('progress-fill').style.width = state.answered / state.total * 100 + '%';
     $('pass-count').textContent = state.counts.pass; $('work-count').textContent = state.counts['needs-work']; $('blocked-count').textContent = state.counts.blocked;
     $('evaluation-status').textContent = ({ NOT_EVALUATED: 'Owner evaluation not started', CLOUD_OBSERVATIONS_ONLY: 'Hosted observations only', OWNER_OBSERVATIONS_RECORDED: 'Owner observations recorded', UNATTESTED_OBSERVATIONS: 'Physical evaluation not confirmed' })[state.physicalStatus];
-    $('progress-detail').textContent = state.answered === 0 ? 'All ten checks begin as not evaluated.' : state.complete ? 'All checks have an observation. Draft/HOLD remains in force.' : (state.total - state.answered) + ' checks still not evaluated.';
+    $('progress-detail').textContent = state.answered === 0 ? 'All ' + CHECKS.length + ' checks begin as not evaluated.' : state.complete ? 'All checks have an observation. Draft/HOLD remains in force.' : (state.total - state.answered) + ' checks still not evaluated.';
     $('attestation').disabled = draft.context !== 'owner-desktop'; $('attestation').checked = draft.physicalAttestation;
     for (const check of CHECKS) { const status = draft.checks[check.id].status, node = statusNodes.get(check.id); node.textContent = CHECK_STATUSES[status]; node.className = 'check-state ' + status; }
   }

@@ -90,7 +90,11 @@ try {
   await page.waitForFunction(() => !document.querySelector('#play-replay').disabled);
   assert.match(await page.locator('#course-name').textContent(), /Glass River/);
   assert.equal(await page.evaluate(() => localStorage.getItem('websurf-runs-v2')), pbBeforeSpectating);
-  const savedFinish = await page.evaluate(async () => {const {openAttemptLibrary} = await import('./attempt-library.mjs'); const library = await openAttemptLibrary(); const entries = await library.list(); library.close(); return entries.find(entry => entry.identity.courseId === 'glass-river' && entry.finished);});
+  const persistedFinish = await page.evaluate(async () => {const {openAttemptLibrary} = await import('./attempt-library.mjs'); const library = await openAttemptLibrary(); const entries = await library.list(),status=library.status; library.close(); return {status,entries,finish:entries.find(entry => entry.identity.courseId === 'glass-river' && entry.finished)};});
+  evidence.attemptPersistence={status:persistedFinish.status,entries:persistedFinish.entries.map(({id,status,ticks,finished,recordingAvailable,identity})=>({id,status,ticks,finished,recordingAvailable,courseId:identity.courseId}))};
+  const savedFinish=persistedFinish.finish;
+  assert.ok(savedFinish,'Missing durable finished Glass River attempt: '+JSON.stringify(evidence.attemptPersistence));
+  assert.equal(persistedFinish.status.durable,true,'Attempt retrieval uses IndexedDB, not memory');
   assert.equal(savedFinish.status, 'finished'); assert.equal(savedFinish.recordingAvailable, true); assert.equal(savedFinish.ticks, evidence.glassRiverWitness.ticks);
   await page.screenshot({path: 'artifacts/game-replay-handoff.png'});
   await page.goto('http://127.0.0.1:' + port + '/index.html?course=glass-river&test=1'); await page.waitForFunction(() => Boolean(window.websurfTest));

@@ -86,7 +86,7 @@ test('second wave has real fork/convergence topology, ten-stage architecture and
 });
 
 test('long canyon expeditions stay inside schema bounds and descend continuously',()=>{
-  const added=courses.slice(31);
+  const added=courses.slice(31,34);
   assert.deepEqual(added.map(c=>c.id),['redstone-gorge','verdant-watershed','long-rift']);
   const expected=[['redstone-gorge',13,55000,12,0],['verdant-watershed',13,54000,9,3],['long-rift',18,70000,17,0]];
   for(const [id,stages,minLength,seams,transfers] of expected){
