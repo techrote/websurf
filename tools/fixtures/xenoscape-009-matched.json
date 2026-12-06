@@ -1,0 +1,66 @@
+[
+  {
+    "id": "mineral-reference",
+    "kind": "Material parity",
+    "title": "Xenocanyon material reference",
+    "preset": "xenocanyon",
+    "course": "redstone-gorge",
+    "view": "scenic",
+    "quality": "balanced",
+    "isolation": "material"
+  },
+  {
+    "id": "strata-near",
+    "kind": "Material parity",
+    "title": "Amber Clearreach foreground",
+    "preset": "amber-clearreach",
+    "course": "amber-switchbacks",
+    "view": "route-chase",
+    "routeFraction": 0.29,
+    "quality": "balanced"
+  },
+  {
+    "id": "prism-overview",
+    "kind": "Distant material parity",
+    "title": "Prismatic Longwater clear-air overview",
+    "preset": "crystal-horizon",
+    "course": "prismatic-longwater",
+    "view": "overview",
+    "routeFraction": 0.5,
+    "quality": "performance",
+    "edits": [
+      [
+        "clouds.enabled",
+        false
+      ],
+      [
+        "volume.enabled",
+        false
+      ],
+      [
+        "optics.fog",
+        0
+      ]
+    ]
+  },
+  {
+    "id": "fissure",
+    "kind": "Material parity",
+    "title": "Living Fault",
+    "preset": "living-fault",
+    "course": "open-valley-descent",
+    "view": "route-chase",
+    "routeFraction": 0.35,
+    "quality": "balanced"
+  },
+  {
+    "id": "celestial",
+    "kind": "Material parity",
+    "title": "Celestial Escarpment",
+    "preset": "celestial-gardens",
+    "course": "celestial-escarpment",
+    "view": "route-chase",
+    "routeFraction": 0.48,
+    "quality": "balanced"
+  }
+]
