@@ -1,7 +1,7 @@
 name: Xenoscape 004 material qualification
 on:
   pull_request:
-    branches: [renaissance/xenoscape-kernel-003]
+    branches: [renaissance/xenoscape-kernel-003, main]
 permissions:
   contents: read
 concurrency:
@@ -17,15 +17,18 @@ jobs:
       fail-fast: false
       matrix:
         backend: [webgpu, webgl]
+        specimen: [off, material, combined-paused, expedition]
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 50
     env:
       WEBSURF_PERFORMANCE_BACKENDS: ${{ matrix.backend }}
+      WEBSURF_PERFORMANCE_CASES: ${{ matrix.backend }}-${{ matrix.specimen }}
       WEBSURF_PERFORMANCE_WIDTH: 960
       WEBSURF_PERFORMANCE_HEIGHT: 540
       WEBSURF_PERFORMANCE_FRAMES: 120
       WEBSURF_PERFORMANCE_WARMUP: 24
-      WEBSURF_PERFORMANCE_MAX_MS: 240000
+      # Keep the full accepted-frame sequence for both sides on slow software GPUs.
+      WEBSURF_PERFORMANCE_MAX_MS: 600000
       WEBSURF_PERFORMANCE_MATCHED_CLOCK: '1'
     steps:
       - uses: actions/checkout@v4
@@ -46,14 +49,13 @@ jobs:
           test "$(git rev-parse HEAD)" = "$CANDIDATE"
       - name: Measure identical renderer workloads before and after
         run: |
-          export WEBSURF_PERFORMANCE_CASES="$WEBSURF_PERFORMANCE_BACKENDS-off,$WEBSURF_PERFORMANCE_BACKENDS-material,$WEBSURF_PERFORMANCE_BACKENDS-combined-paused,$WEBSURF_PERFORMANCE_BACKENDS-expedition"
           WEBSURF_XENO_SOURCE="$RUNNER_TEMP/xeno-before" WEBSURF_PERFORMANCE_EVIDENCE="$RUNNER_TEMP/performance/before" node tools/renderer-performance-campaign.mjs
           WEBSURF_XENO_SOURCE="$PWD" WEBSURF_PERFORMANCE_EVIDENCE="$RUNNER_TEMP/performance/after" node tools/renderer-performance-campaign.mjs
           node tools/xenoscape-002-compare.mjs performance "$RUNNER_TEMP/performance" "$BASELINE" "$CANDIDATE"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: xenoscape-004-performance-${{ matrix.backend }}-${{ env.CANDIDATE }}
+          name: xenoscape-004-performance-${{ matrix.backend }}-${{ matrix.specimen }}-${{ env.CANDIDATE }}
           path: ${{ runner.temp }}/performance/
           if-no-files-found: warn
   matched-visuals:

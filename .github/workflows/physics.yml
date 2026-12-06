@@ -196,6 +196,7 @@ jobs:
       - run: npm run test:xenoscape:ui
       - run: npm run test:xenoscape:webgl
       - run: node xenoscape-renderer-browser.test.mjs
+      - run: node graphics-integration-browser.test.mjs
       - run: npm run test:xenoscape:webgpu
       - run: node tools/xenofx-donor-parity.mjs
       - run: node tools/xenofx-material-qualification.mjs
