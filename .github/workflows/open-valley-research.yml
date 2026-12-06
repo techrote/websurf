@@ -1,7 +1,8 @@
 name: Open Valley non-stacked expedition research
 on:
   pull_request:
-    branches: [renaissance/xenoscape-expedition-005]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+    branches: [main, renaissance/xenoscape-expedition-005]
 permissions:
   contents: read
 jobs:

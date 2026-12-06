@@ -1,4 +1,6 @@
 import * as T from './vendor/three.module.js';
+import {effectivePixelRatio} from './graphics-config.mjs';
+import {createDepthOfField} from './depth-of-field.mjs';
 import { sampleMotion, transformPoint } from './simulation.mjs';
 import { signalGlyph, signalGateCorners, signalLabelPresentation, getWorldTheme } from './world-presentation.mjs';
 import { createWorldAtmosphere } from './world-atmosphere.mjs';
@@ -17,7 +19,7 @@ const v3 = a => new T.Vector3(...a);
 const up = new T.Vector3(0, 1, 0);
 
 /** Browser-only Three.js view of pure compiled geometry. Physics never reads these meshes. */
-export function createWorldRenderer({ container = document.body, pixelRatio = 1.5, antialias = true, backend = 'webgl' } = {}) {
+export function createWorldRenderer({ container = document.body, pixelRatio = 1.5, resolutionScale = 1, antialias = true, backend = 'webgl' } = {}) {
   let renderer = new T.WebGLRenderer({ antialias, powerPreference: 'high-performance' });
   const transition = createBackendTransition(backend), canvasListeners = new Set(), cpuHistory = createFrameHistory();
   let disposed = false, glEffects = null, environmentProfile = null, environmentOptions = {}, environmentError = '';
@@ -28,6 +30,7 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
   let lastState = null, lastOptions = {}, contextLost = false;
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.28;
+  let dof = createDepthOfField(renderer);
   renderer.domElement.id = 'surf-canvas'; renderer.domElement.setAttribute('aria-label', 'WebSurf 3D course');
   renderer.domElement.tabIndex = 0; renderer.domElement.style.display = 'block';
   renderer.domElement.style.width = '100%'; renderer.domElement.style.height = '100%';
@@ -40,7 +43,7 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
   const world = new T.Group(), routeGroup = new T.Group(); scene.add(world, routeGroup);
   const atmosphere = createWorldAtmosphere(scene);
   const materials = new Map(), textures = new Map();
-  let ratio = clamp(pixelRatio, 0.75, 2), width = 0, height = 0, dynamic = [], routeDynamic = [], source = null;
+  let ratio = clamp(pixelRatio, 0.75, 2), scale=resolutionScale, width = 0, height = 0, dynamic = [], routeDynamic = [], source = null;
   let bounds = new T.Box3(), center = new T.Vector3(), overviewRadius = 5000, totalObjects = 0, totalTriangles = 0, loadMs = 0, labelCount = 0, attributeBytes = 0, lightGateCount = 0;
   const allocated = new Set(), labelTextures = new Set(), signalLabels = [];
   const labelPosition = new T.Vector3(), labelViewPosition = new T.Vector3();
@@ -242,7 +245,7 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
   function resize() {
     const rect = container === document.body ? { width: innerWidth, height: innerHeight } : container.getBoundingClientRect();
     const w = Math.max(1, Math.floor(rect.width)), h = Math.max(1, Math.floor(rect.height));
-    const actualRatio = Math.min(globalThis.devicePixelRatio || 1, ratio);
+    const actualRatio = effectivePixelRatio(globalThis.devicePixelRatio || 1,ratio,scale);
     if (w !== width || h !== height || renderer.getPixelRatio() !== actualRatio) {
       width = w; height = h; renderer.setPixelRatio(actualRatio); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
       glEffects?.resize?.(renderer.domElement.width, renderer.domElement.height); resetHistory('resize');
@@ -321,36 +324,39 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
     }
     try {
       if (renderer.isWebGPUWorldDriver) { const result = renderer.render(scene, camera, {time: environmentalTime, atmosphere: options.atmosphere !== false}); if (!result.submitted) return result; }
-      else renderWebGL(environmentalTime, quality);
+      else renderWebGL(environmentalTime, quality, options);
     } catch (error) {
-      if (renderer.isWebGPUWorldDriver) { recoverWebGL(error); if (renderer.isWebGPUWorldDriver) return {submitted: false, reason: 'backend-failed'}; renderWebGL(environmentalTime, quality); }
-      else if (glEffects) { environmentError = error.message; glEffects.dispose(); glEffects = null; glPostAA?.dispose(); glPostAA = null; renderWebGL(environmentalTime, quality); }
+      if (renderer.isWebGPUWorldDriver) { recoverWebGL(error); if (renderer.isWebGPUWorldDriver) return {submitted: false, reason: 'backend-failed'}; renderWebGL(environmentalTime, quality, options); }
+      else if (glEffects) { environmentError = error.message; glEffects.dispose(); glEffects = null; glPostAA?.dispose(); glPostAA = null; renderWebGL(environmentalTime, quality, options); }
       else throw error;
     }
     cpuHistory.record(performance.now() - started);
     return {submitted: true};
   }
-  function renderWebGL(time, quality) {
+  function renderWebGL(time, quality, options) {
     const profiler = glTimer?.beginFrame(glFrames++), oldReset = renderer.info.autoReset;
     renderer.info.reset(); renderer.info.autoReset = false;
     try {
       if (glEffects && environmentEnabled() && !environmentError) {
+        dof.suspend(options.dofEnabled && options.dofStrength > 0 ? 'Suspended by XenoFX composition; select Classic environment for DOF' : 'Off');
         const draw = () => glEffects.render(scene, camera, {time, quality, generation: historyGeneration, profiler});
         if (glPostAA) glPostAA.render(draw, scene, camera, profiler); else draw();
       } else {
-        profiler?.begin('Foreground'); try { renderer.render(scene, camera); } finally { profiler?.end(); }
+        profiler?.begin('Foreground'); try { dof.render(scene, camera, options); } finally { profiler?.end(); }
       }
     } finally { glTimer?.endFrame(); renderer.info.autoReset = oldReset; }
   }
   function stats() {
     const backendStats = renderer.stats?.(), effectStats = glEffects?.stats?.() || backendStats?.effects || null;
     const aa = glPostAA?.stats(), postAAActive = Boolean(aa?.applied && effectStats?.enabled);
-    return { ...transition.snapshot(), environment: {id: environmentProfile?.id || 'classic', enabled: Boolean(environmentProfile?.enabled), effective: Boolean(effectStats?.enabled), error: environmentError, generation: environmentGeneration, historyGeneration, historyReason, quality: environmentOptions.quality || null, effects: effectStats}, cpuRenderStatisticsRefreshMs: 250, cpuRender: cpuHistory.snapshot({minimumIntervalMs: 250}), backend: backendStats || {actualAntialias: postAAActive || glAntialias, antialiasMethod: postAAActive ? aa.method : glAntialias ? 'Default framebuffer MSAA' : 'off', actualSampleCount: postAAActive ? 1 : glSamples, postAA: aa || null, gpuTiming: glTimer?.stats() || {available: false, reason: 'WebGL context unavailable'}, renderingResolution: [renderer.domElement.width, renderer.domElement.height], physicalPresentationRate: null}, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ...atmosphere.stats(), loadMs, labelCount, visibleLabels:signalLabels.filter(label=>label.visible).length, geometryAttributeBytes: attributeBytes, shaderPrograms: renderer.info.programs?.length || 0,
+    const dofState = dof?.status() || {active:false, supported:false, allocated:false, width:0, height:0, reason:lastOptions.dofEnabled && lastOptions.dofStrength > 0 ? 'DOF requires WebGL and Classic environment' : 'Off'};
+    return { ...transition.snapshot(), environment: {id: environmentProfile?.id || 'classic', enabled: Boolean(environmentProfile?.enabled), effective: Boolean(effectStats?.enabled), error: environmentError, generation: environmentGeneration, historyGeneration, historyReason, quality: environmentOptions.quality || null, effects: effectStats}, cpuRenderStatisticsRefreshMs: 250, cpuRender: cpuHistory.snapshot({minimumIntervalMs: 250}), backend: backendStats || {actualAntialias: !dofState.active && (postAAActive || glAntialias), antialiasMethod: dofState.active ? 'off (DOF target)' : postAAActive ? aa.method : glAntialias ? 'Default framebuffer MSAA' : 'off', actualSampleCount: postAAActive || dofState.active ? 1 : glSamples, postAA: aa || null, gpuTiming: glTimer?.stats() || {available: false, reason: 'WebGL context unavailable'}, renderingResolution: [renderer.domElement.width, renderer.domElement.height], physicalPresentationRate: null}, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ...atmosphere.stats(), loadMs, labelCount, visibleLabels:signalLabels.filter(label=>label.visible).length, geometryAttributeBytes: attributeBytes, shaderPrograms: renderer.info.programs?.length || 0,
       courseChildren: world.children.length, objects: totalObjects, geometryTriangles: totalTriangles, lightGateCount,
       dynamicObjects: dynamic.length, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
-      width, height, pixelRatio: renderer.getPixelRatio(), camera: camera.position.toArray(), ghost:{visible:ghostGroup.visible,distance:ghostDistance,fade:ghostFade}, inspection:{visible:contactOverlay.visible,...overlayCounts} };
+      width, height, bufferWidth:renderer.domElement.width, bufferHeight:renderer.domElement.height, dof:dofState, pixelRatio: renderer.getPixelRatio(), camera: camera.position.toArray(), ghost:{visible:ghostGroup.visible,distance:ghostDistance,fade:ghostFade}, inspection:{visible:contactOverlay.visible,...overlayCounts} };
   }
   function setPixelRatio(value) { ratio = clamp(Number(value) || 1, 0.75, 2); resize(); }
+  function setResolutionSettings(cap, nextScale) { ratio=clamp(Number(cap)||1,.75,2);scale=clamp(Number(nextScale)||1,.5,1.5);resize(); }
   function resetHistory(reason = 'camera-cut') {
     historyGeneration++; historyReason = reason;
     glEffects?.invalidate?.(reason); renderer.resetHistory?.(reason);
@@ -414,10 +420,11 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
   function swapRenderer(next) {
     const old = renderer, oldCanvas = old.domElement, canvas = next.domElement;
     if (document.pointerLockElement === oldCanvas) document.exitPointerLock();
+    dof?.dispose(); dof = null;
     glEffects?.dispose(); glEffects = null; glPostAA?.dispose(); glPostAA = null; glTimer?.dispose(); glTimer = null; environmentGeneration++;
     prepareCanvas(canvas); renderer = next; contextLost = false;
-    const actualRatio = Math.min(globalThis.devicePixelRatio || 1, ratio); next.setPixelRatio(actualRatio); next.setSize(width || 1, height || 1, false);
-    if (!next.isWebGPUWorldDriver) { const gl = next.getContext(); glTimer = createWebGLTimer(gl); glFrames = 0; glAntialias = gl.getContextAttributes()?.antialias || false; glSamples = gl.getParameter(gl.SAMPLES); }
+    const actualRatio = effectivePixelRatio(globalThis.devicePixelRatio || 1, ratio, scale); next.setPixelRatio(actualRatio); next.setSize(width || 1, height || 1, false);
+    if (!next.isWebGPUWorldDriver) { dof = createDepthOfField(next); const gl = next.getContext(); glTimer = createWebGLTimer(gl); glFrames = 0; glAntialias = gl.getContextAttributes()?.antialias || false; glSamples = gl.getParameter(gl.SAMPLES); }
     if (oldCanvas.parentNode) oldCanvas.replaceWith(canvas); else container.prepend(canvas);
     old.dispose(); oldCanvas.remove();
     for (const callback of canvasListeners) { try { callback(canvas, oldCanvas); } catch (error) { console.warn('WebSurf canvas listener:', error); } }
@@ -442,7 +449,7 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
       if (!transition.current(token)) return stats();
       candidate = await createWebGPUWorldDriver({antialias, onFatal: error => { if (renderer === candidate) recoverWebGL(error); }});
       if (!transition.current(token)) { candidate.dispose(); return stats(); }
-      candidate.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, ratio)); candidate.setSize(width || 1, height || 1, false);
+      candidate.setPixelRatio(effectivePixelRatio(globalThis.devicePixelRatio || 1, ratio, scale)); candidate.setSize(width || 1, height || 1, false);
       if (lastState) { candidate.render(scene, camera, {time: lastOptions.environmentTime || 0, atmosphere: lastOptions.atmosphere !== false}); await candidate.readyForReview(); }
       if (!transition.current(token)) { candidate.dispose(); return stats(); }
       swapRenderer(candidate); transition.finish(token, 'webgpu'); await environmentReady; return stats();
@@ -460,6 +467,7 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
   function dispose() {
     if (disposed) return; disposed = true; transition.dispose(); environmentGeneration++;
     glEffects?.dispose(); glEffects = null; glPostAA?.dispose(); glPostAA = null; glTimer?.dispose(); glTimer = null; canvasListeners.clear();
+    dof?.dispose(); dof = null;
     clearWorld(); atmosphere.dispose(); for (const m of materials.values()) m.dispose(); for (const t of textures.values()) t.dispose();
     ghostGeometry.dispose(); ghostMaterial.dispose(); actorMaterial.dispose(); arrowGeometry.dispose(); arrowMaterial.dispose();
     contactGeometry.dispose();contactMaterial.dispose();
@@ -467,5 +475,5 @@ export function createWorldRenderer({ container = document.body, pixelRatio = 1.
   }
   bindContextRecovery(renderer); resize();
   const ready = rendererMode(backend) === 'webgl' ? Promise.resolve(stats()) : setBackend(backend);
-  return { get renderer() { return renderer; }, camera, scene, get canvas() { return renderer.domElement; }, load, render, resize, setPixelRatio, stats, dispose, ready, setBackend, setEnvironment, resetHistory, get environmentReady() { return environmentReady; }, onCanvasChange(callback) { canvasListeners.add(callback); return () => canvasListeners.delete(callback); } };
+  return { get renderer() { return renderer; }, camera, scene, get canvas() { return renderer.domElement; }, load, render, resize, setPixelRatio, setResolutionSettings, stats, dispose, ready, setBackend, setEnvironment, resetHistory, get environmentReady() { return environmentReady; }, onCanvasChange(callback) { canvasListeners.add(callback); return () => canvasListeners.delete(callback); } };
 }

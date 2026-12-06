@@ -1,7 +1,8 @@
 name: Xenoscape 011 terrain material correction
 on:
   pull_request:
-    branches: [renaissance/grand-landscape-010]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+    branches: [main, renaissance/grand-landscape-010]
 permissions:
   contents: read
 concurrency:
