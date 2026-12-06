@@ -1,0 +1,25 @@
+name: Grand Descent four-lane research
+on:
+  # This bounded study found no qualifying two-rate route. Keep its strict
+  # outcome available for explicit reruns, separate from shipped-course CI.
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  physical-witnesses:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/xenoscape-005-grand-study.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grand-descent-four-lane-${{ github.sha }}
+          path: artifacts/grand-descent-four-lane-001/
+          if-no-files-found: warn

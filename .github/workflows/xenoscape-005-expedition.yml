@@ -1,7 +1,9 @@
 name: Xenoscape 005 depth and grand descent qualification
 on:
   pull_request:
-    branches: [renaissance/xenoscape-material-004]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+    branches: [main, renaissance/xenoscape-material-004]
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -9,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 env:
   BASELINE: 35d1eac380086a1447e069369bc6011d7b8f78eb
-  CANDIDATE: ${{ github.event.pull_request.head.sha }}
+  CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
 jobs:
   matched-renderer:
     if: github.event.pull_request.head.ref == 'renaissance/xenoscape-expedition-005'
@@ -172,8 +174,10 @@ jobs:
           name: xenoscape-005-depth-parity-${{ env.CANDIDATE }}
           path: artifacts/xenoscape-005-depth/
           if-no-files-found: warn
+  # This unqualified layout remains an explicit research experiment. Its
+  # strict PASS assertion and adverse report are retained for manual reruns.
   grand-descent-study:
-    if: github.event.pull_request.head.ref == 'renaissance/xenoscape-expedition-005'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -189,5 +193,7 @@ jobs:
         if: always()
         with:
           name: xenoscape-005-grand-study-${{ env.CANDIDATE }}
-          path: artifacts/xenoscape-005-grand-study/
+          path: |
+            artifacts/xenoscape-005-grand-study/
+            artifacts/grand-descent-four-lane-001/
           if-no-files-found: warn
