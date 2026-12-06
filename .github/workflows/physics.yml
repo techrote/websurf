@@ -237,6 +237,14 @@ jobs:
         run: npm run test:xenoscape:webgl
         env:
           WEBSURF_STATIC_ROOT: dist
+      - name: Verify packaged Open Valley replay controls and export at both rates
+        run: node open-valley-theatre-browser.test.mjs
+        env:
+          WEBSURF_STATIC_ROOT: dist
+      - name: Verify packaged Grand Portfolio replay controls and export at both rates
+        run: node grand-portfolio-theatre-browser.test.mjs
+        env:
+          WEBSURF_STATIC_ROOT: dist
       - uses: actions/upload-artifact@v4
         with:
           name: websurf-owner-evaluator-${{ github.event_name }}-${{ github.event.pull_request.head.sha || github.sha }}
