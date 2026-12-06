@@ -36,12 +36,9 @@ struct Fragment {
   output.uv = input.uv; output.color = input.color;
   return output;
 }
-@fragment fn fs(input: Fragment, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
-  let texel = textureSample(colorMap, colorSampler, input.uv);
-  let mapped = mix(vec4<f32>(1.0), texel, object.parameters.w);
+fn shadeForeground(input: Fragment, front: bool, mapped: vec4<f32>) -> vec4<f32> {
   var color = object.color.rgb * mapped.rgb * input.color;
   let alpha = object.color.a * mapped.a;
-  if (alpha < 0.008) { discard; }
   if (object.parameters.x > 0.5) {
     let normal = normalize(input.normal + vec3<f32>(0.0000001));
     color = xenoMaterial(color, input.world, normal, frame.cameraTime.xyz - input.world, object.parameters.y);
@@ -56,6 +53,18 @@ struct Fragment {
   let fog = 1.0 - exp(-frame.fog.w * frame.fog.w * distance * distance);
   color = mix(color, frame.fog.rgb, fog * object.parameters.z);
   return vec4<f32>(color, alpha);
+}
+@fragment fn fs(input: Fragment, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
+  let texel=textureSample(colorMap,colorSampler,input.uv);
+  let mapped=mix(vec4<f32>(1.0),texel,object.parameters.w);
+  if(object.color.a*mapped.a<0.008){discard;}
+  return shadeForeground(input,front,mapped);
+}
+// Explicitly opaque, untextured, depth-writing triangles only. No discarded
+// fragment or unnecessary base-map sample; the entire material/lighting/fog
+// calculation is shared with the general path, including backface treatment.
+@fragment fn fsOpaque(input: Fragment, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
+  return shadeForeground(input,front,vec4<f32>(1.0));
 }
 // Closed opaque terrain: no texture/atlas reads, discard, Fresnel, spectral
 // work or XenoFX material call. The actual scene depth and atmospheric
