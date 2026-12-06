@@ -1,7 +1,8 @@
 name: Grand portfolio integrated expedition qualification
 on:
   pull_request:
-    branches: [renaissance/expedition-portfolio-007]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+    branches: [main, renaissance/expedition-portfolio-007]
 permissions:
   contents: read
 concurrency:

@@ -1,7 +1,8 @@
 name: Xenoscape 009 material hot-path qualification
 on:
   pull_request:
-    branches: [renaissance/grand-portfolio-admission-008]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+    branches: [main, renaissance/grand-portfolio-admission-008]
 permissions:
   contents: read
 concurrency:

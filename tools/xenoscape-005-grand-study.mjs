@@ -10,13 +10,13 @@ import {createWitnessController} from './witness-controller.mjs';
 import {makeRunIdentity} from '../run-system.mjs';
 import {ReplayRecorder,verifyReplayAsync} from '../replay.mjs';
 import {makeReplayBundle} from '../replay-session.mjs';
-const root='artifacts/xenoscape-005-grand-study';
+const root='artifacts/grand-descent-four-lane-001';
 await mkdir(root,{recursive:true});
 const report={status:'RUNNING',commit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),physicsVersion:PHYSICS_VERSION,scope:'Research-only ordinary-input reachability and exact replay. No catalogue admission, human playability or visual acceptance. Goal >=120 seconds at both rates, all stage contacts and splits, zero portals, falls, invalid or assisted state.',rows:[]};
 const save=()=>writeFile(root+'/qualification.json',JSON.stringify(report,null,2)+'\n');
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
-const configurations=[{},{grade:.055},{grade:.05},{grade:.065,width:1000},{grade:.06,width:1000,profile:'shaped'},{grade:.055,width:1000,profile:'shaped'},{grade:.06,turnDirection:-1},{legs:12,grade:.055,width:1000}];
-const guides=[{lookahead:1500,faceFraction:.08,side:1},{lookahead:1500,faceFraction:.1,side:1},{lookahead:1300,faceFraction:.08,side:1},{lookahead:1500,faceFraction:.06,side:1},{lookahead:1500,faceFraction:.08,side:-1},{lookahead:1300,faceFraction:.1,side:-1}];
+const configurations=[{lanes:4,grade:.065,width:1000},{lanes:4,grade:.06,width:1000,profile:'shaped'},{lanes:4,grade:.07,width:980},{lanes:4,grade:.055,width:1050,profile:'shaped'},{lanes:4,grade:.06,width:1050,turnDirection:-1},{lanes:4,legs:12,grade:.065,width:1050,profile:'shaped'}];
+const guides=[{lookahead:1500,faceFraction:.08,side:1},{lookahead:1500,faceFraction:.08,side:-1},{lookahead:1300,faceFraction:.1,side:1},{lookahead:1100,faceFraction:.1,side:-1},{lookahead:1500,faceFraction:.15,side:1},{lookahead:1300,faceFraction:.15,side:-1}];
 function run(document,compiled,guide,hz,record=false){
  const opts={hz,launch:compiled.launch,gravity:800,killY:compiled.killY};
  const sim=createSimulation(compiled,{...opts,trace:true}),route=document.design.routes[0].stages,controller=createWitnessController(document,{route,pursuit:guide});

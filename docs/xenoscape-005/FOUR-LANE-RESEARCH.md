@@ -1,0 +1,11 @@
+# Four-lane Grand Descent research
+
+Exact parent: 95859d18d234ad27465c1de1ed7f1bbe60e75be6. The first two-lane research campaign ([job 145558772230](https://github.com/techrote/websurf/actions/runs/47483216835/job/145558772230)) failed to find a guide that qualified both rates. Eight geometry configurations compiled; 63-stage specimens reached all splits at 100 Hz in approximately 102–104 seconds under some guides, but 66 Hz failures included falls and missing splits. Lower-stratum contact before completion is retained as adverse evidence rather than accepted. The new layout zigzags across four horizontal lanes before reversing lateral traversal. It increases separation between some repeated traverses, without changing simulation, stage-count limits or movement authority. Six geometry variants and six guide policies are tested at both rates; the same 120-second target and exact replay gate remain. The parent compositor and all shipped courses are unchanged. Draft/HOLD, research only, no catalogue admission or physical acceptance.
+
+## Recorded outcome and mainline retention
+
+The [completed four-lane campaign](https://github.com/techrote/websurf/actions/runs/47483491718) compiled six configurations and executed 36 guide/configuration pairs at both rates: 72 witnesses, with no strict complete two-rate route. The [retained negative evidence](https://github.com/techrote/websurf/actions/runs/47483491718/artifacts/15917685061) includes premature lower-stratum contacts, falls, missing splits and false-short finishes. This result is **NO QUALIFIED GUIDE**, not route admission.
+
+The owner's subsequent mergedown instruction admits this research implementation and its provenance to the repository. It does not insert the failed layout into the playable or demonstration catalogues. `xenoscape-grand-research.test.mjs` enforces that separation and checks that both bounded layouts remain available. Successful compilation does not prove reachability or playability.
+
+The four-lane workflow is now an explicit manual research rerun. Its study command, strict `PASS` assertion, complete two-rate criteria and failure artifact upload remain intact. A negative rerun still fails that research job. Shipped-course qualification is independent, including the separately qualified Open Valley and Grand Portfolio routes.
