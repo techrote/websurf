@@ -7,6 +7,7 @@ import {createRunTracker, createRunStore, makeRunIdentity, formatTime, formatDur
 import {GhostTrack, validateReplay, verifyReplayAsync, canonicalStringify} from './replay.mjs';
 import {DEFAULT_SETTINGS, loadSettings, saveSettings, bindKey, movementInput, keyLabel} from './settings.mjs';
 import {createRenderPacer, createFrameMeter, frameSource} from './frame-pacing.mjs';
+import {summariseSamples} from './graphics-config.mjs';
 import {CLASSIC_MOVEMENT,PROFILE_BOUNDS,isClassicMovement,validateMovementProfile,gameSimulationOptions} from './movement-profile.mjs';
 import {createAudioFeedback} from './audio.mjs';
 import {createPresentationBuffer} from './presentation.mjs';
@@ -32,7 +33,7 @@ let activeMovement = validateMovementProfile(settings.movementProfile);
 $('rate').value = String(settings.tickRate);
 const startupAA = settings.antialias;
 const requestedBackend = ['auto','webgl','webgpu'].includes(query.get('renderer')) ? query.get('renderer') : settings.rendererBackend;
-const world = createWorldRenderer({container: $('world'), pixelRatio: settings.pixelRatio, antialias: startupAA, backend: requestedBackend});
+const world = createWorldRenderer({container: $('world'), pixelRatio: settings.pixelRatio, resolutionScale: settings.resolutionScale, antialias: startupAA, backend: requestedBackend});
 const decorations = createXenoscapeLandmarks(world.scene);
 const audio = createAudioFeedback(settings);
 const store = createRunStore();
@@ -45,7 +46,8 @@ let practiceBase = null;
 let lookYaw = 0, lookPitch = 0, overview = false, rebinding = null;
 let accumulator = 0, last = performance.now(), frameAverage = 16.67, tickAverage = 0;
 let latestSplit = '', splitUntil = 0, resultShown = false, movementFeedback;
-let renderStats = {}, frameSamples = [], simulationSamples = [], cpuFrameSamples = [];
+let renderStats = {}, frameSamples = [], simulationSamples = [], cpuFrameSamples = [], renderCpuSamples=[], renderCpuAverage=0;
+let frameDistribution=summariseSamples([]),lastDistribution=-Infinity;
 const renderPacer = createRenderPacer(), frameMeter = createFrameMeter(performance.now());
 let rates = {callbackHz: 0, submissionHz: 0, tickHz: 0}, lastHUD = -Infinity;
 let startupWarning = '';
@@ -442,6 +444,11 @@ function updateHUD() {
   $('frame-metric').textContent = frameAverage.toFixed(1) + ' ms / callback';
   $('pacing-metric').textContent = rates.callbackHz.toFixed(0) + ' callbacks/s · ' + rates.submissionHz.toFixed(0) + ' submissions/s · ' + rates.tickHz.toFixed(0) + ' ticks/s';
   $('sim-metric').textContent = tickAverage.toFixed(3) + ' ms / tick';
+  if(performance.now()-lastDistribution>=1000){lastDistribution=performance.now();frameDistribution=summariseSamples(frameSamples);}
+  $('frame-distribution').textContent=frameDistribution.count?frameDistribution.p50.toFixed(1)+' / '+frameDistribution.p95.toFixed(1)+' ms callback p50/p95':'— callback p50/p95';
+  $('submit-metric').textContent=renderCpuAverage.toFixed(2)+' CPU ms / submission';
+  $('resolution-metric').textContent=(renderStats.bufferWidth||'—')+' × '+(renderStats.bufferHeight||'—')+' · '+identity.hz+' Hz · '+(identity.movementProfile?'Custom':'Classic');
+  $('dof-status').textContent=renderStats.dof?.reason||'Off';
   $('geometry-metric').textContent = (state.metrics.candidates || 0) + ' candidates · ' + (renderStats.calls || 0) + ' draws';
   updateFinishProgress();
   if (performance.now() > splitUntil) $('split-toast').classList.remove('visible');
@@ -450,6 +457,7 @@ function updateHUD() {
 function renderOptions(renderTick = sim.state.tick) {
   return {yaw: lookYaw, pitch: lookPitch, fov: settings.fov, effects: settings.effects, reducedMotion: settings.reducedMotion,
     cameraHeightOffset: settings.cameraHeightOffset, fogStrength: settings.fogStrength,
+    dofEnabled:settings.dofEnabled,dofFocus:settings.dofFocus,dofStrength:settings.dofStrength,dofQuality:settings.dofQuality,
     ghost: ghostTrack?.atTick(renderTick), routes: $('routes').checked, overview, ...xeno.renderOptions()};
 }
 
@@ -484,7 +492,10 @@ function frame(now) {
     const view = presentation.sample(accumulator * identity.hz, settings.interpolateMovement !== false && isPlaying() && !sim.state.done);
     const drawStarted = performance.now();
     decorations.update(world.camera, xeno.runtime.quality());
+    const startRender = performance.now();
     const submission = world.render(view, renderOptions(view.fractionalTick)); submitted = submission?.submitted !== false; renderStats = world.stats();
+    const cpuMs = performance.now() - startRender; renderCpuSamples.push(cpuMs); if (renderCpuSamples.length > 240) renderCpuSamples.shift();
+    renderCpuAverage = renderCpuAverage * .95 + cpuMs * .05;
     xeno.observe(performance.now() - drawStarted, now, renderStats);
     window.__websurfRendered = {...renderStats, camera: world.camera.position.toArray()};
   }
@@ -497,7 +508,8 @@ function preferencesChanged() {
   const saved = saveSettings(settings); settings = saved.settings;
   document.documentElement.style.setProperty('--hud-scale', settings.hudScale);
   document.body.classList.toggle('reduced-motion', settings.reducedMotion);
-  world.setPixelRatio(settings.pixelRatio); audio.setOptions(settings);
+  world.setResolutionSettings(settings.pixelRatio,settings.resolutionScale); audio.setOptions(settings);
+  $('telemetry').hidden=!settings.showTelemetry;
   updateContextStatus();
   if (saved.warning) notice(saved.warning);
 }
@@ -509,16 +521,18 @@ function updateContextStatus() {
     (settings.antialias !== startupAA ? ' · preference changed; reload to apply' : '');
 }
 function displayPreferences() {
-  for (const key of ['sensitivity', 'fov', 'effects', 'hudScale', 'pixelRatio', 'cameraHeightOffset', 'fogStrength', 'volume', 'windVolume', 'contactVolume', 'eventVolume']) {
+  for (const key of ['sensitivity', 'fov', 'effects', 'hudScale', 'pixelRatio', 'resolutionScale', 'dofFocus', 'dofStrength', 'cameraHeightOffset', 'fogStrength', 'volume', 'windVolume', 'contactVolume', 'eventVolume']) {
     $(key).value = settings[key]; $(key + '-value').textContent = key === 'sensitivity' ? (settings[key] * 1000).toFixed(1) : settings[key];
     $(key).oninput = () => { settings[key] = Number($(key).value); $(key + '-value').textContent = key === 'sensitivity' ? (settings[key] * 1000).toFixed(1) : settings[key]; preferencesChanged(); };
   }
   $('fpsLimit').value = String(settings.fpsLimit);
   $('fpsLimit').onchange = () => { settings.fpsLimit = Number($('fpsLimit').value); preferencesChanged(); };
+  $('dofQuality').value=settings.dofQuality;
+  $('dofQuality').onchange=()=>{settings.dofQuality=$('dofQuality').value;preferencesChanged();};
   $('frameScheduler').value = settings.frameScheduler;
   $('frameScheduler').onchange = () => { settings.frameScheduler = $('frameScheduler').value; preferencesChanged(); };
   $('reset-graphics').onclick = () => {
-    for (const key of ['fpsLimit','frameScheduler','pixelRatio','fogStrength','effects','antialias','hudScale']) settings[key] = DEFAULT_SETTINGS[key];
+    for (const key of ['fpsLimit','frameScheduler','pixelRatio','resolutionScale','showTelemetry','dofEnabled','dofFocus','dofStrength','dofQuality','fogStrength','effects','antialias','hudScale']) settings[key] = DEFAULT_SETTINGS[key];
     preferencesChanged(); displayPreferences();
   };
   $('reset-camera').onclick = () => {
@@ -526,10 +540,11 @@ function displayPreferences() {
     preferencesChanged(); displayPreferences();
   };
   updateContextStatus();
-  for (const key of ['audio', 'reducedMotion', 'interpolateMovement', 'antialias']) {
+  for (const key of ['audio', 'reducedMotion', 'interpolateMovement', 'antialias', 'showTelemetry', 'dofEnabled']) {
     $(key).checked = settings[key];
     $(key).onchange = async () => { settings[key] = $(key).checked; preferencesChanged(); if (key === 'audio' && settings.audio) await audio.unlock(); };
   }
+  $('telemetry').hidden=!settings.showTelemetry;
   displayKeymap();
   document.documentElement.style.setProperty('--hud-scale', settings.hudScale);
   document.body.classList.toggle('reduced-motion', settings.reducedMotion);
@@ -852,7 +867,7 @@ if (query.has('test')) {
     replay() { return JSON.parse(run.exportReplay()); },
     ghostImport() { return structuredClone({status:document.body.dataset.ghostImportStatus,generation:ghostImportGeneration,settledGeneration:ghostImportSettledGeneration,progress:ghostImport?.progress || null,selected:$('ghost').value,importedIdentity:importedReplay?.identity || null,importedTicks:importedReplay?.ticks || 0}); },
     target() { return structuredClone({status:document.body.dataset.raceStatus,available:!!raceTarget,selected:$('ghost').value === 'target',identity:raceTarget?.identity || null,description:raceTarget?.description || '',source:raceTarget?.source || '',context:raceTarget?.context || null,hz:raceTarget?.hz || null,duration:raceTarget?.duration || null,ghost:ghostTrack?.atTick(sim.state.tick) || null}); },
-    metrics() { return {frameMs: [...frameSamples], cpuFrameMs:[...cpuFrameSamples], simulationMs: [...simulationSamples], renderer: world.stats(), xenofx: xeno.snapshot(), decorations: decorations.stats(), physics: PHYSICS_VERSION, hz: identity.hz, pacing: {...rates, fpsLimit: settings.fpsLimit, scheduler: settings.frameScheduler}}; },
+    metrics() { return {frameMs: [...frameSamples], cpuFrameMs:[...cpuFrameSamples], simulationMs: [...simulationSamples], renderCpuMs:[...renderCpuSamples], frameDistribution:{...frameDistribution}, renderer: world.stats(), xenofx: xeno.snapshot(), decorations: decorations.stats(), physics: PHYSICS_VERSION, hz: identity.hz, pacing: {...rates, fpsLimit: settings.fpsLimit, scheduler: settings.frameScheduler}}; },
     async backend(mode) { const result = await world.setBackend(mode); xeno.invalidate('renderer-switch'); return result; },
     async environment(value) { const profile = typeof value === 'string' ? getXenoscapePreset(value) : value; xeno.setProfile(profile, {persist: false}); await world.environmentReady; world.render(sim.state, renderOptions()); return xeno.snapshot(); },
     async whenEnvironmentReady() { await world.ready; await world.environmentReady; return world.stats(); }
