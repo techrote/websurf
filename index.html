@@ -29,7 +29,7 @@
     <div class="speed-meta"><span id="route-progress">0 splits</span><span id="ghost-status">No PB ghost yet</span></div>
     <div id="movement-event" role="status" aria-live="polite"></div>
   </section>
-  <aside id="telemetry" class="hud"><span id="frame-metric">— ms / callback</span><span id="pacing-metric">— callbacks/s · — submissions/s · — ticks/s</span><span id="sim-metric">— ms / tick</span><span id="geometry-metric">— candidates</span><span id="run-counts">0 falls · 0 teleports</span></aside>
+  <aside id="telemetry" class="hud"><span id="frame-metric">— ms / callback</span><span id="pacing-metric">— callbacks/s · — submissions/s · — ticks/s</span><span id="frame-distribution">— callback p50 / p95</span><span id="submit-metric">— CPU ms / submission</span><span id="sim-metric">— ms / tick</span><span id="resolution-metric">— render resolution</span><span id="geometry-metric">— candidates</span><span id="run-counts">0 falls · 0 teleports</span></aside>
   <div id="ride-help">ESC pause <span>·</span> <span id="restart-key">R</span> restart</div>
   <main id="menu" aria-label="Ride setup">
     <div class="menu-heading"><span class="eyebrow">THE MOVEMENT IS THE GAME</span><span id="catalog-count" class="count-tag">18 courses</span></div>
@@ -54,11 +54,22 @@
         <label>Application FPS limit<select id="fpsLimit"><option value="0">Unlimited submissions</option><option>30</option><option>60</option><option>90</option><option>120</option><option>144</option><option>165</option><option>240</option><option>360</option></select></label>
         <label>Effect intensity <output id="effects-value"></output><input id="effects" type="range" min="0" max="1" step="0.05"></label>
         <label>HUD scale <output id="hudScale-value"></output><input id="hudScale" type="range" min="0.75" max="1.6" step="0.05"></label>
-        <label>Render density <output id="pixelRatio-value"></output><input id="pixelRatio" type="range" min="0.75" max="2" step="0.25"></label>
+        <label>Device pixel ratio cap <output id="pixelRatio-value"></output><input id="pixelRatio" type="range" min="0.75" max="2" step="0.25"></label>
+        <label>Render scale <output id="resolutionScale-value"></output><input id="resolutionScale" type="range" min="0.5" max="1.5" step="0.05"></label>
+        <label class="check"><input id="showTelemetry" type="checkbox"> Performance overlay</label>
         <label>Fog density <output id="fogStrength-value"></output><input id="fogStrength" type="range" min="0" max="2" step="0.05"></label>
         <label class="check"><input id="antialias" type="checkbox"> Antialiasing (applies on reload)</label>
       </div>
       <p id="context-status" class="fine-print" role="status"></p>
+      <h2 class="settings-heading">Depth of field · optional</h2>
+      <div class="settings-grid">
+        <label class="check"><input id="dofEnabled" type="checkbox"> Depth of field</label>
+        <label>Focus distance / u <output id="dofFocus-value"></output><input id="dofFocus" type="range" min="100" max="10000" step="100"></label>
+        <label>Blur strength <output id="dofStrength-value"></output><input id="dofStrength" type="range" min="0" max="1" step="0.05"></label>
+        <label>Blur quality <select id="dofQuality"><option value="low">4 taps</option><option value="high">8 taps</option></select></label>
+      </div>
+      <p id="dof-status" class="fine-print" role="status">Off</p>
+      <p class="fine-print">Off by default. Uses opaque scene depth, not a whole-screen blur. Transparency inherits underlying depth; the extra pass has no offscreen MSAA. Reduced motion and overview suspend it. Unsupported targets fall back to normal rendering.</p>
       <p class="fine-print">Unlimited means no application cap. Neither browser-refresh nor experimental timer scheduling guarantees VSync off; browser compositing can still synchronize to the display. Timer mode uses a yielding 4 ms minimum delay while riding; compare submissions and ticks in the HUD. Return to Browser refresh if timing worsens.</p>
       <button id="reset-graphics" class="text-button" type="button">Reset graphics defaults</button>
       <h2 class="settings-heading">Camera</h2>
